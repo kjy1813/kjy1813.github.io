@@ -24,3 +24,5 @@ The [projects](/projects/) page collects four coursework projects, each backed b
 - **TinyML wrist-sensor activity recognition.** Leave-one-subject-out evaluation, handcrafted versus tiny deep models, full-int8 TFLite at 8,920 bytes.
 
 Source code, benchmark methodology, and validation logs live in the repositories linked from each project.
+
+My research on uncertainty-based action chunking and candidate selection for edge VLA inference is documented on the [papers](/papers/) page, with the manuscript and selected implementation source.
