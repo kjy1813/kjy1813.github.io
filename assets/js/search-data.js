@@ -23,6 +23,13 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/repositories/";
           },
+        },{id: "nav-papers",
+          title: "papers",
+          description: "Research manuscripts, experiment context, and reproducibility materials.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/papers/";
+          },
         },{id: "projects-tflite-micro-latency-optimization",
           title: 'TFLite Micro Latency Optimization',
           description: "Arduino Nano 33 BLE · TensorFlow Lite Micro runtime profiling and fixed-shape kernel optimization — 239.60 ms → 95.17 ms with 100% accuracy, model unchanged.",
