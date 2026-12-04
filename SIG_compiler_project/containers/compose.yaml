@@ -1,0 +1,30 @@
+services:
+  dev:
+    image: rt-mlir-dev:ubuntu24.04-cuda13.2
+    container_name: rt-mlir-dev
+    runtime: nvidia
+    init: true
+    restart: unless-stopped
+    user: "${USER_ID:-1001}:${GROUP_ID:-1001}"
+    group_add:
+      - "44"
+    working_dir: /workspace
+    command: ["sleep", "infinity"]
+    cpus: 2.0
+    mem_limit: 12g
+    memswap_limit: 12g
+    pids_limit: 512
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      CUDA_HOME: /usr/local/cuda-13.2
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+      - type: bind
+        source: /usr/local/cuda-13.2
+        target: /usr/local/cuda-13.2
+        read_only: true
