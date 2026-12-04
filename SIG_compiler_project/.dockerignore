@@ -1,0 +1,8 @@
+.git
+.omo
+build
+cmake-build-*
+results/raw
+results/profiling
+*.nsys-rep
+*.qdrep
