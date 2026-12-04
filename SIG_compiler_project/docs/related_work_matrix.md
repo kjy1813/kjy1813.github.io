@@ -1,0 +1,23 @@
+# Related Work Matrix (M0 preliminary)
+
+Checked 2026-12-03. This is a mechanism-level first pass from official proceedings/publisher/author sources and available abstracts/full text, not an exhaustive literature review or novelty proof.
+
+| Work | Scheduling / partition unit and mechanism | Overlap with RT-MLIR | Preliminary distinction / risk |
+|---|---|---|---|
+| REEF, OSDI 2022 | GPU kernel preemption using reset/kill-and-restore of best-effort kernels; dynamic kernel padding for utilization | GPU interference, latency-critical vs best effort, compiler/runtime serving | High topical overlap, different mechanism: hardware/runtime reset-based preemption rather than cooperative output-disjoint launches. Their paper also reports a restricted NVIDIA port; must compare actual target and assumptions. [USENIX paper](https://www.usenix.org/conference/osdi22/presentation/han) |
+| Orion, EuroSys 2024 | Intercepts launches from multiple clients; schedules individual GPU operators using offline compute/memory/SM profiles and streams | Queue-aware priority scheduling and profiling/cost-informed interference handling | High runtime-policy overlap. Does not, based on the cited paper description, split an individual GEMM output into compiler-generated launch slices; verify full implementation and baselines. [ACM proceedings](https://dl.acm.org/doi/10.1145/3627703.3629578), [author PDF](https://anakli.inf.ethz.ch/papers/orion_eurosys24.pdf) |
+| Real-Time Multitasking of DNNs with NVIDIA TensorRT, RTSS 2025 | Splits DNNs into sequential TensorRT engine chunks; one engine in execution/pending at a time; fixed-priority limited preemption at chunk boundaries | Strongest direct overlap: embedded Jetson, non-preemptive GPU jobs, chunk boundaries, reduced blocking, response-time analysis | Very high novelty risk for the project's central “slice boundary + deadline runtime” claim. Investigate how a single operator's output-row partition and an MLIR legality/codegen pass differ from graph/model chunking. [IEEE record](https://doi.org/10.1109/rtss66672.2025.00037), [author-hosted paper](https://retis.santannapisa.it/~giorgio/paps/2025/Aromolo-RTSS25.pdf) |
+| Quilt, Journal of Systems Architecture 173 (2026), 103696 | Compiler partitions DNN models into tasks based on peak memory; scheduler coordinates multi-tenant tasks; shared tensor pool and yield strategy | Compiler + partition + GPU runtime scheduling + memory planning | High system-level overlap. The accessed publisher abstract does **not** establish that Quilt uses MLIR; don't repeat that characterization without paper evidence. Novelty must isolate deadline/HP-tail objective and intra-operator legal output slicing. [Elsevier](https://www.sciencedirect.com/science/article/abs/pii/S1383762126000147), DOI `10.1016/j.sysarc.2026.103696` |
+| RTInfer, ICML 2026 | Accuracy-calibrated lightweight variants, memory-layout-aware concurrent scheduler, on-demand loading | Multi-model runtime, variant selection, deadlines, memory/cost trade-offs | High system-level overlap. Abstract describes co-optimization and concurrent execution; whether/how compiler-generated intra-op slicing is present requires full-paper review. [PMLR proceedings](https://proceedings.mlr.press/v306/li26fq.html) |
+| DySM, ECRTS 2026 | Closed-loop response-time control by dynamically scaling GPU SM allocation in spatially shared systems | Deadline-aware GPU sharing and feedback based on interference | Different control knob (spatial SM allocation vs temporal output-slice dispatch); important competing baseline/related mechanism, not a direct slicing equivalent. [Dagstuhl proceedings](https://doi.org/10.4230/LIPIcs.ECRTS.2026.16) |
+
+## Implications for experiment design
+
+1. Include a strong non-preemptive boundary/chunk baseline analogous to the RTSS 2025 policy; otherwise improvements may be a scheduler comparison artifact.
+2. Compare slicing at distinct levels: graph/model chunking, operator boundary, and intra-GEMM output-region slicing. Keep numerical and memory correctness constant.
+3. Report serial one-in-flight as an explanatory control, not the sole competitive baseline; include controlled concurrency and stream-priority baselines per the project spec.
+4. Use “engineering contribution / hypothesis” until full-text comparison and reproducible evaluation support a narrower research claim.
+
+## Sources not yet fully audited
+
+Full methods, artifact availability, workloads, platforms, statistical methodology, and baseline configurations still need reading for all six papers. Expand the matrix with GPU scheduling predecessors (e.g., Pantheon, LalaRand, GSlice, and recent real-time GPU work) before publishing a novelty claim.
