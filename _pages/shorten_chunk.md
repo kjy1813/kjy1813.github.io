@@ -9,7 +9,7 @@ description: Manuscript, method overview, results, and reproduction notes for un
 **PDF language:** Korean, with an English title and abstract  
 **System:** GR00T N1.7 on NVIDIA Jetson AGX Orin; LIBERO benchmark
 
-[Download the manuscript PDF](/assets/papers/shorten-chunking/shorten-chunking-edge-vla.pdf) · [Source-bundle notes](/assets/papers/shorten-chunking/code/README.txt) · [Back to papers](/papers/)
+[Download the manuscript PDF](/papers/shorten-chunking/shorten-chunking-edge-vla.pdf) · [Source-bundle notes](/papers/shorten-chunking/code/README.txt) · [Back to papers](/papers/)
 
 ## Summary
 
@@ -50,4 +50,4 @@ The code folder contains selected algorithm source snapshots and an Apache-2.0 l
 
 The campaign notes record the LIBERO-10 v6 setup as TensorRT 10.16.2.10 with observed GPU/EMC clock stability as the eligibility criterion. Temperature was recorded but not used for eligibility, no block met the earlier 3°C thermal-reference criterion, and CPU frequency could vary. Do not describe the comparison as thermally controlled.
 
-[Download the manuscript PDF](/assets/papers/shorten-chunking/shorten-chunking-edge-vla.pdf) · [Adaptive horizon source](/assets/papers/shorten-chunking/code/adaptive_maxdiff.py) · [Largest-cluster source](/assets/papers/shorten-chunking/code/n1d7_largest_cluster.py) · [Schedule code](/assets/papers/shorten-chunking/code/n1d7_dynamic_selection.py)
+[Download the manuscript PDF](/papers/shorten-chunking/shorten-chunking-edge-vla.pdf) · [Adaptive horizon source](/papers/shorten-chunking/code/adaptive_maxdiff.py) · [Largest-cluster source](/papers/shorten-chunking/code/n1d7_largest_cluster.py) · [Schedule code](/papers/shorten-chunking/code/n1d7_dynamic_selection.py)
