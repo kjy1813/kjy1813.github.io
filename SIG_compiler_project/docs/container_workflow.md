@@ -45,6 +45,8 @@ docker compose --project-name containers --file containers/compose.yaml stop
 
 ## M1 CUDA build and host-only checks
 
+> **2026-12-07 update:** The later bounded GPU runtime/correctness and sanitizer results are recorded in `reports/m1_gpu_completion_and_correctness_2026-12-07.md` and `reports/m1_scheduler_experiment_2026-12-07.md`. They do not change the host-specific CUDA mount caveat or establish portability. Nsight Systems 2025.6.3 refused the CUDA 13.2 pairing.
+
 From the project directory inside the container:
 
 ```bash
