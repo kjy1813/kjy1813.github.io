@@ -17,8 +17,12 @@ This ledger records current choices and open questions. Update with evidence as 
 | D011 | Defer LLVM/MLIR installation in the container until a pinned revision and NVVM lowering path are selected. | Current host has no LLVM/MLIR tools; selecting a package version now would be speculative. | Open |
 | D012 | Limit image build to one CPU quota/4 GiB and idle container to 2 CPUs/12 GiB RAM with no swap. | Existing research container remains active; bounded resources reduce host contention. | Accepted |
 
+## Evidence update — 2026-12-07
+
+The user explicitly authorized short GPU work after confirming `aisa-vla-orin` was not running inference or simulation. Device 0 reported Orin CC 8.7, 16 SMs, max grid `2147483647 x 65535 x 65535`, CUDA Runtime 13.2, and stream priorities greatest `-5` / least `0`. Encoded K0–K3 fixtures passed; Compute Sanitizer memcheck/racecheck/synccheck/initcheck passed for the encoded correctness harness. A three-pair HP/LP fixed-priority unsliced-versus-16-slice exploratory trial ran. Its trade-off and limitations are documented in `reports/m1_scheduler_experiment_2026-12-07.md`. Nsight Systems 2025.6.3 refused the CUDA 13.2 pairing; AISA impact was not monitored. M1 remains incomplete.
+
 ## Next decision gate
 
-Before M1 GPU tests, confirm a non-conflicting GPU test window; K0–K3 compile for `sm_87`, but runtime device query, numerical execution, and scheduling measurements remain pending. Before M2, decide on a pinned LLVM/MLIR revision and document build resource, license, and CUDA/NVVM compatibility evidence.
+Resolve a supported Nsight/CUDA pairing without host changes, collect a kernel/dispatch timeline, and run a broader predeclared workload/repetition matrix with uncertainty and impact monitoring. Before M2, select a pinned LLVM/MLIR revision and document isolated-build, license, and CUDA/NVVM compatibility evidence.
 
 Project progress is stored under the `sig_project` root. Read `log.md` at the start of future work; append a timestamped entry only when the user explicitly asks.
