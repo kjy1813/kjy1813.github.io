@@ -596,3 +596,51 @@ Host 테스트는 같은 시각의 도착 순서, Slice 경계 도착, FIFO/우�
 ### 상태
 
 **M1 foundation 및 GPU-free scheduling semantics 구현/검증 완료. M1 Hardware Gate 미완료. GPU workload 비경합 창 대기.**
+
+---
+
+## 2026-12-06 23:09 KST — 문제 해결 중심 개발 방법 및 최종 RTOS/AUTOSAR 목표 구체화
+
+### 사용자 방향
+
+사용자는 프로젝트가 기능/기술을 단순히 나열하는 데 그치지 않고, **문제를 발견하고 구체적으로 정의한 뒤 원인을 분석하고, 해결책을 구현·검증하여 의미 있는 결과를 얻는 과정**까지 포함하길 원한다. 또한 PREEMPT_RT/RTOS와 AUTOSAR Adaptive를 최종 결과물의 중요한 비중으로 다루길 원한다.
+
+### 반영한 프로젝트 방향
+
+- `docs/problem_discovery_and_improvement.md`를 추가해 주요 문제별 공통 절차, 사전 acceptance 기준, 실험/장애 기록 template, 계층별 예시와 최종 성과 기준을 문서화했다.
+- `RT_MLIR_AGX_Orin_Unified_Project_Spec_v3.md`에 사용자 결정과 문제 해결 루프를 추가하고 M4/M5/M6을 최종 통합 목표로 명시했다. 새 방향에서도 실행 순서는 Core 우선으로 유지한다.
+- `README.md`와 `reports/ai_handoff_2026-12-06.md`에 이 방향을 연결해 후속 AI가 단순 기능 완료와 검증된 문제 해결을 구분하게 했다.
+
+### 요구하는 증거 루프
+
+각 주요 GPU/Runtime, PREEMPT_RT, AUTOSAR, SPE 작업에서 다음을 기록한다.
+
+1. 재현 가능한 workload와 요청/서비스 경로, 관찰된 증상.
+2. 문제 영향 범위, 시작/종료 이벤트, metric, baseline 및 실패 조건.
+3. 동일 조건에서 수집한 raw baseline과 환경/configuration.
+4. 경쟁 원인 가설과 CPU wake-up, dispatch, CUDA submit/execution/completion, middleware/IPC, monitor 등 계층별 원인 근거.
+5. 해결 개입의 작동 원리, 부작용, 안전/rollback 계획.
+6. 변경 전 정한 correctness, 주 metric, 비회귀 metric, 장애 동작 acceptance 기준.
+7. 고정 입력/arrival trace를 재사용한 A/B 비교, 반복/분포, 부정적 결과 및 불확실성.
+8. solved / improved / unresolved / regressed 판정과 다음 문제.
+
+수치 기준은 baseline과 요구사항에서 정하며, 결과를 본 후 유리하게 만들지 않는다. 미측정 값이나 root cause를 추정으로 확정하지 않는다.
+
+### 최종 통합 목표의 역할
+
+- **M4 PREEMPT_RT Linux:** CPU wake-up/dispatch jitter와 GPU 제출 지연의 관계를 일반 Linux와 matched workload로 비교한다. PREEMPT_RT는 GPU 선점/Hard RT를 보장하지 않는다. Kernel 설치/boot 변경은 별도 승인·복구 계획이 필요하다.
+- **M5 AUTOSAR Adaptive:** inference request/service lifecycle, discovery, health/deadline reporting, overload/fault/recovery와 서비스 오버헤드를 검증한다. CAPI 불가 시 대체 SOME/IP를 실제 AUTOSAR 구현과 구분한다.
+- **M6 SPE Cortex-R5 FreeRTOS:** heartbeat/timeout/IVC monitoring, fault-detection/recovery와 통신 비용을 검증한다. SPE monitor는 GPU를 스케줄하거나 선점하지 않는다. Firmware/Device Tree/IVC 변경에는 명시적 승인이 필요하다.
+- **통합 결과:** 동일한 end-to-end 요청/장애 시나리오에서 Compiler/GPU, RT Linux, Middleware, SPE가 더한 효과와 비용을 단계별로 분리한다.
+
+이들은 사용자의 최종 목표에서 중요한 결과물이나, M1 GPU correctness/scheduling evidence → M2 실제 MLIR GPU Codegen → M3 Runtime Core 순서를 건너뛰지 않는다. Core 통과 전에 RTOS/AUTOSAR/SPE 구현을 시작하지 않는다.
+
+### 이번 변경의 검증 범위
+
+- 문서와 명세만 수정했다. 코드, kernel, container, host configuration은 변경하지 않았고 build/test/GPU 실험도 수행하지 않았다.
+- 성능 개선, M1 완료, AUTOSAR 적합성, RTOS safety, WCET/Hard RT 또는 인증을 주장하지 않는다.
+- 기존 `aisa-vla-orin` workload 보호 및 GPU 비경합 창 확보 규칙은 그대로 유지한다.
+
+### 상태
+
+**문제 발견→정의→원인 증거→해결 개입→동일 조건 검증을 모든 주요 track의 개발 방법으로 채택. PREEMPT_RT, AUTOSAR Adaptive, SPE FreeRTOS는 Core 뒤에 수행할 중요한 최종 목표로 구체화. 현재 M1 Hardware Gate는 여전히 미완료.**
