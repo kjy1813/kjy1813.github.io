@@ -99,6 +99,9 @@ bool test_row_range_contract() {
                       cudaErrorInvalidValue) &&
          check_status("empty row range",
                       rtmlir::kernels::validate_row_range(37, {10, 10}),
+                      cudaErrorInvalidValue) &&
+         check_status("reversed row range",
+                      rtmlir::kernels::validate_row_range(37, {11, 10}),
                       cudaErrorInvalidValue);
 }
 
@@ -128,7 +131,7 @@ bool test_grid_y_limit() {
 }
 
 bool test_row_partition() {
-  for (const int slice_count : {1, 2, 4, 8, 16}) {
+  for (const int slice_count : {1, 2, 4, 8, 16, 17}) {
     std::array<int, 17> coverage{};
     std::vector<rtmlir::kernels::RowRange> ranges;
     if (rtmlir::kernels::partition_rows(17, slice_count, ranges) != cudaSuccess ||
@@ -137,6 +140,10 @@ bool test_row_partition() {
       return false;
     }
     for (const auto range : ranges) {
+      if (rtmlir::kernels::validate_row_range(17, range) != cudaSuccess) {
+        std::cerr << "row partition produced an invalid range\n";
+        return false;
+      }
       for (int row = range.begin; row < range.end; ++row) {
         ++coverage[static_cast<std::size_t>(row)];
       }
@@ -149,12 +156,54 @@ bool test_row_partition() {
     }
   }
   std::vector<rtmlir::kernels::RowRange> ranges;
+  if (!check_status("single-row partition",
+                    rtmlir::kernels::partition_rows(1, 1, ranges),
+                    cudaSuccess) || ranges.size() != 1 ||
+      ranges[0].begin != 0 || ranges[0].end != 1) {
+    std::cerr << "single-row partition is invalid\n";
+    return false;
+  }
   return check_status("zero row slices",
                       rtmlir::kernels::partition_rows(17, 0, ranges),
+                      cudaErrorInvalidValue) &&
+         check_status("negative row slices",
+                      rtmlir::kernels::partition_rows(17, -1, ranges),
+                      cudaErrorInvalidValue) &&
+         check_status("zero rows",
+                      rtmlir::kernels::partition_rows(0, 1, ranges),
                       cudaErrorInvalidValue) &&
          check_status("too many row slices",
                       rtmlir::kernels::partition_rows(17, 18, ranges),
                       cudaErrorInvalidValue);
+}
+
+bool test_row_partition_invariants() {
+  std::vector<rtmlir::kernels::RowRange> ranges;
+  for (int row_count = 1; row_count <= 257; ++row_count) {
+    for (int slice_count = 1; slice_count <= row_count; ++slice_count) {
+      if (rtmlir::kernels::partition_rows(row_count, slice_count, ranges) !=
+              cudaSuccess ||
+          ranges.size() != static_cast<std::size_t>(slice_count)) {
+        std::cerr << "valid row partition rejected\n";
+        return false;
+      }
+      int next_row = 0;
+      for (const auto range : ranges) {
+        if (range.begin != next_row || range.end <= range.begin ||
+            rtmlir::kernels::validate_row_range(row_count, range) !=
+                cudaSuccess) {
+          std::cerr << "row partition has a gap, overlap, or invalid range\n";
+          return false;
+        }
+        next_row = range.end;
+      }
+      if (next_row != row_count) {
+        std::cerr << "row partition omitted trailing rows\n";
+        return false;
+      }
+    }
+  }
+  return true;
 }
 
 }
@@ -162,7 +211,7 @@ bool test_row_partition() {
 int main() {
   if (!test_vector_add_contract() || !test_gemm_contract() ||
       !test_row_range_contract() || !test_grid_y_limit() ||
-      !test_row_partition()) {
+      !test_row_partition() || !test_row_partition_invariants()) {
     return 1;
   }
   std::cout << "host kernel contracts passed\n";
