@@ -79,3 +79,33 @@ Success does not require every subsystem to improve every metric. It does requir
 4. Add PREEMPT_RT Linux, AUTOSAR Adaptive, and SPE FreeRTOS as substantial final integration tracks in their specified order and under their respective approval/feasibility gates.
 
 Do not add RTOS/AUTOSAR work as a shortcut around missing GPU/compiler evidence. Do not claim WCET, hard real-time, ISO 26262/AUTOSAR certification, measured improvement, or causal root cause without supporting data.
+
+## 6. Algorithm and kernel contribution standard
+
+The project should create value through measured design work, not merely by connecting existing frameworks. The current detailed proposals are collected in `docs/advanced_algorithm_kernel_research_plan.md`; they are research hypotheses, not implementation claims.
+
+| Track | Proposed design | Problem it must demonstrate | Required comparison |
+|---|---|---|---|
+| CUDA / compiler | K4 2D Tile-Range Sliced GEMM | Row slicing is too coarse or imbalanced for some matrix shapes | K2 tiled, existing row-sliced kernel, fixed 2D slices |
+| GPU runtime | DATS (Deadline-Aware Tile Scheduler) | Fixed slice sizes cannot balance HP blocking and LP throughput across changing workloads | FIFO, fixed priority, EDF/LLF with fixed slices |
+| RTOS | SA-LLF CPU dispatcher + PI/lock-budget instrumentation | CPU wake/dispatch/lock delay delays GPU submission | FIFO, fixed priority, EDF/LLF, PI vs non-PI |
+| AUTOSAR | QAPS (Queue-Aware Progress Supervision) | Alive-only or fixed-timeout monitoring confuses overload with stalled execution | Alive-only, static timeout, stage-aware supervision |
+| SPE / FreeRTOS | SHMP (Session-aware Health Monitoring Protocol) | Basic heartbeat cannot reliably classify stale, duplicate, reordered or missing messages | Basic heartbeat, sequence-only, session-aware protocol |
+
+A proposed algorithm is worth implementing only after a baseline exposes the problem it targets. Each proposal must specify:
+
+- input/state variables and the decision rule;
+- invariants, bounded resource use and failure behavior;
+- expected benefit and possible regressions;
+- a baseline and ablation that isolate its mechanism;
+- correctness, fault-injection and non-regression tests;
+- raw evidence and a clear statement of what remains unverified.
+
+For GPU work, prioritize an independently executable kernel boundary with a proof of disjoint output ownership and full reduction correctness. K4 uses 2D output-tile ranges while each tile performs the complete K reduction; it does not split K or require cross-slice partial sums. DATS uses observed CUDA completion to update an empirical cost model and dispatches only at completed slice boundaries. It is not GPU preemption and empirical quantiles are not WCET.
+
+For RTOS work, first implement the dispatcher and instrumentation in user space. Do not modify the production Linux scheduler or install a new kernel to create the appearance of kernel-level novelty. A kernel patch is a separate, isolated research gate and requires evidence that user-space mechanisms cannot address the measured limitation.
+
+For AUTOSAR, keep standard PHM/Execution Management/State Management API use separate from project-owned algorithms. QAPS is a project-level queue/progress classifier; it must be labeled PHM-inspired if the selected CAPI does not provide the corresponding standard API. For SPE, SHMP is a project-defined protocol and must first pass emulator fault-injection tests.
+
+Do not claim novelty from naming an algorithm. Complete a related-work comparison before claiming novelty, and retain negative results when a new design loses throughput, increases jitter, or creates false alarms.
+
