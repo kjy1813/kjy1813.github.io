@@ -537,3 +537,62 @@ Orion, RTInfer 등의 Intra-operator 분할 지원 여부는 현재 확보된 �
 이후 M2에서 실제 MLIR Pass가 그 실행 경계를 자동 생성하게 만들면, 단순 CUDA 예제를 넘어 컴파일러 개발 프로젝트로서의 핵심 기술적 성과를 갖추게 될 거야.
 
 이번 검토는 정적 코드 분석과 문헌 확인에 한정했으며, **프로젝트 소스/설정/로그를 수정하거나 GPU를 실행하지 않았어.**
+
+---
+
+## 2026-12-06 22:30 KST — RT-MLIR 프로젝트 인수인계 정리 및 Host Scheduling Model
+
+### 작업 목적
+
+다른 AI 협력자가 이전 대화에 의존하지 않고 프로젝트 목표, 구현 상태, 검증 근거, 하드웨어 안전 경계와 다음 결정을 파악할 수 있도록 프로젝트 진입 문서와 상세 인수인계 문서를 정리했다. 이전 독립 리뷰에서 즉시 가능한 GPU-free M1 보완 항목을 구현하고, 실제 GPU scheduler 결과와 혼동되지 않도록 논리시간 Host Model을 별도 경계로 명시했다.
+
+### 현재 프로젝트 상태
+
+- 목표: Jetson AGX Orin에서 MLIR이 합법적인 독립 GEMM 출력 Slice를 생성하고 C++ Runtime이 실제 CUDA 완료 경계마다 다음 요청을 고를 수 있는지 검증한다.
+- K0 Vector Add, K1 Naive GEMM, K2 Tiled GEMM, K3 Naive Row-Sliced GEMM 및 공정한 비교를 위한 Tiled Row-Sliced baseline이 있다.
+- Host-side 입력 용량 계약, `sm_87` Grid Y guard, 행 Partition helper와 GPU-free 계약 테스트가 있다.
+- CUDA와 분리된 `SerialDispatcher`는 FIFO/Fixed Priority, 단일 in-flight Slice 및 일치하는 completion token 이후의 cursor 진행을 구현한다.
+- `replay_logical`은 단위 없는 논리시간과 입력된 Slice 비용을 사용하는 재현 가능한 Host Model이다. 동일 Arrival Trace에서 FIFO unsliced, Fixed-priority unsliced, Fixed-priority fixed-sliced 동작을 비교한다.
+- README와 handoff 문서는 `README.md`, `reports/ai_handoff_2026-12-06.md`에 있다. M1 계획과 상태 보고서도 이 경계에 맞게 갱신했다.
+
+### 검증 근거
+
+- 관찰 환경: CUDA Toolkit 13.2.86, 프로젝트 개발 컨테이너 `rt-mlir-dev` 실행 중.
+- CMake/Ninja 빌드가 `CMAKE_CUDA_ARCHITECTURES=87`로 성공했다.
+- Host-only CTest는 2/2 통과: `host_contracts`, `scheduler_tests`.
+- `rtmlir_host_contracts`와 `rtmlir_scheduler_tests`를 직접 실행해 통과를 확인했다.
+- `rtmlir_cuda_correctness --help` 및 기본 인자 경로를 확인했다. `--gpu` 옵션은 실행하지 않았다.
+- 빌드 및 테스트 산출물은 `/tmp/rt-mlir-m1-build`에 기록했다.
+
+### Host Model 결과 해석
+
+고정 시나리오에서 LP는 5 논리 Tick Slice 네 개를 가지고 Tick 0에 도착하고, HP는 2 Tick 비용으로 Tick 6에 도착한다. 두 unsliced baseline은 LP 완료 후 Tick 20에 HP를 선택한다. Fixed-priority sliced 모델은 LP 경계까지 실행한 뒤 Tick 10에 HP를 선택한다. 이 값은 테스트의 논리 Tick일 뿐이며 GPU latency, 성능 개선, 하드웨어 Deadline Miss 또는 실측 Scheduling Evidence가 아니다.
+
+Host 테스트는 같은 시각의 도착 순서, Slice 경계 도착, FIFO/우선순위 선택, 완료 토큰 검증, 단일 in-flight 제한, 중복 ID, 잘못된/0 비용, Deadline 및 시간 Overflow, 반복 실행 Determinism을 확인한다. 모델 완료는 CUDA Event가 아니며, 향후 Runtime은 실제 CUDA completion 확인 후에만 Dispatcher에 완료를 전달해야 한다.
+
+### 실행하지 않은 항목과 안전 경계
+
+- `aisa-vla-orin`은 2026-12-06 22:28 KST 확인 당시 Up 13 days 상태였다. 내부에서 `esl.droid_compute_peer` 및 `sleep infinity` 프로세스가 보였다.
+- 프로세스 목록만으로 현재 GPU 사용률을 증명할 수 없지만, 안전한 비경합 테스트 창도 확인되지 않았다. 따라서 어떠한 CUDA Device Query, Kernel launch, `--gpu`, Compute Sanitizer, Nsight, Benchmark도 수행하지 않았다.
+- GPU 수치 정확성, Runtime/Driver 호환성, 실제 Grid 제한, 메모리 안전성, CUDA completion 경계, HP response/LP throughput, 실제 Deadline Miss, 성능 개선은 미검증이다.
+- M1은 완료되지 않았다. CUDA adapter, 실제 Device 검증, Sanitizer, 측정 Trace와 재현 Raw Data가 남아 있다.
+- M2 MLIR Pass/Codegen은 시작되지 않았다. LLVM/MLIR/NVVM/CUDA 호환성 결정도 여전히 선행 조건이다.
+- PREEMPT_RT, AUTOSAR Adaptive, SPE/FreeRTOS 및 시스템 패키지/전력/부트/펌웨어 변경은 작업하지 않았다.
+
+### 다음 작업 순서
+
+1. 기존 연구 workload와 경합하지 않는 GPU 테스트 창을 먼저 확보하고 이를 확인한다. `aisa-vla-orin`을 정지하거나 변경하지 않는다.
+2. 허용된 창에서 장치/Driver/Runtime 정보, Compute Capability, SM 수, 실제 `maxGridSize`, Stream Priority 범위를 읽고 환경 Snapshot으로 기록한다.
+3. K0부터 K1/K2/K3/Tiled-Sliced 순서로 작은 Shape 및 Tail 정확성을 확인하고, 비동기 오류는 실제 완료 지점에서 확인한다.
+4. 기본 정확성이 확보된 뒤에만 Compute Sanitizer를 수행한다.
+5. 실제 CUDA Event/Stream completion adapter와 CPU monotonic timing을 연결하되 Clock Domain을 혼합하지 않는다.
+6. 동일 고정 Trace로 B0 FIFO unsliced, B1 실제 CUDA Priority Stream, B2 Host Fixed-priority unsliced, B3 Fixed-priority fixed slicing을 비교하고 Raw timeline, HP response, LP throughput, launch overhead 및 불리한 결과도 보존한다.
+7. M1/Core Gate 통과와 LLVM/MLIR/NVVM 호환성 결정을 확인한 뒤에만 M2 Pass를 시작한다.
+
+### AI 협력자 읽기 순서
+
+`README.md` → `AGENTS.md` → `RT_MLIR_AGX_Orin_Unified_Project_Spec_v3.md` → 이 원격 `log.md`의 최신 항목 → `docs/M1_plan.md` → `reports/m1_kernel_implementation.md` → `reports/next_actions_after_review.md` → `reports/ai_handoff_2026-12-06.md` 순서로 읽는다. 명세서와 요약이 충돌하면 통합 명세서를 따른다. Host test pass는 GPU pass로 간주하지 않는다.
+
+### 상태
+
+**M1 foundation 및 GPU-free scheduling semantics 구현/검증 완료. M1 Hardware Gate 미완료. GPU workload 비경합 창 대기.**
