@@ -1,8 +1,11 @@
 # RT-MLIR Project Dossier
 
-**Dossier revision:** 2026-12-07 KST  
-**Canonical source tree:** `/home/junyeong/sig_project/`  
-**Target:** NVIDIA Jetson AGX Orin Developer Kit; exact module SKU/P-number is not recorded.  
+**Dossier revision:** 2026-12-07 KST
+
+**Canonical source tree:** `/home/junyeong/sig_project/`
+
+**Target:** NVIDIA Jetson AGX Orin Developer Kit; exact module SKU/P-number is not recorded.
+
 **Status:** M0 feasibility artifacts exist; M1 CUDA/runtime evidence is partial; M1 is not complete. M2+ are not started.
 
 This dossier is the portable orientation for a new reader, researcher, or coding agent. It records what was intended, what code exists, what was run, what failed, and what is still unknown. It does not replace the unified specification or raw reports.

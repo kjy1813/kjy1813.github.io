@@ -1,8 +1,11 @@
 # Advanced Algorithm and Kernel Research Plan
 
-**Status:** Research proposal; no algorithm in this document is claimed as implemented or novel.  
-**Plan revision:** 2026-12-06 KST  
-**Parent project:** RT-MLIR — Jetson AGX Orin GPU compiler and deadline-aware runtime  
+**Status:** Research proposal; no algorithm in this document is claimed as implemented or novel.
+
+**Plan revision:** 2026-12-06 KST
+
+**Parent project:** RT-MLIR — Jetson AGX Orin GPU compiler and deadline-aware runtime
+
 **Implementation order:** Preserve the existing Core gates (M1 GPU correctness → M2 MLIR pass/codegen → M3 runtime). The RTOS, AUTOSAR and SPE tracks remain M4–M6.
 
 ## 1. Research principle: design, do not merely integrate
@@ -233,9 +236,12 @@ Each gate requires source code, unit/integration tests, reproducible commands, r
 - Do not add K5, kernel patches, adaptive thresholds or recovery actions unless a baseline reveals a specific need.
 - If an intervention worsens throughput, jitter, false alarms or recovery stability, preserve the result and revise the design rather than tuning only for a favorable metric.
 
-**Recommended primary research contributions:** K4 2D tile-range sliced GEMM + DATS.  
-**Recommended system contribution:** SA-LLF with measured priority-inversion and CPU-to-GPU submission analysis.  
-**Recommended AUTOSAR contribution:** QAPS with congestion-versus-stall classification.  
+**Recommended primary research contributions:** K4 2D tile-range sliced GEMM + DATS.
+
+**Recommended system contribution:** SA-LLF with measured priority-inversion and CPU-to-GPU submission analysis.
+
+**Recommended AUTOSAR contribution:** QAPS with congestion-versus-stall classification.
+
 **Recommended embedded contribution:** SHMP with sequence/session-aware fault detection.
 
 These are proposed contributions. Their novelty, feasibility and benefit remain to be established experimentally.
