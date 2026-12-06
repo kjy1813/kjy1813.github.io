@@ -1,6 +1,6 @@
 # M1 Implementation Plan: CUDA Kernel and Scheduling Reproduction
 
-The M1 CUDA kernel baseline and host-only logical scheduler model are implemented. GPU correctness and hardware scheduling tests have not been run. Any GPU execution still requires a non-conflicting test window because `aisa-vla-orin` is active.
+The M1 CUDA kernel baseline, host-only logical scheduler model, and CUDA completion adapter are implemented. On 2026-12-07, encoded small correctness cases passed all four Compute Sanitizer modes, and a short fixed-trace GPU experiment observed HP dispatch at LP slice completion boundaries. The experiment is exploratory, only three paired repetitions, showed an LP throughput cost, and has no Nsight timeline or AISA impact measurement. See `reports/m1_gpu_completion_and_correctness_2026-12-07.md` and `reports/m1_scheduler_experiment_2026-12-07.md`.
 
 ## Scope
 
@@ -18,10 +18,12 @@ Stay with FP32 row-major matrices and independent output-row slices. A slice com
 - `kernels/tests/host_contracts.cpp` — GPU-free input boundary checks.
 - `kernels/tests/cuda_correctness.cpp` — deterministic CPU-reference comparison, opt-in only via `--gpu`.
 - `runtime/serial_dispatcher.cpp` — CUDA-independent FIFO/fixed-priority one-in-flight request dispatcher.
+- `runtime/cuda_completion.cpp` — CUDA event query adapter; only successful event completion advances the dispatcher, while asynchronous errors fail the in-flight request.
 - `runtime/logical_replay.cpp` — deterministic unitless-time replay for unsliced and fixed-slice policy semantics.
-- `workloads/traces/sample_arrivals.json`, `experiments/` — fixed seeded arrival schedules and raw measurements.
+- `runtime/tests/scheduler_gpu_experiment.cpp`, `scheduler_gpu_trial.cpp` — opt-in fixed HP/LP trace runner and one-in-flight completion loop.
+- `reports/m1_scheduler_gpu_raw_2026-12-07.csv` — raw 3-pair exploratory timing rows; trace parameters are documented in the companion report.
 
-K0–K3 compile for `sm_87`; CMake/Ninja build and both host-only CTests pass. CUDA execution and numerical correctness remain unverified until a safe GPU window is available.
+K0–K3 compile for `sm_87`; CMake/Ninja build and all three host CTests pass. Encoded GPU cases passed four Compute Sanitizer tools. A short, fixed-trace HP/LP scheduling experiment also ran; results are exploratory and Nsight evidence remains open. See the dated GPU and scheduler reports.
 
 ## Planned API/function units
 
@@ -30,7 +32,9 @@ K0–K3 compile for `sm_87`; CMake/Ninja build and both host-only CTests pass. C
 - K2: `launch_gemm_tiled(GemmView, stream)` with edge handling for non-tile-aligned dimensions.
 - K3: `launch_gemm_rows(GemmView, RowRange, stream)`; each launch computes full K for its disjoint output rows.
 - Validation: deterministic input generation, double-accumulated CPU reference, declared buffer capacities, Grid Y checks, and max absolute/normalized error reporting. The current K-scaled FP32 tolerance is provisional pending real GPU runs.
-- Scheduler probe: host policy semantics exist; actual CUDA arrival/submit/completion timestamps and event-driven dispatch remain pending.
+- Scheduler probe: host policy semantics and a separate CUDA runner exist. The runner polls completion events, observes HP readiness, and redispatches only at completion boundaries. Its timestamps are host-observed and its trial count is insufficient for performance claims.
+- The completion correctness harness synchronizes before its event query. Separately, the scheduler experiment exercised non-blocking event polling on the live GPU and passed LP/HP output comparisons.
+- `runtime/tests/scheduler_gpu_experiment.cpp --gpu` runs a small paired unsliced/16-slice trace with one in-flight default-stream kernel. It is opt-in and intentionally excluded from CTest. Timing is preliminary and not a benchmark result.
 
 ## Host-only scheduling model
 
@@ -40,8 +44,8 @@ The model enforces one in-flight slice, advances a request cursor only after mat
 
 ## Correctness matrix
 
-- Encoded shapes: `(37,29,23)`, `(17,13,7)`, and `(5,7,3)`; GPU cases remain unexecuted.
-- Slice counts: 1, 2, 4, 8, 16 on M=17, including tail and one-row slices.
+- Encoded GPU shapes: `(37,29,23)`, `(17,13,7)`, and `(5,7,3)` passed for K1/K2; K3 and tiled-row slicing passed on `(17,13,7)` only. Additional boundary shapes remain to be tested.
+- Slice counts: 1, 2, 4, 8, 16 on M=17, plus exhaustive host partition invariants for every `1 <= S <= M <= 257`.
 - Invariants: union of output row intervals equals `[0,M)`, pairwise intersections are empty, K reduction is complete, no writes outside C.
 - Compare unsliced reference to each variant with documented dtype/shape-specific absolute and relative tolerance; report max errors.
 - Invalid ranges (`row_begin < 0`, `row_end > M`, empty/reversed) must be rejected at host boundary.
@@ -52,7 +56,7 @@ The model enforces one in-flight slice, advances a request cursor only after mat
 1. S0 isolated: measure unsliced and sliced low-priority GEMM separately.
 2. Compare FIFO unsliced and CUDA stream-priority unsliced.
 3. Reproduce low-priority long job followed by high-priority short job; timestamp ready, submit, and completion with one CPU monotonic clock domain and CUDA event GPU time separately.
-4. Add a single-dispatcher serialized mode: submit one LP slice, wait/query completion without blocking the scheduler loop, then re-evaluate the ready queue.
+4. Completed exploratory version: a single-dispatcher serialized runner submits one LP tile/slice, polls CUDA completion, then re-evaluates the ready queue. It currently uses a fixed-priority policy and default stream.
 5. Compare fixed slice sizes and record HP response / miss count together with LP throughput, launch overhead, GPU utilization, and observed blocking proxy.
 6. Only later, measure controlled in-flight depth 1/2/4; never treat stream priority as preemption.
 
@@ -60,10 +64,10 @@ Use a fixed seed and identical arrival schedule across baselines. Profile traces
 
 ## M1 exit gate
 
-- [ ] Safe test window and existing-workload non-interference confirmed.
-- [ ] Runtime query records actual device name, compute capability, SM count, and stream-priority range.
+- [ ] Safe test window and existing-workload non-interference confirmed by measurement.
+- [x] Runtime query records actual device name, compute capability, SM count, Grid limits, and stream-priority range.
 - [x] K0–K3 compile for `sm_87` inside the project container.
-- [ ] Execute K0–K3 and pass numerical/slice correctness cases in a safe GPU window.
+- [x] Execute the encoded K0–K3 numerical/slice correctness cases; Compute Sanitizer memcheck/racecheck/synccheck/initcheck report zero errors.
 - [ ] GPU trace proves launch boundaries and high-priority choice timing; no preemption claim.
 - [ ] Raw outputs include environment snapshot, Git SHA once Git exists, binary hash, seed, power mode, and run parameters.
-- [ ] Negative performance cases and launch/throughput costs are retained.
+- [x] Initial negative/variable HP outcomes and LP stream-span costs are retained; sample count is exploratory only.
