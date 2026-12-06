@@ -34,6 +34,8 @@ A new name or a larger codebase is not evidence of novelty. The contribution is 
 - Each CTA computes the complete K reduction for its output tile, using shared-memory A/B tiles and explicit M/N/K tail handling.
 - Every output tile belongs to exactly one slice. K is not split and no cross-slice partial-sum reduction is required.
 
+**Fit with the current API:** preserve the existing GemmView (shape and declared capacities) and RowRange API as the baseline. Add a TileRange with a half-open [begin, end) interval over flattened output-tile IDs, plus checked tile-count calculation, tile-range validation/partition helpers, and a launch_gemm_tiles_tiled(view, tile_range, stream) entry point. Validate multiplication overflow, non-empty ranges, end <= total_tiles, and the actual device grid.x limit. Do not silently replace the existing row-sliced kernel; both implementations are needed for an ablation. The current header is in kernels/include/rtmlir/kernels.cuh and host contracts are in kernels/reference/contracts.cpp.
+
 This creates more flexible independent launch boundaries than row-only slicing while preserving disjoint output ownership.
 
 **Required invariants and tests:**
@@ -92,7 +94,7 @@ n = \operatorname{clip}\left(
 n_{min},n_{max}\right)
 \]
 
-where B_slice is the configured slice-time budget and G is a guard margin derived from baseline measurements. If the cost estimate is unavailable or unstable, fall back to a conservative fixed slice.
+where B_slice is the configured slice-time budget and G is a guard margin derived from baseline measurements. If the predicted minimum legal slice already exceeds B_slice, mark the blocking budget infeasible and invoke an explicit admission/degradation policy or dispatch the minimum slice with an over-budget flag; do not claim the blocking objective was met. If the cost estimate is unavailable or unstable, fall back to a conservative fixed slice.
 
 **Important limitation:** empirical P95/P99 or an upper confidence estimate is not WCET. DATS is a measured soft-real-time scheduling proposal, not a hard-real-time guarantee.
 
