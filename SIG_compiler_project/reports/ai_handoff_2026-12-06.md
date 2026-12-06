@@ -104,6 +104,54 @@ Last observed validation: CUDA 13.2.86 / `sm_87` CMake/Ninja build succeeded; CT
 
 ## 7. Source reading map
 
-Start from `README.md` → `AGENTS.md` → unified specification → latest remote `log.md` → `docs/problem_discovery_and_improvement.md` → `docs/M1_plan.md` → `reports/m1_kernel_implementation.md` → `reports/next_actions_after_review.md`. Inspect the actual source before changing behavior. The README is an index; the unified spec is the authority when the summaries differ.
+Start from `README.md` → `AGENTS.md` → unified specification → latest remote `log.md` → `docs/problem_discovery_and_improvement.md` → `docs/advanced_algorithm_kernel_research_plan.md` → this handoff → `docs/M1_plan.md` → `reports/m1_kernel_implementation.md` → `reports/next_actions_after_review.md`. Inspect the actual source before changing behavior. The README is an index; the unified spec is the authority when the summaries differ. The advanced algorithm document is a proposal, not evidence that its algorithms or kernels exist.
 
-When reporting progress, use separate labels for **host compile**, **host tests**, **logical model**, and **GPU measurements**. A pass in one category is not evidence for another.
+When reporting progress, use separate labels for **host compile**, **host tests**, **logical model**, **GPU measurements**, **emulator tests**, and **hardware/firmware validation**. A pass in one category is not evidence for another.
+
+## 8. New algorithm/kernel research direction (2026-12-06)
+
+The user explicitly wants the project to include original algorithm and kernel design, not only framework integration. The detailed proposal is `docs/advanced_algorithm_kernel_research_plan.md`. Treat all names below as proposed design labels, not claims of novelty or implementation.
+
+| Track | Proposed component | Intended technical work | Evidence required |
+|---|---|---|---|
+| CUDA/compiler | K4 2D Tile-Range Sliced GEMM | Add a half-open range over flattened 2D output tile IDs; map each ID to (tile_m,tile_n); each CTA performs full K reduction; prove unique output ownership and tail safety | Host tile-range contracts, M/N/K-tail correctness, GPU reference comparison, sanitizer, matched K2/K3 baselines |
+| GPU runtime | DATS | Choose tile count per non-preemptive launch using measured launch cost and per-tile cost; dispatch only at confirmed CUDA completion boundaries | FIFO/fixed-priority/fixed-slice/EDF-LLF baselines, CUDA-event completion, HP response/deadline misses, LP throughput and cost-model error |
+| RTOS/Linux | SA-LLF + PI/lock monitor | Rank CPU-side GPU-submission jobs using predicted remaining end-to-end laxity; instrument mutex wait/hold and compare PI mutexes; evaluate PREEMPT_RT separately | CPU-only inversion reproduction, wake/dispatch/lock/submit timestamps, same-workload Linux vs PREEMPT_RT A/B |
+| AUTOSAR Adaptive | QAPS | Combine liveness, ordered request-stage progress, queue depth/age and request deadlines to distinguish healthy, congested, stalled, failed and recovering | Alive-only/fixed-timeout/stage-aware baselines, fault injection, false-positive/negative rate, detection/recovery latency and overhead |
+| SPE/FreeRTOS | SHMP | Add protocol version, session/boot ID, sequence, message kind/length and CRC; bounded tasks/queues and explicit monitor state machine | Host emulator fault injection first; duplicate/reorder/stale-session/loss/overflow tests; IVC/FreeRTOS evidence only if exact hardware support is confirmed |
+
+### 8.1 Mandatory implementation order
+
+Do not jump directly to the new algorithms because they sound more advanced. The current project evidence says M1 GPU execution is still unverified and M2/M3 do not exist yet.
+
+1. **Now:** read latest remote log and actual sources; preserve all safety constraints. Obtain a safe, non-conflicting GPU window. Complete M1 device query, K0–K3 and matched tiled-row-sliced GPU correctness, sanitizer, and real completion/timeline evidence.
+2. **After M1:** decide and pin a compatible LLVM/MLIR/NVVM/CUDA toolchain; implement M2 legality analysis/pass/codegen. K4 is a candidate new kernel/launch-boundary extension and must be introduced with host contracts and negative tests.
+3. **After M2:** implement M3 real CUDA completion adapter and DATS. A host logical-time simulation is not enough; the runtime must observe actual CUDA completion before advancing a slice.
+4. **After M3:** M4 SA-LLF and PREEMPT_RT experiments; M5 QAPS with an explicitly stated AUTOSAR implementation boundary; M6 SHMP emulator, then actual SPE/FreeRTOS only after feasibility and approval.
+5. **Finally:** M7 cross-layer trace and ablation. Add one layer at a time so causal effects and overhead remain separable.
+
+### 8.2 Algorithm design checklist
+
+Before writing production code for any proposed algorithm, produce a short design note containing:
+
+- precise problem statement and source of evidence that it occurs;
+- inputs, state variables, outputs and decision procedure/pseudocode;
+- invariants and proof obligations (range coverage, ownership, ordering, bounded queues, idempotent recovery);
+- complexity and bounded memory/CPU overhead;
+- failure, overload, stale-message and unknown-cost fallback behavior;
+- comparison baselines, ablations and metrics;
+- unit, property-based, boundary, fault-injection and hardware tests;
+- related-work comparison and novelty-risk statement.
+
+Do not implement a proposed feature merely to increase code volume. If the baseline does not exhibit the targeted problem, revise or drop the proposal. Retain negative results.
+
+### 8.3 Non-negotiable claim boundaries
+
+- K4 is a proposed extension; no K4 kernel currently exists in the inspected source.
+- DATS is a proposed policy; the current host dispatcher/replay is not DATS and is not GPU timing evidence.
+- SA-LLF is a proposed user-space dispatcher, not a Linux kernel scheduler. Do not patch the production kernel unless a separate isolated research gate justifies it.
+- QAPS is project-owned queue/progress classification. Call it actual AUTOSAR PHM integration only to the extent the selected CAPI/runtime exposes and implements the relevant standard APIs; otherwise label it PHM-inspired.
+- SHMP is a project-defined protocol. Current SPE/IVC FreeRTOS hardware feasibility is not confirmed; start with a host emulator.
+- Do not claim WCET, hard real-time, ASIL, ISO 26262, AUTOSAR conformance/certification, measured improvement or novelty without the corresponding evidence.
+- Do not run GPU workloads while `aisa-vla-orin` is active or change host kernel, power, Device Tree, firmware, IVC or reboot state without explicit approval and rollback plan.
+
