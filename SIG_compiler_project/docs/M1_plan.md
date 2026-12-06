@@ -1,6 +1,6 @@
 # M1 Implementation Plan: CUDA Kernel and Scheduling Reproduction
 
-The M1 CUDA kernel baseline and build targets are implemented. GPU correctness and scheduling tests have not been run. Any GPU execution still requires a non-conflicting test window because `aisa-vla-orin` is active.
+The M1 CUDA kernel baseline and host-only logical scheduler model are implemented. GPU correctness and hardware scheduling tests have not been run. Any GPU execution still requires a non-conflicting test window because `aisa-vla-orin` is active.
 
 ## Scope
 
@@ -17,10 +17,11 @@ Stay with FP32 row-major matrices and independent output-row slices. A slice com
 - `kernels/reference/gemm_rows_tiled.cu` — K2-matched tiled row-sliced baseline.
 - `kernels/tests/host_contracts.cpp` — GPU-free input boundary checks.
 - `kernels/tests/cuda_correctness.cpp` — deterministic CPU-reference comparison, opt-in only via `--gpu`.
-- `runtime/` — only after kernel boundary correctness; minimal dispatcher and trace schema.
+- `runtime/serial_dispatcher.cpp` — CUDA-independent FIFO/fixed-priority one-in-flight request dispatcher.
+- `runtime/logical_replay.cpp` — deterministic unitless-time replay for unsliced and fixed-slice policy semantics.
 - `workloads/traces/sample_arrivals.json`, `experiments/` — fixed seeded arrival schedules and raw measurements.
 
-K0–K3 compile for `sm_87`; CMake/Ninja build and host-contract CTest pass. CUDA execution and numerical correctness remain unverified until a safe GPU window is available.
+K0–K3 compile for `sm_87`; CMake/Ninja build and both host-only CTests pass. CUDA execution and numerical correctness remain unverified until a safe GPU window is available.
 
 ## Planned API/function units
 
@@ -29,7 +30,13 @@ K0–K3 compile for `sm_87`; CMake/Ninja build and host-contract CTest pass. CUD
 - K2: `launch_gemm_tiled(GemmView, stream)` with edge handling for non-tile-aligned dimensions.
 - K3: `launch_gemm_rows(GemmView, RowRange, stream)`; each launch computes full K for its disjoint output rows.
 - Validation: deterministic input generation, double-accumulated CPU reference, declared buffer capacities, Grid Y checks, and max absolute/normalized error reporting. The current K-scaled FP32 tolerance is provisional pending real GPU runs.
-- Scheduler probe: request arrival, queue-ready, submit, completion records and a minimal fixed-priority slice dispatcher; exact public C++ types wait until the first implementation review.
+- Scheduler probe: host policy semantics exist; actual CUDA arrival/submit/completion timestamps and event-driven dispatch remain pending.
+
+## Host-only scheduling model
+
+`runtime/` contains a CUDA-independent `SerialDispatcher` and deterministic logical-time replay harness. It exercises FIFO unsliced, fixed-priority unsliced, and fixed-priority fixed-slice policies over the exact same immutable arrival trace. A modeled slice completion is an input to the dispatcher; it is not a CUDA event or measured duration.
+
+The model enforces one in-flight slice, advances a request cursor only after matching completion, processes completions and same-time arrivals before the next dispatch, and records modeled deadline outcomes. It validates policy/event semantics only. It does not validate GPU execution, stream priority, launch/completion costs, actual response time, throughput, or deadlines on hardware. The CUDA adapter must call `complete(token)` only after observing real CUDA completion.
 
 ## Correctness matrix
 
