@@ -8,6 +8,8 @@
 
 RT-MLIR studies compiler-generated GPU scheduling boundaries for deadline-sensitive edge inference on Jetson AGX Orin. The initial operation is FP32 row-major GEMM. The desired end state is an MLIR pass that proves output-region slicing legal, emits independent variants/launch descriptors and GPU code, plus a C++ runtime that admits requests and dispatches one completed slice at a time according to priority/deadline state. This is cooperative scheduling at independently executable kernel boundaries, not hardware preemption. Performance, novelty, WCET, hard-real-time behavior and automotive certification are unproven and must not be claimed.
 
+**User's final-product direction:** make PREEMPT_RT/RTOS and AUTOSAR Adaptive substantial, problem-driven final integration tracks, not token demos or expendable appendices. Still implement them after the GPU/compiler/runtime Core gates. The project must identify real problems, define and measure them, establish root causes, try targeted fixes, and show meaningful before/after outcomes with correctness and non-regression checks. See `docs/problem_discovery_and_improvement.md`.
+
 ## 2. Repository/workspace facts
 
 - Work only in `/home/junyeong/sig_project/`. The source worktree is on `main` and has no project commits; the source files appear as untracked. Do not claim a source-worktree commit hash or configure guessed author data.
@@ -87,7 +89,8 @@ Last observed validation: CUDA 13.2.86 / `sm_87` CMake/Ninja build succeeded; CT
 - **M0:** environment/feasibility artifacts exist. LLVM/MLIR/NVVM compatibility remains an open decision; do not imply it is proven.
 - **M1:** CUDA kernel and host-validation foundation is implemented. Host-only scheduler semantics are tested. The M1 exit gate is not met because no safe GPU validation, sanitizer, measured timeline, or raw hardware experiment exists.
 - **M2:** not started. Wait for M1/Core and a pinned compatibility decision. Required proof includes pass input/output IR, legality/negative tests, generated independent boundaries, GPU code/binary and numerical execution.
-- **M3+:** cost model/adaptive policies and RTOS/AUTOSAR/SPE remain deferred.
+- **M3+:** cost-aware runtime follows M2. PREEMPT_RT Linux, AUTOSAR Adaptive, and SPE FreeRTOS are important final integration targets after Core gates, subject to compatibility, licensing, approval, and recovery requirements.
+- A final success story should connect at least one defined problem to a reproducible intervention/result in the GPU/compiler/runtime path and in the selected RTOS/AUTOSAR/SPE integration paths. Merely compiling or wiring APIs is not sufficient; see the problem-solving record and acceptance procedure in `docs/problem_discovery_and_improvement.md`.
 
 ## 6. Recommended next decisions/actions
 
@@ -101,6 +104,6 @@ Last observed validation: CUDA 13.2.86 / `sm_87` CMake/Ninja build succeeded; CT
 
 ## 7. Source reading map
 
-Start from `README.md` → `AGENTS.md` → unified specification → latest remote `log.md` → `docs/M1_plan.md` → `reports/m1_kernel_implementation.md` → `reports/next_actions_after_review.md`. Inspect the actual source before changing behavior. The README is an index; the unified spec is the authority when the summaries differ.
+Start from `README.md` → `AGENTS.md` → unified specification → latest remote `log.md` → `docs/problem_discovery_and_improvement.md` → `docs/M1_plan.md` → `reports/m1_kernel_implementation.md` → `reports/next_actions_after_review.md`. Inspect the actual source before changing behavior. The README is an index; the unified spec is the authority when the summaries differ.
 
 When reporting progress, use separate labels for **host compile**, **host tests**, **logical model**, and **GPU measurements**. A pass in one category is not evidence for another.
