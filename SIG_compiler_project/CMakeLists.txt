@@ -25,3 +25,16 @@ endif()
 
 add_executable(rtmlir_cuda_correctness kernels/tests/cuda_correctness.cpp)
 target_link_libraries(rtmlir_cuda_correctness PRIVATE rtmlir_kernels)
+
+add_library(rtmlir_runtime STATIC
+  runtime/logical_replay.cpp
+  runtime/serial_dispatcher.cpp
+)
+target_include_directories(rtmlir_runtime PUBLIC runtime/include)
+target_compile_features(rtmlir_runtime PUBLIC cxx_std_17)
+
+add_executable(rtmlir_scheduler_tests runtime/tests/scheduler_tests.cpp)
+target_link_libraries(rtmlir_scheduler_tests PRIVATE rtmlir_runtime)
+if(BUILD_TESTING)
+  add_test(NAME scheduler_tests COMMAND rtmlir_scheduler_tests)
+endif()
