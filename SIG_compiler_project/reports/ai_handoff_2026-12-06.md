@@ -1,5 +1,9 @@
 # AI Handoff: RT-MLIR Project Snapshot
 
+> **2026-12-07 update:** An approved short GPU correctness run passed the encoded small fixtures. See `reports/m1_gpu_correctness_2026-12-07.md`. This later evidence supersedes the historical “not run” statements below only for those exact fixtures. M1, sanitizer, scheduling and performance remain unverified.
+
+> **2026-12-07 later update:** Sanitizer checks and a three-pair HP/LP completion-boundary experiment were also run. See `reports/m1_gpu_completion_and_correctness_2026-12-07.md`, `reports/m1_scheduler_experiment_2026-12-07.md`, and its raw CSV. Nsight did not run because of toolkit mismatch; AISA impact remains unmeasured. The snapshot below is historical.
+
 **Snapshot date:** 2026-12-06 KST  
 **Working source:** `/home/junyeong/sig_project/`  
 **Purpose:** let a new AI collaborator understand the objective, current implementation, evidence boundaries, safety constraints, and next useful work without relying on unstated chat history.

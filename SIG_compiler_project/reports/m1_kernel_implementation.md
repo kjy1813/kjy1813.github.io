@@ -3,6 +3,8 @@
 **Updated:** 2026-12-06 KST  
 **State:** K0–K3 and the host-only logical scheduler model compile; GPU numerical tests and hardware scheduler experiments are still pending.
 
+> **2026-12-07 update:** The above is a historical snapshot. Encoded GPU correctness and the new short HP/LP boundary experiment have since run; see `reports/m1_gpu_completion_and_correctness_2026-12-07.md` and `reports/m1_scheduler_experiment_2026-12-07.md`. M1 remains incomplete.
+
 ## Implemented
 
 - K0 vector add with host-side pointer/count validation.
