@@ -1,5 +1,7 @@
 # RT-MLIR Independent Review Brief
 
+> **Historical snapshot notice:** This read-only review brief predates the 2026-12-07 GPU correctness, sanitizer, and completion-boundary experiment. Those later results and their limitations are in `reports/m1_gpu_completion_and_correctness_2026-12-07.md` and `reports/m1_scheduler_experiment_2026-12-07.md`. The findings here remain useful as review context, not as current execution status.
+
 **Prepared:** 2026-12-03 12:41 KST  
 **Unified session worktree:** `/home/junyeong/sig_project/`  
 **Review mode:** Read-only static review. Do not edit files, run `rtmlir_cuda_correctness --gpu`, launch a CUDA kernel, or benchmark; `aisa-vla-orin` is active.

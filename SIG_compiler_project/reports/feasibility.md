@@ -1,5 +1,7 @@
 # M0 실현 가능성 평가
 
+> **후속 증거 안내 (2026-12-07):** 아래 표는 2026-12-03 M0 snapshot이다. 이후 사용자가 허용한 제한적 GPU correctness/sanitizer/scheduling 시험은 `reports/m1_gpu_completion_and_correctness_2026-12-07.md` 및 `reports/m1_scheduler_experiment_2026-12-07.md`에 기록했다. 이 후속 결과는 당시 미확인을 해당 fixture와 해당 실행 범위에서만 갱신하며, M1 전체 완료나 비간섭·일반 성능을 뜻하지 않는다.
+
 **결론: 조건부 진행(Conditional GO).** CUDA 사용자 공간 툴체인과 Orin 장치 노드는 존재하고, 설치된 CUDA 컴파일러가 `compute_87` 타깃을 제공한다. 그러나 MLIR/LLVM toolchain은 설치되어 있지 않고, 실제 GPU 실행/capability 검증은 하지 않았다. 기존 추론 컨테이너가 가동 중이므로 M1 GPU 측정은 안전한 사용 시간 확인 전 보류한다.
 
 ## 판정

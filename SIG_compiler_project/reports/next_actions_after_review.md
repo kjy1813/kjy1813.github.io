@@ -1,5 +1,7 @@
 # Next Actions After Independent M1 Review
 
+> **Historical plan notice (2026-12-07):** This document records the pre-GPU-test review state. Later bounded correctness, sanitizer, completion-event, and HP/LP experiment evidence is in the dated reports linked from `README.md` and `docs/dossier/`. Keep this review for its original findings; do not treat old “not implemented/not run” wording as current status without checking those later records.
+
 **Prepared:** 2026-12-04 KST  
 **Source:** latest remote review entry in GitHub `SIG_compiler_project/log.md` (commit `e72c1b6`, 2026-12-03 13:53 KST), checked against current code and `RT_MLIR_AGX_Orin_Unified_Project_Spec_v3.md`.  
 **Safety:** Do not stop or alter `aisa-vla-orin`. No GPU launch, device query, sanitizer, profiler, or benchmark until a safe non-conflicting test window is confirmed. Do not update `log.md` unless the user asks.
@@ -10,7 +12,7 @@
 - GEMM launchers enforce the fixed `sm_87` Grid Y bound; input views declare element capacities; a shared host partition helper checks and generates non-empty row slices.
 - CMake/Ninja compilation for `sm_87` succeeds; host-only CTest passes 2/2, including capacity, grid-boundary, large-operation partition, exact row coverage, and logical dispatcher/replay scenarios.
 - GPU correctness CLI help and invalid-argument behavior were exercised without launching kernels. The host contract executable was also run directly.
-- `rtmlir_cuda_correctness` launches kernels only with explicit `--gpu`; the `--gpu` path has not been run. Thus runtime compatibility, numerical GPU correctness, memory safety under execution, actual scheduling, and performance are unverified.
+- On 2026-12-07, the user approved a short correctness window: `rtmlir_cuda_correctness --gpu` returned success for its encoded K0–K3 and tiled-row-sliced small fixtures. See `reports/m1_gpu_correctness_2026-12-07.md` for exact shapes and error values. This does not establish correctness for all inputs, sanitizer safety, device properties, actual scheduling, performance, or non-interference with AISA.
 - A CUDA-independent serial dispatcher and logical-time replay harness now exist for host policy testing. No CUDA completion adapter or M2 MLIR pass exists. The host model is not GPU scheduling evidence; do not describe M1 as complete.
 
 ## Review findings checked against source
@@ -20,7 +22,7 @@
 | GEMM Grid Y is formed as `ceil(rows/16)` with no upper-bound guard | `kernels/reference/contracts.cpp`, all GEMM launchers | Addressed for the fixed `sm_87` baseline; Grid Y boundary is host-tested. Live device property remains unqueried. |
 | GEMM views do not declare allocation extents | `kernels/include/rtmlir/kernels.cuh`, `kernels/reference/contracts.cpp` | Declared element capacities and checked products are enforced. Actual pointer provenance, device accessibility, and overlap remain caller obligations and cannot be proven by declared sizes. |
 | The valid host-contract fixture uses scalar addresses for a large logical GEMM | `kernels/tests/host_contracts.cpp` | Replaced by backing arrays with matching extents. |
-| K2 tiled and K3 naive-sliced are not a matched performance pair | `kernels/reference/gemm_rows_tiled.cu` | Matched tiled row-sliced baseline added and compiled; numerical GPU comparison remains blocked pending a safe window. |
+| K2 tiled and K3 naive-sliced are not a matched performance pair | `kernels/reference/gemm_rows_tiled.cu` | Matched tiled row-sliced baseline added; the encoded small GPU correctness cases passed on 2026-12-07, but performance remains unmeasured. |
 | Current CUDA test serially queues slices on the default stream | `kernels/tests/cuda_correctness.cpp:125–138` | Correctness harness only; it does not implement or prove HP scheduling at slice boundaries. |
 | The reported relative-error value has a denominator floor | `kernels/tests/test_support.hpp` | Renamed to `max_normalized_error`; max absolute error remains separately reported. Tolerance is provisional and unvalidated on GPU. |
 
@@ -56,7 +58,7 @@
 - **Files:** add `kernels/reference/gemm_rows_tiled.cu`; update `kernels/include/rtmlir/kernels.cuh`, `CMakeLists.txt`, and `kernels/tests/cuda_correctness.cpp`.
 - **Why:** K2 uses shared-memory tiling while K3 uses naive GEMM; comparing them confounds tiling with slicing.
 - **Change:** implement tiled GEMM over a validated output-row range, retaining complete K reduction and M/N/K tails. Keep K1 vs K3 as a separate comparison for pure slicing.
-- **Status:** implemented; new translation unit compiles for `sm_87`. Later GPU correctness must pass before comparing K2 with its tiled-sliced variant.
+- **Status:** implemented and compiled for `sm_87`; the encoded `(17,13,7)` sliced GPU fixture passed for 1/2/4/8/16 slices on 2026-12-07. Broader correctness and performance comparisons remain open.
 
 #### 5. Define numerical error metrics explicitly
 
