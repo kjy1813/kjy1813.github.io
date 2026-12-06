@@ -38,3 +38,31 @@ target_link_libraries(rtmlir_scheduler_tests PRIVATE rtmlir_runtime)
 if(BUILD_TESTING)
   add_test(NAME scheduler_tests COMMAND rtmlir_scheduler_tests)
 endif()
+
+add_library(rtmlir_cuda_completion STATIC runtime/cuda_completion.cpp)
+target_include_directories(rtmlir_cuda_completion PUBLIC runtime/include)
+target_compile_features(rtmlir_cuda_completion PUBLIC cxx_std_17)
+target_link_libraries(rtmlir_cuda_completion PUBLIC rtmlir_runtime CUDA::cudart)
+
+add_executable(rtmlir_cuda_completion_tests
+  runtime/tests/cuda_completion_tests.cpp)
+target_link_libraries(rtmlir_cuda_completion_tests PRIVATE
+  rtmlir_cuda_completion)
+if(BUILD_TESTING)
+  add_test(NAME cuda_completion_tests COMMAND rtmlir_cuda_completion_tests)
+endif()
+
+add_executable(rtmlir_cuda_completion_gpu_tests
+  runtime/tests/cuda_completion_gpu_tests.cpp)
+target_include_directories(rtmlir_cuda_completion_gpu_tests PRIVATE
+  kernels/tests)
+target_link_libraries(rtmlir_cuda_completion_gpu_tests PRIVATE
+  rtmlir_cuda_completion rtmlir_kernels)
+
+add_executable(rtmlir_scheduler_gpu_experiment
+  runtime/tests/scheduler_gpu_experiment.cpp
+  runtime/tests/scheduler_gpu_trial.cpp)
+target_include_directories(rtmlir_scheduler_gpu_experiment PRIVATE
+  kernels/tests)
+target_link_libraries(rtmlir_scheduler_gpu_experiment PRIVATE
+  rtmlir_cuda_completion rtmlir_kernels)
