@@ -4,6 +4,8 @@
 
 This project investigates whether compiler-generated, independently executable output slices can give a host scheduler useful decision points between GPU kernel launches. The target is an NVIDIA Jetson AGX Orin (`sm_87`), initially using FP32 row-major GEMM. The project is a research prototype: CUDA stream priority is a hint, not in-flight preemption, and measured percentiles are not WCET guarantees.
 
+The end goal is not only to integrate technologies, but to identify a concrete end-to-end problem, define and measure it, establish its cause, make a targeted change, and demonstrate the result. PREEMPT_RT/RTOS and AUTOSAR Adaptive are important final integration tracks after the GPU/compiler/runtime Core gates, not token demos or early shortcuts.
+
 ## Current status
 
 **M0 feasibility artifacts and the M1 CUDA/host foundation exist. M1 is not complete.** The CUDA kernels compile for `sm_87`; host-only contract and logical scheduling tests pass. No CUDA device query, GPU kernel run, numerical GPU correctness run, sanitizer, profiler capture, or performance experiment has been completed because the GPU is shared with an active `aisa-vla-orin` workload.
@@ -22,7 +24,7 @@ This project investigates whether compiler-generated, independently executable o
 | GPU correctness / sanitizer / Nsight | Not run | Requires a safe, non-conflicting GPU window |
 | MLIR pass / NVVM codegen | Not started | Behind M1/Core gates and toolchain compatibility decision |
 | Cost model / adaptive runtime | Not started | Later milestone |
-| PREEMPT_RT / AUTOSAR / SPE FreeRTOS | Deferred | Do not start before Core gates; system changes need approval |
+| PREEMPT_RT / AUTOSAR / SPE FreeRTOS | Important final integration tracks | Defer implementation until Core gates; system changes need approval |
 
 Do not describe M1 as complete, the host model as GPU evidence, or the project as hard real-time, WCET-proven, certified, or measurably faster.
 
@@ -57,7 +59,7 @@ trace, response/deadline outcomes, throughput and GPU timeline [not measured]
 - **Runtime:** admission, ready queue, priority/deadline policy, one-slice dispatch, completion tracking, memory lifetime and trace.
 - **CUDA/driver:** actual asynchronous launch and completion. The host must not mark a request complete merely because a launch API returned success.
 - **Linux:** schedules CPU threads; it does not make GPU kernels hard real-time.
-- **Optional later integrations:** PREEMPT_RT, AUTOSAR Adaptive, and the SPE Cortex-R5/FreeRTOS are separate gates, not prerequisites to fake or claim for the Core compiler work.
+- **Important final integrations:** PREEMPT_RT Linux, AUTOSAR Adaptive, and the SPE Cortex-R5/FreeRTOS are substantial planned outcomes. Keep them behind the compiler/runtime Core gates and treat each as a problem-discovery, implementation, and measured-validation track.
 
 ## Repository map
 
@@ -77,6 +79,7 @@ trace, response/deadline outcomes, throughput and GPU timeline [not measured]
 | `runtime/logical_replay.cpp` | Deterministic event replay; no clocks or CUDA calls |
 | `runtime/tests/scheduler_tests.cpp` | Host-only scheduling semantics tests |
 | `docs/M1_plan.md` | Current M1 implementation and exit gates |
+| `docs/problem_discovery_and_improvement.md` | Required problem-to-evidence-to-solution loop for GPU, RTOS, AUTOSAR, and SPE tracks |
 | `docs/container_workflow.md` | Approved project-container build/test workflow |
 | `docs/PLATFORM_COMPAT.md`, `DEPENDENCIES.md` | Platform and dependency constraints/open compatibility questions |
 | `docs/related_work_matrix.md`, `docs/novelty_risk.md` | Related-work map and unproven novelty risks |
@@ -101,6 +104,10 @@ trace, response/deadline outcomes, throughput and GPU timeline [not measured]
 `replay_logical` reuses an immutable arrival trace across three host scenarios: FIFO unsliced, fixed-priority unsliced, and fixed-priority fixed-sliced. Logical time and slice costs are unitless scenario values. Same-time arrivals are admitted after completion and before the next dispatch; stable input order breaks equal-priority ties. A `modeled_deadline_miss` is a result of the scenario arithmetic only.
 
 This model validates deterministic queue and slice-boundary semantics, not CUDA launches, CUDA Events, stream priorities, driver queueing, real response times, performance, or hardware deadline misses. Do not convert its ticks into microseconds or use its results as measured evidence. The future CUDA completion adapter must call `complete(token)` only after real event/query completion.
+
+## Problem-to-improvement method
+
+Every major GPU/runtime, PREEMPT_RT, AUTOSAR, and SPE task should follow an evidence loop: reproduce an observable issue, define the affected path and metric, capture a baseline, distinguish root-cause hypotheses, implement one bounded intervention, and compare it against the same workload with correctness and non-regression checks. Preserve negative results and uncertainty; do not claim a fix from code presence alone. See [`docs/problem_discovery_and_improvement.md`](docs/problem_discovery_and_improvement.md) for the issue-record template and track-specific examples.
 
 ## Build and GPU-free verification
 
@@ -145,7 +152,7 @@ The last command prints usage only. `rtmlir_cuda_correctness --gpu` launches ker
 
 - Do not begin the MLIR pass until Core/M1 gates pass and an LLVM/MLIR/NVVM/CUDA compatibility decision is evidence-based and pinned.
 - M2 must include actual IR before/after, legality and negative tests, generated independent launch boundaries, binary/manifest linkage and GPU correctness.
-- Cost-aware/adaptive scheduling (M3), PREEMPT_RT (M4), AUTOSAR Adaptive (M5), and SPE FreeRTOS (M6) remain later milestones. Follow the unified specification and approval rules.
+- Cost-aware/adaptive scheduling is M3. PREEMPT_RT (M4), AUTOSAR Adaptive (M5), and SPE FreeRTOS (M6) are important final integration tracks, not disposable extras, but remain gated by Core evidence and their feasibility/approval rules.
 
 ## Reading order for an AI collaborator
 
@@ -154,6 +161,7 @@ The last command prints usage only. `rtmlir_cuda_correctness --gpu` launches ker
 3. `RT_MLIR_AGX_Orin_Unified_Project_Spec_v3.md` for the authoritative milestone order and acceptance gates.
 4. The latest GitHub `SIG_compiler_project/log.md` entry for collaborator changes. The local `log.md` may lag.
 5. `docs/M1_plan.md`, `reports/m1_kernel_implementation.md`, then `reports/next_actions_after_review.md` before changing M1.
-6. `reports/ai_handoff_2026-12-06.md` for a detailed continuation snapshot and open decisions.
+6. `docs/problem_discovery_and_improvement.md` for how to identify, define, solve, and validate a project problem.
+7. `reports/ai_handoff_2026-12-06.md` for a detailed continuation snapshot and open decisions.
 
 When handing work off, identify exactly which source/test was changed, which command was run, whether it executed on host or GPU, and what remains unverified. Continue in Korean unless the user asks otherwise.
