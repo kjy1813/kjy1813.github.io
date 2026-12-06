@@ -8,10 +8,10 @@
 
 - K0 vector add, K1 naive GEMM, K2 tiled GEMM, K3 naive full-K output-row slicing, and the matched tiled row-sliced baseline are implemented.
 - GEMM launchers enforce the fixed `sm_87` Grid Y bound; input views declare element capacities; a shared host partition helper checks and generates non-empty row slices.
-- CMake/Ninja compilation for `sm_87` succeeds; host-only contract CTest passes 1/1, including capacity, grid-boundary, large-operation partition, and exact coverage cases.
+- CMake/Ninja compilation for `sm_87` succeeds; host-only CTest passes 2/2, including capacity, grid-boundary, large-operation partition, exact row coverage, and logical dispatcher/replay scenarios.
 - GPU correctness CLI help and invalid-argument behavior were exercised without launching kernels. The host contract executable was also run directly.
-- `rtmlir_cuda_correctness` launches kernels only with explicit `--gpu`; it has not been run. Thus device limits, runtime compatibility, numerical GPU correctness, memory safety under execution, scheduling, and performance are unverified.
-- No M1 scheduler or M2 MLIR pass exists. Do not describe M1 as complete.
+- `rtmlir_cuda_correctness` launches kernels only with explicit `--gpu`; the `--gpu` path has not been run. Thus runtime compatibility, numerical GPU correctness, memory safety under execution, actual scheduling, and performance are unverified.
+- A CUDA-independent serial dispatcher and logical-time replay harness now exist for host policy testing. No CUDA completion adapter or M2 MLIR pass exists. The host model is not GPU scheduling evidence; do not describe M1 as complete.
 
 ## Review findings checked against source
 
@@ -75,7 +75,8 @@
 
 ### P3 — Complete M1 scheduling experiments
 
-- Implement a serial dispatcher with one in-flight LP slice; after completion, re-evaluate the HP queue before submitting the next slice. Do not treat launch return as completion or CUDA stream priority as preemption.
+- **Host model implemented:** one-in-flight dispatcher, FIFO/fixed-priority selection, fixed-slice logical replay, same-trace comparison, and modeled deadline flags are host-tested. This is not hardware evidence.
+- Integrate a CUDA completion tracker that calls dispatcher completion only after an actual CUDA event/query confirms completion. Do not treat launch return as completion or CUDA stream priority as preemption.
 - Add a fixed-seed arrival trace and compare unsliced FIFO, unsliced stream priority, fixed-priority boundary dispatch, and fixed slice counts under the same trace.
 - Report HP response distribution/DMR, LP throughput, launch overhead, blocking proxy, utilization, and negative cases together.
 - M1 is complete only with GPU correctness, observed boundary choice in a timeline, sanitizer evidence, and reproducible raw data. Do not claim WCET or hard real-time.

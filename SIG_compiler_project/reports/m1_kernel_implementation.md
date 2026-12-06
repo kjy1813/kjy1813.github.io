@@ -1,7 +1,7 @@
 # M1 Kernel Baseline: Implementation and Compile Evidence
 
-**Updated:** 2026-12-03 11:51 KST  
-**State:** K0–K3 implemented and compiled for `sm_87`; GPU numerical tests and scheduler experiments are still pending.
+**Updated:** 2026-12-06 KST  
+**State:** K0–K3 and the host-only logical scheduler model compile; GPU numerical tests and hardware scheduler experiments are still pending.
 
 ## Implemented
 
@@ -12,7 +12,8 @@
 - `GemmView`, `VectorAddView`, and `RowRange` launch contracts with host-only validation.
 - CMake targets `rtmlir_kernels`, `rtmlir_host_contracts`, and `rtmlir_cuda_correctness`; CUDA target is `sm_87`.
 - Deterministic CPU reference cases: `(M,N,K) = (37,29,23), (17,13,7), (5,7,3)`. The K3 harness encodes slice counts 1/2/4/8/16 on M=17, including one-row slices.
-- The CUDA correctness executable requires explicit `--gpu`; default and `--help` paths do not launch kernels. CTest runs host contracts only.
+- The CUDA correctness executable requires explicit `--gpu`; default and `--help` paths do not launch kernels. CTest runs host contracts and the CUDA-free logical scheduler model.
+- CUDA-independent `SerialDispatcher` and logical-time replay compare FIFO unsliced, fixed-priority unsliced, and fixed-priority sliced policies. These are unitless host scenarios, not CUDA timing or GPU scheduling evidence.
 
 ## Verification performed
 
@@ -22,15 +23,20 @@ Commands were executed inside `rt-mlir-dev`; builds used one Ninja job and wrote
 cmake -S /workspace -B /tmp/rt-mlir-m1-build -G Ninja -DCMAKE_CUDA_ARCHITECTURES=87
 cmake --build /tmp/rt-mlir-m1-build --parallel 1
 ctest --test-dir /tmp/rt-mlir-m1-build --output-on-failure
+/tmp/rt-mlir-m1-build/rtmlir_scheduler_tests
 /tmp/rt-mlir-m1-build/rtmlir_cuda_correctness --help
 /usr/local/cuda-13.2/bin/cuobjdump --list-elf /tmp/rt-mlir-m1-build/rtmlir_cuda_correctness
 ```
 
 - CMake identified GCC 13.3.0 and NVCC 13.2.86; all CUDA and C++ targets built.
-- CTest: `host_contracts` passed (1/1). This test does not query or launch the GPU.
+- CTest: `host_contracts` and `scheduler_tests` passed (2/2). Neither test queries or launches the GPU.
 - `--help` printed usage; an unknown option returned exit status 2.
 - `cuobjdump` found four `sm_87` cubins in the correctness executable.
 - No CUDA Runtime device query, kernel launch, performance measurement, Nsight capture, or Compute Sanitizer run was performed.
+
+## Host logical scheduling model
+
+The replay harness uses unitless logical time and models completion only after the configured slice cost. It confirms that an HP request arriving during an LP slice cannot preempt it, but can be selected at the next fixed-slice boundary. In the deterministic test trace, LP uses four costs of 5 ticks and HP arrives at tick 6 with a 2-tick cost: both unsliced baselines dispatch HP after LP completes at tick 20, while fixed-priority slicing dispatches HP at tick 10. These values are test-model ticks only and must not be interpreted as measured GPU latency or improvement.
 
 The GEMM test tolerance is currently `8 * FLT_EPSILON * K * (1 + |reference|)`. It is a provisional shape/reduction-scaled threshold and is not empirically validated until the GPU correctness tests run.
 
