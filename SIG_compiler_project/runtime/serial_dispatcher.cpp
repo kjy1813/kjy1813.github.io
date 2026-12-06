@@ -72,6 +72,25 @@ ScheduleStatus SerialDispatcher::complete(DispatchToken token) noexcept {
   return ScheduleStatus::stale_completion;
 }
 
+ScheduleStatus SerialDispatcher::fail(DispatchToken token) noexcept {
+  if (!in_flight_.has_value()) {
+    return ScheduleStatus::no_inflight;
+  }
+  if (in_flight_->request_id != token.request_id ||
+      in_flight_->slice != token.slice) {
+    return ScheduleStatus::stale_completion;
+  }
+  for (auto request = requests_.begin(); request != requests_.end(); ++request) {
+    if (request->plan.id == token.request_id &&
+        request->next_slice == token.slice) {
+      requests_.erase(request);
+      in_flight_.reset();
+      return ScheduleStatus::request_failed;
+    }
+  }
+  return ScheduleStatus::stale_completion;
+}
+
 bool SerialDispatcher::has_inflight() const noexcept {
   return in_flight_.has_value();
 }

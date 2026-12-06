@@ -34,6 +34,7 @@ enum class ScheduleStatus : std::uint8_t {
   duplicate_request,
   no_inflight,
   stale_completion,
+  request_failed,
 };
 
 class SerialDispatcher final {
@@ -43,6 +44,7 @@ class SerialDispatcher final {
   [[nodiscard]] ScheduleStatus admit(RequestPlan request);
   [[nodiscard]] std::optional<DispatchDecision> dispatch_if_idle() noexcept;
   [[nodiscard]] ScheduleStatus complete(DispatchToken token) noexcept;
+  [[nodiscard]] ScheduleStatus fail(DispatchToken token) noexcept;
   [[nodiscard]] bool has_inflight() const noexcept;
   [[nodiscard]] bool drained() const noexcept;
 
