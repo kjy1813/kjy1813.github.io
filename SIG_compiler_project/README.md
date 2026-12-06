@@ -8,25 +8,30 @@ The end goal is not only to integrate technologies, but to identify a concrete e
 
 ## Current status
 
-**M0 feasibility artifacts and the M1 CUDA/host foundation exist. M1 is not complete.** The CUDA kernels compile for `sm_87`; host-only contract and logical scheduling tests pass. No CUDA device query, GPU kernel run, numerical GPU correctness run, sanitizer, profiler capture, or performance experiment has been completed because the GPU is shared with an active `aisa-vla-orin` workload.
+**M0 feasibility artifacts and the M1 CUDA/host foundation exist. M1 is not complete.** On 2026-12-07, encoded small K0–K3 fixtures and all four Compute Sanitizer modes passed; a separate short experiment observed HP selection at LP completion boundaries. See `reports/m1_gpu_completion_and_correctness_2026-12-07.md` and `reports/m1_scheduler_experiment_2026-12-07.md`. The fixed 16-slice exploratory trace showed a throughput cost and inconsistent HP response across three repetitions; it is not a general performance result. Nsight Systems could not run because its 2025.6.3 build is incompatible with the mounted CUDA 13.2 Toolkit. AISA-side impact was not monitored.
 
 | Area | State | Evidence boundary |
 |---|---|---|
 | Environment / feasibility | Documented | Host-specific snapshot; re-check before hardware work |
-| K0 vector add | Implemented | Compiled; not run on GPU |
-| K1 naive GEMM | Implemented | Compiled; not run on GPU |
-| K2 tiled GEMM | Implemented | Compiled; not run on GPU |
-| K3 naive row-sliced GEMM | Implemented | Compiled; not run on GPU |
-| K2-matched tiled row-sliced GEMM | Implemented | Compiled; not run on GPU |
+| K0 vector add | Implemented | One encoded GPU correctness fixture passed |
+| K1 naive GEMM | Implemented | Three encoded small GPU shapes passed |
+| K2 tiled GEMM | Implemented | Three encoded small GPU shapes passed |
+| K3 naive row-sliced GEMM | Implemented | One GPU shape passed for 1/2/4/8/16 slices |
+| K2-matched tiled row-sliced GEMM | Implemented | One GPU shape passed for 1/2/4/8/16 slices |
 | Host contracts | Implemented | CTest validates declared capacities, ranges, Grid Y and row partitions |
 | Host scheduler core | Implemented | Deterministic logical-time model only; not a CUDA scheduler |
-| CUDA completion integration | Not implemented | Must use actual CUDA completion, not launch return |
-| GPU correctness / sanitizer / Nsight | Not run | Requires a safe, non-conflicting GPU window |
+| CUDA completion integration | Device path and completion-boundary dispatch exercised | One kernel pair/trace; limited repetitions; Nsight trace unavailable |
+| GPU correctness / Compute Sanitizer | Encoded cases passed; memcheck/racecheck/synccheck/initcheck clean | Coverage limited to encoded fixtures and kernels |
+| GPU timing / Nsight | Short CPU/CUDA event timing collected; Nsight unavailable | Preliminary only; no AISA impact monitoring; no WCET claim |
 | MLIR pass / NVVM codegen | Not started | Behind M1/Core gates and toolchain compatibility decision |
 | Cost model / adaptive runtime | Not started | Later milestone |
 | PREEMPT_RT / AUTOSAR / SPE FreeRTOS | Important final integration tracks | Defer implementation until Core gates; system changes need approval |
 
 Do not describe M1 as complete, the host model as GPU evidence, or the project as hard real-time, WCET-proven, certified, or measurably faster.
+
+## Portable project dossier
+
+For a complete handoff that does not depend on this conversation or access to the Jetson, start at [`docs/dossier/README.md`](docs/dossier/README.md). It indexes the project history, decisions, errors and recoveries, evidence boundaries, reproduction commands, and source tree. Historical reports are retained as dated snapshots; the dossier identifies which newer records supersede them.
 
 ## Research question
 
@@ -49,10 +54,10 @@ slice legality + variant generation + execution manifest   [M2+, not started]
 independent CUDA kernels / variants                         [K0-K3 references exist]
         |
         v
-host request queue -> one-in-flight dispatcher -> CUDA completion tracker [incomplete]
+host request queue -> one-in-flight dispatcher -> CUDA completion tracker [experimental; service integration incomplete]
         |
         v
-trace, response/deadline outcomes, throughput and GPU timeline [not measured]
+trace, response/deadline outcomes, throughput and GPU timeline [small exploratory trace; Nsight/broad metrics absent]
 ```
 
 - **Compiler:** dependency and alias analysis, slice legality, generated variants, binary/manifest metadata.
@@ -75,16 +80,24 @@ trace, response/deadline outcomes, throughput and GPU timeline [not measured]
 | `kernels/tests/test_support.hpp` | Deterministic CPU reference and provisional error reporting |
 | `runtime/include/rtmlir/runtime/serial_dispatcher.hpp` | CUDA-independent dispatcher API and tokens |
 | `runtime/serial_dispatcher.cpp` | FIFO/fixed-priority one-in-flight selection and completion transitions |
+| `runtime/cuda_completion.cpp` | CUDA event status adapter that advances or fails the matching dispatcher request |
+| `runtime/include/rtmlir/runtime/cuda_completion.hpp` | CUDA event and dispatcher-completion status types |
+| `runtime/tests/cuda_completion_tests.cpp` | Host checks for completion classification and stale/error transitions |
+| `runtime/tests/scheduler_gpu_experiment.cpp`, `runtime/tests/scheduler_gpu_trial.cpp` | Opt-in short HP/LP completion-boundary experiment; not part of CTest |
 | `runtime/include/rtmlir/runtime/logical_replay.hpp` | Unitless host scenario and event types |
 | `runtime/logical_replay.cpp` | Deterministic event replay; no clocks or CUDA calls |
 | `runtime/tests/scheduler_tests.cpp` | Host-only scheduling semantics tests |
 | `docs/M1_plan.md` | Current M1 implementation and exit gates |
+| `docs/dossier/README.md` | Portable dossier index for project context, history, failures, evidence, reproduction, and file map |
 | `docs/problem_discovery_and_improvement.md` | Required problem-to-evidence-to-solution loop for GPU, RTOS, AUTOSAR, and SPE tracks |
 | `docs/container_workflow.md` | Approved project-container build/test workflow |
 | `docs/PLATFORM_COMPAT.md`, `DEPENDENCIES.md` | Platform and dependency constraints/open compatibility questions |
 | `docs/related_work_matrix.md`, `docs/novelty_risk.md` | Related-work map and unproven novelty risks |
 | `reports/environment_report.md`, `reports/feasibility.md` | Host environment snapshot and feasibility findings |
 | `reports/m1_kernel_implementation.md` | Kernel, host model, build evidence and M1 limitations |
+| `reports/m1_cuda_completion_adapter_2026-12-07.md` | Host-verified CUDA completion adapter; hardware behavior remains unverified |
+| `reports/m1_gpu_completion_and_correctness_2026-12-07.md` | Device properties and bounded GPU correctness/completion evidence with limitations |
+| `reports/m1_scheduler_experiment_2026-12-07.md`, `reports/m1_scheduler_gpu_raw_2026-12-07.csv` | Exploratory fixed-trace scheduler timings and raw rows |
 | `reports/next_actions_after_review.md` | Review findings, resolved host-side work and ordered next steps |
 | `log.md` | Shared collaborator log; read the latest GitHub copy before work |
 
