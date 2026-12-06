@@ -23,7 +23,7 @@
 3. `sudo apt install`, JetPack 업그레이드, NVIDIA 드라이버 교체, CUDA 변경, 커널 설치, 부트 설정 변경, `nvpmodel` 변경, `jetson_clocks` 적용, Device Tree 수정, SPE 펌웨어 플래싱, 재부팅 등 **시스템 상태를 바꾸는 작업은 선제적으로 실행하지 않는다.** 필요성/영향/복구 경로를 보고하고 사용자 승인 후 진행한다.
 4. **핵심 연구 기여는 MLIR 기반 GPU Kernel Slicing/Variant Generation/Cost-Aware Selection과 C++/CUDA Runtime Scheduling이다.** 단지 CUDA 예제를 작성하고 '컴파일러 개발'이라고 주장하지 않는다.
 5. CUDA Stream Priority는 **우선순위 힌트**이며 실행 중인 Kernel의 즉각적인 선점을 보장하지 않는다. 본 프로젝트는 **독립적으로 실행 가능한 작은 Kernel 경계에서의 협력적 스케줄링**을 연구한다. 일반적 의미의 하드웨어 선점/하드 리얼타임 보장을 주장하지 않는다.
-6. PREEMPT_RT는 Linux CPU 선점 및 스케줄링 지연 개선 기술이다. GPU에 자동으로 실시간 성질을 부여하지 않는다. FreeRTOS는 AGX Orin SPE의 Cortex-R5에 올리는 **선택적 후반 단계**이며, Linux의 PREEMPT_RT와 동일한 것이 아니다.
+6. PREEMPT_RT는 Linux CPU 선점 및 스케줄링 지연 개선 기술이다. GPU에 자동으로 실시간 성질을 부여하지 않는다. FreeRTOS는 AGX Orin SPE의 Cortex-R5에 올리는 **후반 통합 단계**이며, Linux의 PREEMPT_RT와 동일한 것이 아니다. 두 RT 축은 Core 완료 후 최종 프로젝트에서 비중 있게 검증한다.
 7. AUTOSAR Adaptive는 POSIX 기반 서비스/애플리케이션 아키텍처다. SOME/IP 데모만 구현하고 AUTOSAR 완전 구현 또는 인증을 주장하지 않는다. 공식 CAPI의 라이선스와 호환성을 먼저 확인한다.
 8. **측정하지 않은 수치, 성공률, 개선율, 논문 수준 신규성을 만들어내지 않는다.** 개선 실패도 원인 분석과 실험 데이터로 기록한다.
 9. 모든 변경은 작은 Git Commit 단위로 진행하고, 각 마일스톤마다 재현 가능한 명령, 테스트, 측정 원본 데이터를 남긴다.
@@ -63,6 +63,24 @@
 
 ---
 
+## 0.2 사용자 우선순위 업데이트: 문제 해결 중심의 최종 RTOS/AUTOSAR 통합
+
+**2026-12-06 결정:** 사용자는 PREEMPT_RT/RTOS와 AUTOSAR Adaptive를 단순한 선택 데모가 아니라 최종 프로젝트에서 **비중 있게 활용하는 주요 통합 결과물**로 만들기를 원한다. 각 통합도 기술을 붙이는 데 그치지 않고 실제 문제를 발견·정의하고, 원인을 확인하고, 해결 개입 및 개선 효과를 검증하는 프로젝트 흐름에 포함한다.
+
+이에 따라 최종 프로젝트는 다음을 모두 추구한다.
+
+1. GPU Compiler/Runtime Core에서 재현 가능한 문제를 정의하고, MLIR·CUDA·C++ Runtime의 개입과 실제 결과를 측정한다.
+2. PREEMPT_RT Linux에서 CPU wake-up / dispatch / GPU submission 경로의 지연 문제를 식별하고, 일반 Linux와 통제된 A/B 실험으로 해결 또는 한계를 확인한다.
+3. AUTOSAR Adaptive 서비스 경로에서 request 전달, lifecycle, health/deadline 보고, 장애 복구 중의 실측 가능한 문제를 정의하고 개선을 검증한다. CAPI를 사용할 수 없으면 대체 구현을 AUTOSAR 적합 구현으로 표현하지 않는다.
+4. SPE Cortex-R5 FreeRTOS에서 Runtime 상태 감시, Heartbeat/Timeout/IVC 문제를 정의하고 탐지·통지·복구 동작과 비용을 검증한다. SPE가 GPU를 스케줄하거나 선점한다고 주장하지 않는다.
+5. 각 축을 단일 최종 통합 trace에서 연결하되, Compiler/GPU, RT Linux, Middleware, SPE가 추가한 효과와 Overhead를 단계적으로 분리한다.
+
+**순서는 바꾸지 않는다.** M0 feasibility → M1 GPU correctness/scheduling evidence → M2 실제 MLIR Pass/GPU Codegen → M3 Cost-Aware Runtime을 Core Gate로 완료한 후 M4 PREEMPT_RT, M5 AUTOSAR Adaptive, M6 SPE FreeRTOS를 차례로 구현한다. PREEMPT_RT Kernel, Device Tree, Firmware, IVC 등 시스템 변경에는 기존 승인·안전·복구 규칙을 그대로 적용한다.
+
+모든 단계는 §5.5의 문제 발견·정의·해결·개선 검증 절차를 따른다. 자세한 실험 기록 양식은 `docs/problem_discovery_and_improvement.md`에 둔다.
+
+---
+
 ## 1. 프로젝트 한 문장 정의
 
 > **NVIDIA Jetson AGX Orin의 ARM CPU/GPU에서 여러 추론 작업이 경쟁할 때, MLIR 컴파일러가 GPU 연산을 우선순위 개입이 가능한 독립 Slice로 변환하고 C++ Runtime이 Deadline과 메모리/연산 비용을 고려해 실행 순서를 결정함으로써, 중요 작업의 응답시간 및 Deadline Miss를 줄이는 시스템을 구현한다.** 이후 PREEMPT_RT, AUTOSAR Adaptive 서비스, Cortex-R5 FreeRTOS 모니터를 단계적으로 통합한다.
@@ -83,16 +101,16 @@
 - **RQ2:** Slice 수/크기를 증가시키면 추가 Launch, 메모리 접근, Occupancy 변화로 전체 추론시간이 얼마나 악화되는가? 어떤 조건에서 이득인가?
 - **RQ3:** Hardware Cost Model + Deadline/Slack 기반 정책이 고정 Slice 크기 및 CUDA 우선순위 스트림보다 **High-priority Response Time / Deadline Miss Ratio**를 개선할 수 있는가?
 - **RQ4:** CPU 실시간 스케줄링(PREEMPT_RT, affinity, priority)과 GPU 실행의 결합에서 병목이 어디에 있는가?
-- **RQ5(확장):** 자동차용 서비스 인터페이스(AUTOSAR Adaptive 개념/구현) 및 SPE FreeRTOS 감시를 추가하면 어떤 End-to-End Overhead와 관측 가능한 안정성 변화가 있는가?
+- **RQ5(최종 통합):** PREEMPT_RT, AUTOSAR Adaptive 서비스 경로, SPE FreeRTOS 감시를 추가할 때 어떤 CPU/GPU/Service/IVC 병목과 장애가 드러나며, 이를 해결하면 End-to-End 지연·오버헤드·복구 동작이 어떻게 바뀌는가?
 
 ### 1.3 작업 범위 우선순위
 
 - **P0 필수:** 재현 가능한 CUDA Kernel, 정확한 CPU/GPU 타임라인, MLIR Custom Pass, 커널 다중 버전, C++ Scheduler, 비교 실험.
 - **P1 중요:** 메모리 계획 및 Cost Model 고도화, PREEMPT_RT A/B 비교, 혼합 AI Graph.
-- **P2 확장:** AUTOSAR Adaptive 호환 서비스/실제 구현체 시험, Cortex-R5 FreeRTOS + IVC, 실시간 제약 프로토콜.
+- **P2 최종 통합 목표:** AUTOSAR Adaptive 호환 서비스/실제 구현체 시험, Cortex-R5 FreeRTOS + IVC, 실시간 제약 프로토콜. Core Gate 이후 문제 정의·해결·실측이 포함된 중요한 결과물로 추진한다.
 - **P3 선택:** Conv2D/Attention, DLA 분배, 다중 프로세스 GPU 경쟁, 추가 MCU, 논문 투고.
 
-**프로젝트 성공의 최소 정의**는 P0 완료다. AUTOSAR/FreeRTOS 심화는 Core가 검증된 이후 별도 통합 Gate에 따라 추진한다. AUTOSAR/FreeRTOS가 없더라도 핵심 컴파일러 프로젝트로서 독립적인 가치를 가지도록 설계한다.
+**프로젝트 성공의 Core 최소 정의**는 P0 완료다. 최종 목표에는 PREEMPT_RT, AUTOSAR Adaptive, SPE FreeRTOS 통합도 비중 있게 포함한다. 이 통합들은 Core가 검증된 이후 별도 Gate에 따라 추진하며, Core만으로도 핵심 컴파일러 연구 질문에 답할 수 있어야 한다.
 
 ---
 
@@ -160,7 +178,7 @@ AGX Orin의 실제 SKU(예: 32GB/64GB), 모듈/보드, JetPack/L4T 버전을 먼
 - CPU: ARM Cortex-A78AE, 모델/SKU에 따라 사용 가능 코어 및 Power Mode 상이.
 - GPU: NVIDIA Ampere (`sm_87`), CUDA Stream / CUDA Events / Nsight 프로파일링.
 - Memory: LPDDR5 시스템 메모리 공유. Host/Device 간 데이터 이동과 Sync 비용을 별도로 정의/측정.
-- Optional: SPE(AON) Cortex-R5, FreeRTOS 펌웨어. 일부 IVC 작업은 Device Tree/Flash 필요.
+- Planned final integration: SPE(AON) Cortex-R5, FreeRTOS 펌웨어. 일부 IVC 작업은 Device Tree/Flash 필요.
 - Optional: DLA. 이번 프로젝트의 CUDA Kernel Slicing에 직접 포함하지 않음.
 
 ### 3.2 실제 설치 버전을 확정하기 전에는 단정하지 말 것
@@ -257,7 +275,7 @@ AGX Orin의 실제 SKU(예: 32GB/64GB), 모듈/보드, JetPack/L4T 버전을 먼
                             |
                     Result + Trace
 
- Side channel / optional later:
+ Final integration tracks (after compiler/runtime Core gates):
  PREEMPT_RT Linux ---> CPU scheduling and jitter measurements
  AUTOSAR Adaptive ---> service lifecycle + communication
  SPE Cortex-R5 FreeRTOS ---> heartbeat / timeout monitor via IVC
@@ -305,7 +323,7 @@ ONNX / MLIR IR → Analysis → Legality → Kernel Slicing / Multi-versioning
                         │
                         │ Heartbeat / Sequenced Status
                         ▼
-   OPTIONAL: SPE Cortex-R5 / FreeRTOS / IVC Watchdog Protocol
+   PLANNED FINAL INTEGRATION: SPE Cortex-R5 / FreeRTOS / IVC Watchdog Protocol
 ```
 
 **계층 소유권(통합 규칙):** Compiler는 실행 가능 Variant와 성능 메타데이터를 만든다. C++ GPU Runtime은 요청, GPU 큐, Admission, Slice Dispatch를 관리한다. Linux Scheduler는 CPU Thread를 스케줄링한다. Adaptive Middleware는 서비스 통신과 프로세스 생명주기/감독 기능을 담당한다. R5는 독립적인 상태 관측 및 통지 기능만 담당한다.
@@ -374,6 +392,20 @@ M_{peak}\le M_{budget},\quad
 ### 5.4 실시간성 주장의 한계
 
 `observed max` / `p99`는 측정 결과이고 **formal WCET가 아니다**. Linux GPU 디바이스 드라이버와 하드웨어 간섭은 일반적으로 엄격한 Hard Real-Time 보장을 제공하지 않는다. 연구의 성과는 **실측 Tail Latency와 Deadline Miss의 개선**으로 표현한다.
+
+### 5.5 문제 발견·정의·해결·개선 검증 절차
+
+기능 구현 자체를 성과로 간주하지 않는다. GPU Compiler/Runtime, PREEMPT_RT, AUTOSAR Adaptive, SPE FreeRTOS의 각 주요 작업은 아래의 증거 루프를 거친다.
+
+1. **문제 관측:** 어떤 요청/사용자/서비스 경로에서 어떤 증상이 재현되는지 기록한다.
+2. **문제 정의:** workload, release/deadline/priority, 이벤트 경계, metric, baseline 및 실패 조건을 실험 전에 명시한다. “느리다/불안정하다”만으로 문제를 정의하지 않는다.
+3. **Baseline 수집:** 동일한 고정 입력/arrival trace, 빌드/환경/부하에서 raw 결과를 저장한다. CPU/GPU/R5 Clock Domain을 구분한다.
+4. **원인 분리:** Queueing, CPU wake-up, Runtime dispatch, CUDA submit/실행/completion, Middleware/IPC, Monitor를 가능한 범위에서 분리하고 경쟁 가설을 검증한다.
+5. **개입 및 기준 사전 선언:** 해결 메커니즘, 부작용, 안전/rollback 조건, correctness, 주요 목표 metric 및 비회귀 metric을 변경 전에 정한다. 숫자 기준은 baseline과 응용 요구로 정당화하며 결과를 본 뒤 유리하게 선택하지 않는다.
+6. **통제 비교:** 주요 변수 한 번에 하나씩 변경하고, 같은 workload/configuration/measurement path를 사용한다. 불리하거나 효과가 없는 결과도 보존한다.
+7. **결론과 반복:** 문제를 solved / improved / unresolved / regressed로 분류하고 데이터와 한계를 명시한다. 원인이 밝혀지지 않으면 성공으로 선언하지 않는다.
+
+최종적으로 의미 있는 성과는 **문제의 재현 → 원인 증거 → 타깃 개입 → 정확성/장애 검증 → 동일 조건 전후 비교 → trade-off 및 한계 보고**로 설명할 수 있어야 한다. 모든 지표를 개선할 필요는 없으나, 주장한 각 핵심 기여에 대해 재현 가능한 문제 해결 증거가 필요하다. 실제 수치가 나오기 전에는 threshold나 개선율을 꾸며 넣지 않는다. `docs/problem_discovery_and_improvement.md`의 문제 기록 Template을 사용한다.
 
 ---
 
@@ -726,7 +758,7 @@ LP GEMM output: [0, 1024)
 
 **중요 제한:** PREEMPT_RT 설치/부트 전환은 기존 연구 장비를 중단시킬 수 있다. 재부팅/변경 전 사용자에게 영향 분석/복구 방안/안전 시점을 요청한다. 일반 Kernel과 RT Kernel은 반드시 같은 환경/조건에서 별도로 측정한다.
 
-### 10.2 Cortex-R5 FreeRTOS (선택적 M6)
+### 10.2 Cortex-R5 FreeRTOS (M6 최종 통합 목표)
 
 NVIDIA SPE SDK/문서가 현재 설치된 L4T 버전에서 **AGX Orin을 지원하는지 확인**한다. SPE는 AON 클러스터의 별도 Cortex-R5 기반 펌웨어 실행 환경이다.
 
@@ -897,11 +929,11 @@ typedef struct {
 - Jetson AGX Orin SPE Cortex-R5에서 `FreeRTOS` 펌웨어를 활용할 수 있지만, BSP/L4T 및 flashing/IVC 설정 확인과 승인 필요.
 - AUTOSAR Adaptive는 POSIX 기반 플랫폼 표준이다. `vsomeip`만으로 Adaptive Platform 전체 통합을 주장하지 않는다.
 - AUTOSAR CAPI 1.0은 2026-08-20 공개되었으나 사용권/빌드 대상/AGX Orin 실동작 여부는 별도 검증해야 한다.
-- AUTOSAR/FreeRTOS 확장은 차별화된 통합 증거가 될 수 있지만 **선행 연구 대비 Compiler 신규성의 대체물은 아니다**.
+- AUTOSAR/FreeRTOS는 중요한 최종 통합 성과지만, 그 자체가 **선행 연구 대비 Compiler 신규성의 대체물은 아니다**.
 
 ---
 
-## 11. AUTOSAR Adaptive 통합 설계 (선택적 M5)
+## 11. AUTOSAR Adaptive 통합 설계 (M5 최종 통합 목표)
 
 ### 11.1 왜 Adaptive인가
 
@@ -1759,7 +1791,7 @@ printf '\n[REPO/GIT]\n'; git --version 2>/dev/null
 
 **완료 기준**: CPU Scheduling Latency와 GPU Response 측정 구분, RT Linux의 실측 영향/한계 분석, 복구 문서.
 
-### M5. AUTOSAR Adaptive Integration (선택)
+### M5. AUTOSAR Adaptive Integration (최종 주요 통합 목표; feasibility/license gate)
 
 **할 일**
 
@@ -1771,7 +1803,7 @@ printf '\n[REPO/GIT]\n'; git --version 2>/dev/null
 
 **완료 기준**: 표준 구현 수준에 대한 정확한 명시, 서비스 테스트, Integration Overhead, 재현 명령.
 
-### M6. SPE Cortex-R5 FreeRTOS (선택; 펌웨어 변경 승인 필요)
+### M6. SPE Cortex-R5 FreeRTOS (최종 주요 통합 목표; 펌웨어 변경 승인 필요)
 
 **할 일**
 
@@ -1792,6 +1824,7 @@ printf '\n[REPO/GIT]\n'; git --version 2>/dev/null
 - Baseline/Ablation/실패한 조건까지 포함한 Report.
 - 재현 가능한 Build/Test/Benchmark One-command.
 - 코드 구조, C++ API, Linux RT 및 AUTOSAR 통합 수준.
+- GPU/OS/Service/SPE 주요 문제 각각의 정의, Root-cause evidence, 해결 개입, 전후 비교 및 남은 한계.
 - GitHub 공개 가능 범위/라이선스 확인.
 
 **완료 기준**: 타인이 README만 보고 동일 보드/SDK 환경에서 실험을 재현 가능. 실제 수치만 이력서에 기재.
@@ -1832,7 +1865,7 @@ printf '\n[REPO/GIT]\n'; git --version 2>/dev/null
 - [ ] 실험 반복과 신뢰구간 또는 분포 해석.
 - [ ] 코드/설정/원본 데이터/보고서 연결.
 
-### 21.4 Optional Real-Time/AUTOSAR 게이트
+### 21.4 Planned Real-Time/AUTOSAR/SPE Integration Gates
 
 - [ ] PREEMPT_RT 설치 전 승인/백업/복구 확인.
 - [ ] RT Linux가 GPU Hard RT를 보장하지 않는다고 명시.
@@ -1841,6 +1874,8 @@ printf '\n[REPO/GIT]\n'; git --version 2>/dev/null
 - [ ] R5 FreeRTOS는 실물 펌웨어 실행 증거 있음.
 - [ ] SPE/IVC 변경 전 사용자 승인.
 - [ ] 차량 기능안전 인증을 주장하지 않음.
+
+**사용자 최종 방향:** M4 PREEMPT_RT, M5 AUTOSAR Adaptive, M6 SPE FreeRTOS는 최종 프로젝트에서 비중 있게 수행할 목표다. 단, §21.5의 Core Gate 통과와 각 단계의 안전/Feasibility 승인 이전에는 착수하지 않는다. 각 통합은 문제 재현·정의·개입·실측 검증을 포함한다.
 
 ---
 
@@ -1863,9 +1898,9 @@ printf '\n[REPO/GIT]\n'; git --version 2>/dev/null
 | Foundation | CUDA GEMM + Slicing + FIFO/EDF Scheduler / 기본 수치테스트 | GPU/시스템 기초 역량 입증. **Compiler 개발 성과로는 약함** |
 | **Competitive Core** | **실제 MLIR IR 변환 → GPU Codegen**, Legality/Variants, C++ Scheduler, 강력한 Baseline, 2종 이상 그래프, 정확성·실측·재현성 | **잘 완성하면 신입 Compiler/System SW 지원에서 상당한 차별화 가능** |
 | Research-grade Stretch | Runtime **progress-aware slice resizing**, robust cost model, bounded concurrent scheduling, 다양한 실제 모델, statistical evaluation, PREEMPT_RT 통합 | 상위 지원자 수준의 시스템 연구 포트폴리오 후보. 학술적 신규성은 별도 심사 대상 |
-| Automotive Integration | Adaptive AUTOSAR 호환 서비스/실제 CAPI, SPE FreeRTOS 및 IVC 통합 | 차량/임베디드 SW 직무에서 확장된 차별점. **Core 완료 후 진행** |
+| Automotive Integration | PREEMPT_RT 비교, Adaptive AUTOSAR 호환 서비스/실제 CAPI, SPE FreeRTOS 및 IVC 통합과 계층별 문제 해결 증거 | 차량/임베디드 SW 직무의 **중요한 최종 통합 성과**. **Core 완료 후 진행** |
 
-**중요:** AUTOSAR/FreeRTOS까지 얕게 구현한 프로젝트보다, Competitive Core를 정확히 끝내고 면접에서 100% 설명할 수 있는 프로젝트가 낫다.
+**중요:** AUTOSAR/FreeRTOS는 최종 프로젝트에서 비중 있게 다루되, 얕은 연결만으로 완료 처리하지 않는다. Competitive Core를 먼저 정확히 끝내고, 각 통합에서 발견·정의한 문제와 검증된 해결을 면접에서 설명할 수 있어야 한다.
 
 ### 21.7 선행연구/실험/지원서 증거를 위한 보강 게이트
 
