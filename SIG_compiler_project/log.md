@@ -644,3 +644,20 @@ Host 테스트는 같은 시각의 도착 순서, Slice 경계 도착, FIFO/우�
 ### 상태
 
 **문제 발견→정의→원인 증거→해결 개입→동일 조건 검증을 모든 주요 track의 개발 방법으로 채택. PREEMPT_RT, AUTOSAR Adaptive, SPE FreeRTOS는 Core 뒤에 수행할 중요한 최종 목표로 구체화. 현재 M1 Hardware Gate는 여전히 미완료.**
+
+---
+
+## 2026-12-07 17:41 KST — Matrix 문서 정합성 및 소스 before/after 아카이브
+
+### 수행 내용
+
+- 원격 handoff log의 기존 내용을 보존하고 이 항목을 append했다. 최신 작업 기준은 canonical `/home/junyeong/sig_project/`이며, website repository는 별도 publication mirror다.
+- M1 계획 문서에서 최신 correctness 실행을 9개 shape로 통일하고, 과거 8-shape 실행은 historical로 표시했다. 최신 scheduler matrix는 80-row/four-policy evidence로, 기존 12-row four-baseline 실행과 구분했다.
+- Reproduction 안내가 80-row matrix report의 실제 내용(중앙값과 HP-before-LP 관측수)을 가리키도록 정리했다.
+- `history/2026-12-07/`에 프로젝트 경로만 포함하는 전체 커밋 patch, 공개 변경 직전 source snapshot, 변경 후 source snapshot, continuation diff, manifest와 SHA-256 목록을 보존한다. 기준 공개 commit은 `7d827adc5467d81956d4c659b3dc1063e333ef26`이다. website의 무관한 파일, build 산출물, `.git/`, `.omo/`, container volume 및 credential은 제외한다.
+
+### 검증 범위 및 상태
+
+- 최신 80-row CSV는 기존 보고된 검증값과 일치한다고 기록되어 있다: 80개 unique matrix key, 각 cell 5회, HP response 산식 불일치 0. 이 작업에서는 matrix를 재실행하거나 GPU를 사용하지 않았다.
+- 문서 전용 수정에 대해 Markdown LSP는 설정되어 있지 않아 LSP 진단을 수행할 수 없었다. GitHub publication 이후 manifest/hash, archive 풀기, patch 적용 및 원격 branch 내용을 검증한다.
+- 현재 상태: M1 미완료. Nsight trace 없음, AISA 영향 미측정, 80-trial matrix Sanitizer 미실행. 결과는 exploratory이며 성능 보장/인과 결론이 아니다.
