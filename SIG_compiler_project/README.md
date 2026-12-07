@@ -20,7 +20,7 @@ The end goal is not only to integrate technologies, but to identify a concrete e
 | K2-matched tiled row-sliced GEMM | Implemented | Same expanded slice matrix passed |
 | Host contracts | Implemented | CTest validates declared capacities, ranges, Grid Y and row partitions |
 | Host scheduler core | Implemented | Deterministic logical-time model only; not a CUDA scheduler |
-| CUDA completion integration | Device path, completion-boundary dispatch, and CUDA priority-stream baseline exercised | One workload pair/trace; limited repetitions; Nsight trace unavailable |
+| CUDA completion integration | Device path, completion-boundary dispatch, and CUDA priority-stream baseline exercised | Two LP shapes/release offsets, five repetitions per cell; Nsight trace unavailable |
 | GPU correctness / Compute Sanitizer | Encoded cases passed; memcheck/racecheck/synccheck/initcheck clean | Coverage limited to encoded fixtures and kernels |
 | GPU timing / Nsight | Short CPU/CUDA event timing across four baselines; Nsight unavailable | Preliminary only; no AISA impact monitoring; no WCET claim |
 | MLIR pass / NVVM codegen | Not started | Behind M1/Core gates and toolchain compatibility decision |
@@ -32,6 +32,8 @@ Do not describe M1 as complete, the host model as GPU evidence, or the project a
 ## Portable project dossier
 
 For a complete handoff that does not depend on this conversation or access to the Jetson, start at [`docs/dossier/README.md`](docs/dossier/README.md). It indexes the project history, decisions, errors and recoveries, evidence boundaries, reproduction commands, and source tree. Historical reports are retained as dated snapshots; the dossier identifies which newer records supersede them.
+
+Portable before/after source snapshots and the project-only commit/diff archives are stored under [`history/`](history/README.md). They complement, and do not replace, the published branch's commit history.
 
 ## Research question
 
