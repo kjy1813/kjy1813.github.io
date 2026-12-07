@@ -8,6 +8,7 @@
 #include <chrono>
 #include <iostream>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace rtmlir::experiments {
@@ -18,8 +19,10 @@ using rtmlir::runtime::CompletionState;
 using rtmlir::runtime::CudaCompletionEvent;
 using rtmlir::runtime::DispatchToken;
 using rtmlir::runtime::PriorityClass;
+using rtmlir::runtime::RequestId;
 using rtmlir::runtime::QueuePolicy;
 using rtmlir::runtime::ScheduleStatus;
+using rtmlir::runtime::SliceOrdinal;
 using rtmlir::runtime::SerialDispatcher;
 
 constexpr rtmlir::runtime::RequestId low_id = 1;
@@ -109,6 +112,15 @@ bool run_host_trial(TrialSpec spec, TrialResult& result) {
   }
 
   const Clock::time_point experiment_start = Clock::now();
+  std::vector<TrialTraceEvent> trace_events;
+  const auto record_trace = [&](std::string_view name, RequestId request_id,
+                                SliceOrdinal slice_index) {
+    if (spec.capture_trace) {
+      trace_events.push_back({elapsed_us(experiment_start, Clock::now()), name,
+                              request_id, slice_index});
+    }
+  };
+  record_trace("trial_start", 0, 0);
   Clock::time_point hp_release{};
   bool lp_started = false;
   bool hp_admitted = false;
@@ -130,6 +142,7 @@ bool run_host_trial(TrialSpec spec, TrialResult& result) {
       }
       hp_admitted = true;
       hp_admit_us = elapsed_us(experiment_start, Clock::now());
+      record_trace("hp_admitted", high_id, 0);
     }
 
     if (dispatcher.has_inflight()) {
@@ -144,6 +157,10 @@ bool run_host_trial(TrialSpec spec, TrialResult& result) {
                   << cudaGetErrorString(status.error) << '\n';
         return false;
       }
+      if (status.state == CompletionState::complete) {
+        record_trace("cuda_event_query_complete", active_token.request_id,
+                     active_token.slice);
+      }
       const auto dispatch_result =
           rtmlir::runtime::complete_dispatch_if_ready(
               status, dispatcher, active_token);
@@ -151,6 +168,8 @@ bool run_host_trial(TrialSpec spec, TrialResult& result) {
         std::cerr << "dispatcher completion state rejected CUDA token\n";
         return false;
       }
+      record_trace("dispatcher_completion_applied", active_token.request_id,
+                   active_token.slice);
       const Clock::time_point observed = Clock::now();
       if (active_request == high_id) {
         hp_completed = true;
@@ -171,6 +190,7 @@ bool run_host_trial(TrialSpec spec, TrialResult& result) {
       continue;
     }
     const DispatchToken token = decision->token;
+    record_trace("dispatch_decision", token.request_id, token.slice);
     if (!gpu_start_recorded) {
       if (!cuda_ok(cudaEventRecord(timing.begin, nullptr),
                    "record GPU begin event")) {
@@ -181,9 +201,10 @@ bool run_host_trial(TrialSpec spec, TrialResult& result) {
     if (!cuda_ok(launch_request(workload, token, nullptr),
                  "launch scheduled GEMM") ||
         !cuda_ok(completion_event.record(nullptr),
-                 "record scheduled completion")) {
+                  "record scheduled completion")) {
       return false;
     }
+    record_trace("kernel_launch_returned", token.request_id, token.slice);
     active_request = token.request_id;
     active_token = token;
     if (token.request_id == low_id && !lp_started) {
@@ -213,7 +234,8 @@ bool run_host_trial(TrialSpec spec, TrialResult& result) {
             hp_complete_us,
             hp_complete_us - hp_release_us,
             low_complete_us,
-            gpu_stream_span_ms};
+            gpu_stream_span_ms,
+            std::move(trace_events)};
   return true;
 }
 

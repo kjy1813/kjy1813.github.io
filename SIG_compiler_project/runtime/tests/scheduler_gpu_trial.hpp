@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <string_view>
+#include <vector>
 
 namespace rtmlir::experiments {
 
@@ -22,6 +24,14 @@ struct TrialSpec final {
   TrialPolicy policy;
   int repetition;
   TrialConfig config;
+  bool capture_trace{};
+};
+
+struct TrialTraceEvent final {
+  std::uint64_t host_elapsed_us;
+  std::string_view event_name;
+  std::uint64_t request_id;
+  std::uint64_t slice_index;
 };
 
 struct TrialResult final {
@@ -33,6 +43,7 @@ struct TrialResult final {
   std::uint64_t hp_response_us;
   std::uint64_t low_complete_us;
   float gpu_stream_span_ms;
+  std::vector<TrialTraceEvent> trace_events;
 };
 
 [[nodiscard]] bool run_host_trial(TrialSpec spec, TrialResult& result);

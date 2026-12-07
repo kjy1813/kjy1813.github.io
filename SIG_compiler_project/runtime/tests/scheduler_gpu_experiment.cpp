@@ -5,6 +5,7 @@
 #include <array>
 #include <charconv>
 #include <iostream>
+#include <sstream>
 #include <string_view>
 #include <system_error>
 #include <vector>
@@ -15,7 +16,9 @@ namespace {
 
 void print_usage(const char* program) {
   std::cout << "Usage: " << program << " --gpu [--repetitions N]\n"
+            << "       " << program << " --gpu --trace-boundary\n"
             << "Runs a two-shape, two-release-offset, four-policy trial matrix.\n"
+            << "--trace-boundary runs one fixed-slice completion-boundary trace.\n"
             << "N must be between 1 and 1000; default is 5.\n";
 }
 
@@ -124,6 +127,41 @@ bool run_experiment(int repetitions) {
   return true;
 }
 
+bool run_boundary_trace() {
+  const rtmlir::experiments::TrialSpec spec{
+      rtmlir::experiments::TrialPolicy::fixed_sliced16, 0,
+      rtmlir::experiments::TrialConfig{256, 128, 256, 20}, true};
+  rtmlir::experiments::TrialResult result{};
+  std::ostringstream correctness_output;
+  std::streambuf* const original_stdout =
+      std::cout.rdbuf(correctness_output.rdbuf());
+  const bool trial_succeeded =
+      rtmlir::experiments::run_host_trial(spec, result);
+  std::cout.rdbuf(original_stdout);
+  if (!trial_succeeded || result.trace_events.empty()) {
+    std::cerr << correctness_output.str();
+    return false;
+  }
+
+  std::cerr << correctness_output.str();
+  std::cerr << "LP/HP output checks passed; host-observed HP response="
+            << result.hp_response_us << " us\n";
+  std::cout << "trace_clock=steady_clock_relative_us "
+               "completion_source=CUDA_event_query "
+               "profiled_GPU_timeline=false\n";
+  std::cout << "repetition,low_m,low_n,low_k,release_delay_us,event_index,"
+               "host_elapsed_us,event_name,request_id,slice_index\n";
+  for (std::size_t index = 0; index < result.trace_events.size(); ++index) {
+    const auto& event = result.trace_events[index];
+    std::cout << spec.repetition << ',' << spec.config.low_m << ','
+              << spec.config.low_n << ',' << spec.config.low_k << ','
+              << spec.config.hp_release_delay_us << ',' << index << ','
+              << event.host_elapsed_us << ',' << event.event_name << ','
+              << event.request_id << ',' << event.slice_index << '\n';
+  }
+  return true;
+}
+
 }
 
 int main(int argc, char** argv) {
@@ -133,6 +171,10 @@ int main(int argc, char** argv) {
   }
   if (argc == 2 && std::string_view(argv[1]) == "--gpu") {
     return run_experiment(5) ? 0 : 1;
+  }
+  if (argc == 3 && std::string_view(argv[1]) == "--gpu" &&
+      std::string_view(argv[2]) == "--trace-boundary") {
+    return run_boundary_trace() ? 0 : 1;
   }
   if (argc == 4 && std::string_view(argv[1]) == "--gpu" &&
       std::string_view(argv[2]) == "--repetitions") {

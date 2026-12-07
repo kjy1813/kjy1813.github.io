@@ -19,8 +19,8 @@ This record intentionally keeps failed attempts and negative results. It separat
 - In the earlier two-policy pilot, one pair had slightly worse HP response with 16 slices (56 µs vs 54 µs); that pilot remains separately preserved.
 - In the four-baseline follow-up, median stream span was 0.881888 ms for 16 slices versus 0.161344 ms for CUDA priority streams (~5.47×). Serial spans include inter-kernel idle gaps.
 - Three repetitions on one matrix pair are not enough to establish stable response distributions. Medians are descriptive only; AISA-side impact is also unmeasured.
-- The next matrix broadened to two LP shapes, two release offsets, and five repetitions per cell. For the smaller `(128,64,128)` LP, the 100 µs release occurred after unsliced LP completion; slicing extended LP lifetime without improving median HP response. This is a negative case for over-slicing, not a policy win.
-- In the larger `(256,128,256)` case, HP response was workload/release-sensitive: at 20 µs, CUDA-priority and slicing medians were lower than FIFO/host priority; at 100 µs the unsliced streams were closer to LP completion and CUDA priority had mixed ordering (HP-before-LP in 2/5 trials). Preserve the raw 80 rows and avoid causal/general claims.
+- The initial matrix covered two LP shapes, two release offsets, and five repetitions per cell. A later pre-registered follow-up retained the same matrix and increased to 20 repetitions per cell (320 rows). For the smaller `(128,64,128)` LP at 100 µs, the follow-up again showed that slicing extended LP lifetime without improving median HP response (28 µs sliced vs 27.5 µs FIFO; 20/20 vs 0/20 HP-before-LP). This remains a negative case for over-slicing, not a policy win.
+- In the larger `(256,128,256)` case, the 20-repetition follow-up found median HP response of 55.5 µs sliced vs 143 µs FIFO at 20 µs release; CUDA priority was 67 µs. Slicing had about 4.54× FIFO median stream span. At 100 µs, CUDA priority had mixed ordering (HP-before-LP in 14/20 trials). Preserve both matrix CSVs and avoid causal/general claims.
 - Nsight timeline evidence is absent. The tool mismatch means launch order and GPU activity were not independently visualized.
 - The first published scheduler experiment contained only host-priority unsliced and fixed slicing. The follow-up added FIFO and CUDA priority streams; both CSVs are retained rather than overwriting the earlier pilot.
 - During the four-baseline refactor, the first build of the new priority-stream source omitted the CUDA completion header and failed with unresolved runtime types. Adding the include fixed compilation; the CTest suite remained green.
@@ -41,7 +41,7 @@ These files are retained as contemporaneous records. Their older “not run” s
 
 1. Why is Nsight Systems 2025.6.3 incompatible with the mounted CUDA 13.2 toolkit on this Jetson container, and can an already-supported tool pairing collect the timeline without changing system packages?
 2. How do HP response distributions and LP throughput behave over a broader shape, slice-count, and release-offset matrix with enough repetitions to estimate uncertainty?
-3. How stable is the observed CUDA priority-stream ordering across more than two LP shapes, two release offsets, and five repetitions? The current priority-stream comparison is still a small matrix and must not be described as preemption.
+3. How stable is the observed CUDA priority-stream ordering across more than two LP shapes, two release offsets, and 20 repetitions? The current comparison remains a small matrix and must not be described as preemption.
 4. What is the AISA workload’s actual response/utilization impact during test windows, and how can it be monitored without altering or stopping it?
 5. How should the provisional FP32 tolerance handle cancellation and large magnitude ranges?
 6. Which pinned LLVM/MLIR/NVVM revision can legally transform the GEMM and emit an executable Orin binary under CUDA 13.2?
