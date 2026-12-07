@@ -14,8 +14,8 @@ The end goal is not only to integrate technologies, but to identify a concrete e
 |---|---|---|
 | Environment / feasibility | Documented | Host-specific snapshot; re-check before hardware work |
 | K0 vector add | Implemented | One encoded GPU correctness fixture passed |
-| K1 naive GEMM | Implemented | Eight encoded boundary/irregular GPU shapes passed |
-| K2 tiled GEMM | Implemented | Same eight shapes, including exact/tail boundaries |
+| K1 naive GEMM | Implemented | Nine encoded boundary/irregular GPU shapes passed |
+| K2 tiled GEMM | Implemented | Same nine shapes, including exact/tail boundaries |
 | K3 naive row-sliced GEMM | Implemented | Applicable counts from 1/2/4/8/16/17/18/37 across tested M values passed |
 | K2-matched tiled row-sliced GEMM | Implemented | Same expanded slice matrix passed |
 | Host contracts | Implemented | CTest validates declared capacities, ranges, Grid Y and row partitions |

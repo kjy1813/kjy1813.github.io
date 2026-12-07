@@ -41,7 +41,7 @@ These files are retained as contemporaneous records. Their older “not run” s
 
 1. Why is Nsight Systems 2025.6.3 incompatible with the mounted CUDA 13.2 toolkit on this Jetson container, and can an already-supported tool pairing collect the timeline without changing system packages?
 2. How do HP response distributions and LP throughput behave over a broader shape, slice-count, and release-offset matrix with enough repetitions to estimate uncertainty?
-3. How stable is the observed CUDA priority-stream ordering across shapes, CTA counts, release offsets, and background loads? The current priority-stream comparison is only three repetitions on one workload and must not be described as preemption.
+3. How stable is the observed CUDA priority-stream ordering across more than two LP shapes, two release offsets, and five repetitions? The current priority-stream comparison is still a small matrix and must not be described as preemption.
 4. What is the AISA workload’s actual response/utilization impact during test windows, and how can it be monitored without altering or stopping it?
 5. How should the provisional FP32 tolerance handle cancellation and large magnitude ranges?
 6. Which pinned LLVM/MLIR/NVVM revision can legally transform the GEMM and emit an executable Orin binary under CUDA 13.2?
