@@ -21,9 +21,9 @@ Stay with FP32 row-major matrices and independent output-row slices. A slice com
 - `runtime/cuda_completion.cpp` — CUDA event query adapter; only successful event completion advances the dispatcher, while asynchronous errors fail the in-flight request.
 - `runtime/logical_replay.cpp` — deterministic unitless-time replay for unsliced and fixed-slice policy semantics.
 - `runtime/tests/scheduler_gpu_experiment.cpp`, `scheduler_gpu_trial.cpp`, `priority_stream_trial.cpp` — opt-in four-baseline HP/LP trace runner, including independent CUDA priority streams.
-- `reports/m1_scheduler_4baseline_raw_2026-12-07.csv` — raw 12-row exploratory timing output across four baselines; trace parameters are documented in the companion report.
+- `reports/m1_scheduler_matrix_raw_2026-12-07.csv` — latest raw 80-row exploratory timing output across four baselines, two LP shapes, two release offsets, and five repetitions per cell. The 12-row four-baseline run remains historical evidence in its dated CSV/report.
 
-K0–K3 compile for `sm_87`; CMake/Ninja build and all three host CTests pass. Encoded GPU cases and the four-baseline scheduler runner passed Compute Sanitizer. The four-baseline run observed earlier HP completion for CUDA priority streams and slicing on this fixture, while slicing incurred much longer LP stream span. Results are exploratory and Nsight evidence remains open. See the dated GPU and scheduler reports.
+K0–K3 compile for `sm_87`; CMake/Ninja build and all three host CTests pass. Expanded encoded GPU cases passed all four Compute Sanitizer modes. The later 80-trial scheduler matrix passed output checks but was not run under Sanitizer. Results are exploratory and Nsight evidence remains open. See the dated GPU and scheduler reports.
 
 On 2026-12-07, GPU correctness coverage was expanded to nine K1/K2 shapes including M/N/K tile edges, a mid-sized shape, and applicable K3/tiled-sliced counts up to `S=M`; all four Compute Sanitizer tools reported zero errors. See `reports/m1_gpu_boundary_matrix_2026-12-07.md`.
 
@@ -48,7 +48,7 @@ The model enforces one in-flight slice, advances a request cursor only after mat
 
 > **2026-12-07 expanded run:** The current harness covers nine K1/K2 shapes, including `(128,64,128)`, and 51 applicable row-slice `(shape, S)` combinations per sliced kernel. The historical matrix bullets below are superseded by `reports/m1_gpu_boundary_matrix_2026-12-07.md`.
 
-- Encoded GPU shapes: eight cases covered minimum `(1,1,1)`, exact tile `(16,16,16)`, one-past tile `(17,17,17)`, K tails `(18,15,31)` and `(18,17,33)`, and prior irregular shapes. K1/K2 passed all; see `reports/m1_gpu_boundary_matrix_2026-12-07.md`.
+- Historical initial GPU run: eight cases. The later expanded run supersedes it with nine shapes, including minimum `(1,1,1)`, exact tile `(16,16,16)`, one-past tile `(17,17,17)`, K tails `(18,15,31)` and `(18,17,33)`, mid-sized `(128,64,128)`, and prior irregular shapes. K1/K2 passed all; see `reports/m1_gpu_boundary_matrix_2026-12-07.md`.
 - K3 and tiled-row slice counts drawn from 1/2/4/8/16/17/18/37 were run where `S<=M`, including `S=M` on tested dimensions; host partition invariants separately cover every `1 <= S <= M <= 257`.
 - Invariants: union of output row intervals equals `[0,M)`, pairwise intersections are empty, K reduction is complete, no writes outside C.
 - Compare unsliced reference to each variant with documented dtype/shape-specific absolute and relative tolerance; report max errors.
