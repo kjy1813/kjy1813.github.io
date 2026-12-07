@@ -701,3 +701,24 @@ Host 테스트는 같은 시각의 도착 순서, Slice 경계 도착, FIFO/우�
 ### 상태
 
 **M1 trace의 host-observed completion-boundary 부분은 1회 diagnostic trace로 재현했다. Nsight/CUPTI GPU activity timeline과 AISA 영향 측정은 여전히 미완료이므로 M1을 닫지 않는다.**
+
+---
+
+## 2026-12-07 23:12 KST — 공식 Nsight Systems 대체 조합으로 GPU timeline 수집
+
+### Profiler 시행착오와 복구
+
+- 기존 Nsight Systems 2025.6.3은 mounted CUDA Toolkit 13.2와 pairing되지 않아 `nsys profile` 이전에 종료됐다. CUPTI 문서를 확인했지만 CUDA 13.2 Activity API 개발 헤더가 없었다. `libcupti.so.2026.1.2`만 존재했고 matching headers가 없어 직접 CUPTI build를 보류했다. Nsight Compute CLI도 설치되어 있지 않았다.
+- NVIDIA 공식 JetPack 7.2.1/L4T 39.2.1 자료는 Nsight Systems 2026.3을 포함한다. 공식 arm64 `nsight-systems-2026.3.1` package를 NVIDIA Jetson repository에서 `/tmp`로 다운로드해 압축 해제했고, package manager에는 설치하지 않고 target CLI 파일을 `rt-mlir-dev`의 `/tmp`에 복사했다. 처음 target 디렉터리만 평탄화해 복사한 시도는 CLI wrapper가 요구하는 `target-linux-sbsa-armv8/` 구조가 없어 실패했다. 전체 package layout을 보존해 다시 실행하자 Nsight 2026.3.1 CLI가 동작했다. 호스트 package, CUDA, driver, power mode는 변경하지 않았다.
+
+### 성공한 수집과 검증
+
+- 같은 `--gpu --trace-boundary` fixed-sliced LP `(256,128,256)` / HP `(16,16,32)` / release 20 µs 실행에 Nsight Systems `--trace=cuda --sample=none --cpuctxsw=none`을 적용했다. `.nsys-rep`과 `cuda_gpu_trace`, `cuda_api_sum`, `cuda_api_trace` exports를 보존했다.
+- CUDA GPU timeline에서 16개 `gemm_rows_tiled_kernel` LP slices와 1개 `gemm_tiled_kernel` HP가 확인됐다. 첫 LP slice GPU interval은 `[344244025,344298047] ns`, HP는 `[344528856,344542329] ns`, 다음 LP slice 시작은 `344577181 ns`였다. CUDA API summary/correlation trace는 17개의 성공 launch와 300개의 성공 event-query call을 기록했다.
+- 같은 실행의 application host trace는 HP admission 411 µs → LP slice 0 completion query 435 µs → dispatcher completion 438 µs → HP dispatch decision 440 µs를 기록했다. 따라서 이 bounded run에서 HP kernel은 완료된 LP slice 경계 사이에서 선택된 것이 profiler timeline 및 host event trace로 확인된다. In-flight preemption은 주장하지 않는다.
+
+### 상태와 제한
+
+- **M1의 bounded hand-written CUDA/scheduling reproduction gate는 충족**: encoded correctness/sanitizer, 320-row follow-up, 그리고 한 고정 workload에 대한 실제 Nsight CUDA timeline이 있다.
+- AISA workload는 실행되지 않았으며 AISA 서비스 지연/전력/thermal 영향은 여전히 측정되지 않았다. broader shapes, stable p95/p99, WCET, hard-real-time, 일반적인 성능 우위는 주장하지 않는다.
+- M2 MLIR pass는 아직 시작하지 않았다. 먼저 LLVM/MLIR/NVVM/CUDA compatibility를 근거와 함께 pinning해야 한다.
