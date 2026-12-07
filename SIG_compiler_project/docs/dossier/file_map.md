@@ -49,6 +49,8 @@
 - `reports/m1_host_partition_invariants_2026-12-07.md` — exhaustive finite host partition sweep.
 - `reports/m1_cuda_completion_adapter_2026-12-07.md` — host adapter stage; later superseded by device path report.
 - `reports/m1_gpu_completion_and_correctness_2026-12-07.md` — later device query, completion smoke, and correctness run.
+- `reports/m1_gpu_boundary_matrix_2026-12-07.md` — expanded tile/tail/slice matrix and four-tool sanitizer evidence.
+- `reports/m1_gpu_boundary_matrix_2026-12-07.md` — expanded tile/tail/slice matrix and four-tool sanitizer evidence.
 - `reports/m1_scheduler_experiment_2026-12-07.md` — earlier two-policy pilot, metrics, errors, and limitations.
 - `reports/m1_scheduler_gpu_raw_2026-12-07.csv` — six raw primary timing rows.
 - `reports/m1_scheduler_4baseline_experiment_2026-12-07.md` — latest comparison including FIFO, host priority, CUDA priority streams, and fixed slicing.
