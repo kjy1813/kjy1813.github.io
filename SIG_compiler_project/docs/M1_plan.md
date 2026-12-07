@@ -1,6 +1,6 @@
 # M1 Implementation Plan: CUDA Kernel and Scheduling Reproduction
 
-The M1 CUDA kernel baseline, host-only logical scheduler model, and CUDA completion adapter are implemented. On 2026-12-07, expanded correctness fixtures passed all four Compute Sanitizer modes. The four-baseline scheduler matrix has a five-repetition historical pilot and a pre-registered 20-repetition follow-up (320 measured rows) over two LP shapes and two HP release offsets. Results remain workload-dependent; slicing has a large stream-span cost. No Nsight timeline or AISA impact measurement exists. M1 is not complete.
+The M1 CUDA kernel baseline, host-only logical scheduler model, and CUDA completion adapter are implemented. On 2026-12-07, expanded correctness fixtures passed all four Compute Sanitizer modes. A four-baseline scheduler matrix now covers two LP shapes, two HP release offsets, and five repetitions per cell. Results are shape/release dependent; slicing shows a large stream-span cost. No Nsight timeline or AISA impact measurement exists. See the dated matrix report and raw CSV.
 
 ## Scope
 
@@ -20,11 +20,10 @@ Stay with FP32 row-major matrices and independent output-row slices. A slice com
 - `runtime/serial_dispatcher.cpp` — CUDA-independent FIFO/fixed-priority one-in-flight request dispatcher.
 - `runtime/cuda_completion.cpp` — CUDA event query adapter; only successful event completion advances the dispatcher, while asynchronous errors fail the in-flight request.
 - `runtime/logical_replay.cpp` — deterministic unitless-time replay for unsliced and fixed-slice policy semantics.
-- `runtime/tests/scheduler_gpu_experiment.cpp`, `scheduler_gpu_trial.cpp`, `priority_stream_trial.cpp` — opt-in four-baseline HP/LP trace runner, including independent CUDA priority streams and a validated `--repetitions N` control.
-- `reports/m1_scheduler_matrix_followup_raw_2026-12-07.csv` — latest clean 320-row exploratory timing data across four baselines, two LP shapes, two release offsets, and 20 repetitions per cell. The exact console transcript is in the companion `.log`; the 80-row and 12-row runs remain historical evidence.
-- `reports/m1_scheduler_followup_analysis.py` — reproduces matrix validation, cell summaries, and the predeclared paired bootstrap interval.
+- `runtime/tests/scheduler_gpu_experiment.cpp`, `scheduler_gpu_trial.cpp`, `priority_stream_trial.cpp` — opt-in four-baseline HP/LP trace runner, including independent CUDA priority streams.
+- `reports/m1_scheduler_matrix_raw_2026-12-07.csv` — latest raw 80-row exploratory timing output across four baselines, two LP shapes, two release offsets, and five repetitions per cell. The 12-row four-baseline run remains historical evidence in its dated CSV/report.
 
-K0–K3 compile for `sm_87`; CMake/Ninja build and all three host CTests pass. Expanded encoded GPU cases passed all four Compute Sanitizer modes. The 320-trial scheduler follow-up passed output checks but was not run under Sanitizer. Results are exploratory and Nsight evidence remains open. See the dated GPU and scheduler reports.
+K0–K3 compile for `sm_87`; CMake/Ninja build and all three host CTests pass. Expanded encoded GPU cases passed all four Compute Sanitizer modes. The later 80-trial scheduler matrix passed output checks but was not run under Sanitizer. Results are exploratory and Nsight evidence remains open. See the dated GPU and scheduler reports.
 
 On 2026-12-07, GPU correctness coverage was expanded to nine K1/K2 shapes including M/N/K tile edges, a mid-sized shape, and applicable K3/tiled-sliced counts up to `S=M`; all four Compute Sanitizer tools reported zero errors. See `reports/m1_gpu_boundary_matrix_2026-12-07.md`.
 

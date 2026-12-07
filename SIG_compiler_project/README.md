@@ -8,7 +8,7 @@ The end goal is not only to integrate technologies, but to identify a concrete e
 
 ## Current status
 
-**M0 feasibility artifacts and the M1 CUDA/host foundation exist. M1 is not complete.** On 2026-12-07, expanded K0–K3 boundary fixtures and all four Compute Sanitizer modes passed. The four-baseline HP/LP matrix now has a 20-repetition follow-up (320 rows) across two LP shapes and two release offsets; see `reports/m1_scheduler_followup_20rep_2026-12-07.md` and its clean raw CSV. Results remain workload-dependent: the large-shape/20-µs cell had lower observed HP response with slicing, but about 4.54× the FIFO CUDA stream span; the small-shape/100-µs negative control showed no HP response benefit. These are exploratory, not general performance estimates. Nsight Systems could not run because its 2025.6.3 build is incompatible with CUDA 13.2. AISA-side impact was not monitored.
+**M0 feasibility artifacts and the M1 CUDA/host foundation exist. M1 is not complete.** On 2026-12-07, expanded K0–K3 boundary fixtures and all four Compute Sanitizer modes passed. A four-baseline HP/LP experiment then covered two LP shapes, two release offsets, and five repetitions per cell; see `reports/m1_scheduler_matrix_experiment_2026-12-07.md` and its raw CSV. Results vary with shape and release timing; slicing carries a large sequence-span cost. They are exploratory, not general performance estimates. Nsight Systems could not run because its 2025.6.3 build is incompatible with CUDA 13.2. AISA-side impact was not monitored.
 
 | Area | State | Evidence boundary |
 |---|---|---|
@@ -20,9 +20,9 @@ The end goal is not only to integrate technologies, but to identify a concrete e
 | K2-matched tiled row-sliced GEMM | Implemented | Same expanded slice matrix passed |
 | Host contracts | Implemented | CTest validates declared capacities, ranges, Grid Y and row partitions |
 | Host scheduler core | Implemented | Deterministic logical-time model only; not a CUDA scheduler |
-| CUDA completion integration | Device path, completion-boundary dispatch, and CUDA priority-stream baseline exercised | Two LP shapes/release offsets, 20 repetitions per cell; Nsight trace unavailable |
+| CUDA completion integration | Device path, completion-boundary dispatch, and CUDA priority-stream baseline exercised | Two LP shapes/release offsets, five repetitions per cell; Nsight trace unavailable |
 | GPU correctness / Compute Sanitizer | Encoded cases passed; memcheck/racecheck/synccheck/initcheck clean | Coverage limited to encoded fixtures and kernels |
-| GPU timing / Nsight | Exploratory CPU/CUDA event timing across four baselines; Nsight unavailable | 320 follow-up rows, one device state; no AISA impact monitoring; no WCET claim |
+| GPU timing / Nsight | Short CPU/CUDA event timing across four baselines; Nsight unavailable | Preliminary only; no AISA impact monitoring; no WCET claim |
 | MLIR pass / NVVM codegen | Not started | Behind M1/Core gates and toolchain compatibility decision |
 | Cost model / adaptive runtime | Not started | Later milestone |
 | PREEMPT_RT / AUTOSAR / SPE FreeRTOS | Important final integration tracks | Defer implementation until Core gates; system changes need approval |
@@ -85,7 +85,7 @@ trace, response/deadline outcomes, throughput and GPU timeline [small explorator
 | `runtime/cuda_completion.cpp` | CUDA event status adapter that advances or fails the matching dispatcher request |
 | `runtime/include/rtmlir/runtime/cuda_completion.hpp` | CUDA event and dispatcher-completion status types |
 | `runtime/tests/cuda_completion_tests.cpp` | Host checks for completion classification and stale/error transitions |
-| `runtime/tests/scheduler_gpu_experiment.cpp`, `runtime/tests/scheduler_gpu_trial.cpp`, `runtime/tests/priority_stream_trial.cpp` | Opt-in FIFO/host-priority/CUDA-priority/fixed-slice trials; `--repetitions N` controls repeat count; not part of CTest |
+| `runtime/tests/scheduler_gpu_experiment.cpp`, `runtime/tests/scheduler_gpu_trial.cpp`, `runtime/tests/priority_stream_trial.cpp` | Opt-in FIFO/host-priority/CUDA-priority/fixed-slice trials; not part of CTest |
 | `runtime/tests/priority_stream_trial.cpp` | CUDA low/high-priority stream baseline for the same trace; priority remains a hint, not preemption |
 | `runtime/tests/gpu_trial_support.hpp`, `runtime/tests/gpu_trial_support.cpp` | Shared device GEMM buffer and CUDA timing-event test support |
 | `runtime/include/rtmlir/runtime/logical_replay.hpp` | Unitless host scenario and event types |
@@ -104,11 +104,8 @@ trace, response/deadline outcomes, throughput and GPU timeline [small explorator
 | `reports/m1_gpu_completion_and_correctness_2026-12-07.md` | Device properties and bounded GPU correctness/completion evidence with limitations |
 | `reports/m1_gpu_boundary_matrix_2026-12-07.md` | Expanded tile/tail/slice correctness matrix and four sanitizer results |
 | `reports/m1_scheduler_experiment_2026-12-07.md`, `reports/m1_scheduler_gpu_raw_2026-12-07.csv` | Historical two-policy fixed-trace pilot and its raw rows |
-| `reports/m1_scheduler_4baseline_experiment_2026-12-07.md`, `reports/m1_scheduler_4baseline_raw_2026-12-07.csv` | Historical 12-row four-policy comparison including CUDA priority streams |
+| `reports/m1_scheduler_4baseline_experiment_2026-12-07.md`, `reports/m1_scheduler_4baseline_raw_2026-12-07.csv` | Latest four-policy comparison including CUDA priority streams and raw rows |
 | `reports/m1_scheduler_matrix_experiment_2026-12-07.md`, `reports/m1_scheduler_matrix_raw_2026-12-07.csv` | Two-shape/two-release/five-repetition matrix across the same four policies |
-| `reports/m1_scheduler_followup_20rep_2026-12-07.md`, `reports/m1_scheduler_matrix_followup_raw_2026-12-07.csv` | Pre-registered 20-repetition follow-up (320 rows), analysis, and clean data-only CSV |
-| `reports/m1_scheduler_matrix_followup_stdout_2026-12-07.log` | Exact full stdout transcript, including correctness messages and the raw CSV section |
-| `reports/m1_scheduler_followup_analysis.py` | Reproducible DuckDB/NumPy validation and descriptive statistics for the 320-row matrix |
 | `reports/next_actions_after_review.md` | Review findings, resolved host-side work and ordered next steps |
 | `log.md` | Shared collaborator log; read the latest GitHub copy before work |
 
