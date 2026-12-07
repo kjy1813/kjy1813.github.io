@@ -47,6 +47,8 @@ docker compose --project-name containers --file containers/compose.yaml stop
 
 > **2026-12-07 update:** The later bounded GPU runtime/correctness and sanitizer results are recorded in `reports/m1_gpu_completion_and_correctness_2026-12-07.md` and `reports/m1_scheduler_experiment_2026-12-07.md`. They do not change the host-specific CUDA mount caveat or establish portability. Nsight Systems 2025.6.3 refused the CUDA 13.2 pairing.
 
+> **2026-12-07 later update:** The 20-repetition scheduler matrix is documented in `reports/m1_scheduler_followup_20rep_2026-12-07.md`. A one-case CUDA activity timeline was later collected with the JetPack 7.2.1/L4T 39.2.1 Nsight Systems 2026.3.1 CLI extracted into `/tmp`; the host package set and the running AISA container were not changed. See `reports/m1_completion_boundary_trace_2026-12-07.md`. This profiler trace is bounded evidence, not a general timing profile or AISA impact measurement.
+
 From the project directory inside the container:
 
 ```bash
@@ -58,7 +60,7 @@ ctest --test-dir /tmp/rt-mlir-m1-build --output-on-failure
 
 The default CTest target is host-only input-contract validation. The CUDA correctness executable launches kernels only with `--gpu`; run that option only in an approved, non-conflicting GPU test window. The first M1 build used CUDA 13.2.86, GCC/G++ 13.3.0, CMake 3.28.3, Ninja 1.11.1, and compiled all K0–K3 translation units for `sm_87` without launching them.
 
-The CUDA smoke command is compile-only: it checks the mounted toolkit can emit an `sm_87` object but does not launch a GPU kernel. On this host, `cuobjdump` reported `rt-mlir-cuda-smoke.1.sm_87.cubin`; `/dev/nvhost-gpu`, `/dev/nvidia0`, and the NVIDIA `libcuda.so.1` mount are visible. Runtime capability, CUDA execution, and performance remain unverified. Do not run a GPU kernel or benchmark until the existing workloads have a safe test window. The GPU is shared with every other host container.
+The CUDA smoke command is a historical compile-only check: it verifies the mounted toolkit can emit an `sm_87` object but does not launch a GPU kernel. Later bounded CUDA correctness and scheduler runs are recorded in the dated reports. Do not run a GPU kernel or benchmark without a user-authorized safe window and a live check of the other containers; the GPU remains shared.
 
 ## Limits and future work
 
