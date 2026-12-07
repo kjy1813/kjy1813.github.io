@@ -1,5 +1,9 @@
 # M1 HP/LP completion-boundary experiment
 
+> **Historical two-policy pilot:** This earlier run compared only host-priority unsliced and fixed slicing. The follow-up four-baseline report adds FIFO and CUDA priority streams without replacing this pilot or its raw CSV.
+
+> **Historical two-policy pilot:** This earlier run compared only host-priority unsliced and fixed slicing. The follow-up four-baseline report adds FIFO and actual CUDA priority streams without replacing this pilot or its raw CSV.
+
 **Run time:** 2026-12-07 KST. The user confirmed the active `aisa-vla-orin` container was not running inference or simulation and authorized GPU use. The container remained running throughout. This is a small exploratory experiment, not a general performance result.
 
 ## Reproducible setup
