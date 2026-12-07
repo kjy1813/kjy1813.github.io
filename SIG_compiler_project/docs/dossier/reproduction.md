@@ -60,15 +60,15 @@ The four-baseline scheduler runner was also run separately under all four Comput
 
 ## Fixed-trace scheduler experiment
 
-This runs a small four-baseline GPU experiment (three measured repetitions per baseline, plus one warmup per baseline):
+This runs the recorded four-baseline matrix (2 LP shapes × 2 HP release offsets × 5 measured repetitions × 4 policies = 80 rows), plus one warm-up per policy/shape at the 20 µs release offset:
 
 ```bash
 /workspace/build/m1/rtmlir_scheduler_gpu_experiment --gpu
 ```
 
-It compares FIFO unsliced, host fixed-priority unsliced, CUDA low/high-priority streams unsliced, and fixed-priority 16 output-row slices. HP is released 20 µs after first LP submission. Outputs include raw host timestamps and a CUDA event span. The span includes idle gaps between launches; host-observed HP completion includes event-poll and scheduler delay. Sanitizer-instrumented timings must not be mixed with primary results.
+It compares FIFO unsliced, host fixed-priority unsliced, CUDA low/high-priority streams unsliced, and fixed-priority 16 output-row slices. The workload matrix is defined in the runner: LP shapes `(128,64,128)` / `(256,128,256)`, HP `(16,16,32)`, and HP releases 20/100 µs after LP submit. Outputs include raw host timestamps and a CUDA event span. The span includes idle gaps between launches; host-observed HP completion includes event-poll and scheduler delay. Sanitizer-instrumented timings must not be mixed with primary results.
 
-The latest four-baseline raw rows are in `reports/m1_scheduler_4baseline_raw_2026-12-07.csv`. The earlier two-policy pilot remains in `reports/m1_scheduler_gpu_raw_2026-12-07.csv`. Do not expect identical timings on another device or run. No fixed performance threshold or confidence interval is established.
+The latest 80 rows are in `reports/m1_scheduler_matrix_raw_2026-12-07.csv`; the four-baseline report summarizes medians/ranges and gives evidence limits. The earlier single-shape four-baseline run and two-policy pilot remain in their dated files. Do not expect identical timings on another device or run. No fixed performance threshold or confidence interval is established.
 
 ## Profiler state
 
