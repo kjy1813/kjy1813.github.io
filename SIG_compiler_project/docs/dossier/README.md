@@ -6,7 +6,7 @@
 
 **Target:** NVIDIA Jetson AGX Orin Developer Kit; exact module SKU/P-number is not recorded.
 
-**Status:** M0 feasibility artifacts exist; the bounded M1 hand-written CUDA/scheduling reproduction gate is met for the encoded fixtures and one profiled trace scenario. AISA impact and broader generalization remain unknown; M2+ are not started.
+**Status:** M0 feasibility artifacts exist; M1 CUDA/runtime evidence is partial; M1 is not complete. M2+ are not started.
 
 This dossier is the portable orientation for a new reader, researcher, or coding agent. It records what was intended, what code exists, what was run, what failed, and what is still unknown. It does not replace the unified specification or raw reports.
 
@@ -32,8 +32,8 @@ This is a hypothesis, not an established contribution. CUDA stream priority is a
 - Host contracts validate dimensions, declared element capacities, fixed `sm_87` Grid Y bounds, row ranges, and generated row partitions.
 - The C++ `SerialDispatcher` supports FIFO/fixed-priority one-in-flight request selection. The logical replay is a unitless host model and is not hardware evidence.
 - A CUDA completion event adapter records and polls stream events; the opt-in GPU experiment connects event completion to the dispatcher.
-- Encoded K0–K3 GPU correctness cases passed on the AGX Orin. Four Compute Sanitizer modes passed for the expanded correctness harness and an earlier scheduler runner. The four-policy HP/LP matrix has a pre-registered 20-repetition follow-up (320 rows) over two LP shapes and two release offsets; output checks passed, but the 320-trial matrix was not run under Sanitizer. One host event trace plus one Nsight Systems 2026.3.1 CUDA timeline show HP dispatch/kernel execution between LP slices for a fixed-sliced case. Results are workload-dependent and slicing incurs a clear stream-span cost.
-- Nsight Systems 2025.6.3 refused the CUDA 13.2 pairing; a matching JetPack 7.2.1/L4T 39.2.1 Nsight 2026.3.1 CLI was extracted under `/tmp` without installing packages and collected one `.nsys-rep` trace. AISA-side impact was not measured.
+- Encoded K0–K3 GPU correctness cases passed on the AGX Orin. Four Compute Sanitizer modes passed for the expanded correctness harness and an earlier scheduler runner. The four-policy HP/LP matrix has a pre-registered 20-repetition follow-up (320 rows) over two LP shapes and two release offsets; output checks passed, but the 320-trial matrix was not run under Sanitizer. One separate host-observed completion trace confirms HP dispatch after a completed LP slice for one run; it is not a profiler timeline. Results are workload-dependent and slicing incurs a clear stream-span cost.
+- Nsight Systems capture did not run because installed Nsight Systems 2025.6.3 rejected the CUDA 13.2 Toolkit combination. AISA-side impact was not measured.
 - The compiler contribution does not exist yet: no MLIR pass, legality analysis, generated IR, emitted compiler binary, or compiler-generated GPU kernel is present.
 - PREEMPT_RT, AUTOSAR Adaptive, and SPE/FreeRTOS implementation is deferred until Core gates pass. Their compatibility, licensing, support, and recovery paths remain open.
 
