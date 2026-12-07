@@ -56,6 +56,10 @@
 - `reports/m1_scheduler_4baseline_raw_2026-12-07.csv` — twelve latest raw rows across four baselines.
 - `reports/m1_scheduler_matrix_experiment_2026-12-07.md` — two-shape/two-release/five-repetition scheduler matrix and interpretation.
 - `reports/m1_scheduler_matrix_raw_2026-12-07.csv` — all 80 per-cell observations.
+- `reports/m1_scheduler_followup_20rep_2026-12-07.md` — pre-registered 20-repetition follow-up protocol, results, statistical limits, and reproduction details.
+- `reports/m1_scheduler_matrix_followup_raw_2026-12-07.csv` — 320 clean per-cell observations from the follow-up.
+- `reports/m1_scheduler_matrix_followup_stdout_2026-12-07.log` — full unedited runner stdout, including per-trial correctness confirmations and the CSV data section.
+- `reports/m1_scheduler_followup_analysis.py` — executable DuckDB/NumPy checks and descriptive analysis for the 320-row data.
 - `reports/m1_kernel_implementation.md`, `reports/next_actions_after_review.md`, `reports/ai_review_brief.md`, `reports/ai_handoff_2026-12-06.md` — historical snapshots; consult the dossier for supersession notes.
 
 ## Excluded from portable publication

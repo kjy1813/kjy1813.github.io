@@ -1,0 +1,979 @@
+hp_shape=16x16x32 low_shapes=128x64x128|256x128x256 release_delays_us=20|100 repetitions_per_cell=20 warmups_per_policy_per_shape_at_20us=1 policy_order=deterministic_rotation
+device=Orin compute_capability=8.7 sm_count=16 grid_max=2147483647x65535x65535 cuda_runtime_version=13020 cuda_driver_version=13020 stream_priority_greatest=-5 stream_priority_least=0
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=1.90735e-06 max_normalized_error=7.7725e-05 tolerance_scale=0.00012207
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+priority-stream LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+priority-stream HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+LP: max_abs_error=4.76837e-06 max_normalized_error=9.47824e-05 tolerance_scale=0.000244141
+HP: max_abs_error=7.15256e-07 max_normalized_error=1.1591e-06 tolerance_scale=3.05176e-05
+repetition,low_m,low_n,low_k,release_delay_us,policy,hp_release_us,hp_admit_us,hp_dispatch_us,hp_complete_us,hp_response_us,lp_complete_observed_us,gpu_stream_span_ms
+0,128,64,128,20,fifo_unsliced,58,60,87,102,44,72,0.097344
+0,128,64,128,20,host_priority_unsliced,45,47,68,82,37,56,0.080576
+0,128,64,128,20,cuda_priority_unsliced,46,47,47,76,30,69,0.061024
+0,128,64,128,20,fixed_sliced16,43,45,68,81,38,609,0.607616
+0,128,64,128,100,host_priority_unsliced,120,122,133,147,27,53,0.14704
+0,128,64,128,100,cuda_priority_unsliced,123,123,123,156,33,56,0.143008
+0,128,64,128,100,fixed_sliced16,121,124,135,148,27,598,0.597984
+0,128,64,128,100,fifo_unsliced,120,122,133,147,27,52,0.148192
+0,256,128,256,20,cuda_priority_unsliced,52,52,52,118,66,181,0.167328
+0,256,128,256,20,fixed_sliced16,55,57,96,110,55,870,0.866464
+0,256,128,256,20,fifo_unsliced,52,56,181,195,143,169,0.191936
+0,256,128,256,20,host_priority_unsliced,50,53,179,194,144,166,0.19136
+0,256,128,256,100,fixed_sliced16,134,136,150,165,31,879,0.876224
+0,256,128,256,100,fifo_unsliced,130,132,178,193,63,166,0.189984
+0,256,128,256,100,host_priority_unsliced,137,140,185,200,63,174,0.196096
+0,256,128,256,100,cuda_priority_unsliced,133,133,133,166,33,169,0.1544
+1,128,64,128,20,host_priority_unsliced,45,48,67,83,38,57,0.080864
+1,128,64,128,20,cuda_priority_unsliced,44,45,45,76,32,66,0.062528
+1,128,64,128,20,fixed_sliced16,43,45,65,80,37,603,0.60192
+1,128,64,128,20,fifo_unsliced,39,41,60,75,36,50,0.075136
+1,128,64,128,100,cuda_priority_unsliced,123,123,123,154,31,54,0.141536
+1,128,64,128,100,fixed_sliced16,121,124,135,150,29,621,0.620832
+1,128,64,128,100,fifo_unsliced,120,122,133,148,28,51,0.14864
+1,128,64,128,100,host_priority_unsliced,120,121,133,147,27,51,0.147264
+1,256,128,256,20,fixed_sliced16,56,60,99,113,57,875,0.871328
+1,256,128,256,20,fifo_unsliced,49,52,177,192,143,166,0.189024
+1,256,128,256,20,host_priority_unsliced,52,55,180,195,143,169,0.191968
+1,256,128,256,20,cuda_priority_unsliced,52,53,53,118,66,178,0.164192
+1,256,128,256,100,fifo_unsliced,139,143,189,203,64,177,0.197728
+1,256,128,256,100,host_priority_unsliced,133,135,183,197,64,171,0.19408
+1,256,128,256,100,cuda_priority_unsliced,138,138,138,188,50,181,0.169952
+1,256,128,256,100,fixed_sliced16,138,140,154,169,31,878,0.873472
+2,128,64,128,20,cuda_priority_unsliced,67,67,67,113,46,106,0.097952
+2,128,64,128,20,fixed_sliced16,44,46,66,80,36,603,0.601952
+2,128,64,128,20,fifo_unsliced,41,44,64,77,36,53,0.077408
+2,128,64,128,20,host_priority_unsliced,41,44,63,77,36,53,0.07696
+2,128,64,128,100,fixed_sliced16,123,124,137,150,27,603,0.601952
+2,128,64,128,100,fifo_unsliced,119,121,132,146,27,51,0.14704
+2,128,64,128,100,host_priority_unsliced,125,127,138,152,27,57,0.150976
+2,128,64,128,100,cuda_priority_unsliced,138,138,138,177,39,69,0.16272
+2,256,128,256,20,fifo_unsliced,49,52,177,191,142,165,0.189088
+2,256,128,256,20,host_priority_unsliced,47,49,176,191,144,165,0.188864
+2,256,128,256,20,cuda_priority_unsliced,50,50,50,117,67,178,0.165216
+2,256,128,256,20,fixed_sliced16,54,56,96,110,56,870,0.866688
+2,256,128,256,100,host_priority_unsliced,132,134,178,192,60,167,0.188224
+2,256,128,256,100,cuda_priority_unsliced,153,153,153,187,34,188,0.173056
+2,256,128,256,100,fixed_sliced16,132,134,147,163,31,881,0.878176
+2,256,128,256,100,fifo_unsliced,129,131,177,191,62,166,0.188032
+3,128,64,128,20,fixed_sliced16,47,50,71,85,38,608,0.606496
+3,128,64,128,20,fifo_unsliced,41,44,63,78,37,53,0.078176
+3,128,64,128,20,host_priority_unsliced,39,42,63,78,39,53,0.078016
+3,128,64,128,20,cuda_priority_unsliced,66,66,66,95,29,88,0.08
+3,128,64,128,100,fifo_unsliced,125,127,138,152,27,58,0.149632
+3,128,64,128,100,host_priority_unsliced,121,123,134,149,28,54,0.149568
+3,128,64,128,100,cuda_priority_unsliced,125,125,125,156,31,56,0.141728
+3,128,64,128,100,fixed_sliced16,124,125,138,152,28,611,0.611232
+3,256,128,256,20,host_priority_unsliced,52,55,181,195,143,169,0.191168
+3,256,128,256,20,cuda_priority_unsliced,66,66,66,132,66,193,0.180032
+3,256,128,256,20,fixed_sliced16,56,61,100,115,59,890,0.887136
+3,256,128,256,20,fifo_unsliced,46,49,174,189,143,162,0.188832
+3,256,128,256,100,cuda_priority_unsliced,128,129,129,163,35,166,0.151104
+3,256,128,256,100,fixed_sliced16,129,131,144,159,30,877,0.87408
+3,256,128,256,100,fifo_unsliced,130,132,179,193,63,168,0.189664
+3,256,128,256,100,host_priority_unsliced,128,130,179,193,65,168,0.190784
+4,128,64,128,20,fifo_unsliced,42,44,64,80,38,54,0.07952
+4,128,64,128,20,host_priority_unsliced,41,43,64,78,37,53,0.07968
+4,128,64,128,20,cuda_priority_unsliced,44,46,46,76,32,67,0.06176
+4,128,64,128,20,fixed_sliced16,43,45,64,79,36,612,0.613024
+4,128,64,128,100,host_priority_unsliced,120,122,134,148,28,54,0.148608
+4,128,64,128,100,cuda_priority_unsliced,122,122,122,154,32,54,0.14144
+4,128,64,128,100,fixed_sliced16,122,124,136,151,29,608,0.608672
+4,128,64,128,100,fifo_unsliced,119,121,132,146,27,50,0.145728
+4,256,128,256,20,cuda_priority_unsliced,44,44,44,111,67,171,0.159776
+4,256,128,256,20,fixed_sliced16,49,52,91,105,56,880,0.878144
+4,256,128,256,20,fifo_unsliced,50,52,180,194,144,169,0.192064
+4,256,128,256,20,host_priority_unsliced,56,59,184,199,143,173,0.19552
+4,256,128,256,100,fixed_sliced16,129,141,193,208,79,866,0.864096
+4,256,128,256,100,fifo_unsliced,129,130,178,192,63,166,0.189344
+4,256,128,256,100,host_priority_unsliced,130,132,178,193,63,166,0.189312
+4,256,128,256,100,cuda_priority_unsliced,131,132,132,179,48,172,0.16304
+5,128,64,128,20,host_priority_unsliced,45,48,69,84,39,58,0.08192
+5,128,64,128,20,cuda_priority_unsliced,45,46,46,89,44,80,0.075008
+5,128,64,128,20,fixed_sliced16,43,46,63,78,35,603,0.602368
+5,128,64,128,20,fifo_unsliced,40,43,63,76,36,52,0.077024
+5,128,64,128,100,cuda_priority_unsliced,124,124,124,167,43,57,0.154336
+5,128,64,128,100,fixed_sliced16,122,124,135,150,28,607,0.60688
+5,128,64,128,100,fifo_unsliced,125,127,139,154,29,58,0.15232
+5,128,64,128,100,host_priority_unsliced,121,123,136,150,29,65,0.150336
+5,256,128,256,20,fixed_sliced16,46,49,85,99,53,863,0.862112
+5,256,128,256,20,fifo_unsliced,52,55,181,195,143,169,0.192064
+5,256,128,256,20,host_priority_unsliced,49,51,177,191,142,167,0.188544
+5,256,128,256,20,cuda_priority_unsliced,51,52,52,118,67,180,0.16608
+5,256,128,256,100,fifo_unsliced,126,128,175,189,63,164,0.187232
+5,256,128,256,100,host_priority_unsliced,138,142,187,201,63,174,0.196448
+5,256,128,256,100,cuda_priority_unsliced,143,143,143,178,35,179,0.161952
+5,256,128,256,100,fixed_sliced16,139,145,159,174,35,892,0.888384
+6,128,64,128,20,cuda_priority_unsliced,56,57,57,89,33,81,0.072704
+6,128,64,128,20,fixed_sliced16,66,70,94,106,40,623,0.617024
+6,128,64,128,20,fifo_unsliced,43,46,67,81,38,56,0.080096
+6,128,64,128,20,host_priority_unsliced,42,45,65,79,37,54,0.079488
+6,128,64,128,100,fixed_sliced16,123,124,135,150,27,606,0.605728
+6,128,64,128,100,fifo_unsliced,119,121,133,147,28,52,0.148128
+6,128,64,128,100,host_priority_unsliced,120,121,133,147,27,52,0.146656
+6,128,64,128,100,cuda_priority_unsliced,137,138,138,169,32,69,0.154336
+6,256,128,256,20,fifo_unsliced,43,46,171,184,141,160,0.18288
+6,256,128,256,20,host_priority_unsliced,44,47,172,186,142,161,0.185728
+6,256,128,256,20,cuda_priority_unsliced,56,57,57,124,68,184,0.168832
+6,256,128,256,20,fixed_sliced16,52,54,93,108,56,881,0.878272
+6,256,128,256,100,host_priority_unsliced,124,126,173,187,63,160,0.187264
+6,256,128,256,100,cuda_priority_unsliced,156,157,157,191,35,192,0.17616
+6,256,128,256,100,fixed_sliced16,138,140,155,170,32,888,0.884128
+6,256,128,256,100,fifo_unsliced,133,135,183,197,64,172,0.195552
+7,128,64,128,20,fixed_sliced16,47,50,71,86,39,617,0.615648
+7,128,64,128,20,fifo_unsliced,43,46,66,81,38,55,0.079744
+7,128,64,128,20,host_priority_unsliced,41,44,65,79,38,55,0.079872
+7,128,64,128,20,cuda_priority_unsliced,60,61,61,93,33,84,0.077344
+7,128,64,128,100,fifo_unsliced,126,128,140,154,28,60,0.151648
+7,128,64,128,100,host_priority_unsliced,130,132,144,158,28,63,0.15552
+7,128,64,128,100,cuda_priority_unsliced,127,128,128,159,32,60,0.144288
+7,128,64,128,100,fixed_sliced16,125,126,137,152,27,601,0.600096
+7,256,128,256,20,host_priority_unsliced,51,54,179,193,142,168,0.189952
+7,256,128,256,20,cuda_priority_unsliced,72,73,73,138,66,197,0.18224
+7,256,128,256,20,fixed_sliced16,51,54,92,106,55,866,0.862112
+7,256,128,256,20,fifo_unsliced,48,51,177,192,144,165,0.190144
+7,256,128,256,100,cuda_priority_unsliced,134,134,134,169,35,170,0.154336
+7,256,128,256,100,fixed_sliced16,137,140,154,169,32,883,0.87888
+7,256,128,256,100,fifo_unsliced,133,135,181,195,62,170,0.191808
+7,256,128,256,100,host_priority_unsliced,130,132,179,192,62,167,0.189408
+8,128,64,128,20,fifo_unsliced,45,47,68,83,38,58,0.081664
+8,128,64,128,20,host_priority_unsliced,41,44,65,79,38,54,0.079424
+8,128,64,128,20,cuda_priority_unsliced,45,47,47,93,48,85,0.0784
+8,128,64,128,20,fixed_sliced16,44,46,66,81,37,604,0.603104
+8,128,64,128,100,host_priority_unsliced,120,122,133,147,27,53,0.146336
+8,128,64,128,100,cuda_priority_unsliced,124,125,125,168,44,56,0.154496
+8,128,64,128,100,fixed_sliced16,123,124,138,152,29,603,0.60272
+8,128,64,128,100,fifo_unsliced,120,122,132,147,27,52,0.146912
+8,256,128,256,20,cuda_priority_unsliced,47,48,48,125,78,175,0.161888
+8,256,128,256,20,fixed_sliced16,49,50,89,104,55,867,0.86448
+8,256,128,256,20,fifo_unsliced,56,59,188,202,146,175,0.198592
+8,256,128,256,20,host_priority_unsliced,56,59,186,201,145,175,0.197152
+8,256,128,256,100,fixed_sliced16,130,132,145,161,31,873,0.870688
+8,256,128,256,100,fifo_unsliced,126,128,175,189,63,162,0.18752
+8,256,128,256,100,host_priority_unsliced,124,126,172,187,63,160,0.186816
+8,256,128,256,100,cuda_priority_unsliced,134,135,135,170,36,171,0.155776
+9,128,64,128,20,host_priority_unsliced,51,55,75,89,38,64,0.085728
+9,128,64,128,20,cuda_priority_unsliced,45,47,47,78,33,68,0.063008
+9,128,64,128,20,fixed_sliced16,43,46,64,79,36,606,0.607264
+9,128,64,128,20,fifo_unsliced,40,42,63,77,37,52,0.078272
+9,128,64,128,100,cuda_priority_unsliced,122,122,122,153,31,54,0.14
+9,128,64,128,100,fixed_sliced16,121,123,134,149,28,603,0.604224
+9,128,64,128,100,fifo_unsliced,120,121,133,148,28,52,0.147904
+9,128,64,128,100,host_priority_unsliced,120,122,134,148,28,53,0.147584
+9,256,128,256,20,fixed_sliced16,51,53,92,106,55,880,0.877536
+9,256,128,256,20,fifo_unsliced,46,49,175,191,145,164,0.18992
+9,256,128,256,20,host_priority_unsliced,44,47,173,187,143,160,0.185888
+9,256,128,256,20,cuda_priority_unsliced,45,47,47,114,69,174,0.16016
+9,256,128,256,100,fifo_unsliced,133,136,183,197,64,171,0.19456
+9,256,128,256,100,host_priority_unsliced,129,131,176,190,61,165,0.188224
+9,256,128,256,100,cuda_priority_unsliced,136,136,136,169,33,171,0.153856
+9,256,128,256,100,fixed_sliced16,131,142,194,210,79,866,0.863264
+10,128,64,128,20,cuda_priority_unsliced,47,48,48,79,32,69,0.064448
+10,128,64,128,20,fixed_sliced16,44,47,67,81,37,597,0.59536
+10,128,64,128,20,fifo_unsliced,41,43,63,77,36,53,0.077088
+10,128,64,128,20,host_priority_unsliced,40,41,63,77,37,53,0.077792
+10,128,64,128,100,fixed_sliced16,121,123,133,148,27,594,0.593376
+10,128,64,128,100,fifo_unsliced,122,124,135,149,27,54,0.147584
+10,128,64,128,100,host_priority_unsliced,121,123,135,149,28,54,0.149504
+10,128,64,128,100,cuda_priority_unsliced,124,125,125,156,32,57,0.142752
+10,256,128,256,20,fifo_unsliced,48,50,175,190,142,164,0.188224
+10,256,128,256,20,host_priority_unsliced,50,53,178,192,142,167,0.189792
+10,256,128,256,20,cuda_priority_unsliced,49,50,50,115,66,178,0.162784
+10,256,128,256,20,fixed_sliced16,48,49,88,102,54,865,0.863808
+10,256,128,256,100,host_priority_unsliced,127,129,175,189,62,164,0.18752
+10,256,128,256,100,cuda_priority_unsliced,129,129,129,163,34,165,0.150304
+10,256,128,256,100,fixed_sliced16,129,131,144,160,31,878,0.876576
+10,256,128,256,100,fifo_unsliced,131,132,179,193,62,168,0.190528
+11,128,64,128,20,fixed_sliced16,47,49,68,84,37,610,0.610112
+11,128,64,128,20,fifo_unsliced,40,42,62,76,36,52,0.075488
+11,128,64,128,20,host_priority_unsliced,39,41,62,76,37,51,0.074976
+11,128,64,128,20,cuda_priority_unsliced,44,44,44,76,32,66,0.060864
+11,128,64,128,100,fifo_unsliced,120,122,135,149,29,53,0.149728
+11,128,64,128,100,host_priority_unsliced,120,122,134,149,29,53,0.149536
+11,128,64,128,100,cuda_priority_unsliced,135,136,136,167,32,67,0.15488
+11,128,64,128,100,fixed_sliced16,122,123,135,150,28,602,0.60224
+11,256,128,256,20,host_priority_unsliced,57,60,185,199,142,173,0.194304
+11,256,128,256,20,cuda_priority_unsliced,53,55,55,147,94,170,0.1544
+11,256,128,256,20,fixed_sliced16,49,52,88,103,54,861,0.858912
+11,256,128,256,20,fifo_unsliced,49,52,188,191,142,166,0.190016
+11,256,128,256,100,cuda_priority_unsliced,153,153,153,191,38,190,0.174912
+11,256,128,256,100,fixed_sliced16,132,134,148,163,31,878,0.875936
+11,256,128,256,100,fifo_unsliced,128,130,175,189,61,163,0.187904
+11,256,128,256,100,host_priority_unsliced,131,134,181,195,64,170,0.192608
+12,128,64,128,20,fifo_unsliced,43,44,66,80,37,55,0.080768
+12,128,64,128,20,host_priority_unsliced,39,41,62,77,38,52,0.078688
+12,128,64,128,20,cuda_priority_unsliced,55,55,55,91,36,84,0.07616
+12,128,64,128,20,fixed_sliced16,43,46,64,78,35,604,0.604704
+12,128,64,128,100,host_priority_unsliced,120,122,133,148,28,53,0.147456
+12,128,64,128,100,cuda_priority_unsliced,124,124,124,155,31,56,0.14096
+12,128,64,128,100,fixed_sliced16,124,126,138,153,29,607,0.606752
+12,128,64,128,100,fifo_unsliced,119,121,132,146,27,52,0.145504
+12,256,128,256,20,cuda_priority_unsliced,69,70,70,136,67,196,0.18
+12,256,128,256,20,fixed_sliced16,57,62,98,112,55,871,0.866848
+12,256,128,256,20,fifo_unsliced,56,59,186,199,143,174,0.194784
+12,256,128,256,20,host_priority_unsliced,54,56,181,197,143,170,0.194176
+12,256,128,256,100,fixed_sliced16,128,139,192,207,79,867,0.865184
+12,256,128,256,100,fifo_unsliced,131,133,180,193,62,169,0.19072
+12,256,128,256,100,host_priority_unsliced,133,139,184,199,66,172,0.196064
+12,256,128,256,100,cuda_priority_unsliced,131,132,132,167,36,168,0.151904
+13,128,64,128,20,host_priority_unsliced,48,50,70,85,37,59,0.083072
+13,128,64,128,20,cuda_priority_unsliced,45,47,47,76,31,68,0.062368
+13,128,64,128,20,fixed_sliced16,45,47,66,81,36,603,0.602368
+13,128,64,128,20,fifo_unsliced,41,43,64,79,38,54,0.079104
+13,128,64,128,100,cuda_priority_unsliced,123,124,124,155,32,56,0.141952
+13,128,64,128,100,fixed_sliced16,123,124,135,151,28,601,0.600608
+13,128,64,128,100,fifo_unsliced,120,122,133,149,29,53,0.148864
+13,128,64,128,100,host_priority_unsliced,119,121,132,146,27,51,0.145536
+13,256,128,256,20,fixed_sliced16,46,48,87,101,55,864,0.862592
+13,256,128,256,20,fifo_unsliced,49,51,177,192,143,166,0.189664
+13,256,128,256,20,host_priority_unsliced,53,56,179,194,141,169,0.191104
+13,256,128,256,20,cuda_priority_unsliced,56,56,56,124,68,182,0.168064
+13,256,128,256,100,fifo_unsliced,131,135,181,194,63,169,0.191968
+13,256,128,256,100,host_priority_unsliced,137,141,187,200,63,175,0.196608
+13,256,128,256,100,cuda_priority_unsliced,131,131,131,166,35,167,0.151968
+13,256,128,256,100,fixed_sliced16,128,140,190,205,77,870,0.868512
+14,128,64,128,20,cuda_priority_unsliced,44,46,46,77,33,68,0.062784
+14,128,64,128,20,fixed_sliced16,42,44,64,78,36,598,0.597568
+14,128,64,128,20,fifo_unsliced,40,42,62,77,37,52,0.077216
+14,128,64,128,20,host_priority_unsliced,40,43,63,77,37,52,0.076672
+14,128,64,128,100,fixed_sliced16,120,122,132,147,27,606,0.606272
+14,128,64,128,100,fifo_unsliced,119,122,143,154,35,51,0.15376
+14,128,64,128,100,host_priority_unsliced,121,122,133,147,26,52,0.147968
+14,128,64,128,100,cuda_priority_unsliced,123,124,124,155,32,57,0.142304
+14,256,128,256,20,fifo_unsliced,43,46,170,184,141,159,0.182496
+14,256,128,256,20,host_priority_unsliced,45,47,175,189,144,162,0.186656
+14,256,128,256,20,cuda_priority_unsliced,49,49,49,127,78,177,0.163904
+14,256,128,256,20,fixed_sliced16,50,52,90,104,54,863,0.860896
+14,256,128,256,100,host_priority_unsliced,124,126,173,187,63,161,0.185472
+14,256,128,256,100,cuda_priority_unsliced,127,128,128,173,46,167,0.158688
+14,256,128,256,100,fixed_sliced16,136,139,153,168,32,883,0.87888
+14,256,128,256,100,fifo_unsliced,130,132,179,193,63,168,0.190208
+15,128,64,128,20,fixed_sliced16,50,52,71,86,36,607,0.604928
+15,128,64,128,20,fifo_unsliced,43,46,66,80,37,56,0.079456
+15,128,64,128,20,host_priority_unsliced,40,42,64,77,37,53,0.076256
+15,128,64,128,20,cuda_priority_unsliced,45,46,46,87,42,81,0.07232
+15,128,64,128,100,fifo_unsliced,121,124,134,148,27,54,0.148288
+15,128,64,128,100,host_priority_unsliced,120,121,132,147,27,52,0.147328
+15,128,64,128,100,cuda_priority_unsliced,134,134,134,163,29,65,0.151232
+15,128,64,128,100,fixed_sliced16,122,124,134,149,27,600,0.601632
+15,256,128,256,20,host_priority_unsliced,43,46,171,185,142,160,0.183616
+15,256,128,256,20,cuda_priority_unsliced,52,53,53,119,67,179,0.164416
+15,256,128,256,20,fixed_sliced16,58,62,101,114,56,878,0.87408
+15,256,128,256,20,fifo_unsliced,56,60,184,199,143,173,0.19536
+15,256,128,256,100,cuda_priority_unsliced,157,158,158,192,35,192,0.176608
+15,256,128,256,100,fixed_sliced16,137,141,155,170,33,878,0.87376
+15,256,128,256,100,fifo_unsliced,138,141,189,202,64,176,0.198272
+15,256,128,256,100,host_priority_unsliced,137,140,185,200,63,174,0.19616
+16,128,64,128,20,fifo_unsliced,48,50,72,87,39,61,0.08496
+16,128,64,128,20,host_priority_unsliced,52,54,76,90,38,65,0.085792
+16,128,64,128,20,cuda_priority_unsliced,63,64,64,94,31,87,0.0784
+16,128,64,128,20,fixed_sliced16,45,46,66,81,36,602,0.601408
+16,128,64,128,100,host_priority_unsliced,130,133,144,158,28,63,0.154688
+16,128,64,128,100,cuda_priority_unsliced,128,129,129,159,31,61,0.145408
+16,128,64,128,100,fixed_sliced16,131,133,145,160,29,612,0.609152
+16,128,64,128,100,fifo_unsliced,136,139,151,165,29,70,0.161152
+16,256,128,256,20,cuda_priority_unsliced,75,76,76,142,67,204,0.187552
+16,256,128,256,20,fixed_sliced16,59,62,102,116,57,888,0.884352
+16,256,128,256,20,fifo_unsliced,57,60,186,200,143,174,0.196128
+16,256,128,256,20,host_priority_unsliced,56,58,185,200,144,174,0.196896
+16,256,128,256,100,fixed_sliced16,136,139,165,179,43,893,0.890208
+16,256,128,256,100,fifo_unsliced,134,136,186,200,66,174,0.196672
+16,256,128,256,100,host_priority_unsliced,134,138,183,198,64,171,0.194752
+16,256,128,256,100,cuda_priority_unsliced,140,141,141,177,37,178,0.161056
+17,128,64,128,20,host_priority_unsliced,48,50,72,87,39,61,0.085312
+17,128,64,128,20,cuda_priority_unsliced,46,47,47,76,30,69,0.062528
+17,128,64,128,20,fixed_sliced16,47,49,69,83,36,612,0.610624
+17,128,64,128,20,fifo_unsliced,41,44,66,79,38,55,0.07936
+17,128,64,128,100,cuda_priority_unsliced,133,133,133,167,34,65,0.152448
+17,128,64,128,100,fixed_sliced16,126,128,139,154,28,610,0.608992
+17,128,64,128,100,fifo_unsliced,122,124,136,151,29,55,0.150528
+17,128,64,128,100,host_priority_unsliced,127,129,141,154,27,60,0.152864
+17,256,128,256,20,fixed_sliced16,58,62,101,115,57,886,0.882144
+17,256,128,256,20,fifo_unsliced,60,62,189,205,145,177,0.200192
+17,256,128,256,20,host_priority_unsliced,62,66,193,208,146,181,0.202656
+17,256,128,256,20,cuda_priority_unsliced,62,63,63,142,80,190,0.17344
+17,256,128,256,100,fifo_unsliced,140,143,190,203,63,177,0.19808
+17,256,128,256,100,host_priority_unsliced,140,143,189,203,63,176,0.197632
+17,256,128,256,100,cuda_priority_unsliced,142,142,142,186,44,182,0.168416
+17,256,128,256,100,fixed_sliced16,140,143,158,173,33,882,0.877408
+18,128,64,128,20,cuda_priority_unsliced,51,51,51,97,46,90,0.080512
+18,128,64,128,20,fixed_sliced16,44,46,67,81,37,602,0.600448
+18,128,64,128,20,fifo_unsliced,45,49,70,84,39,58,0.082368
+18,128,64,128,20,host_priority_unsliced,43,44,65,79,36,55,0.078336
+18,128,64,128,100,fixed_sliced16,130,132,144,159,29,609,0.60656
+18,128,64,128,100,fifo_unsliced,124,125,137,150,26,56,0.149792
+18,128,64,128,100,host_priority_unsliced,125,127,138,152,27,57,0.150432
+18,128,64,128,100,cuda_priority_unsliced,127,127,127,157,30,59,0.142144
+18,256,128,256,20,fifo_unsliced,57,61,186,199,142,175,0.194432
+18,256,128,256,20,host_priority_unsliced,58,62,189,204,146,177,0.199584
+18,256,128,256,20,cuda_priority_unsliced,60,62,62,128,68,188,0.172352
+18,256,128,256,20,fixed_sliced16,56,59,98,113,57,873,0.868128
+18,256,128,256,100,host_priority_unsliced,138,140,184,198,60,173,0.193696
+18,256,128,256,100,cuda_priority_unsliced,140,141,141,175,35,177,0.159008
+18,256,128,256,100,fixed_sliced16,140,144,160,175,35,886,0.880544
+18,256,128,256,100,fifo_unsliced,136,140,187,201,65,175,0.197792
+19,128,64,128,20,fixed_sliced16,47,49,69,84,37,606,0.60416
+19,128,64,128,20,fifo_unsliced,41,44,64,78,37,54,0.077792
+19,128,64,128,20,host_priority_unsliced,43,47,68,82,39,57,0.081024
+19,128,64,128,20,cuda_priority_unsliced,46,47,47,77,31,68,0.062112
+19,128,64,128,100,fifo_unsliced,120,122,133,147,27,53,0.146464
+19,128,64,128,100,host_priority_unsliced,119,121,132,147,28,52,0.145856
+19,128,64,128,100,cuda_priority_unsliced,126,126,126,157,31,58,0.142496
+19,128,64,128,100,fixed_sliced16,125,127,138,153,28,612,0.61104
+19,256,128,256,20,host_priority_unsliced,51,55,183,196,145,170,0.192736
+19,256,128,256,20,cuda_priority_unsliced,53,53,53,120,67,177,0.162176
+19,256,128,256,20,fixed_sliced16,51,55,94,108,57,875,0.873024
+19,256,128,256,20,fifo_unsliced,58,62,187,202,144,174,0.198656
+19,256,128,256,100,cuda_priority_unsliced,138,139,139,173,35,174,0.157792
+19,256,128,256,100,fixed_sliced16,136,141,156,171,35,888,0.884992
+19,256,128,256,100,fifo_unsliced,135,138,184,198,63,172,0.19344
+19,256,128,256,100,host_priority_unsliced,137,140,186,201,64,176,0.197056
