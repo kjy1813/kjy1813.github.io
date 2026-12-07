@@ -22,6 +22,7 @@ This record intentionally keeps failed attempts and negative results. It separat
 - The initial matrix covered two LP shapes, two release offsets, and five repetitions per cell. A later pre-registered follow-up retained the same matrix and increased to 20 repetitions per cell (320 rows). For the smaller `(128,64,128)` LP at 100 µs, the follow-up again showed that slicing extended LP lifetime without improving median HP response (28 µs sliced vs 27.5 µs FIFO; 20/20 vs 0/20 HP-before-LP). This remains a negative case for over-slicing, not a policy win.
 - In the larger `(256,128,256)` case, the 20-repetition follow-up found median HP response of 55.5 µs sliced vs 143 µs FIFO at 20 µs release; CUDA priority was 67 µs. Slicing had about 4.54× FIFO median stream span. At 100 µs, CUDA priority had mixed ordering (HP-before-LP in 14/20 trials). Preserve both matrix CSVs and avoid causal/general claims.
 - Nsight timeline evidence is absent. The tool mismatch means launch order and GPU activity were not independently visualized.
+- A direct CUPTI Activity trace was investigated as a no-install alternative. CUDA 13.2 documentation describes the needed API, but the mounted toolchain lacks CUPTI development headers; the available `libcupti.so.2026.1.2` does not come with matching headers, and `ncu` is not installed. No package was installed or changed. A one-run application-level host event trace is available as a narrower fallback, not as a profiler timeline.
 - The first published scheduler experiment contained only host-priority unsliced and fixed slicing. The follow-up added FIFO and CUDA priority streams; both CSVs are retained rather than overwriting the earlier pilot.
 - During the four-baseline refactor, the first build of the new priority-stream source omitted the CUDA completion header and failed with unresolved runtime types. Adding the include fixed compilation; the CTest suite remained green.
 - AISA utilization/latency/power/thermal impact was not measured. User clarified no inference/simulation was active, but no non-interference claim is made.
@@ -39,7 +40,7 @@ These files are retained as contemporaneous records. Their older “not run” s
 
 ## Open engineering/research questions
 
-1. Why is Nsight Systems 2025.6.3 incompatible with the mounted CUDA 13.2 toolkit on this Jetson container, and can an already-supported tool pairing collect the timeline without changing system packages?
+1. Why is Nsight Systems 2025.6.3 incompatible with the mounted CUDA 13.2 toolkit on this Jetson container, and can an already-supported tool pairing collect the timeline without changing system packages? The application-level event trace proves observed boundary ordering for one run but does not replace GPU activity profiling.
 2. How do HP response distributions and LP throughput behave over a broader shape, slice-count, and release-offset matrix with enough repetitions to estimate uncertainty?
 3. How stable is the observed CUDA priority-stream ordering across more than two LP shapes, two release offsets, and 20 repetitions? The current comparison remains a small matrix and must not be described as preemption.
 4. What is the AISA workload’s actual response/utilization impact during test windows, and how can it be monitored without altering or stopping it?
