@@ -1,6 +1,6 @@
 # M1 Implementation Plan: CUDA Kernel and Scheduling Reproduction
 
-The M1 CUDA kernel baseline, host-only logical scheduler model, and CUDA completion adapter are implemented. On 2026-12-07, expanded correctness fixtures passed all four Compute Sanitizer modes. The four-baseline scheduler matrix has a five-repetition historical pilot and a pre-registered 20-repetition follow-up (320 measured rows) over two LP shapes and two HP release offsets. A one-trial host-observed trace now records CUDA event completion and the following dispatch decision, but no Nsight/CUPTI GPU timeline or AISA impact measurement exists. Results remain workload-dependent; slicing has a large stream-span cost. M1 is not complete.
+The M1 CUDA kernel baseline, host-only logical scheduler model, and CUDA completion adapter are implemented. On 2026-12-07, expanded correctness fixtures passed all four Compute Sanitizer modes. The four-baseline scheduler matrix has a five-repetition historical pilot and a pre-registered 20-repetition follow-up (320 measured rows) over two LP shapes and two HP release offsets. Results remain workload-dependent; slicing has a large stream-span cost. No Nsight timeline or AISA impact measurement exists. M1 is not complete.
 
 ## Scope
 
@@ -76,5 +76,3 @@ Use a fixed seed and identical arrival schedule across baselines. Profile traces
 - [ ] GPU trace proves launch boundaries and high-priority choice timing; no preemption claim.
 - [ ] Raw outputs include environment snapshot, Git SHA once Git exists, binary hash, seed, power mode, and run parameters.
 - [x] Initial negative/variable HP outcomes and LP stream-span costs are retained; sample count is exploratory only.
-
-> **Trace boundary:** `reports/m1_completion_boundary_trace_2026-12-07.md` records one host `steady_clock` trace where the HP dispatch follows a completed LP slice. This confirms one application-level boundary path but is not an Nsight/CUPTI GPU timeline; keep the profiler gate open.

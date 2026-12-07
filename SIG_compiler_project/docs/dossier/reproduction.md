@@ -70,19 +70,6 @@ It compares FIFO unsliced, host fixed-priority unsliced, CUDA low/high-priority 
 
 The latest 320 clean rows are in `reports/m1_scheduler_matrix_followup_raw_2026-12-07.csv`; the exact runner stdout is preserved in `reports/m1_scheduler_matrix_followup_stdout_2026-12-07.log`. The stdout transcript contains two metadata lines and per-trial correctness messages before the CSV header and data; the clean CSV was extracted with DuckDB using `skip=658` and retains all 320 rows unchanged. Reproduce validation and summaries with `uv run reports/m1_scheduler_followup_analysis.py`. The follow-up report documents the pre-registered analysis and limits. Neither the 80-trial pilot nor the 320-trial matrix was run under Sanitizer; an earlier smaller four-baseline runner passed all four tools. Do not expect identical timings on another device or run. The 20-repetition summaries are exploratory, not stable p95/p99 or causal conclusions.
 
-## Application-level completion trace
-
-This captures host-observed event-query completion and dispatcher decisions for one fixed-sliced trial. It is a diagnostic trace, not a performance run or independent GPU profiler timeline. The current recorded case is LP `(256,128,256)`, HP `(16,16,32)`, release delay 20 µs:
-
-```bash
-docker compose --project-name containers --file containers/compose.yaml exec --no-TTY dev \
-  /workspace/build/m1/rtmlir_scheduler_gpu_experiment --gpu --trace-boundary \
-  > reports/m1_completion_boundary_trace_stdout_2026-12-07.log \
-  2> reports/m1_completion_boundary_trace_stderr_2026-12-07.log
-```
-
-The runner prints a metadata line then CSV event rows; validation output is on stderr. The clean 70-row trace is `reports/m1_completion_boundary_trace_raw_2026-12-07.csv`. It records host `steady_clock` offsets for CUDA event-query success, dispatcher completion, dispatch choice, and launch return. Do not interpret these as CUDA device timestamps or a substitute for Nsight/CUPTI profiling.
-
 ## Profiler state
 
 Nsight Systems was installed in the tested container but refused the CUDA 13.2 pairing. No `.nsys-rep` timeline was collected. Do not substitute event-span timing for a timeline or silently upgrade/install tools on the host. Resolve a supported tool pairing in an isolated environment.
