@@ -18,7 +18,7 @@ This ledger distinguishes implementation from test evidence. Each result applies
 | Item | Status | Evidence / boundary |
 |---|---|---|
 | Device/runtime | Queried | Device name `Orin`, CC 8.7, 16 SMs, max grid X/Y/Z `2147483647/65535/65535`, runtime encoding 13020. Driver version was not queried. |
-| Stream priority range | Queried and exercised | Greatest `-5`, least `0`; CUDA priority streams were included in the four-baseline, three-repetition trial. This does not establish general priority behavior; priorities remain hints, not preemption. |
+| Stream priority range | Queried and exercised | Greatest `-5`, least `0`; CUDA priority streams were included in both the four-baseline trial and the two-shape/two-offset matrix. This does not establish general priority behavior; priorities remain hints, not preemption. |
 | K0 | Passed | Exact output for encoded vector fixtures, including completion-path vector add. |
 | K1 naive GEMM | Passed | Nine encoded shapes including minimum, exact tile, M/N/K tails, and irregular cases; see boundary matrix report. |
 | K2 tiled GEMM | Passed | Same nine encoded shapes. |
@@ -30,12 +30,12 @@ This ledger distinguishes implementation from test evidence. Each result applies
 
 | Tool/measurement | Status | Evidence / boundary |
 |---|---|---|
-| Compute Sanitizer memcheck | Passed | Expanded K0–K3 boundary matrix and four-baseline HP/LP experiment, 0 reported errors. |
-| Compute Sanitizer racecheck | Passed | Expanded correctness and scheduler harnesses; 0 hazards / 0 warnings. |
-| Compute Sanitizer synccheck | Passed | Expanded correctness and scheduler harnesses, 0 errors. |
-| Compute Sanitizer initcheck | Passed | Expanded correctness and scheduler harnesses, 0 errors. |
+| Compute Sanitizer memcheck | Passed | Expanded K0–K3 boundary matrix and single-shape four-baseline runner, 0 reported errors. The 80-trial workload matrix was not sanitizer-run. |
+| Compute Sanitizer racecheck | Passed | Expanded correctness and single-shape scheduler harnesses; 0 hazards / 0 warnings. The 80-trial matrix was not run under sanitizer. |
+| Compute Sanitizer synccheck | Passed | Expanded correctness and single-shape scheduler harnesses, 0 errors. The 80-trial matrix was not run under sanitizer. |
+| Compute Sanitizer initcheck | Passed | Expanded correctness and single-shape scheduler harnesses, 0 errors. The 80-trial matrix was not run under sanitizer. |
 | Event-driven dispatcher | Narrow GPU path passed | One K0 launch → event record → explicit device sync → event query → dispatcher complete. The standalone completion harness uses synchronization before query. |
-| Scheduler event polling | Exploratory GPU test passed | FIFO/host-priority/sliced runner polls completion on the default stream; the CUDA priority baseline uses two nonblocking priority streams and a completion join. One in-flight policy and one fixed HP release. |
+| Scheduler event polling | Exploratory GPU test passed | FIFO/host-priority/sliced runner polls completion on the default stream; the CUDA priority baseline uses two nonblocking priority streams and a completion join. One in-flight policy; the expanded matrix uses two release offsets. |
 | HP/LP timings | Exploratory | Four baselines across two LP shapes, two release offsets, and five repetitions per cell. `reports/m1_scheduler_matrix_raw_2026-12-07.csv` is authoritative. Host completion timestamp includes query/poll scheduling delay. |
 | GPU stream span | Exploratory | CUDA events bracket the whole launch sequence; includes idle gaps between launches, not aggregate kernel-active time. |
 | Nsight Systems | Failed to launch profiler | Version 2025.6.3 refused the CUDA 13.2 installation pairing. No `.nsys-rep` timeline exists. No software was installed/changed. |
