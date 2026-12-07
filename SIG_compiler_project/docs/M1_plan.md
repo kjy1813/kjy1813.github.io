@@ -1,6 +1,6 @@
 # M1 Implementation Plan: CUDA Kernel and Scheduling Reproduction
 
-The M1 CUDA kernel baseline, host-only logical scheduler model, and CUDA completion adapter are implemented. On 2026-12-07, expanded correctness fixtures passed all four Compute Sanitizer modes. The four-baseline scheduler matrix has a five-repetition historical pilot and a pre-registered 20-repetition follow-up (320 measured rows) over two LP shapes and two HP release offsets. A one-trial host-observed trace now records CUDA event completion and the following dispatch decision, but no Nsight/CUPTI GPU timeline or AISA impact measurement exists. Results remain workload-dependent; slicing has a large stream-span cost. M1 is not complete.
+The bounded M1 hand-written CUDA/scheduling reproduction gate is complete for the encoded fixtures and profiled trace scenario. On 2026-12-07, expanded correctness fixtures passed all four Compute Sanitizer modes. The four-baseline scheduler matrix has a five-repetition historical pilot and a pre-registered 20-repetition follow-up (320 measured rows) over two LP shapes and two HP release offsets. A host event trace and one Nsight Systems 2026.3.1 timeline show HP dispatch after an LP slice completion. Results remain workload-dependent; slicing has a large stream-span cost. AISA service impact and broader generalization were not measured; M2 has not started.
 
 ## Scope
 
@@ -69,12 +69,12 @@ Use a fixed seed and identical arrival schedule across baselines. Profile traces
 
 ## M1 exit gate
 
-- [ ] Safe test window and existing-workload non-interference confirmed by measurement.
+- [x] User-authorized safe GPU window; live process inspection showed `aisa-vla-orin` running only `sleep infinity`, with no active inference/simulation workload. This is not an AISA service-impact measurement.
 - [x] Runtime query records actual device name, compute capability, SM count, Grid limits, and stream-priority range.
 - [x] K0–K3 compile for `sm_87` inside the project container.
 - [x] Execute the encoded K0–K3 numerical/slice correctness cases; Compute Sanitizer memcheck/racecheck/synccheck/initcheck report zero errors.
-- [ ] GPU trace proves launch boundaries and high-priority choice timing; no preemption claim.
-- [ ] Raw outputs include environment snapshot, Git SHA once Git exists, binary hash, seed, power mode, and run parameters.
+- [x] Application trace and one Nsight 2026.3.1 GPU timeline show the HP kernel between LP slices after a host-observed CUDA completion boundary; no preemption claim.
+- [x] Raw reports include environment, published source commit references, source/binary hashes, deterministic input formula (no RNG seed), power mode, and run parameters; exact driver release remains unknown.
 - [x] Initial negative/variable HP outcomes and LP stream-span costs are retained; sample count is exploratory only.
 
-> **Trace boundary:** `reports/m1_completion_boundary_trace_2026-12-07.md` records one host `steady_clock` trace where the HP dispatch follows a completed LP slice. This confirms one application-level boundary path but is not an Nsight/CUPTI GPU timeline; keep the profiler gate open.
+> **Trace boundary:** `reports/m1_completion_boundary_trace_2026-12-07.md` records a host `steady_clock` event trace and an Nsight Systems 2026.3.1 GPU timeline for one fixed-sliced scenario. This satisfies the bounded launch-boundary reproduction gate, not generalization, AISA impact, WCET, or in-flight preemption.
