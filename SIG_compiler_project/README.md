@@ -8,7 +8,7 @@ The end goal is not only to integrate technologies, but to identify a concrete e
 
 ## Current status
 
-**M0 feasibility artifacts and the M1 CUDA/host foundation exist. M1 is not complete.** On 2026-12-07, expanded K0–K3 boundary fixtures and all four Compute Sanitizer modes passed. The four-baseline HP/LP matrix has a 20-repetition follow-up (320 rows) across two LP shapes and two release offsets; see `reports/m1_scheduler_followup_20rep_2026-12-07.md` and its clean raw CSV. A separate host-observed completion trace shows HP dispatch after a completed LP slice for one fixed-sliced trial; it is not a GPU profiler timeline. Results remain workload-dependent: the large-shape/20-µs cell had lower observed HP response with slicing, but about 4.54× the FIFO CUDA stream span; the small-shape/100-µs negative control showed no HP response benefit. These are exploratory, not general performance estimates. Nsight Systems could not run because its 2025.6.3 build is incompatible with CUDA 13.2, and the installed CUPTI development headers are absent. AISA-side impact was not monitored.
+**M0 feasibility artifacts and the M1 CUDA/host foundation exist. M1 is not complete.** On 2026-12-07, expanded K0–K3 boundary fixtures and all four Compute Sanitizer modes passed. The four-baseline HP/LP matrix now has a 20-repetition follow-up (320 rows) across two LP shapes and two release offsets; see `reports/m1_scheduler_followup_20rep_2026-12-07.md` and its clean raw CSV. Results remain workload-dependent: the large-shape/20-µs cell had lower observed HP response with slicing, but about 4.54× the FIFO CUDA stream span; the small-shape/100-µs negative control showed no HP response benefit. These are exploratory, not general performance estimates. Nsight Systems could not run because its 2025.6.3 build is incompatible with CUDA 13.2. AISA-side impact was not monitored.
 
 | Area | State | Evidence boundary |
 |---|---|---|
@@ -20,7 +20,7 @@ The end goal is not only to integrate technologies, but to identify a concrete e
 | K2-matched tiled row-sliced GEMM | Implemented | Same expanded slice matrix passed |
 | Host contracts | Implemented | CTest validates declared capacities, ranges, Grid Y and row partitions |
 | Host scheduler core | Implemented | Deterministic logical-time model only; not a CUDA scheduler |
-| CUDA completion integration | Device path, completion-boundary dispatch, CUDA priority-stream baseline, and one host-observed completion trace exercised | Two LP shapes/release offsets, 20 repetitions per cell; no Nsight/CUPTI GPU timeline |
+| CUDA completion integration | Device path, completion-boundary dispatch, and CUDA priority-stream baseline exercised | Two LP shapes/release offsets, 20 repetitions per cell; Nsight trace unavailable |
 | GPU correctness / Compute Sanitizer | Encoded cases passed; memcheck/racecheck/synccheck/initcheck clean | Coverage limited to encoded fixtures and kernels |
 | GPU timing / Nsight | Exploratory CPU/CUDA event timing across four baselines; Nsight unavailable | 320 follow-up rows, one device state; no AISA impact monitoring; no WCET claim |
 | MLIR pass / NVVM codegen | Not started | Behind M1/Core gates and toolchain compatibility decision |
@@ -109,7 +109,6 @@ trace, response/deadline outcomes, throughput and GPU timeline [small explorator
 | `reports/m1_scheduler_followup_20rep_2026-12-07.md`, `reports/m1_scheduler_matrix_followup_raw_2026-12-07.csv` | Pre-registered 20-repetition follow-up (320 rows), analysis, and clean data-only CSV |
 | `reports/m1_scheduler_matrix_followup_stdout_2026-12-07.log` | Exact full stdout transcript, including correctness messages and the raw CSV section |
 | `reports/m1_scheduler_followup_analysis.py` | Reproducible DuckDB/NumPy validation and descriptive statistics for the 320-row matrix |
-| `reports/m1_completion_boundary_trace_2026-12-07.md`, `reports/m1_completion_boundary_trace_raw_2026-12-07.csv` | One-trial host-observed CUDA-event completion/dispatch trace; not a profiler timeline |
 | `reports/next_actions_after_review.md` | Review findings, resolved host-side work and ordered next steps |
 | `log.md` | Shared collaborator log; read the latest GitHub copy before work |
 
