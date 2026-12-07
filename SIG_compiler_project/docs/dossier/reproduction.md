@@ -68,7 +68,7 @@ This runs the recorded four-baseline matrix (2 LP shapes × 2 HP release offsets
 
 It compares FIFO unsliced, host fixed-priority unsliced, CUDA low/high-priority streams unsliced, and fixed-priority 16 output-row slices. The workload matrix is defined in the runner: LP shapes `(128,64,128)` / `(256,128,256)`, HP `(16,16,32)`, and HP releases 20/100 µs after LP submit. Outputs include raw host timestamps and a CUDA event span. The span includes idle gaps between launches; host-observed HP completion includes event-poll and scheduler delay. Sanitizer-instrumented timings must not be mixed with primary results.
 
-The latest 80 rows are in `reports/m1_scheduler_matrix_raw_2026-12-07.csv`; the four-baseline report summarizes medians/ranges and gives evidence limits. The earlier single-shape four-baseline run and two-policy pilot remain in their dated files. Do not expect identical timings on another device or run. No fixed performance threshold or confidence interval is established.
+The latest 80 rows are in `reports/m1_scheduler_matrix_raw_2026-12-07.csv`; `reports/m1_scheduler_matrix_experiment_2026-12-07.md` summarizes medians and HP-before-LP counts and gives evidence limits. The 80-trial matrix itself was not run under Sanitizer so its timing rows are uninstrumented; an earlier single-shape four-baseline run passed all four tools. The two-policy pilot remains separately archived. Do not expect identical timings on another device or run. No fixed performance threshold or confidence interval is established.
 
 ## Profiler state
 
