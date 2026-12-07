@@ -61,6 +61,8 @@ target_link_libraries(rtmlir_cuda_completion_gpu_tests PRIVATE
 
 add_executable(rtmlir_scheduler_gpu_experiment
   runtime/tests/scheduler_gpu_experiment.cpp
+  runtime/tests/gpu_trial_support.cpp
+  runtime/tests/priority_stream_trial.cpp
   runtime/tests/scheduler_gpu_trial.cpp)
 target_include_directories(rtmlir_scheduler_gpu_experiment PRIVATE
   kernels/tests)

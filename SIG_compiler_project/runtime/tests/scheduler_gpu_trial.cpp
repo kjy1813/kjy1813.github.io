@@ -1,8 +1,9 @@
 #include "scheduler_gpu_trial.hpp"
 
+#include "gpu_trial_support.hpp"
+
 #include "rtmlir/runtime/cuda_completion.hpp"
 #include "rtmlir/kernels.cuh"
-#include "test_support.hpp"
 
 #include <chrono>
 #include <iostream>
@@ -24,65 +25,6 @@ using rtmlir::runtime::SerialDispatcher;
 constexpr rtmlir::runtime::RequestId low_id = 1;
 constexpr rtmlir::runtime::RequestId high_id = 2;
 constexpr int low_slices = 16;
-
-struct DeviceGemm final {
-  DeviceBuffer<float> lhs;
-  DeviceBuffer<float> rhs;
-  DeviceBuffer<float> output;
-
-  explicit DeviceGemm(const GemmSample& sample)
-      : lhs(sample.lhs.size()),
-        rhs(sample.rhs.size()),
-        output(sample.expected.size()) {}
-
-  bool upload(const GemmSample& sample) {
-    return cuda_ok(lhs.status(), "allocate lhs") &&
-           cuda_ok(rhs.status(), "allocate rhs") &&
-           cuda_ok(output.status(), "allocate output") &&
-           cuda_ok(cudaMemcpy(lhs.data(), sample.lhs.data(),
-                              sample.lhs.size() * sizeof(float),
-                              cudaMemcpyHostToDevice),
-                   "copy lhs") &&
-           cuda_ok(cudaMemcpy(rhs.data(), sample.rhs.data(),
-                              sample.rhs.size() * sizeof(float),
-                              cudaMemcpyHostToDevice),
-                   "copy rhs");
-  }
-
-  bool verify(const GemmSample& sample, std::string_view label) {
-    std::vector<float> actual(sample.expected.size());
-    return cuda_ok(cudaMemcpy(actual.data(), output.data(),
-                              actual.size() * sizeof(float),
-                              cudaMemcpyDeviceToHost),
-                   "copy GEMM output") &&
-           compare_gemm_results(label, sample, actual);
-  }
-};
-
-struct TimingEvents final {
-  cudaEvent_t begin{};
-  cudaEvent_t end{};
-
-  ~TimingEvents() {
-    if (begin != nullptr) {
-      static_cast<void>(cudaEventDestroy(begin));
-    }
-    if (end != nullptr) {
-      static_cast<void>(cudaEventDestroy(end));
-    }
-  }
-
-  bool initialize() {
-    return cuda_ok(cudaEventCreate(&begin), "create GPU begin event") &&
-           cuda_ok(cudaEventCreate(&end), "create GPU end event");
-  }
-
-  bool elapsed_ms(float& elapsed) {
-    return cuda_ok(cudaEventSynchronize(end), "synchronize GPU end event") &&
-           cuda_ok(cudaEventElapsedTime(&elapsed, begin, end),
-                   "measure GPU stream span");
-  }
-};
 
 std::uint64_t elapsed_us(Clock::time_point origin, Clock::time_point time) {
   return static_cast<std::uint64_t>(
@@ -124,7 +66,8 @@ cudaError_t launch_request(const TrialWorkload& workload, DispatchToken token,
 
 }
 
-bool run_trial(bool sliced, int repetition, TrialResult& result) {
+bool run_host_trial(TrialPolicy policy, int repetition, TrialResult& result) {
+  const bool sliced = policy == TrialPolicy::fixed_sliced16;
   const GemmSample low = make_gemm_sample(256, 128, 256);
   const GemmSample high = make_gemm_sample(16, 16, 32);
   DeviceGemm low_device(low);
@@ -149,13 +92,16 @@ bool run_trial(bool sliced, int repetition, TrialResult& result) {
   const TrialWorkload workload{low, high, low_device, high_device, sliced,
                                ranges};
 
-  SerialDispatcher dispatcher(QueuePolicy::fixed_priority);
+  const QueuePolicy queue_policy = policy == TrialPolicy::fifo_unsliced
+                                       ? QueuePolicy::fifo
+                                       : QueuePolicy::fixed_priority;
+  SerialDispatcher dispatcher(queue_policy);
   if (dispatcher.admit({low_id, PriorityClass::low, low_slice_count}) !=
       ScheduleStatus::ok) {
     return false;
   }
   CudaCompletionEvent completion_event;
-  TimingEvents timing;
+  GpuTimingEvents timing;
   if (!cuda_ok(completion_event.initialize(), "create completion event") ||
       !timing.initialize()) {
     return false;
@@ -260,7 +206,7 @@ bool run_trial(bool sliced, int repetition, TrialResult& result) {
   }
 
   result = {repetition,
-            sliced,
+            policy,
             hp_release_us,
             hp_admit_us,
             hp_dispatch_us,
@@ -269,6 +215,20 @@ bool run_trial(bool sliced, int repetition, TrialResult& result) {
             low_complete_us,
             gpu_stream_span_ms};
   return true;
+}
+
+const char* trial_policy_name(TrialPolicy policy) noexcept {
+  switch (policy) {
+    case TrialPolicy::fifo_unsliced:
+      return "fifo_unsliced";
+    case TrialPolicy::host_priority_unsliced:
+      return "host_priority_unsliced";
+    case TrialPolicy::cuda_priority_unsliced:
+      return "cuda_priority_unsliced";
+    case TrialPolicy::fixed_sliced16:
+      return "fixed_sliced16";
+  }
+  return "invalid";
 }
 
 }

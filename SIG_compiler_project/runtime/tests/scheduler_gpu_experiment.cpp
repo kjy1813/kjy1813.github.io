@@ -2,6 +2,7 @@
 
 #include <cuda_runtime_api.h>
 
+#include <array>
 #include <iostream>
 #include <string_view>
 #include <vector>
@@ -12,7 +13,7 @@ namespace {
 
 void print_usage(const char* program) {
   std::cout << "Usage: " << program << " --gpu\n"
-            << "Runs paired fixed-priority unsliced and 16-slice trials.\n";
+            << "Runs FIFO, host-priority, CUDA-priority, and 16-slice trials.\n";
 }
 
 bool run_experiment() {
@@ -25,17 +26,35 @@ bool run_experiment() {
   }
   std::cout << "stream_priority_greatest=" << greatest_priority
             << " stream_priority_least=" << least_priority << '\n';
-  rtmlir::experiments::TrialResult warmup{};
-  if (!rtmlir::experiments::run_trial(false, -1, warmup) ||
-      !rtmlir::experiments::run_trial(true, -1, warmup)) {
-    return false;
+  constexpr std::array policies{
+      rtmlir::experiments::TrialPolicy::fifo_unsliced,
+      rtmlir::experiments::TrialPolicy::host_priority_unsliced,
+      rtmlir::experiments::TrialPolicy::cuda_priority_unsliced,
+      rtmlir::experiments::TrialPolicy::fixed_sliced16};
+  for (const auto policy : policies) {
+    rtmlir::experiments::TrialResult warmup{};
+    const bool passed = policy ==
+                                rtmlir::experiments::TrialPolicy::cuda_priority_unsliced
+                            ? rtmlir::experiments::run_priority_stream_trial(-1,
+                                                                            warmup)
+                            : rtmlir::experiments::run_host_trial(policy, -1,
+                                                                  warmup);
+    if (!passed) {
+      return false;
+    }
   }
   std::vector<rtmlir::experiments::TrialResult> results;
   for (int repetition = 0; repetition < 3; ++repetition) {
-    for (int order = 0; order < 2; ++order) {
-      const bool sliced = (repetition + order) % 2 != 0;
+    for (std::size_t order = 0; order < policies.size(); ++order) {
+      const auto policy = policies[(order + repetition) % policies.size()];
       rtmlir::experiments::TrialResult result{};
-      if (!rtmlir::experiments::run_trial(sliced, repetition, result)) {
+      const bool passed = policy ==
+                                  rtmlir::experiments::TrialPolicy::cuda_priority_unsliced
+                              ? rtmlir::experiments::run_priority_stream_trial(
+                                    repetition, result)
+                              : rtmlir::experiments::run_host_trial(
+                                    policy, repetition, result);
+      if (!passed) {
         return false;
       }
       results.push_back(result);
@@ -49,7 +68,7 @@ bool run_experiment() {
                "gpu_stream_span_ms\n";
   for (const auto& result : results) {
     std::cout << result.repetition << ','
-              << (result.sliced ? "fixed_sliced16" : "unsliced") << ','
+              << rtmlir::experiments::trial_policy_name(result.policy) << ','
               << result.hp_release_us << ',' << result.hp_admit_us << ','
               << result.hp_dispatch_us << ',' << result.hp_complete_us << ','
               << result.hp_response_us << ',' << result.low_complete_us << ','
