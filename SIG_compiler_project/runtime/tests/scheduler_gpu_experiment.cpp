@@ -13,7 +13,15 @@ namespace {
 
 void print_usage(const char* program) {
   std::cout << "Usage: " << program << " --gpu\n"
-            << "Runs FIFO, host-priority, CUDA-priority, and 16-slice trials.\n";
+            << "Runs a two-shape, two-release-offset, four-policy trial matrix.\n";
+}
+
+bool run_trial(const rtmlir::experiments::TrialSpec& spec,
+               rtmlir::experiments::TrialResult& result) {
+  if (spec.policy == rtmlir::experiments::TrialPolicy::cuda_priority_unsliced) {
+    return rtmlir::experiments::run_priority_stream_trial(spec, result);
+  }
+  return rtmlir::experiments::run_host_trial(spec, result);
 }
 
 bool run_experiment() {
@@ -31,44 +39,49 @@ bool run_experiment() {
       rtmlir::experiments::TrialPolicy::host_priority_unsliced,
       rtmlir::experiments::TrialPolicy::cuda_priority_unsliced,
       rtmlir::experiments::TrialPolicy::fixed_sliced16};
-  for (const auto policy : policies) {
-    rtmlir::experiments::TrialResult warmup{};
-    const bool passed = policy ==
-                                rtmlir::experiments::TrialPolicy::cuda_priority_unsliced
-                            ? rtmlir::experiments::run_priority_stream_trial(-1,
-                                                                            warmup)
-                            : rtmlir::experiments::run_host_trial(policy, -1,
-                                                                  warmup);
-    if (!passed) {
-      return false;
+  constexpr std::array configurations{
+      rtmlir::experiments::TrialConfig{128, 64, 128, 20},
+      rtmlir::experiments::TrialConfig{128, 64, 128, 100},
+      rtmlir::experiments::TrialConfig{256, 128, 256, 20},
+      rtmlir::experiments::TrialConfig{256, 128, 256, 100}};
+  for (const std::size_t configuration_index : {0U, 2U}) {
+    for (const auto policy : policies) {
+      const rtmlir::experiments::TrialSpec spec{policy, -1,
+                                                configurations[configuration_index]};
+      rtmlir::experiments::TrialResult warmup{};
+      if (!run_trial(spec, warmup)) {
+        return false;
+      }
     }
   }
   std::vector<rtmlir::experiments::TrialResult> results;
-  for (int repetition = 0; repetition < 3; ++repetition) {
-    for (std::size_t order = 0; order < policies.size(); ++order) {
-      const auto policy = policies[(order + repetition) % policies.size()];
-      rtmlir::experiments::TrialResult result{};
-      const bool passed = policy ==
-                                  rtmlir::experiments::TrialPolicy::cuda_priority_unsliced
-                              ? rtmlir::experiments::run_priority_stream_trial(
-                                    repetition, result)
-                              : rtmlir::experiments::run_host_trial(
-                                    policy, repetition, result);
-      if (!passed) {
-        return false;
+  for (int repetition = 0; repetition < 5; ++repetition) {
+    for (std::size_t configuration_index = 0;
+         configuration_index < configurations.size(); ++configuration_index) {
+      for (std::size_t order = 0; order < policies.size(); ++order) {
+        const auto policy =
+            policies[(order + repetition + configuration_index) % policies.size()];
+        const rtmlir::experiments::TrialSpec spec{
+            policy, repetition, configurations[configuration_index]};
+        rtmlir::experiments::TrialResult result{};
+        if (!run_trial(spec, result)) {
+          return false;
+        }
+        results.push_back(result);
       }
-      results.push_back(result);
     }
   }
-  std::cout << "release_delay_us="
-            << rtmlir::experiments::high_release_delay_us
-            << " low_shape=256x128x256 high_shape=16x16x32\n";
-  std::cout << "repetition,policy,hp_release_us,hp_admit_us,hp_dispatch_us,"
-               "hp_complete_us,hp_response_us,lp_complete_observed_us,"
-               "gpu_stream_span_ms\n";
+  std::cout << "hp_shape=16x16x32 low_shapes=128x64x128|256x128x256 "
+               "release_delays_us=20|100 repetitions=5\n";
+  std::cout << "repetition,low_m,low_n,low_k,release_delay_us,policy,"
+               "hp_release_us,hp_admit_us,hp_dispatch_us,hp_complete_us,"
+               "hp_response_us,lp_complete_observed_us,gpu_stream_span_ms\n";
   for (const auto& result : results) {
-    std::cout << result.repetition << ','
-              << rtmlir::experiments::trial_policy_name(result.policy) << ','
+    std::cout << result.spec.repetition << ',' << result.spec.config.low_m
+              << ',' << result.spec.config.low_n << ','
+              << result.spec.config.low_k << ','
+              << result.spec.config.hp_release_delay_us << ','
+              << rtmlir::experiments::trial_policy_name(result.spec.policy) << ','
               << result.hp_release_us << ',' << result.hp_admit_us << ','
               << result.hp_dispatch_us << ',' << result.hp_complete_us << ','
               << result.hp_response_us << ',' << result.low_complete_us << ','

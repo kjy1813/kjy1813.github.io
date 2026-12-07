@@ -66,9 +66,10 @@ cudaError_t launch_request(const TrialWorkload& workload, DispatchToken token,
 
 }
 
-bool run_host_trial(TrialPolicy policy, int repetition, TrialResult& result) {
-  const bool sliced = policy == TrialPolicy::fixed_sliced16;
-  const GemmSample low = make_gemm_sample(256, 128, 256);
+bool run_host_trial(TrialSpec spec, TrialResult& result) {
+  const bool sliced = spec.policy == TrialPolicy::fixed_sliced16;
+  const GemmSample low = make_gemm_sample(spec.config.low_m, spec.config.low_n,
+                                          spec.config.low_k);
   const GemmSample high = make_gemm_sample(16, 16, 32);
   DeviceGemm low_device(low);
   DeviceGemm high_device(high);
@@ -92,7 +93,7 @@ bool run_host_trial(TrialPolicy policy, int repetition, TrialResult& result) {
   const TrialWorkload workload{low, high, low_device, high_device, sliced,
                                ranges};
 
-  const QueuePolicy queue_policy = policy == TrialPolicy::fifo_unsliced
+  const QueuePolicy queue_policy = spec.policy == TrialPolicy::fifo_unsliced
                                        ? QueuePolicy::fifo
                                        : QueuePolicy::fixed_priority;
   SerialDispatcher dispatcher(queue_policy);
@@ -187,8 +188,8 @@ bool run_host_trial(TrialPolicy policy, int repetition, TrialResult& result) {
     active_token = token;
     if (token.request_id == low_id && !lp_started) {
       lp_started = true;
-      hp_release =
-          Clock::now() + std::chrono::microseconds{high_release_delay_us};
+      hp_release = Clock::now() +
+                   std::chrono::microseconds{spec.config.hp_release_delay_us};
       hp_release_us = elapsed_us(experiment_start, hp_release);
     } else if (token.request_id == high_id) {
       hp_dispatch_us = elapsed_us(experiment_start, Clock::now());
@@ -205,8 +206,7 @@ bool run_host_trial(TrialPolicy policy, int repetition, TrialResult& result) {
     return false;
   }
 
-  result = {repetition,
-            policy,
+  result = {spec,
             hp_release_us,
             hp_admit_us,
             hp_dispatch_us,

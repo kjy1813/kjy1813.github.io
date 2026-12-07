@@ -72,8 +72,9 @@ std::uint64_t elapsed_us(Clock::time_point origin, Clock::time_point time) {
 
 }
 
-bool run_priority_stream_trial(int repetition, TrialResult& result) {
-  const GemmSample low = make_gemm_sample(256, 128, 256);
+bool run_priority_stream_trial(TrialSpec spec, TrialResult& result) {
+  const GemmSample low = make_gemm_sample(spec.config.low_m, spec.config.low_n,
+                                          spec.config.low_k);
   const GemmSample high = make_gemm_sample(16, 16, 32);
   DeviceGemm low_device(low);
   DeviceGemm high_device(high);
@@ -117,7 +118,8 @@ bool run_priority_stream_trial(int repetition, TrialResult& result) {
   }
 
   const Clock::time_point hp_release =
-      Clock::now() + std::chrono::microseconds{high_release_delay_us};
+      Clock::now() +
+      std::chrono::microseconds{spec.config.hp_release_delay_us};
   const std::uint64_t hp_release_us = elapsed_us(experiment_start, hp_release);
   bool hp_submitted = false;
   bool low_completed = false;
@@ -184,8 +186,7 @@ bool run_priority_stream_trial(int repetition, TrialResult& result) {
     return false;
   }
 
-  result = {repetition,
-            TrialPolicy::cuda_priority_unsliced,
+  result = {spec,
             hp_release_us,
             hp_submit_us,
             hp_submit_us,
