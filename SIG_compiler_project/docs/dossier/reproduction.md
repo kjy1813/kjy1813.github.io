@@ -60,15 +60,15 @@ The four-baseline scheduler runner was also run separately under all four Comput
 
 ## Fixed-trace scheduler experiment
 
-This runs the recorded four-baseline matrix (2 LP shapes × 2 HP release offsets × 5 measured repetitions × 4 policies = 80 rows), plus one warm-up per policy/shape at the 20 µs release offset:
+The runner defaults to the historical five-repetition pilot. The latest follow-up uses 20 measured repetitions per cell (2 LP shapes × 2 HP release offsets × 4 policies × 20 = 320 rows), plus one warm-up per policy/shape at the 20 µs release offset:
 
 ```bash
-/workspace/build/m1/rtmlir_scheduler_gpu_experiment --gpu
+/workspace/build/m1/rtmlir_scheduler_gpu_experiment --gpu --repetitions 20
 ```
 
 It compares FIFO unsliced, host fixed-priority unsliced, CUDA low/high-priority streams unsliced, and fixed-priority 16 output-row slices. The workload matrix is defined in the runner: LP shapes `(128,64,128)` / `(256,128,256)`, HP `(16,16,32)`, and HP releases 20/100 µs after LP submit. Outputs include raw host timestamps and a CUDA event span. The span includes idle gaps between launches; host-observed HP completion includes event-poll and scheduler delay. Sanitizer-instrumented timings must not be mixed with primary results.
 
-The latest 80 rows are in `reports/m1_scheduler_matrix_raw_2026-12-07.csv`; `reports/m1_scheduler_matrix_experiment_2026-12-07.md` summarizes medians and HP-before-LP counts and gives evidence limits. The 80-trial matrix itself was not run under Sanitizer so its timing rows are uninstrumented; an earlier single-shape four-baseline run passed all four tools. The two-policy pilot remains separately archived. Do not expect identical timings on another device or run. No fixed performance threshold or confidence interval is established.
+The latest 320 clean rows are in `reports/m1_scheduler_matrix_followup_raw_2026-12-07.csv`; the exact runner stdout is preserved in `reports/m1_scheduler_matrix_followup_stdout_2026-12-07.log`. The stdout transcript contains two metadata lines and per-trial correctness messages before the CSV header and data; the clean CSV was extracted with DuckDB using `skip=658` and retains all 320 rows unchanged. Reproduce validation and summaries with `uv run reports/m1_scheduler_followup_analysis.py`. The follow-up report documents the pre-registered analysis and limits. Neither the 80-trial pilot nor the 320-trial matrix was run under Sanitizer; an earlier smaller four-baseline runner passed all four tools. Do not expect identical timings on another device or run. The 20-repetition summaries are exploratory, not stable p95/p99 or causal conclusions.
 
 ## Profiler state
 

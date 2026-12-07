@@ -30,13 +30,13 @@ This ledger distinguishes implementation from test evidence. Each result applies
 
 | Tool/measurement | Status | Evidence / boundary |
 |---|---|---|
-| Compute Sanitizer memcheck | Passed | Expanded K0–K3 boundary matrix and single-shape four-baseline runner, 0 reported errors. The 80-trial workload matrix was not sanitizer-run. |
-| Compute Sanitizer racecheck | Passed | Expanded correctness and single-shape scheduler harnesses; 0 hazards / 0 warnings. The 80-trial matrix was not run under sanitizer. |
-| Compute Sanitizer synccheck | Passed | Expanded correctness and single-shape scheduler harnesses, 0 errors. The 80-trial matrix was not run under sanitizer. |
-| Compute Sanitizer initcheck | Passed | Expanded correctness and single-shape scheduler harnesses, 0 errors. The 80-trial matrix was not run under sanitizer. |
+| Compute Sanitizer memcheck | Passed | Expanded K0–K3 boundary matrix and an earlier single-shape four-baseline runner, 0 reported errors. Neither scheduler workload matrix (80 or 320 trials) was sanitizer-run. |
+| Compute Sanitizer racecheck | Passed | Expanded correctness and earlier single-shape scheduler harnesses; 0 hazards / 0 warnings. The 80- and 320-trial matrices were not run under sanitizer. |
+| Compute Sanitizer synccheck | Passed | Expanded correctness and earlier single-shape scheduler harnesses, 0 errors. The 80- and 320-trial matrices were not run under sanitizer. |
+| Compute Sanitizer initcheck | Passed | Expanded correctness and earlier single-shape scheduler harnesses, 0 errors. The 80- and 320-trial matrices were not run under sanitizer. |
 | Event-driven dispatcher | Narrow GPU path passed | One K0 launch → event record → explicit device sync → event query → dispatcher complete. The standalone completion harness uses synchronization before query. |
 | Scheduler event polling | Exploratory GPU test passed | FIFO/host-priority/sliced runner polls completion on the default stream; the CUDA priority baseline uses two nonblocking priority streams and a completion join. One in-flight policy; the expanded matrix uses two release offsets. |
-| HP/LP timings | Exploratory | Four baselines across two LP shapes, two release offsets, and five repetitions per cell. `reports/m1_scheduler_matrix_raw_2026-12-07.csv` is authoritative. Host completion timestamp includes query/poll scheduling delay. |
+| HP/LP timings | Exploratory | Latest four-baseline follow-up: two LP shapes, two release offsets, 20 repetitions per cell (320 rows). `reports/m1_scheduler_matrix_followup_raw_2026-12-07.csv` is authoritative; full stdout is retained separately. Host completion timestamp includes query/poll scheduling delay. The paired bootstrap interval is exploratory, not causal evidence. |
 | GPU stream span | Exploratory | CUDA events bracket the whole launch sequence; includes idle gaps between launches, not aggregate kernel-active time. |
 | Nsight Systems | Failed to launch profiler | Version 2025.6.3 refused the CUDA 13.2 installation pairing. No `.nsys-rep` timeline exists. No software was installed/changed. |
 | AISA impact / contention | Unknown | User said no inference or simulation was active. Utilization and request latency were not monitored. |
