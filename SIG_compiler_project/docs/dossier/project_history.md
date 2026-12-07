@@ -38,3 +38,9 @@ This is a project-level chronology compiled from dated reports, the latest avail
 ## Current interpretation
 
 M1 now has expanded finite GPU shape/slice correctness, sanitizer, host-observed completion-boundary, CUDA priority-stream, and initial workload/release matrix evidence. It still lacks Nsight timeline evidence, broader workload/shape coverage, statistical confidence, and AISA interference measurement. M1 is not complete. M2 compiler pass work has not started.
+
+## 2026-12-07 17:41 KST — Portable source history archive
+
+- Reconciled the M1 plan and reproduction notes with the latest nine-shape correctness run and 80-row scheduler matrix; the original eight-shape and 12-row runs remain identified as historical evidence.
+- Added a source-only archive under `history/2026-12-07/` containing the complete project-path commit patches through the published baseline, before/after source snapshots, the continuation diff, and checksums. The baseline is publication branch commit `7d827adc5467d81956d4c659b3dc1063e333ef26`; current continuation files are applied over that baseline.
+- This was documentation/archive work only. No build, test, GPU query, or GPU launch was performed. Markdown LSP is not configured. The 80-row experiment itself was not run under Compute Sanitizer; M1 remains incomplete.
