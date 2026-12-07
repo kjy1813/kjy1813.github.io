@@ -39,7 +39,7 @@ This ledger distinguishes implementation from test evidence. Each result applies
 | Completion-boundary event trace | Passed for one diagnostic trial | 70 host `steady_clock` events show `cudaEventQuery` completion, dispatcher completion, and the next dispatch decision; HP was selected after LP slice 0 completed. This is application tracing, not a GPU profiler timeline. |
 | HP/LP timings | Exploratory | Latest four-baseline follow-up: two LP shapes, two release offsets, 20 repetitions per cell (320 rows). `reports/m1_scheduler_matrix_followup_raw_2026-12-07.csv` is authoritative; full stdout is retained separately. Host completion timestamp includes query/poll scheduling delay. The paired bootstrap interval is exploratory, not causal evidence. |
 | GPU stream span | Exploratory | CUDA events bracket the whole launch sequence; includes idle gaps between launches, not aggregate kernel-active time. |
-| Nsight Systems | Failed to launch profiler | Version 2025.6.3 refused the CUDA 13.2 installation pairing. No `.nsys-rep` timeline exists. No software was installed/changed. |
+| Nsight Systems | Bounded trace passed with temporary CLI | Installed 2025.6.3 refused CUDA 13.2. The official JetPack 7.2.1/L4T 39.2.1 Nsight 2026.3.1 package was extracted under `/tmp` and run from the dev container without package installation. One `.nsys-rep` exists for the fixed-sliced trace scenario; no broad profile matrix exists. |
 | AISA impact / contention | Unknown | User said no inference or simulation was active. Utilization and request latency were not monitored. |
 
 ## Not implemented or not established

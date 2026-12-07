@@ -85,7 +85,16 @@ The runner prints a metadata line then CSV event rows; validation output is on s
 
 ## Profiler state
 
-Nsight Systems was installed in the tested container but refused the CUDA 13.2 pairing. No `.nsys-rep` timeline was collected. Do not substitute event-span timing for a timeline or silently upgrade/install tools on the host. Resolve a supported tool pairing in an isolated environment.
+The installed Nsight Systems 2025.6.3 refused the mounted CUDA 13.2 pairing. A matching JetPack 7.2.1/L4T 39.2.1 Nsight Systems 2026.3.1 ARM64 package was downloaded and extracted under `/tmp` (not installed), then its CLI ran inside the existing dev container:
+
+```bash
+/tmp/rtmlir-nsys-full/target-linux-sbsa-armv8/nsys profile \
+  --trace=cuda --sample=none --cpuctxsw=none \
+  --output=/workspace/reports/m1_completion_boundary_nsys_2026-12-07 \
+  /workspace/build/m1/rtmlir_scheduler_gpu_experiment --gpu --trace-boundary
+```
+
+It produced `reports/m1_completion_boundary_nsys_2026-12-07.nsys-rep` and the GPU/API CSV summaries listed in `docs/dossier/file_map.md`. The bounded trace shows 16 LP tile-slice kernels with one HP tiled kernel between LP slices. Keep the original `.nsys-rep`; event-span numbers alone are not a profiler trace. The profile covers one diagnostic case, not a broad workload matrix. No host package or system configuration was changed.
 
 ## What can be learned without the target device
 
