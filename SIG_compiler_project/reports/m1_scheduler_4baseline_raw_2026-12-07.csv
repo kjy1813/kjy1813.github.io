@@ -1,0 +1,13 @@
+repetition,policy,hp_release_us,hp_admit_us,hp_dispatch_us,hp_complete_us,hp_response_us,lp_complete_observed_us,gpu_stream_span_ms
+0,fifo_unsliced,72,77,203,216,144,188,0.211296
+0,host_priority_unsliced,61,65,192,206,145,179,0.201376
+0,cuda_priority_unsliced,53,54,54,120,67,181,0.165536
+0,fixed_sliced16,48,51,89,102,54,883,0.881888
+1,host_priority_unsliced,44,45,172,186,142,160,0.184992
+1,cuda_priority_unsliced,46,46,46,112,66,173,0.161344
+1,fixed_sliced16,45,47,84,99,54,880,0.879872
+1,fifo_unsliced,43,44,173,186,143,160,0.187168
+2,cuda_priority_unsliced,46,47,47,115,69,173,0.159808
+2,fixed_sliced16,47,49,87,100,53,898,0.898080
+2,fifo_unsliced,51,55,184,198,147,170,0.195104
+2,host_priority_unsliced,45,47,173,187,142,161,0.186592
