@@ -19,6 +19,8 @@
 
 K3 naive row slicing and K2-matched tiled row slicing ran for every listed shape and each applicable slice count in `{1,2,4,8,16,17,18,37}` satisfying `slice_count <= M`. This is 43 `(shape, slice_count)` combinations per sliced kernel, including single-row slices and `S=M` for tested M values. Every result passed the current CPU-reference tolerance. This remains a finite deterministic fixture set; it does not establish broad or cancellation-safe numerical bounds.
 
+The K1/K2 maximum absolute errors reported for the eight shapes were `0`, `2.38419e-07`, `3.57628e-07`, `1.90735e-06`, `2.38419e-07`, `1.78814e-07`, `5.96046e-08`, and `9.53674e-07`, respectively, in the table order above. K3 and K2 row-sliced fixtures reported the same shape-specific maximum errors. The largest observed absolute error was `1.90735e-06` for `(18,15,31)`. The acceptance tolerance remains provisional.
+
 ## Sanitizer
 
 The expanded correctness executable was rerun under Compute Sanitizer 2026.1.1.0:
