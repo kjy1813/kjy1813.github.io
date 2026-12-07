@@ -1,6 +1,6 @@
 # M1 Implementation Plan: CUDA Kernel and Scheduling Reproduction
 
-The M1 CUDA kernel baseline, host-only logical scheduler model, and CUDA completion adapter are implemented. On 2026-12-07, encoded small correctness cases passed all four Compute Sanitizer modes, and a short fixed-trace GPU experiment observed HP dispatch at LP slice completion boundaries. The experiment is exploratory, only three paired repetitions, showed an LP throughput cost, and has no Nsight timeline or AISA impact measurement. See `reports/m1_gpu_completion_and_correctness_2026-12-07.md` and `reports/m1_scheduler_experiment_2026-12-07.md`.
+The M1 CUDA kernel baseline, host-only logical scheduler model, and CUDA completion adapter are implemented. On 2026-12-07, encoded small correctness cases passed all four Compute Sanitizer modes. A four-baseline GPU experiment compared FIFO unsliced, host fixed-priority unsliced, CUDA priority-stream unsliced, and fixed 16-slice dispatch. It observed HP completion before LP completion in the CUDA priority and sliced cases, but only for one workload pair and three repetitions; slicing carried a large stream-span cost. No Nsight timeline or AISA impact measurement exists. See the dated four-baseline report and raw CSV.
 
 ## Scope
 
@@ -20,10 +20,10 @@ Stay with FP32 row-major matrices and independent output-row slices. A slice com
 - `runtime/serial_dispatcher.cpp` — CUDA-independent FIFO/fixed-priority one-in-flight request dispatcher.
 - `runtime/cuda_completion.cpp` — CUDA event query adapter; only successful event completion advances the dispatcher, while asynchronous errors fail the in-flight request.
 - `runtime/logical_replay.cpp` — deterministic unitless-time replay for unsliced and fixed-slice policy semantics.
-- `runtime/tests/scheduler_gpu_experiment.cpp`, `scheduler_gpu_trial.cpp` — opt-in fixed HP/LP trace runner and one-in-flight completion loop.
-- `reports/m1_scheduler_gpu_raw_2026-12-07.csv` — raw 3-pair exploratory timing rows; trace parameters are documented in the companion report.
+- `runtime/tests/scheduler_gpu_experiment.cpp`, `scheduler_gpu_trial.cpp`, `priority_stream_trial.cpp` — opt-in four-baseline HP/LP trace runner, including independent CUDA priority streams.
+- `reports/m1_scheduler_4baseline_raw_2026-12-07.csv` — raw 12-row exploratory timing output across four baselines; trace parameters are documented in the companion report.
 
-K0–K3 compile for `sm_87`; CMake/Ninja build and all three host CTests pass. Encoded GPU cases passed four Compute Sanitizer tools. A short, fixed-trace HP/LP scheduling experiment also ran; results are exploratory and Nsight evidence remains open. See the dated GPU and scheduler reports.
+K0–K3 compile for `sm_87`; CMake/Ninja build and all three host CTests pass. Encoded GPU cases and the four-baseline scheduler runner passed Compute Sanitizer. The four-baseline run observed earlier HP completion for CUDA priority streams and slicing on this fixture, while slicing incurred much longer LP stream span. Results are exploratory and Nsight evidence remains open. See the dated GPU and scheduler reports.
 
 ## Planned API/function units
 
@@ -34,7 +34,7 @@ K0–K3 compile for `sm_87`; CMake/Ninja build and all three host CTests pass. E
 - Validation: deterministic input generation, double-accumulated CPU reference, declared buffer capacities, Grid Y checks, and max absolute/normalized error reporting. The current K-scaled FP32 tolerance is provisional pending real GPU runs.
 - Scheduler probe: host policy semantics and a separate CUDA runner exist. The runner polls completion events, observes HP readiness, and redispatches only at completion boundaries. Its timestamps are host-observed and its trial count is insufficient for performance claims.
 - The completion correctness harness synchronizes before its event query. Separately, the scheduler experiment exercised non-blocking event polling on the live GPU and passed LP/HP output comparisons.
-- `runtime/tests/scheduler_gpu_experiment.cpp --gpu` runs a small paired unsliced/16-slice trace with one in-flight default-stream kernel. It is opt-in and intentionally excluded from CTest. Timing is preliminary and not a benchmark result.
+- `runtime/tests/scheduler_gpu_experiment.cpp --gpu` runs FIFO unsliced, host fixed-priority unsliced, CUDA-priority unsliced, and fixed-priority 16-slice trials with the same GEMM pair and release delay. The first, second, and fourth use a one-in-flight dispatcher; CUDA priority uses distinct low/high-priority streams. It is opt-in and excluded from CTest. Timing is preliminary and not a benchmark result.
 
 ## Host-only scheduling model
 

@@ -8,7 +8,7 @@ The end goal is not only to integrate technologies, but to identify a concrete e
 
 ## Current status
 
-**M0 feasibility artifacts and the M1 CUDA/host foundation exist. M1 is not complete.** On 2026-12-07, encoded small K0–K3 fixtures and all four Compute Sanitizer modes passed; a separate short experiment observed HP selection at LP completion boundaries. See `reports/m1_gpu_completion_and_correctness_2026-12-07.md` and `reports/m1_scheduler_experiment_2026-12-07.md`. The fixed 16-slice exploratory trace showed a throughput cost and inconsistent HP response across three repetitions; it is not a general performance result. Nsight Systems could not run because its 2025.6.3 build is incompatible with the mounted CUDA 13.2 Toolkit. AISA-side impact was not monitored.
+**M0 feasibility artifacts and the M1 CUDA/host foundation exist. M1 is not complete.** On 2026-12-07, encoded small K0–K3 fixtures and all four Compute Sanitizer modes passed. A four-baseline HP/LP trial compared FIFO unsliced, host fixed-priority unsliced, CUDA priority streams unsliced, and fixed 16-slice dispatch; see `reports/m1_scheduler_4baseline_experiment_2026-12-07.md` and its raw CSV. The three-run exploratory median HP responses were 144/142/67/54 µs; 16-slicing had roughly 5.5× the CUDA priority-stream sequence span. These are not general performance estimates. Nsight Systems could not run because its 2025.6.3 build is incompatible with CUDA 13.2. AISA-side impact was not monitored.
 
 | Area | State | Evidence boundary |
 |---|---|---|
@@ -20,9 +20,9 @@ The end goal is not only to integrate technologies, but to identify a concrete e
 | K2-matched tiled row-sliced GEMM | Implemented | One GPU shape passed for 1/2/4/8/16 slices |
 | Host contracts | Implemented | CTest validates declared capacities, ranges, Grid Y and row partitions |
 | Host scheduler core | Implemented | Deterministic logical-time model only; not a CUDA scheduler |
-| CUDA completion integration | Device path and completion-boundary dispatch exercised | One kernel pair/trace; limited repetitions; Nsight trace unavailable |
+| CUDA completion integration | Device path, completion-boundary dispatch, and CUDA priority-stream baseline exercised | One workload pair/trace; limited repetitions; Nsight trace unavailable |
 | GPU correctness / Compute Sanitizer | Encoded cases passed; memcheck/racecheck/synccheck/initcheck clean | Coverage limited to encoded fixtures and kernels |
-| GPU timing / Nsight | Short CPU/CUDA event timing collected; Nsight unavailable | Preliminary only; no AISA impact monitoring; no WCET claim |
+| GPU timing / Nsight | Short CPU/CUDA event timing across four baselines; Nsight unavailable | Preliminary only; no AISA impact monitoring; no WCET claim |
 | MLIR pass / NVVM codegen | Not started | Behind M1/Core gates and toolchain compatibility decision |
 | Cost model / adaptive runtime | Not started | Later milestone |
 | PREEMPT_RT / AUTOSAR / SPE FreeRTOS | Important final integration tracks | Defer implementation until Core gates; system changes need approval |
@@ -83,7 +83,9 @@ trace, response/deadline outcomes, throughput and GPU timeline [small explorator
 | `runtime/cuda_completion.cpp` | CUDA event status adapter that advances or fails the matching dispatcher request |
 | `runtime/include/rtmlir/runtime/cuda_completion.hpp` | CUDA event and dispatcher-completion status types |
 | `runtime/tests/cuda_completion_tests.cpp` | Host checks for completion classification and stale/error transitions |
-| `runtime/tests/scheduler_gpu_experiment.cpp`, `runtime/tests/scheduler_gpu_trial.cpp` | Opt-in short HP/LP completion-boundary experiment; not part of CTest |
+| `runtime/tests/scheduler_gpu_experiment.cpp`, `runtime/tests/scheduler_gpu_trial.cpp`, `runtime/tests/priority_stream_trial.cpp` | Opt-in FIFO/host-priority/CUDA-priority/fixed-slice trials; not part of CTest |
+| `runtime/tests/priority_stream_trial.cpp` | CUDA low/high-priority stream baseline for the same trace; priority remains a hint, not preemption |
+| `runtime/tests/gpu_trial_support.hpp`, `runtime/tests/gpu_trial_support.cpp` | Shared device GEMM buffer and CUDA timing-event test support |
 | `runtime/include/rtmlir/runtime/logical_replay.hpp` | Unitless host scenario and event types |
 | `runtime/logical_replay.cpp` | Deterministic event replay; no clocks or CUDA calls |
 | `runtime/tests/scheduler_tests.cpp` | Host-only scheduling semantics tests |
@@ -95,9 +97,10 @@ trace, response/deadline outcomes, throughput and GPU timeline [small explorator
 | `docs/related_work_matrix.md`, `docs/novelty_risk.md` | Related-work map and unproven novelty risks |
 | `reports/environment_report.md`, `reports/feasibility.md` | Host environment snapshot and feasibility findings |
 | `reports/m1_kernel_implementation.md` | Kernel, host model, build evidence and M1 limitations |
-| `reports/m1_cuda_completion_adapter_2026-12-07.md` | Host-verified CUDA completion adapter; hardware behavior remains unverified |
+| `reports/m1_cuda_completion_adapter_2026-12-07.md` | Completion adapter development notes; superseded by later device evidence |
 | `reports/m1_gpu_completion_and_correctness_2026-12-07.md` | Device properties and bounded GPU correctness/completion evidence with limitations |
-| `reports/m1_scheduler_experiment_2026-12-07.md`, `reports/m1_scheduler_gpu_raw_2026-12-07.csv` | Exploratory fixed-trace scheduler timings and raw rows |
+| `reports/m1_scheduler_experiment_2026-12-07.md`, `reports/m1_scheduler_gpu_raw_2026-12-07.csv` | Historical two-policy fixed-trace pilot and its raw rows |
+| `reports/m1_scheduler_4baseline_experiment_2026-12-07.md`, `reports/m1_scheduler_4baseline_raw_2026-12-07.csv` | Latest four-policy comparison including CUDA priority streams and raw rows |
 | `reports/next_actions_after_review.md` | Review findings, resolved host-side work and ordered next steps |
 | `log.md` | Shared collaborator log; read the latest GitHub copy before work |
 
