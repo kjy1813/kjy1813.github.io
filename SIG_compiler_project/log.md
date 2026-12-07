@@ -683,19 +683,21 @@ Host 테스트는 같은 시각의 도착 순서, Slice 경계 도착, FIFO/우�
 
 ---
 
-## 2026-12-07 20:15 KST — 20회 반복 M1 scheduler matrix follow-up
+## 2026-12-07 21:05 KST — M1 completion-boundary trace 대체 경로
 
-### 수행 내용
+### 조사 및 시행착오
 
-- 사용자가 `aisa-vla-orin`이 유휴 상태라고 확인하고 GPU 실행을 허용했다. 직전 live 확인에서 `rt-mlir-dev`와 `aisa-vla-orin`은 Up 상태였고, `docker top aisa-vla-orin`에는 `sleep infinity`만 보였다. `nvpmodel -q`는 `MODE_50W`를 보고했으며 전력 모드는 변경하지 않았다.
-- `runtime/tests/scheduler_gpu_experiment.cpp`에 `--repetitions N` 옵션을 추가했다. 기존 `--gpu` 기본값 5는 유지하고 N은 1–1000 범위로 제한하며, 실행 metadata에 device/CC/SM/grid/runtime/driver-supported-CUDA/stream-priority 정보를 기록한다.
-- `reports/m1_scheduler_followup_20rep_2026-12-07.md`에 반복 수, primary contrast, negative control, 분석법, claim limits를 데이터 수집 전에 기록했다.
-- 동일한 2 LP shape × 2 HP release offset × 4 policy 설계를 cell당 20회 수행해 320 trial을 얻었다. 실행 시간은 16.3초였고 runner exit 0, 각 LP/HP output의 CPU-reference 검사가 모두 통과했다.
-- DuckDB/NumPy 재현 분석기 `reports/m1_scheduler_followup_analysis.py`를 추가했다. `reports/m1_scheduler_matrix_followup_raw_2026-12-07.csv`는 320 unique rows, cell당 20행, HP response 산식 mismatch 0이다. 전체 runner stdout와 출력 검증 메시지는 별도 `.log`로 보존했다.
+- Nsight Systems 2025.6.3은 CUDA Toolkit 13.2와 pairing이 불가능해 기존처럼 timeline을 수집하지 못했다. 호스트 도구나 package는 설치/변경하지 않았다.
+- CUPTI 13.2 공식 Activity API 문서에서 Runtime API 및 kernel activity record가 가능한 경로임을 확인했다. 그러나 이 장비/toolkit에는 `cupti_activity.h` 개발 헤더가 없었다. `/usr/local/cuda/targets/sbsa-linux/lib` 경로에는 `libcupti.so.2026.1.2` shared library가 있지만 매칭되는 CUDA 13.2 header는 없으며, `ncu --version`은 Nsight Compute가 설치되지 않았다고 보고했다. 지원되지 않는 header를 추측하거나 system package를 추가하지 않고 이 방법은 보류했다.
+- 대체로 기존 runtime의 실제 `CudaCompletionEvent::query()`가 complete를 반환하는 시점, dispatcher의 completion 적용, 다음 dispatch decision, launch return을 `steady_clock` 상대시간으로 기록하는 application-level host trace 모드를 추가했다. 이 trace는 GPU profiler timeline이 아니며 그와 동일한 주장을 하지 않는다.
 
-### 요약 및 해석 제한
+### Trace 결과
 
-- 주 cell `(256,128,256) @ 20 µs`: HP response 중앙값은 fixed-slice 55.5 µs, FIFO 143 µs. 20 repetition block의 paired 차이(sliced − FIFO) 중앙값은 -88 µs, IQR 2 µs, seed 20261207의 20,000회 percentile-bootstrap 구간은 [-88,-86.5] µs다. Order rotation은 deterministic이지 randomization은 아니며, 구간은 exploratory이고 causal claim이 아니다.
-- 이 cell의 median CUDA stream span은 slicing 0.867488 ms, FIFO 0.191040 ms(약 4.54×). 작은 `(128,64,128) @ 100 µs` negative control에서 HP response 중앙값은 slicing 28 µs, FIFO 27.5 µs인 반면 stream span은 약 4.08×였다.
-- CMake/Ninja rebuild와 CTest 3/3 통과. Runner `--help` 및 `--repetitions 0` invalid-input 경로(status 2) 확인. correctness preflight GPU harness도 실행되어 encoded fixtures가 통과했다.
-- Nsight Systems 2025.6.3은 CUDA 13.2 pairing을 계속 거부한다. 320-trial matrix는 Sanitizer로 돌리지 않았다. AISA utilization/latency/power/thermal telemetry는 수집하지 않았으므로 비간섭을 주장하지 않는다. M1은 미완료이며 p95/p99, WCET, 일반적인 성능 우위 주장은 하지 않는다.
+- `--gpu --trace-boundary`로 큰 LP `(256,128,256)`, HP `(16,16,32)`, release 20 µs, `fixed_sliced16` 한 건을 실행했다. live 재확인에서 `aisa-vla-orin`은 계속 `sleep infinity`만 보였다. 전력 모드는 읽기 전용 `MODE_50W`였다.
+- LP/HP CPU-reference 검사가 통과했다. Clean trace는 70 event row: launch return 17, 성공한 CUDA event-query completion 17, dispatcher completion 적용 17, 전체 host timestamp 단조 증가.
+- HP ready 411 µs → LP slice 0 event query complete 435 µs → dispatcher completion 438 µs → HP dispatch decision 440 µs 순서를 확인했다. LP의 마지막 slice는 1,744 µs에 완료되었다. 이 한 trace는 완료 경계에서 다음 요청을 선택한 것을 보이나 GPU clock timeline이나 in-flight preemption의 증거는 아니다.
+- 전체 출력은 `reports/m1_completion_boundary_trace_stdout_2026-12-07.log`, 검증 stderr는 `reports/m1_completion_boundary_trace_stderr_2026-12-07.log`, 70행 clean trace는 `reports/m1_completion_boundary_trace_raw_2026-12-07.csv`, 조사 및 제한은 `reports/m1_completion_boundary_trace_2026-12-07.md`에 저장했다.
+
+### 상태
+
+**M1 trace의 host-observed completion-boundary 부분은 1회 diagnostic trace로 재현했다. Nsight/CUPTI GPU activity timeline과 AISA 영향 측정은 여전히 미완료이므로 M1을 닫지 않는다.**
