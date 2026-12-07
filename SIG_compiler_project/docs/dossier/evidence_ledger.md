@@ -20,8 +20,8 @@ This ledger distinguishes implementation from test evidence. Each result applies
 | Device/runtime | Queried | Device name `Orin`, CC 8.7, 16 SMs, max grid X/Y/Z `2147483647/65535/65535`, runtime encoding 13020. Driver version was not queried. |
 | Stream priority range | Queried and exercised | Greatest `-5`, least `0`; CUDA priority streams were included in the four-baseline, three-repetition trial. This does not establish general priority behavior; priorities remain hints, not preemption. |
 | K0 | Passed | Exact output for encoded vector fixtures, including completion-path vector add. |
-| K1 naive GEMM | Passed | Eight encoded shapes including minimum, exact tile, tail, and irregular cases; see boundary matrix report. |
-| K2 tiled GEMM | Passed | Same eight encoded shapes. |
+| K1 naive GEMM | Passed | Nine encoded shapes including minimum, exact tile, M/N/K tails, and irregular cases; see boundary matrix report. |
+| K2 tiled GEMM | Passed | Same nine encoded shapes. |
 | K3 row-sliced GEMM | Passed | Applicable counts from 1/2/4/8/16/17/18/37 across tested M values, including `S=M`. |
 | K2 matched tiled row-sliced | Passed | Same expanded shape/slice matrix. |
 | Numerical bounds | Provisional | Max absolute errors are in `reports/m1_gpu_completion_and_correctness_2026-12-07.md`. Tolerance is `8*FLT_EPSILON*K*(1+|reference|)` and not validated over broad magnitudes/cancellation cases. |
@@ -36,7 +36,7 @@ This ledger distinguishes implementation from test evidence. Each result applies
 | Compute Sanitizer initcheck | Passed | Expanded correctness and scheduler harnesses, 0 errors. |
 | Event-driven dispatcher | Narrow GPU path passed | One K0 launch → event record → explicit device sync → event query → dispatcher complete. The standalone completion harness uses synchronization before query. |
 | Scheduler event polling | Exploratory GPU test passed | FIFO/host-priority/sliced runner polls completion on the default stream; the CUDA priority baseline uses two nonblocking priority streams and a completion join. One in-flight policy and one fixed HP release. |
-| HP/LP timings | Exploratory | Four baselines, three repetitions each, one Orin, tiled LP `(256,128,256)`, tiled HP `(16,16,32)`, release after 20 µs. `reports/m1_scheduler_4baseline_raw_2026-12-07.csv` is authoritative. Host completion timestamp includes query/poll scheduling delay. |
+| HP/LP timings | Exploratory | Four baselines across two LP shapes, two release offsets, and five repetitions per cell. `reports/m1_scheduler_matrix_raw_2026-12-07.csv` is authoritative. Host completion timestamp includes query/poll scheduling delay. |
 | GPU stream span | Exploratory | CUDA events bracket the whole launch sequence; includes idle gaps between launches, not aggregate kernel-active time. |
 | Nsight Systems | Failed to launch profiler | Version 2025.6.3 refused the CUDA 13.2 installation pairing. No `.nsys-rep` timeline exists. No software was installed/changed. |
 | AISA impact / contention | Unknown | User said no inference or simulation was active. Utilization and request latency were not monitored. |
@@ -44,7 +44,7 @@ This ledger distinguishes implementation from test evidence. Each result applies
 ## Not implemented or not established
 
 - MLIR pass, legality/alias analysis, transformed IR, generated NVVM/PTX/CUBIN, compiler-to-runtime manifest.
-- CUDA priority-stream behavior beyond the one tested kernel pair and controlled in-flight concurrency 1/2/4.
+- CUDA priority-stream behavior beyond the two tested LP shapes/release offsets and controlled in-flight concurrency 1/2/4.
 - cuBLAS/cuBLASLt baseline.
 - Broad shape/tail/cancellation tests, independent-host reproduction, statistical confidence intervals, p95/p99 conclusions.
 - AISA workload interference, device driver version, power/thermal stability, GPU utilization.

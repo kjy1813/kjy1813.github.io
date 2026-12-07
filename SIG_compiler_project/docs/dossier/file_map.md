@@ -55,6 +55,8 @@
 - `reports/m1_scheduler_gpu_raw_2026-12-07.csv` — six raw primary timing rows.
 - `reports/m1_scheduler_4baseline_experiment_2026-12-07.md` — latest comparison including FIFO, host priority, CUDA priority streams, and fixed slicing.
 - `reports/m1_scheduler_4baseline_raw_2026-12-07.csv` — twelve latest raw rows across four baselines.
+- `reports/m1_scheduler_matrix_experiment_2026-12-07.md` — two-shape/two-release/five-repetition scheduler matrix and interpretation.
+- `reports/m1_scheduler_matrix_raw_2026-12-07.csv` — all 80 per-cell observations.
 - `reports/m1_kernel_implementation.md`, `reports/next_actions_after_review.md`, `reports/ai_review_brief.md`, `reports/ai_handoff_2026-12-06.md` — historical snapshots; consult the dossier for supersession notes.
 
 ## Excluded from portable publication
