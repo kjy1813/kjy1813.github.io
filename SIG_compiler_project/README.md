@@ -8,7 +8,7 @@ The end goal is not only to integrate technologies, but to identify a concrete e
 
 ## Current status
 
-**M0 feasibility artifacts and the M1 CUDA/host foundation exist. M1 is not complete.** On 2026-12-07, the expanded K0–K3 boundary matrix and all four Compute Sanitizer modes passed. A four-baseline HP/LP trial compared FIFO unsliced, host fixed-priority unsliced, CUDA priority streams unsliced, and fixed 16-slice dispatch; see `reports/m1_scheduler_4baseline_experiment_2026-12-07.md` and its raw CSV. Its three-run exploratory median HP responses were 144/142/67/54 µs; 16-slicing had roughly 5.5× the CUDA priority-stream sequence span. These are not general performance estimates. Nsight Systems could not run because its 2025.6.3 build is incompatible with CUDA 13.2. AISA-side impact was not monitored.
+**M0 feasibility artifacts and the M1 CUDA/host foundation exist. M1 is not complete.** On 2026-12-07, expanded K0–K3 boundary fixtures and all four Compute Sanitizer modes passed. A four-baseline HP/LP experiment then covered two LP shapes, two release offsets, and five repetitions per cell; see `reports/m1_scheduler_matrix_experiment_2026-12-07.md` and its raw CSV. Results vary with shape and release timing; slicing carries a large sequence-span cost. They are exploratory, not general performance estimates. Nsight Systems could not run because its 2025.6.3 build is incompatible with CUDA 13.2. AISA-side impact was not monitored.
 
 | Area | State | Evidence boundary |
 |---|---|---|
@@ -100,9 +100,9 @@ trace, response/deadline outcomes, throughput and GPU timeline [small explorator
 | `reports/m1_cuda_completion_adapter_2026-12-07.md` | Completion adapter development notes; superseded by later device evidence |
 | `reports/m1_gpu_completion_and_correctness_2026-12-07.md` | Device properties and bounded GPU correctness/completion evidence with limitations |
 | `reports/m1_gpu_boundary_matrix_2026-12-07.md` | Expanded tile/tail/slice correctness matrix and four sanitizer results |
-| `reports/m1_gpu_boundary_matrix_2026-12-07.md` | Expanded tile/tail/slice correctness matrix and four sanitizer results |
 | `reports/m1_scheduler_experiment_2026-12-07.md`, `reports/m1_scheduler_gpu_raw_2026-12-07.csv` | Historical two-policy fixed-trace pilot and its raw rows |
 | `reports/m1_scheduler_4baseline_experiment_2026-12-07.md`, `reports/m1_scheduler_4baseline_raw_2026-12-07.csv` | Latest four-policy comparison including CUDA priority streams and raw rows |
+| `reports/m1_scheduler_matrix_experiment_2026-12-07.md`, `reports/m1_scheduler_matrix_raw_2026-12-07.csv` | Two-shape/two-release/five-repetition matrix across the same four policies |
 | `reports/next_actions_after_review.md` | Review findings, resolved host-side work and ordered next steps |
 | `log.md` | Shared collaborator log; read the latest GitHub copy before work |
 

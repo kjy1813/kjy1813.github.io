@@ -1,6 +1,6 @@
 # M1 Implementation Plan: CUDA Kernel and Scheduling Reproduction
 
-The M1 CUDA kernel baseline, host-only logical scheduler model, and CUDA completion adapter are implemented. On 2026-12-07, encoded small correctness cases passed all four Compute Sanitizer modes. A four-baseline GPU experiment compared FIFO unsliced, host fixed-priority unsliced, CUDA priority-stream unsliced, and fixed 16-slice dispatch. It observed HP completion before LP completion in the CUDA priority and sliced cases, but only for one workload pair and three repetitions; slicing carried a large stream-span cost. No Nsight timeline or AISA impact measurement exists. See the dated four-baseline report and raw CSV.
+The M1 CUDA kernel baseline, host-only logical scheduler model, and CUDA completion adapter are implemented. On 2026-12-07, expanded correctness fixtures passed all four Compute Sanitizer modes. A four-baseline scheduler matrix now covers two LP shapes, two HP release offsets, and five repetitions per cell. Results are shape/release dependent; slicing shows a large stream-span cost. No Nsight timeline or AISA impact measurement exists. See the dated matrix report and raw CSV.
 
 ## Scope
 
@@ -25,7 +25,7 @@ Stay with FP32 row-major matrices and independent output-row slices. A slice com
 
 K0–K3 compile for `sm_87`; CMake/Ninja build and all three host CTests pass. Encoded GPU cases and the four-baseline scheduler runner passed Compute Sanitizer. The four-baseline run observed earlier HP completion for CUDA priority streams and slicing on this fixture, while slicing incurred much longer LP stream span. Results are exploratory and Nsight evidence remains open. See the dated GPU and scheduler reports.
 
-On 2026-12-07, GPU correctness coverage was expanded to eight K1/K2 shapes including M/N/K tile edges and applicable K3/tiled-sliced counts up to `S=M`; all four Compute Sanitizer tools reported zero errors. See `reports/m1_gpu_boundary_matrix_2026-12-07.md`.
+On 2026-12-07, GPU correctness coverage was expanded to nine K1/K2 shapes including M/N/K tile edges, a mid-sized shape, and applicable K3/tiled-sliced counts up to `S=M`; all four Compute Sanitizer tools reported zero errors. See `reports/m1_gpu_boundary_matrix_2026-12-07.md`.
 
 ## Planned API/function units
 
@@ -45,6 +45,8 @@ On 2026-12-07, GPU correctness coverage was expanded to eight K1/K2 shapes inclu
 The model enforces one in-flight slice, advances a request cursor only after matching completion, processes completions and same-time arrivals before the next dispatch, and records modeled deadline outcomes. It validates policy/event semantics only. It does not validate GPU execution, stream priority, launch/completion costs, actual response time, throughput, or deadlines on hardware. The CUDA adapter must call `complete(token)` only after observing real CUDA completion.
 
 ## Correctness matrix
+
+> **2026-12-07 expanded run:** The current harness covers nine K1/K2 shapes, including `(128,64,128)`, and 51 applicable row-slice `(shape, S)` combinations per sliced kernel. The historical matrix bullets below are superseded by `reports/m1_gpu_boundary_matrix_2026-12-07.md`.
 
 - Encoded GPU shapes: eight cases covered minimum `(1,1,1)`, exact tile `(16,16,16)`, one-past tile `(17,17,17)`, K tails `(18,15,31)` and `(18,17,33)`, and prior irregular shapes. K1/K2 passed all; see `reports/m1_gpu_boundary_matrix_2026-12-07.md`.
 - K3 and tiled-row slice counts drawn from 1/2/4/8/16/17/18/37 were run where `S<=M`, including `S=M` on tested dimensions; host partition invariants separately cover every `1 <= S <= M <= 257`.
