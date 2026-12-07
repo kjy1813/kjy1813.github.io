@@ -1,0 +1,7 @@
+repetition,policy,hp_release_us,hp_admit_us,hp_dispatch_us,hp_complete_us,hp_response_us,lp_complete_observed_us,gpu_stream_span_ms
+0,unsliced,65,76,114,119,54,109,0.114272
+0,fixed_sliced16,60,77,111,116,56,480,0.496864
+1,fixed_sliced16,59,63,82,88,29,503,0.547904
+1,unsliced,59,63,120,126,67,108,0.121568
+2,unsliced,62,67,122,129,67,110,0.123904
+2,fixed_sliced16,62,65,84,92,30,569,0.564480

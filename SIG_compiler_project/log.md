@@ -537,3 +537,127 @@ Orion, RTInfer 등의 Intra-operator 분할 지원 여부는 현재 확보된 �
 이후 M2에서 실제 MLIR Pass가 그 실행 경계를 자동 생성하게 만들면, 단순 CUDA 예제를 넘어 컴파일러 개발 프로젝트로서의 핵심 기술적 성과를 갖추게 될 거야.
 
 이번 검토는 정적 코드 분석과 문헌 확인에 한정했으며, **프로젝트 소스/설정/로그를 수정하거나 GPU를 실행하지 않았어.**
+
+---
+
+## 2026-12-06 22:30 KST — RT-MLIR 프로젝트 인수인계 정리 및 Host Scheduling Model
+
+### 작업 목적
+
+다른 AI 협력자가 이전 대화에 의존하지 않고 프로젝트 목표, 구현 상태, 검증 근거, 하드웨어 안전 경계와 다음 결정을 파악할 수 있도록 프로젝트 진입 문서와 상세 인수인계 문서를 정리했다. 이전 독립 리뷰에서 즉시 가능한 GPU-free M1 보완 항목을 구현하고, 실제 GPU scheduler 결과와 혼동되지 않도록 논리시간 Host Model을 별도 경계로 명시했다.
+
+### 현재 프로젝트 상태
+
+- 목표: Jetson AGX Orin에서 MLIR이 합법적인 독립 GEMM 출력 Slice를 생성하고 C++ Runtime이 실제 CUDA 완료 경계마다 다음 요청을 고를 수 있는지 검증한다.
+- K0 Vector Add, K1 Naive GEMM, K2 Tiled GEMM, K3 Naive Row-Sliced GEMM 및 공정한 비교를 위한 Tiled Row-Sliced baseline이 있다.
+- Host-side 입력 용량 계약, `sm_87` Grid Y guard, 행 Partition helper와 GPU-free 계약 테스트가 있다.
+- CUDA와 분리된 `SerialDispatcher`는 FIFO/Fixed Priority, 단일 in-flight Slice 및 일치하는 completion token 이후의 cursor 진행을 구현한다.
+- `replay_logical`은 단위 없는 논리시간과 입력된 Slice 비용을 사용하는 재현 가능한 Host Model이다. 동일 Arrival Trace에서 FIFO unsliced, Fixed-priority unsliced, Fixed-priority fixed-sliced 동작을 비교한다.
+- README와 handoff 문서는 `README.md`, `reports/ai_handoff_2026-12-06.md`에 있다. M1 계획과 상태 보고서도 이 경계에 맞게 갱신했다.
+
+### 검증 근거
+
+- 관찰 환경: CUDA Toolkit 13.2.86, 프로젝트 개발 컨테이너 `rt-mlir-dev` 실행 중.
+- CMake/Ninja 빌드가 `CMAKE_CUDA_ARCHITECTURES=87`로 성공했다.
+- Host-only CTest는 2/2 통과: `host_contracts`, `scheduler_tests`.
+- `rtmlir_host_contracts`와 `rtmlir_scheduler_tests`를 직접 실행해 통과를 확인했다.
+- `rtmlir_cuda_correctness --help` 및 기본 인자 경로를 확인했다. `--gpu` 옵션은 실행하지 않았다.
+- 빌드 및 테스트 산출물은 `/tmp/rt-mlir-m1-build`에 기록했다.
+
+### Host Model 결과 해석
+
+고정 시나리오에서 LP는 5 논리 Tick Slice 네 개를 가지고 Tick 0에 도착하고, HP는 2 Tick 비용으로 Tick 6에 도착한다. 두 unsliced baseline은 LP 완료 후 Tick 20에 HP를 선택한다. Fixed-priority sliced 모델은 LP 경계까지 실행한 뒤 Tick 10에 HP를 선택한다. 이 값은 테스트의 논리 Tick일 뿐이며 GPU latency, 성능 개선, 하드웨어 Deadline Miss 또는 실측 Scheduling Evidence가 아니다.
+
+Host 테스트는 같은 시각의 도착 순서, Slice 경계 도착, FIFO/우선순위 선택, 완료 토큰 검증, 단일 in-flight 제한, 중복 ID, 잘못된/0 비용, Deadline 및 시간 Overflow, 반복 실행 Determinism을 확인한다. 모델 완료는 CUDA Event가 아니며, 향후 Runtime은 실제 CUDA completion 확인 후에만 Dispatcher에 완료를 전달해야 한다.
+
+### 실행하지 않은 항목과 안전 경계
+
+- `aisa-vla-orin`은 2026-12-06 22:28 KST 확인 당시 Up 13 days 상태였다. 내부에서 `esl.droid_compute_peer` 및 `sleep infinity` 프로세스가 보였다.
+- 프로세스 목록만으로 현재 GPU 사용률을 증명할 수 없지만, 안전한 비경합 테스트 창도 확인되지 않았다. 따라서 어떠한 CUDA Device Query, Kernel launch, `--gpu`, Compute Sanitizer, Nsight, Benchmark도 수행하지 않았다.
+- GPU 수치 정확성, Runtime/Driver 호환성, 실제 Grid 제한, 메모리 안전성, CUDA completion 경계, HP response/LP throughput, 실제 Deadline Miss, 성능 개선은 미검증이다.
+- M1은 완료되지 않았다. CUDA adapter, 실제 Device 검증, Sanitizer, 측정 Trace와 재현 Raw Data가 남아 있다.
+- M2 MLIR Pass/Codegen은 시작되지 않았다. LLVM/MLIR/NVVM/CUDA 호환성 결정도 여전히 선행 조건이다.
+- PREEMPT_RT, AUTOSAR Adaptive, SPE/FreeRTOS 및 시스템 패키지/전력/부트/펌웨어 변경은 작업하지 않았다.
+
+### 다음 작업 순서
+
+1. 기존 연구 workload와 경합하지 않는 GPU 테스트 창을 먼저 확보하고 이를 확인한다. `aisa-vla-orin`을 정지하거나 변경하지 않는다.
+2. 허용된 창에서 장치/Driver/Runtime 정보, Compute Capability, SM 수, 실제 `maxGridSize`, Stream Priority 범위를 읽고 환경 Snapshot으로 기록한다.
+3. K0부터 K1/K2/K3/Tiled-Sliced 순서로 작은 Shape 및 Tail 정확성을 확인하고, 비동기 오류는 실제 완료 지점에서 확인한다.
+4. 기본 정확성이 확보된 뒤에만 Compute Sanitizer를 수행한다.
+5. 실제 CUDA Event/Stream completion adapter와 CPU monotonic timing을 연결하되 Clock Domain을 혼합하지 않는다.
+6. 동일 고정 Trace로 B0 FIFO unsliced, B1 실제 CUDA Priority Stream, B2 Host Fixed-priority unsliced, B3 Fixed-priority fixed slicing을 비교하고 Raw timeline, HP response, LP throughput, launch overhead 및 불리한 결과도 보존한다.
+7. M1/Core Gate 통과와 LLVM/MLIR/NVVM 호환성 결정을 확인한 뒤에만 M2 Pass를 시작한다.
+
+### AI 협력자 읽기 순서
+
+`README.md` → `AGENTS.md` → `RT_MLIR_AGX_Orin_Unified_Project_Spec_v3.md` → 이 원격 `log.md`의 최신 항목 → `docs/M1_plan.md` → `reports/m1_kernel_implementation.md` → `reports/next_actions_after_review.md` → `reports/ai_handoff_2026-12-06.md` 순서로 읽는다. 명세서와 요약이 충돌하면 통합 명세서를 따른다. Host test pass는 GPU pass로 간주하지 않는다.
+
+### 상태
+
+**M1 foundation 및 GPU-free scheduling semantics 구현/검증 완료. M1 Hardware Gate 미완료. GPU workload 비경합 창 대기.**
+
+---
+
+## 2026-12-06 23:09 KST — 문제 해결 중심 개발 방법 및 최종 RTOS/AUTOSAR 목표 구체화
+
+### 사용자 방향
+
+사용자는 프로젝트가 기능/기술을 단순히 나열하는 데 그치지 않고, **문제를 발견하고 구체적으로 정의한 뒤 원인을 분석하고, 해결책을 구현·검증하여 의미 있는 결과를 얻는 과정**까지 포함하길 원한다. 또한 PREEMPT_RT/RTOS와 AUTOSAR Adaptive를 최종 결과물의 중요한 비중으로 다루길 원한다.
+
+### 반영한 프로젝트 방향
+
+- `docs/problem_discovery_and_improvement.md`를 추가해 주요 문제별 공통 절차, 사전 acceptance 기준, 실험/장애 기록 template, 계층별 예시와 최종 성과 기준을 문서화했다.
+- `RT_MLIR_AGX_Orin_Unified_Project_Spec_v3.md`에 사용자 결정과 문제 해결 루프를 추가하고 M4/M5/M6을 최종 통합 목표로 명시했다. 새 방향에서도 실행 순서는 Core 우선으로 유지한다.
+- `README.md`와 `reports/ai_handoff_2026-12-06.md`에 이 방향을 연결해 후속 AI가 단순 기능 완료와 검증된 문제 해결을 구분하게 했다.
+
+### 요구하는 증거 루프
+
+각 주요 GPU/Runtime, PREEMPT_RT, AUTOSAR, SPE 작업에서 다음을 기록한다.
+
+1. 재현 가능한 workload와 요청/서비스 경로, 관찰된 증상.
+2. 문제 영향 범위, 시작/종료 이벤트, metric, baseline 및 실패 조건.
+3. 동일 조건에서 수집한 raw baseline과 환경/configuration.
+4. 경쟁 원인 가설과 CPU wake-up, dispatch, CUDA submit/execution/completion, middleware/IPC, monitor 등 계층별 원인 근거.
+5. 해결 개입의 작동 원리, 부작용, 안전/rollback 계획.
+6. 변경 전 정한 correctness, 주 metric, 비회귀 metric, 장애 동작 acceptance 기준.
+7. 고정 입력/arrival trace를 재사용한 A/B 비교, 반복/분포, 부정적 결과 및 불확실성.
+8. solved / improved / unresolved / regressed 판정과 다음 문제.
+
+수치 기준은 baseline과 요구사항에서 정하며, 결과를 본 후 유리하게 만들지 않는다. 미측정 값이나 root cause를 추정으로 확정하지 않는다.
+
+### 최종 통합 목표의 역할
+
+- **M4 PREEMPT_RT Linux:** CPU wake-up/dispatch jitter와 GPU 제출 지연의 관계를 일반 Linux와 matched workload로 비교한다. PREEMPT_RT는 GPU 선점/Hard RT를 보장하지 않는다. Kernel 설치/boot 변경은 별도 승인·복구 계획이 필요하다.
+- **M5 AUTOSAR Adaptive:** inference request/service lifecycle, discovery, health/deadline reporting, overload/fault/recovery와 서비스 오버헤드를 검증한다. CAPI 불가 시 대체 SOME/IP를 실제 AUTOSAR 구현과 구분한다.
+- **M6 SPE Cortex-R5 FreeRTOS:** heartbeat/timeout/IVC monitoring, fault-detection/recovery와 통신 비용을 검증한다. SPE monitor는 GPU를 스케줄하거나 선점하지 않는다. Firmware/Device Tree/IVC 변경에는 명시적 승인이 필요하다.
+- **통합 결과:** 동일한 end-to-end 요청/장애 시나리오에서 Compiler/GPU, RT Linux, Middleware, SPE가 더한 효과와 비용을 단계별로 분리한다.
+
+이들은 사용자의 최종 목표에서 중요한 결과물이나, M1 GPU correctness/scheduling evidence → M2 실제 MLIR GPU Codegen → M3 Runtime Core 순서를 건너뛰지 않는다. Core 통과 전에 RTOS/AUTOSAR/SPE 구현을 시작하지 않는다.
+
+### 이번 변경의 검증 범위
+
+- 문서와 명세만 수정했다. 코드, kernel, container, host configuration은 변경하지 않았고 build/test/GPU 실험도 수행하지 않았다.
+- 성능 개선, M1 완료, AUTOSAR 적합성, RTOS safety, WCET/Hard RT 또는 인증을 주장하지 않는다.
+- 기존 `aisa-vla-orin` workload 보호 및 GPU 비경합 창 확보 규칙은 그대로 유지한다.
+
+### 상태
+
+**문제 발견→정의→원인 증거→해결 개입→동일 조건 검증을 모든 주요 track의 개발 방법으로 채택. PREEMPT_RT, AUTOSAR Adaptive, SPE FreeRTOS는 Core 뒤에 수행할 중요한 최종 목표로 구체화. 현재 M1 Hardware Gate는 여전히 미완료.**
+
+---
+
+## 2026-12-07 17:41 KST — Matrix 문서 정합성 및 소스 before/after 아카이브
+
+### 수행 내용
+
+- 원격 handoff log의 기존 내용을 보존하고 이 항목을 append했다. 최신 작업 기준은 canonical `/home/junyeong/sig_project/`이며, website repository는 별도 publication mirror다.
+- M1 계획 문서에서 최신 correctness 실행을 9개 shape로 통일하고, 과거 8-shape 실행은 historical로 표시했다. 최신 scheduler matrix는 80-row/four-policy evidence로, 기존 12-row four-baseline 실행과 구분했다.
+- Reproduction 안내가 80-row matrix report의 실제 내용(중앙값과 HP-before-LP 관측수)을 가리키도록 정리했다.
+- `history/2026-12-07/`에 프로젝트 경로만 포함하는 전체 커밋 patch, 공개 변경 직전 source snapshot, 변경 후 source snapshot, continuation diff, manifest와 SHA-256 목록을 보존한다. 기준 공개 commit은 `7d827adc5467d81956d4c659b3dc1063e333ef26`이다. website의 무관한 파일, build 산출물, `.git/`, `.omo/`, container volume 및 credential은 제외한다.
+
+### 검증 범위 및 상태
+
+- 최신 80-row CSV는 기존 보고된 검증값과 일치한다고 기록되어 있다: 80개 unique matrix key, 각 cell 5회, HP response 산식 불일치 0. 이 작업에서는 matrix를 재실행하거나 GPU를 사용하지 않았다.
+- 문서 전용 수정에 대해 Markdown LSP는 설정되어 있지 않아 LSP 진단을 수행할 수 없었다. GitHub publication 이후 manifest/hash, archive 풀기, patch 적용 및 원격 branch 내용을 검증한다.
+- 현재 상태: M1 미완료. Nsight trace 없음, AISA 영향 미측정, 80-trial matrix Sanitizer 미실행. 결과는 exploratory이며 성능 보장/인과 결론이 아니다.
