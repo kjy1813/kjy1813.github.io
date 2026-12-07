@@ -16,10 +16,12 @@ This record intentionally keeps failed attempts and negative results. It separat
 
 ## Negative and inconclusive experiment results
 
-- In the final three-pair trace, one pair had slightly worse HP response with 16 slices (56 µs vs 54 µs). Preserve this; do not select only favorable repetitions.
-- Across the three pairs, median GPU stream span grew from 0.121568 ms unsliced to 0.547904 ms sliced (~4.51×). The measured span includes inter-kernel idle gaps, but clearly records a cost in this setup.
-- Three repetitions on one matrix pair are not enough to establish a stable response-time reduction. The measured median is descriptive only.
+- In the earlier two-policy pilot, one pair had slightly worse HP response with 16 slices (56 µs vs 54 µs); that pilot remains separately preserved.
+- In the four-baseline follow-up, median stream span was 0.881888 ms for 16 slices versus 0.161344 ms for CUDA priority streams (~5.47×). Serial spans include inter-kernel idle gaps.
+- Three repetitions on one matrix pair are not enough to establish stable response distributions. Medians are descriptive only; AISA-side impact is also unmeasured.
 - Nsight timeline evidence is absent. The tool mismatch means launch order and GPU activity were not independently visualized.
+- The first published scheduler experiment contained only host-priority unsliced and fixed slicing. The follow-up added FIFO and CUDA priority streams; both CSVs are retained rather than overwriting the earlier pilot.
+- During the four-baseline refactor, the first build of the new priority-stream source omitted the CUDA completion header and failed with unresolved runtime types. Adding the include fixed compilation; the CTest suite remained green.
 - AISA utilization/latency/power/thermal impact was not measured. User clarified no inference/simulation was active, but no non-interference claim is made.
 
 ## Historical documents that predate later evidence
@@ -37,7 +39,7 @@ These files are retained as contemporaneous records. Their older “not run” s
 
 1. Why is Nsight Systems 2025.6.3 incompatible with the mounted CUDA 13.2 toolkit on this Jetson container, and can an already-supported tool pairing collect the timeline without changing system packages?
 2. How do HP response distributions and LP throughput behave over a broader shape, slice-count, and release-offset matrix with enough repetitions to estimate uncertainty?
-3. Can a CUDA priority-stream baseline change queued work ordering on this device, and how does it compare with host completion-boundary dispatch? It must not be described as preemption.
+3. How stable is the observed CUDA priority-stream ordering across shapes, CTA counts, release offsets, and background loads? The current priority-stream comparison is only three repetitions on one workload and must not be described as preemption.
 4. What is the AISA workload’s actual response/utilization impact during test windows, and how can it be monitored without altering or stopping it?
 5. How should the provisional FP32 tolerance handle cancellation and large magnitude ranges?
 6. Which pinned LLVM/MLIR/NVVM revision can legally transform the GEMM and emit an executable Orin binary under CUDA 13.2?

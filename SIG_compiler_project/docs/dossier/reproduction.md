@@ -56,17 +56,19 @@ for tool in memcheck racecheck synccheck initcheck; do
 
 The dated run passed the encoded fixture matrix listed in `evidence_ledger.md`. The completion correctness harness synchronizes before querying its event; it is not the asynchronous scheduler experiment.
 
+The four-baseline scheduler runner was also run separately under all four Compute Sanitizer tools. Those instrumented runs passed correctness but their timing output is not performance evidence.
+
 ## Fixed-trace scheduler experiment
 
-This runs a small paired GPU experiment (three measured repetitions, plus two warmups):
+This runs a small four-baseline GPU experiment (three measured repetitions per baseline, plus one warmup per baseline):
 
 ```bash
 /workspace/build/m1/rtmlir_scheduler_gpu_experiment --gpu
 ```
 
-It compares fixed-priority, one-in-flight default-stream LP unsliced versus 16 output-row slices; HP is admitted 20 µs after first LP submission. Outputs include raw CPU timestamps and a CUDA event span. The stream span includes idle gaps between launches, and host-observed HP completion includes event-poll and scheduler delay. Sanitizer-instrumented timings must not be mixed with primary results.
+It compares FIFO unsliced, host fixed-priority unsliced, CUDA low/high-priority streams unsliced, and fixed-priority 16 output-row slices. HP is released 20 µs after first LP submission. Outputs include raw host timestamps and a CUDA event span. The span includes idle gaps between launches; host-observed HP completion includes event-poll and scheduler delay. Sanitizer-instrumented timings must not be mixed with primary results.
 
-The dated raw rows in `reports/m1_scheduler_gpu_raw_2026-12-07.csv` are authoritative for that run. Do not expect identical timings on another device or run. No fixed performance threshold or confidence interval is established.
+The latest four-baseline raw rows are in `reports/m1_scheduler_4baseline_raw_2026-12-07.csv`. The earlier two-policy pilot remains in `reports/m1_scheduler_gpu_raw_2026-12-07.csv`. Do not expect identical timings on another device or run. No fixed performance threshold or confidence interval is established.
 
 ## Profiler state
 

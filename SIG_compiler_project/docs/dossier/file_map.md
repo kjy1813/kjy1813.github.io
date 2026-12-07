@@ -28,7 +28,9 @@
 - `runtime/tests/scheduler_tests.cpp` — host scheduler semantics.
 - `runtime/tests/cuda_completion_tests.cpp` — host completion-state and stale/error transition tests.
 - `runtime/tests/cuda_completion_gpu_tests.cpp` — explicit one-vector GPU completion smoke.
-- `runtime/tests/scheduler_gpu_experiment.cpp`, `scheduler_gpu_trial.cpp`, `scheduler_gpu_trial.hpp` — opt-in HP/LP fixed-trace trial runner; not part of default CTest.
+- `runtime/tests/scheduler_gpu_experiment.cpp`, `scheduler_gpu_trial.cpp`, `scheduler_gpu_trial.hpp`, `priority_stream_trial.cpp` — opt-in four-baseline HP/LP trace runner; not part of default CTest.
+- `runtime/tests/priority_stream_trial.cpp` — separate CUDA priority-stream baseline using distinct LP/HP streams.
+- `runtime/tests/gpu_trial_support.hpp`, `gpu_trial_support.cpp` — shared test-only GEMM device buffers and CUDA timing-event helpers.
 
 ## Build, platform, and design documents
 
@@ -47,8 +49,10 @@
 - `reports/m1_host_partition_invariants_2026-12-07.md` — exhaustive finite host partition sweep.
 - `reports/m1_cuda_completion_adapter_2026-12-07.md` — host adapter stage; later superseded by device path report.
 - `reports/m1_gpu_completion_and_correctness_2026-12-07.md` — later device query, completion smoke, and correctness run.
-- `reports/m1_scheduler_experiment_2026-12-07.md` — exploratory scheduler test, metrics, errors, and limitations.
+- `reports/m1_scheduler_experiment_2026-12-07.md` — earlier two-policy pilot, metrics, errors, and limitations.
 - `reports/m1_scheduler_gpu_raw_2026-12-07.csv` — six raw primary timing rows.
+- `reports/m1_scheduler_4baseline_experiment_2026-12-07.md` — latest comparison including FIFO, host priority, CUDA priority streams, and fixed slicing.
+- `reports/m1_scheduler_4baseline_raw_2026-12-07.csv` — twelve latest raw rows across four baselines.
 - `reports/m1_kernel_implementation.md`, `reports/next_actions_after_review.md`, `reports/ai_review_brief.md`, `reports/ai_handoff_2026-12-06.md` — historical snapshots; consult the dossier for supersession notes.
 
 ## Excluded from portable publication
