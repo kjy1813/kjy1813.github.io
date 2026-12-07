@@ -1,0 +1,179 @@
+diff --git a/SIG_compiler_project/README.md b/SIG_compiler_project/README.md
+index cb5256f..85713df 100644
+--- a/SIG_compiler_project/README.md
++++ b/SIG_compiler_project/README.md
+@@ -20,7 +20,7 @@ The end goal is not only to integrate technologies, but to identify a concrete e
+ | K2-matched tiled row-sliced GEMM | Implemented | Same expanded slice matrix passed |
+ | Host contracts | Implemented | CTest validates declared capacities, ranges, Grid Y and row partitions |
+ | Host scheduler core | Implemented | Deterministic logical-time model only; not a CUDA scheduler |
+-| CUDA completion integration | Device path, completion-boundary dispatch, and CUDA priority-stream baseline exercised | One workload pair/trace; limited repetitions; Nsight trace unavailable |
++| CUDA completion integration | Device path, completion-boundary dispatch, and CUDA priority-stream baseline exercised | Two LP shapes/release offsets, five repetitions per cell; Nsight trace unavailable |
+ | GPU correctness / Compute Sanitizer | Encoded cases passed; memcheck/racecheck/synccheck/initcheck clean | Coverage limited to encoded fixtures and kernels |
+ | GPU timing / Nsight | Short CPU/CUDA event timing across four baselines; Nsight unavailable | Preliminary only; no AISA impact monitoring; no WCET claim |
+ | MLIR pass / NVVM codegen | Not started | Behind M1/Core gates and toolchain compatibility decision |
+@@ -33,6 +33,8 @@ Do not describe M1 as complete, the host model as GPU evidence, or the project a
+ 
+ For a complete handoff that does not depend on this conversation or access to the Jetson, start at [`docs/dossier/README.md`](docs/dossier/README.md). It indexes the project history, decisions, errors and recoveries, evidence boundaries, reproduction commands, and source tree. Historical reports are retained as dated snapshots; the dossier identifies which newer records supersede them.
+ 
++Portable before/after source snapshots and the project-only commit/diff archives are stored under [`history/`](history/README.md). They complement, and do not replace, the published branch's commit history.
++
+ ## Research question
+ 
+ Can an MLIR legality-aware pass generate independent GPU output-row slices, and can a host runtime dispatch one slice at a time so a newly ready high-priority request can be selected at the next completion boundary, while quantifying the resulting latency/throughput trade-off against fair baselines?
+diff --git a/SIG_compiler_project/docs/M1_plan.md b/SIG_compiler_project/docs/M1_plan.md
+index b2dbd62..8d518ea 100644
+--- a/SIG_compiler_project/docs/M1_plan.md
++++ b/SIG_compiler_project/docs/M1_plan.md
+@@ -21,9 +21,9 @@ Stay with FP32 row-major matrices and independent output-row slices. A slice com
+ - `runtime/cuda_completion.cpp` — CUDA event query adapter; only successful event completion advances the dispatcher, while asynchronous errors fail the in-flight request.
+ - `runtime/logical_replay.cpp` — deterministic unitless-time replay for unsliced and fixed-slice policy semantics.
+ - `runtime/tests/scheduler_gpu_experiment.cpp`, `scheduler_gpu_trial.cpp`, `priority_stream_trial.cpp` — opt-in four-baseline HP/LP trace runner, including independent CUDA priority streams.
+-- `reports/m1_scheduler_4baseline_raw_2026-12-07.csv` — raw 12-row exploratory timing output across four baselines; trace parameters are documented in the companion report.
++- `reports/m1_scheduler_matrix_raw_2026-12-07.csv` — latest raw 80-row exploratory timing output across four baselines, two LP shapes, two release offsets, and five repetitions per cell. The 12-row four-baseline run remains historical evidence in its dated CSV/report.
+ 
+-K0–K3 compile for `sm_87`; CMake/Ninja build and all three host CTests pass. Encoded GPU cases and the four-baseline scheduler runner passed Compute Sanitizer. The four-baseline run observed earlier HP completion for CUDA priority streams and slicing on this fixture, while slicing incurred much longer LP stream span. Results are exploratory and Nsight evidence remains open. See the dated GPU and scheduler reports.
++K0–K3 compile for `sm_87`; CMake/Ninja build and all three host CTests pass. Expanded encoded GPU cases passed all four Compute Sanitizer modes. The later 80-trial scheduler matrix passed output checks but was not run under Sanitizer. Results are exploratory and Nsight evidence remains open. See the dated GPU and scheduler reports.
+ 
+ On 2026-12-07, GPU correctness coverage was expanded to nine K1/K2 shapes including M/N/K tile edges, a mid-sized shape, and applicable K3/tiled-sliced counts up to `S=M`; all four Compute Sanitizer tools reported zero errors. See `reports/m1_gpu_boundary_matrix_2026-12-07.md`.
+ 
+@@ -48,7 +48,7 @@ The model enforces one in-flight slice, advances a request cursor only after mat
+ 
+ > **2026-12-07 expanded run:** The current harness covers nine K1/K2 shapes, including `(128,64,128)`, and 51 applicable row-slice `(shape, S)` combinations per sliced kernel. The historical matrix bullets below are superseded by `reports/m1_gpu_boundary_matrix_2026-12-07.md`.
+ 
+-- Encoded GPU shapes: eight cases covered minimum `(1,1,1)`, exact tile `(16,16,16)`, one-past tile `(17,17,17)`, K tails `(18,15,31)` and `(18,17,33)`, and prior irregular shapes. K1/K2 passed all; see `reports/m1_gpu_boundary_matrix_2026-12-07.md`.
++- Historical initial GPU run: eight cases. The later expanded run supersedes it with nine shapes, including minimum `(1,1,1)`, exact tile `(16,16,16)`, one-past tile `(17,17,17)`, K tails `(18,15,31)` and `(18,17,33)`, mid-sized `(128,64,128)`, and prior irregular shapes. K1/K2 passed all; see `reports/m1_gpu_boundary_matrix_2026-12-07.md`.
+ - K3 and tiled-row slice counts drawn from 1/2/4/8/16/17/18/37 were run where `S<=M`, including `S=M` on tested dimensions; host partition invariants separately cover every `1 <= S <= M <= 257`.
+ - Invariants: union of output row intervals equals `[0,M)`, pairwise intersections are empty, K reduction is complete, no writes outside C.
+ - Compare unsliced reference to each variant with documented dtype/shape-specific absolute and relative tolerance; report max errors.
+diff --git a/SIG_compiler_project/docs/dossier/evidence_ledger.md b/SIG_compiler_project/docs/dossier/evidence_ledger.md
+index 39c5eaf..d242c1f 100644
+--- a/SIG_compiler_project/docs/dossier/evidence_ledger.md
++++ b/SIG_compiler_project/docs/dossier/evidence_ledger.md
+@@ -18,7 +18,7 @@ This ledger distinguishes implementation from test evidence. Each result applies
+ | Item | Status | Evidence / boundary |
+ |---|---|---|
+ | Device/runtime | Queried | Device name `Orin`, CC 8.7, 16 SMs, max grid X/Y/Z `2147483647/65535/65535`, runtime encoding 13020. Driver version was not queried. |
+-| Stream priority range | Queried and exercised | Greatest `-5`, least `0`; CUDA priority streams were included in the four-baseline, three-repetition trial. This does not establish general priority behavior; priorities remain hints, not preemption. |
++| Stream priority range | Queried and exercised | Greatest `-5`, least `0`; CUDA priority streams were included in both the four-baseline trial and the two-shape/two-offset matrix. This does not establish general priority behavior; priorities remain hints, not preemption. |
+ | K0 | Passed | Exact output for encoded vector fixtures, including completion-path vector add. |
+ | K1 naive GEMM | Passed | Nine encoded shapes including minimum, exact tile, M/N/K tails, and irregular cases; see boundary matrix report. |
+ | K2 tiled GEMM | Passed | Same nine encoded shapes. |
+@@ -30,12 +30,12 @@ This ledger distinguishes implementation from test evidence. Each result applies
+ 
+ | Tool/measurement | Status | Evidence / boundary |
+ |---|---|---|
+-| Compute Sanitizer memcheck | Passed | Expanded K0–K3 boundary matrix and four-baseline HP/LP experiment, 0 reported errors. |
+-| Compute Sanitizer racecheck | Passed | Expanded correctness and scheduler harnesses; 0 hazards / 0 warnings. |
+-| Compute Sanitizer synccheck | Passed | Expanded correctness and scheduler harnesses, 0 errors. |
+-| Compute Sanitizer initcheck | Passed | Expanded correctness and scheduler harnesses, 0 errors. |
++| Compute Sanitizer memcheck | Passed | Expanded K0–K3 boundary matrix and single-shape four-baseline runner, 0 reported errors. The 80-trial workload matrix was not sanitizer-run. |
++| Compute Sanitizer racecheck | Passed | Expanded correctness and single-shape scheduler harnesses; 0 hazards / 0 warnings. The 80-trial matrix was not run under sanitizer. |
++| Compute Sanitizer synccheck | Passed | Expanded correctness and single-shape scheduler harnesses, 0 errors. The 80-trial matrix was not run under sanitizer. |
++| Compute Sanitizer initcheck | Passed | Expanded correctness and single-shape scheduler harnesses, 0 errors. The 80-trial matrix was not run under sanitizer. |
+ | Event-driven dispatcher | Narrow GPU path passed | One K0 launch → event record → explicit device sync → event query → dispatcher complete. The standalone completion harness uses synchronization before query. |
+-| Scheduler event polling | Exploratory GPU test passed | FIFO/host-priority/sliced runner polls completion on the default stream; the CUDA priority baseline uses two nonblocking priority streams and a completion join. One in-flight policy and one fixed HP release. |
++| Scheduler event polling | Exploratory GPU test passed | FIFO/host-priority/sliced runner polls completion on the default stream; the CUDA priority baseline uses two nonblocking priority streams and a completion join. One in-flight policy; the expanded matrix uses two release offsets. |
+ | HP/LP timings | Exploratory | Four baselines across two LP shapes, two release offsets, and five repetitions per cell. `reports/m1_scheduler_matrix_raw_2026-12-07.csv` is authoritative. Host completion timestamp includes query/poll scheduling delay. |
+ | GPU stream span | Exploratory | CUDA events bracket the whole launch sequence; includes idle gaps between launches, not aggregate kernel-active time. |
+ | Nsight Systems | Failed to launch profiler | Version 2025.6.3 refused the CUDA 13.2 installation pairing. No `.nsys-rep` timeline exists. No software was installed/changed. |
+diff --git a/SIG_compiler_project/docs/dossier/file_map.md b/SIG_compiler_project/docs/dossier/file_map.md
+index 5a79443..53c0f36 100644
+--- a/SIG_compiler_project/docs/dossier/file_map.md
++++ b/SIG_compiler_project/docs/dossier/file_map.md
+@@ -6,7 +6,8 @@
+ - `RT_MLIR_AGX_Orin_Unified_Project_Spec_v3.md` — authoritative scope and milestone gates; its original design-state header predates implementation and should be read with dated evidence.
+ - `AGENTS.md` — workspace, GPU, system-change, and publication rules.
+ - `docs/dossier/` — portable orientation, history, evidence, failures, and reproduction guide.
+-- `log.md` — historical local snapshot, not the latest source of truth; was not updated during the current work.
++- `history/` — source-only commit patches, before/after snapshots, and checksums for portable code history.
++- `log.md` — synchronized local copy of the latest GitHub handoff log plus the dated 2026-12-07 continuation entry; the remote branch remains authoritative.
+ 
+ ## CUDA kernels and contracts
+ 
+@@ -29,7 +30,6 @@
+ - `runtime/tests/cuda_completion_tests.cpp` — host completion-state and stale/error transition tests.
+ - `runtime/tests/cuda_completion_gpu_tests.cpp` — explicit one-vector GPU completion smoke.
+ - `runtime/tests/scheduler_gpu_experiment.cpp`, `scheduler_gpu_trial.cpp`, `scheduler_gpu_trial.hpp`, `priority_stream_trial.cpp` — opt-in four-baseline HP/LP trace runner; not part of default CTest.
+-- `runtime/tests/priority_stream_trial.cpp` — separate CUDA priority-stream baseline using distinct LP/HP streams.
+ - `runtime/tests/gpu_trial_support.hpp`, `gpu_trial_support.cpp` — shared test-only GEMM device buffers and CUDA timing-event helpers.
+ 
+ ## Build, platform, and design documents
+@@ -50,7 +50,6 @@
+ - `reports/m1_cuda_completion_adapter_2026-12-07.md` — host adapter stage; later superseded by device path report.
+ - `reports/m1_gpu_completion_and_correctness_2026-12-07.md` — later device query, completion smoke, and correctness run.
+ - `reports/m1_gpu_boundary_matrix_2026-12-07.md` — expanded tile/tail/slice matrix and four-tool sanitizer evidence.
+-- `reports/m1_gpu_boundary_matrix_2026-12-07.md` — expanded tile/tail/slice matrix and four-tool sanitizer evidence.
+ - `reports/m1_scheduler_experiment_2026-12-07.md` — earlier two-policy pilot, metrics, errors, and limitations.
+ - `reports/m1_scheduler_gpu_raw_2026-12-07.csv` — six raw primary timing rows.
+ - `reports/m1_scheduler_4baseline_experiment_2026-12-07.md` — latest comparison including FIFO, host priority, CUDA priority streams, and fixed slicing.
+diff --git a/SIG_compiler_project/docs/dossier/project_history.md b/SIG_compiler_project/docs/dossier/project_history.md
+index 2d27542..179c48b 100644
+--- a/SIG_compiler_project/docs/dossier/project_history.md
++++ b/SIG_compiler_project/docs/dossier/project_history.md
+@@ -38,3 +38,9 @@ This is a project-level chronology compiled from dated reports, the latest avail
+ ## Current interpretation
+ 
+ M1 now has expanded finite GPU shape/slice correctness, sanitizer, host-observed completion-boundary, CUDA priority-stream, and initial workload/release matrix evidence. It still lacks Nsight timeline evidence, broader workload/shape coverage, statistical confidence, and AISA interference measurement. M1 is not complete. M2 compiler pass work has not started.
++
++## 2026-12-07 17:41 KST — Portable source history archive
++
++- Reconciled the M1 plan and reproduction notes with the latest nine-shape correctness run and 80-row scheduler matrix; the original eight-shape and 12-row runs remain identified as historical evidence.
++- Added a source-only archive under `history/2026-12-07/` containing the complete project-path commit patches through the published baseline, before/after source snapshots, the continuation diff, and checksums. The baseline is publication branch commit `7d827adc5467d81956d4c659b3dc1063e333ef26`; current continuation files are applied over that baseline.
++- This was documentation/archive work only. No build, test, GPU query, or GPU launch was performed. Markdown LSP is not configured. The 80-row experiment itself was not run under Compute Sanitizer; M1 remains incomplete.
+diff --git a/SIG_compiler_project/docs/dossier/reproduction.md b/SIG_compiler_project/docs/dossier/reproduction.md
+index 86bf029..291d78b 100644
+--- a/SIG_compiler_project/docs/dossier/reproduction.md
++++ b/SIG_compiler_project/docs/dossier/reproduction.md
+@@ -68,7 +68,7 @@ This runs the recorded four-baseline matrix (2 LP shapes × 2 HP release offsets
+ 
+ It compares FIFO unsliced, host fixed-priority unsliced, CUDA low/high-priority streams unsliced, and fixed-priority 16 output-row slices. The workload matrix is defined in the runner: LP shapes `(128,64,128)` / `(256,128,256)`, HP `(16,16,32)`, and HP releases 20/100 µs after LP submit. Outputs include raw host timestamps and a CUDA event span. The span includes idle gaps between launches; host-observed HP completion includes event-poll and scheduler delay. Sanitizer-instrumented timings must not be mixed with primary results.
+ 
+-The latest 80 rows are in `reports/m1_scheduler_matrix_raw_2026-12-07.csv`; the four-baseline report summarizes medians/ranges and gives evidence limits. The earlier single-shape four-baseline run and two-policy pilot remain in their dated files. Do not expect identical timings on another device or run. No fixed performance threshold or confidence interval is established.
++The latest 80 rows are in `reports/m1_scheduler_matrix_raw_2026-12-07.csv`; `reports/m1_scheduler_matrix_experiment_2026-12-07.md` summarizes medians and HP-before-LP counts and gives evidence limits. The 80-trial matrix itself was not run under Sanitizer so its timing rows are uninstrumented; an earlier single-shape four-baseline run passed all four tools. The two-policy pilot remains separately archived. Do not expect identical timings on another device or run. No fixed performance threshold or confidence interval is established.
+ 
+ ## Profiler state
+ 
+diff --git a/SIG_compiler_project/history/README.md b/SIG_compiler_project/history/README.md
+new file mode 100644
+index 0000000..ca6323d
+--- /dev/null
++++ b/SIG_compiler_project/history/README.md
+@@ -0,0 +1,13 @@
++# Source History Archive
++
++This directory preserves a portable, source-only view of project history so the canonical project can be reviewed without depending on the separate website repository or this conversation.
++
++For the 2026-12-07 snapshot:
++
++- `2026-12-07/project_commits.patch` contains the committed project-path history from initial project creation through the published baseline commit. It excludes unrelated website paths.
++- `2026-12-07/before_source.tar.gz` is the complete published project tree immediately before the current continuation changes.
++- `2026-12-07/after_source.tar.gz` is the resulting project source tree, excluding this history archive directory to avoid recursive packaging.
++- `2026-12-07/continuation.patch` is the unified before/after diff for the continuation changes.
++- `2026-12-07/SHA256SUMS` records hashes for all four artifacts; `2026-12-07/manifest.md` records the source commit and scope.
++
++The GitHub publication branch retains the commit-by-commit history. The patch archive is an additional portable copy of changes restricted to `SIG_compiler_project/`. Generated binaries, `.git/`, container volumes, `.omo/`, credentials, and unrelated website content are excluded.
+diff --git a/SIG_compiler_project/log.md b/SIG_compiler_project/log.md
+index fc46198..98798d5 100644
+--- a/SIG_compiler_project/log.md
++++ b/SIG_compiler_project/log.md
+@@ -644,3 +644,20 @@ Host 테스트는 같은 시각의 도착 순서, Slice 경계 도착, FIFO/우
+ ### 상태
+ 
+ **문제 발견→정의→원인 증거→해결 개입→동일 조건 검증을 모든 주요 track의 개발 방법으로 채택. PREEMPT_RT, AUTOSAR Adaptive, SPE FreeRTOS는 Core 뒤에 수행할 중요한 최종 목표로 구체화. 현재 M1 Hardware Gate는 여전히 미완료.**
++
++---
++
++## 2026-12-07 17:41 KST — Matrix 문서 정합성 및 소스 before/after 아카이브
++
++### 수행 내용
++
++- 원격 handoff log의 기존 내용을 보존하고 이 항목을 append했다. 최신 작업 기준은 canonical `/home/junyeong/sig_project/`이며, website repository는 별도 publication mirror다.
++- M1 계획 문서에서 최신 correctness 실행을 9개 shape로 통일하고, 과거 8-shape 실행은 historical로 표시했다. 최신 scheduler matrix는 80-row/four-policy evidence로, 기존 12-row four-baseline 실행과 구분했다.
++- Reproduction 안내가 80-row matrix report의 실제 내용(중앙값과 HP-before-LP 관측수)을 가리키도록 정리했다.
++- `history/2026-12-07/`에 프로젝트 경로만 포함하는 전체 커밋 patch, 공개 변경 직전 source snapshot, 변경 후 source snapshot, continuation diff, manifest와 SHA-256 목록을 보존한다. 기준 공개 commit은 `7d827adc5467d81956d4c659b3dc1063e333ef26`이다. website의 무관한 파일, build 산출물, `.git/`, `.omo/`, container volume 및 credential은 제외한다.
++
++### 검증 범위 및 상태
++
++- 최신 80-row CSV는 기존 보고된 검증값과 일치한다고 기록되어 있다: 80개 unique matrix key, 각 cell 5회, HP response 산식 불일치 0. 이 작업에서는 matrix를 재실행하거나 GPU를 사용하지 않았다.
++- 문서 전용 수정에 대해 Markdown LSP는 설정되어 있지 않아 LSP 진단을 수행할 수 없었다. GitHub publication 이후 manifest/hash, archive 풀기, patch 적용 및 원격 branch 내용을 검증한다.
++- 현재 상태: M1 미완료. Nsight trace 없음, AISA 영향 미측정, 80-trial matrix Sanitizer 미실행. 결과는 exploratory이며 성능 보장/인과 결론이 아니다.
