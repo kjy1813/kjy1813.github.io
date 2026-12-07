@@ -661,3 +661,41 @@ Host 테스트는 같은 시각의 도착 순서, Slice 경계 도착, FIFO/우�
 - 최신 80-row CSV는 기존 보고된 검증값과 일치한다고 기록되어 있다: 80개 unique matrix key, 각 cell 5회, HP response 산식 불일치 0. 이 작업에서는 matrix를 재실행하거나 GPU를 사용하지 않았다.
 - 문서 전용 수정에 대해 Markdown LSP는 설정되어 있지 않아 LSP 진단을 수행할 수 없었다. GitHub publication 이후 manifest/hash, archive 풀기, patch 적용 및 원격 branch 내용을 검증한다.
 - 현재 상태: M1 미완료. Nsight trace 없음, AISA 영향 미측정, 80-trial matrix Sanitizer 미실행. 결과는 exploratory이며 성능 보장/인과 결론이 아니다.
+
+---
+
+## 2026-12-07 20:19 KST — 20회 반복 M1 scheduler matrix follow-up
+
+### 수행 내용
+
+- 사용자가 `aisa-vla-orin`이 유휴 상태라고 확인하고 GPU 실행을 허용했다. 직전 live 확인에서 `rt-mlir-dev`와 `aisa-vla-orin`은 Up 상태였고, `docker top aisa-vla-orin`에는 `sleep infinity`만 보였다. `nvpmodel -q`는 `MODE_50W`를 보고했으며 전력 모드는 변경하지 않았다.
+- `runtime/tests/scheduler_gpu_experiment.cpp`에 `--repetitions N` 옵션을 추가했다. 기존 `--gpu` 기본값 5는 유지하고 N은 1–1000 범위로 제한하며, 실행 metadata에 device/CC/SM/grid/runtime/driver-supported-CUDA/stream-priority 정보를 기록한다.
+- `reports/m1_scheduler_followup_20rep_2026-12-07.md`에 반복 수, primary contrast, negative control, 분석법, claim limits를 GPU 데이터 수집 전에 기록했다.
+- 동일한 2 LP shape × 2 HP release offset × 4 policy 설계를 cell당 20회 수행해 320 trial을 얻었다. 실행 시간은 16.3초였고 runner exit 0, 각 LP/HP output의 CPU-reference 검사가 모두 통과했다.
+- `reports/m1_scheduler_followup_analysis.py`로 raw matrix를 검증했다. 320개 unique trial key, cell당 20행, HP response 산식 mismatch 0이다. 전체 runner stdout와 출력 검증 메시지는 `.log`로 보존하고, CSV data rows는 별도 clean CSV로 추출했다.
+
+### 요약 및 해석 제한
+
+- 주 cell `(256,128,256) @ 20 µs`: HP response 중앙값은 fixed-slice 55.5 µs, FIFO 143 µs. 20 repetition block의 paired 차이(sliced − FIFO) 중앙값은 -88 µs, IQR 2 µs, seed `20261207`의 20,000회 percentile-bootstrap 구간은 [-88,-86.5] µs다. Order rotation은 deterministic이지 randomization은 아니며, 구간은 exploratory이고 causal claim이 아니다.
+- 이 cell의 median CUDA stream span은 slicing 0.867488 ms, FIFO 0.191040 ms(약 4.54×). 작은 `(128,64,128) @ 100 µs` negative control에서 HP response 중앙값은 slicing 28 µs, FIFO 27.5 µs인 반면 stream span은 약 4.08×였다.
+- CMake/Ninja rebuild와 CTest 3/3 통과. Runner `--help` 및 `--repetitions 0` invalid-input 경로(status 2) 확인. Correctness preflight GPU harness도 실행되어 encoded fixtures가 통과했다.
+- Nsight Systems 2025.6.3은 CUDA 13.2 pairing을 계속 거부한다. 320-trial matrix는 Sanitizer로 돌리지 않았다. AISA utilization/latency/power/thermal telemetry는 수집하지 않았으므로 비간섭을 주장하지 않는다. M1은 미완료이며 p95/p99, WCET, 일반적인 성능 우위 주장은 하지 않는다.
+
+---
+
+## 2026-12-07 20:15 KST — 20회 반복 M1 scheduler matrix follow-up
+
+### 수행 내용
+
+- 사용자가 `aisa-vla-orin`이 유휴 상태라고 확인하고 GPU 실행을 허용했다. 직전 live 확인에서 `rt-mlir-dev`와 `aisa-vla-orin`은 Up 상태였고, `docker top aisa-vla-orin`에는 `sleep infinity`만 보였다. `nvpmodel -q`는 `MODE_50W`를 보고했으며 전력 모드는 변경하지 않았다.
+- `runtime/tests/scheduler_gpu_experiment.cpp`에 `--repetitions N` 옵션을 추가했다. 기존 `--gpu` 기본값 5는 유지하고 N은 1–1000 범위로 제한하며, 실행 metadata에 device/CC/SM/grid/runtime/driver-supported-CUDA/stream-priority 정보를 기록한다.
+- `reports/m1_scheduler_followup_20rep_2026-12-07.md`에 반복 수, primary contrast, negative control, 분석법, claim limits를 데이터 수집 전에 기록했다.
+- 동일한 2 LP shape × 2 HP release offset × 4 policy 설계를 cell당 20회 수행해 320 trial을 얻었다. 실행 시간은 16.3초였고 runner exit 0, 각 LP/HP output의 CPU-reference 검사가 모두 통과했다.
+- DuckDB/NumPy 재현 분석기 `reports/m1_scheduler_followup_analysis.py`를 추가했다. `reports/m1_scheduler_matrix_followup_raw_2026-12-07.csv`는 320 unique rows, cell당 20행, HP response 산식 mismatch 0이다. 전체 runner stdout와 출력 검증 메시지는 별도 `.log`로 보존했다.
+
+### 요약 및 해석 제한
+
+- 주 cell `(256,128,256) @ 20 µs`: HP response 중앙값은 fixed-slice 55.5 µs, FIFO 143 µs. 20 repetition block의 paired 차이(sliced − FIFO) 중앙값은 -88 µs, IQR 2 µs, seed 20261207의 20,000회 percentile-bootstrap 구간은 [-88,-86.5] µs다. Order rotation은 deterministic이지 randomization은 아니며, 구간은 exploratory이고 causal claim이 아니다.
+- 이 cell의 median CUDA stream span은 slicing 0.867488 ms, FIFO 0.191040 ms(약 4.54×). 작은 `(128,64,128) @ 100 µs` negative control에서 HP response 중앙값은 slicing 28 µs, FIFO 27.5 µs인 반면 stream span은 약 4.08×였다.
+- CMake/Ninja rebuild와 CTest 3/3 통과. Runner `--help` 및 `--repetitions 0` invalid-input 경로(status 2) 확인. correctness preflight GPU harness도 실행되어 encoded fixtures가 통과했다.
+- Nsight Systems 2025.6.3은 CUDA 13.2 pairing을 계속 거부한다. 320-trial matrix는 Sanitizer로 돌리지 않았다. AISA utilization/latency/power/thermal telemetry는 수집하지 않았으므로 비간섭을 주장하지 않는다. M1은 미완료이며 p95/p99, WCET, 일반적인 성능 우위 주장은 하지 않는다.
