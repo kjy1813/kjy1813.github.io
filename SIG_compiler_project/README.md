@@ -94,6 +94,7 @@ trace, response/deadline outcomes, throughput and GPU timeline [small explorator
 | `docs/M1_plan.md` | Current M1 implementation and exit gates |
 | `docs/dossier/README.md` | Portable dossier index for project context, history, failures, evidence, reproduction, and file map |
 | `docs/problem_discovery_and_improvement.md` | Required problem-to-evidence-to-solution loop for GPU, RTOS, AUTOSAR, and SPE tracks |
+| `docs/advanced_algorithm_kernel_research_plan.md` | Proposed K4 2D tile slicing, DATS, SA-LLF, QAPS, SHMP, and cross-layer experiment plan |
 | `docs/container_workflow.md` | Approved project-container build/test workflow |
 | `docs/PLATFORM_COMPAT.md`, `DEPENDENCIES.md` | Platform and dependency constraints/open compatibility questions |
 | `docs/related_work_matrix.md`, `docs/novelty_risk.md` | Related-work map and unproven novelty risks |
@@ -182,6 +183,7 @@ The last command prints usage only. `rtmlir_cuda_correctness --gpu` launches ker
 4. The latest GitHub `SIG_compiler_project/log.md` entry for collaborator changes. The local `log.md` may lag.
 5. `docs/M1_plan.md`, `reports/m1_kernel_implementation.md`, then `reports/next_actions_after_review.md` before changing M1.
 6. `docs/problem_discovery_and_improvement.md` for how to identify, define, solve, and validate a project problem.
-7. `reports/ai_handoff_2026-12-06.md` for a detailed continuation snapshot and open decisions.
+7. `docs/advanced_algorithm_kernel_research_plan.md` for the proposed original algorithms, CUDA kernel extension, experiment groups and M4–M6 research gates. Treat these as proposals until implemented and measured.
+8. `reports/ai_handoff_2026-12-06.md` for a detailed continuation snapshot and open decisions.
 
 When handing work off, identify exactly which source/test was changed, which command was run, whether it executed on host or GPU, and what remains unverified. Continue in Korean unless the user asks otherwise.

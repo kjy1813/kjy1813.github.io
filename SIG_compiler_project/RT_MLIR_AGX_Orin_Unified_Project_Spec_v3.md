@@ -79,7 +79,7 @@
 
 **순서는 바꾸지 않는다.** M0 feasibility → M1 GPU correctness/scheduling evidence → M2 실제 MLIR Pass/GPU Codegen → M3 Cost-Aware Runtime을 Core Gate로 완료한 후 M4 PREEMPT_RT, M5 AUTOSAR Adaptive, M6 SPE FreeRTOS를 차례로 구현한다. PREEMPT_RT Kernel, Device Tree, Firmware, IVC 등 시스템 변경에는 기존 승인·안전·복구 규칙을 그대로 적용한다.
 
-모든 단계는 §5.5의 문제 발견·정의·해결·개선 검증 절차를 따른다. 자세한 실험 기록 양식은 `docs/problem_discovery_and_improvement.md`에 둔다.
+모든 단계는 §5.5의 문제 발견·정의·해결·개선 검증 절차를 따른다. 실험 기록 양식은 `docs/problem_discovery_and_improvement.md`에 둔다. K4 2D Tile-Range Sliced GEMM과 DATS, SA-LLF, QAPS, SHMP의 상세 설계 가설·알고리즘·실험군은 `docs/advanced_algorithm_kernel_research_plan.md`에 정리한다. 이 문서는 제안서이며, 구현·검증 전에는 성과로 간주하지 않는다.
 
 ---
 
@@ -107,7 +107,8 @@
 
 ### 1.3 작업 범위 우선순위
 
-- **P0 필수:** 재현 가능한 CUDA Kernel, 정확한 CPU/GPU 타임라인, MLIR Custom Pass, 커널 다중 버전, C++ Scheduler, 비교 실험.
+- **P0 필수:** 재현 가능한 CUDA Kernel, 정확한 CPU/GPU 타임라인, MLIR Custom Pass, 커널 다중 버전, C++ Scheduler, 비교 실험. K4 2D Tile-Range Sliced GEMM은 M2의 후보 핵심 커널로 검증한다.
+- **알고리즘 설계 후보:** M3 DATS(Deadline-Aware Tile Scheduler), M4 SA-LLF(Submission-Aware CPU Dispatcher), M5 QAPS(Queue-Aware Progress Supervision), M6 SHMP(Session-aware Health Monitoring Protocol). 각 항목은 문제 재현과 Baseline 확인 후 구현하며, 신규성·성능 이득은 실험 전까지 미확정이다.
 - **P1 중요:** 메모리 계획 및 Cost Model 고도화, PREEMPT_RT A/B 비교, 혼합 AI Graph.
 - **P2 최종 통합 목표:** AUTOSAR Adaptive 호환 서비스/실제 구현체 시험, Cortex-R5 FreeRTOS + IVC, 실시간 제약 프로토콜. Core Gate 이후 문제 정의·해결·실측이 포함된 중요한 결과물로 추진한다.
 - **P3 선택:** Conv2D/Attention, DLA 분배, 다중 프로세스 GPU 경쟁, 추가 MCU, 논문 투고.
