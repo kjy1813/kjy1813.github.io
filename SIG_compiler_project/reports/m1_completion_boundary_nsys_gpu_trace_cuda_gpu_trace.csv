@@ -1,0 +1,26 @@
+Start (ns),Duration (ns),CorrId,GrdX,GrdY,GrdZ,BlkX,BlkY,BlkZ,Reg/Trd,StcSMem (MB),DymSMem (MB),Bytes (MB),Throughput (MB/s),SrcMemKd,DstMemKd,Device,Ctx,GreenCtx,Strm,Name
+343514123,41060,124,,,,,,,,,,0.262,6384.255,Pageable,Device,Orin (0),1,,7,[CUDA memcpy Host-to-Device]
+343615350,20258,125,,,,,,,,,,0.131,6470.107,Pageable,Device,Orin (0),1,,7,[CUDA memcpy Host-to-Device]
+343685277,2977,126,,,,,,,,,,0.002,687.940,Pageable,Device,Orin (0),1,,7,[CUDA memcpy Host-to-Device]
+343709632,1984,127,,,,,,,,,,0.002,1032.258,Pageable,Device,Orin (0),1,,7,[CUDA memcpy Host-to-Device]
+343776647,11841,128,,,,,,,,,,0.131,11069.293,Device,,Orin (0),1,,7,[CUDA memset]
+343790985,2400,129,,,,,,,,,,0.001,426.666,Device,,Orin (0),1,,7,[CUDA memset]
+344244025,54022,137,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+344528856,13473,149,1,1,1,16,16,1,38,0.002,0.000,,,,,Orin (0),1,,7,rtmlir::kernels::<unnamed>::gemm_tiled_kernel(rtmlir::kernels::GemmView)
+344577181,52006,155,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+344655493,49478,176,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+344745743,50310,198,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+344822359,49094,219,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+344894975,49221,242,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+344968679,49285,268,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+345050352,50213,292,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+345124024,49221,316,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+345196127,49286,340,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+345267815,49157,366,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+345341295,50341,386,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+345420792,49573,413,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+345496512,49189,434,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+345569160,49093,458,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+345656945,49157,484,8,1,1,16,16,1,37,0.002,0.000,,,,,Orin (0),1,,7,"rtmlir::kernels::<unnamed>::gemm_rows_tiled_kernel(rtmlir::kernels::GemmView, rtmlir::kernels::RowRange)"
+345983124,24163,509,,,,,,,,,,0.131,5424.415,Device,Pageable,Orin (0),1,,7,[CUDA memcpy Device-to-Host]
+347237307,3136,510,,,,,,,,,,0.001,326.530,Device,Pageable,Orin (0),1,,7,[CUDA memcpy Device-to-Host]

@@ -8,7 +8,7 @@ The end goal is not only to integrate technologies, but to identify a concrete e
 
 ## Current status
 
-**M0 feasibility artifacts and the M1 CUDA/host foundation exist. M1 is not complete.** On 2026-12-07, expanded K0–K3 boundary fixtures and all four Compute Sanitizer modes passed. The four-baseline HP/LP matrix has a 20-repetition follow-up (320 rows) across two LP shapes and two release offsets; see `reports/m1_scheduler_followup_20rep_2026-12-07.md` and its clean raw CSV. A separate host-observed completion trace shows HP dispatch after a completed LP slice for one fixed-sliced trial; it is not a GPU profiler timeline. Results remain workload-dependent: the large-shape/20-µs cell had lower observed HP response with slicing, but about 4.54× the FIFO CUDA stream span; the small-shape/100-µs negative control showed no HP response benefit. These are exploratory, not general performance estimates. Nsight Systems could not run because its 2025.6.3 build is incompatible with CUDA 13.2, and the installed CUPTI development headers are absent. AISA-side impact was not monitored.
+**M0 feasibility artifacts and the bounded M1 hand-written CUDA/scheduling reproduction gate are complete.** On 2026-12-07, expanded K0–K3 boundary fixtures and all four Compute Sanitizer modes passed. The four-baseline HP/LP matrix has a 20-repetition follow-up (320 rows) across two LP shapes and two release offsets; see `reports/m1_scheduler_followup_20rep_2026-12-07.md`. A one-scenario Nsight Systems 2026.3.1 timeline and host event trace show HP dispatch between LP slices; see `reports/m1_completion_boundary_trace_2026-12-07.md`. Results remain workload-dependent: the large-shape/20-µs cell had lower observed HP response with slicing, but about 4.54× the FIFO CUDA stream span; the small-shape/100-µs negative control showed no HP response benefit. These results are exploratory, not general performance estimates. AISA service impact was not measured, and no WCET/hard-real-time claim is made. M2 has not started; LLVM/MLIR/NVVM/CUDA compatibility must be decided first.
 
 | Area | State | Evidence boundary |
 |---|---|---|
@@ -20,14 +20,14 @@ The end goal is not only to integrate technologies, but to identify a concrete e
 | K2-matched tiled row-sliced GEMM | Implemented | Same expanded slice matrix passed |
 | Host contracts | Implemented | CTest validates declared capacities, ranges, Grid Y and row partitions |
 | Host scheduler core | Implemented | Deterministic logical-time model only; not a CUDA scheduler |
-| CUDA completion integration | Device path, completion-boundary dispatch, CUDA priority-stream baseline, and one host-observed completion trace exercised | Two LP shapes/release offsets, 20 repetitions per cell; no Nsight/CUPTI GPU timeline |
+| CUDA completion integration | Device path, completion-boundary dispatch, CUDA priority-stream baseline, and one Nsight/host event trace exercised | Two LP shapes/release offsets, 20 repetitions per cell; profiler timeline is one fixed-sliced scenario only |
 | GPU correctness / Compute Sanitizer | Encoded cases passed; memcheck/racecheck/synccheck/initcheck clean | Coverage limited to encoded fixtures and kernels |
-| GPU timing / Nsight | Exploratory CPU/CUDA event timing across four baselines; Nsight unavailable | 320 follow-up rows, one device state; no AISA impact monitoring; no WCET claim |
+| GPU timing / Nsight | Exploratory CPU/CUDA event timing across four baselines; one Nsight Systems 2026.3.1 trace captured | 320 follow-up rows, one profiled trace scenario; no AISA impact monitoring; no WCET claim |
 | MLIR pass / NVVM codegen | Not started | Behind M1/Core gates and toolchain compatibility decision |
 | Cost model / adaptive runtime | Not started | Later milestone |
 | PREEMPT_RT / AUTOSAR / SPE FreeRTOS | Important final integration tracks | Defer implementation until Core gates; system changes need approval |
 
-Do not describe M1 as complete, the host model as GPU evidence, or the project as hard real-time, WCET-proven, certified, or measurably faster.
+The M1 completion statement applies only to the bounded hand-written CUDA/scheduler reproduction gate. Do not describe its host model as GPU evidence, generalize beyond tested shapes/trials, or call the project hard real-time, WCET-proven, certified, or generally faster.
 
 ## Portable project dossier
 
@@ -110,6 +110,7 @@ trace, response/deadline outcomes, throughput and GPU timeline [small explorator
 | `reports/m1_scheduler_matrix_followup_stdout_2026-12-07.log` | Exact full stdout transcript, including correctness messages and the raw CSV section |
 | `reports/m1_scheduler_followup_analysis.py` | Reproducible DuckDB/NumPy validation and descriptive statistics for the 320-row matrix |
 | `reports/m1_completion_boundary_trace_2026-12-07.md`, `reports/m1_completion_boundary_trace_raw_2026-12-07.csv` | One-trial host-observed CUDA-event completion/dispatch trace; not a profiler timeline |
+| `reports/m1_completion_boundary_nsys_2026-12-07.nsys-rep`, `reports/m1_completion_boundary_nsys_gpu_trace_cuda_gpu_trace.csv` | Nsight Systems 2026.3.1 GPU kernel timeline for that same trace run |
 | `reports/next_actions_after_review.md` | Review findings, resolved host-side work and ordered next steps |
 | `log.md` | Shared collaborator log; read the latest GitHub copy before work |
 
