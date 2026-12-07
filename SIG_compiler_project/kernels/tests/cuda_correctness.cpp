@@ -163,10 +163,15 @@ bool run_gpu_correctness() {
     return false;
   }
 
-  const std::array<GemmSample, 3> samples{
+  const std::array<GemmSample, 8> samples{
+      make_gemm_sample(1, 1, 1),
+      make_gemm_sample(16, 16, 16),
+      make_gemm_sample(17, 17, 17),
+      make_gemm_sample(18, 15, 31),
       make_gemm_sample(37, 29, 23),
       make_gemm_sample(17, 13, 7),
       make_gemm_sample(5, 7, 3),
+      make_gemm_sample(18, 17, 33),
   };
   for (const GemmSample& sample : samples) {
     if (!run_whole_gemm("K1 naive GEMM", sample,
@@ -177,14 +182,21 @@ bool run_gpu_correctness() {
     }
   }
 
-  const GemmSample& sliced_sample = samples[1];
-  for (const int slice_count : {1, 2, 4, 8, 16}) {
-    if (!run_row_slices(sliced_sample, slice_count,
-                        rtmlir::kernels::launch_gemm_rows, "K3 naive") ||
-        !run_row_slices(sliced_sample, slice_count,
-                        rtmlir::kernels::launch_gemm_rows_tiled,
-                        "K2 tiled sliced")) {
-      return false;
+  constexpr std::array slice_counts{1, 2, 4, 8, 16, 17, 18, 37};
+  for (const GemmSample& sample : samples) {
+    const std::string shape_label =
+        "M=" + std::to_string(sample.m) + " N=" + std::to_string(sample.n) +
+        " K=" + std::to_string(sample.k);
+    for (const int slice_count : slice_counts) {
+      if (slice_count <= sample.m &&
+          (!run_row_slices(sample, slice_count,
+                           rtmlir::kernels::launch_gemm_rows,
+                           "K3 naive " + shape_label) ||
+           !run_row_slices(sample, slice_count,
+                           rtmlir::kernels::launch_gemm_rows_tiled,
+                           "K2 tiled sliced " + shape_label))) {
+        return false;
+      }
     }
   }
   return true;
