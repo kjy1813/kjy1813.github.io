@@ -8,16 +8,16 @@ The end goal is not only to integrate technologies, but to identify a concrete e
 
 ## Current status
 
-**M0 feasibility artifacts and the M1 CUDA/host foundation exist. M1 is not complete.** On 2026-12-07, encoded small K0–K3 fixtures and all four Compute Sanitizer modes passed. A four-baseline HP/LP trial compared FIFO unsliced, host fixed-priority unsliced, CUDA priority streams unsliced, and fixed 16-slice dispatch; see `reports/m1_scheduler_4baseline_experiment_2026-12-07.md` and its raw CSV. The three-run exploratory median HP responses were 144/142/67/54 µs; 16-slicing had roughly 5.5× the CUDA priority-stream sequence span. These are not general performance estimates. Nsight Systems could not run because its 2025.6.3 build is incompatible with CUDA 13.2. AISA-side impact was not monitored.
+**M0 feasibility artifacts and the M1 CUDA/host foundation exist. M1 is not complete.** On 2026-12-07, the expanded K0–K3 boundary matrix and all four Compute Sanitizer modes passed. A four-baseline HP/LP trial compared FIFO unsliced, host fixed-priority unsliced, CUDA priority streams unsliced, and fixed 16-slice dispatch; see `reports/m1_scheduler_4baseline_experiment_2026-12-07.md` and its raw CSV. Its three-run exploratory median HP responses were 144/142/67/54 µs; 16-slicing had roughly 5.5× the CUDA priority-stream sequence span. These are not general performance estimates. Nsight Systems could not run because its 2025.6.3 build is incompatible with CUDA 13.2. AISA-side impact was not monitored.
 
 | Area | State | Evidence boundary |
 |---|---|---|
 | Environment / feasibility | Documented | Host-specific snapshot; re-check before hardware work |
 | K0 vector add | Implemented | One encoded GPU correctness fixture passed |
-| K1 naive GEMM | Implemented | Three encoded small GPU shapes passed |
-| K2 tiled GEMM | Implemented | Three encoded small GPU shapes passed |
-| K3 naive row-sliced GEMM | Implemented | One GPU shape passed for 1/2/4/8/16 slices |
-| K2-matched tiled row-sliced GEMM | Implemented | One GPU shape passed for 1/2/4/8/16 slices |
+| K1 naive GEMM | Implemented | Eight encoded boundary/irregular GPU shapes passed |
+| K2 tiled GEMM | Implemented | Same eight shapes, including exact/tail boundaries |
+| K3 naive row-sliced GEMM | Implemented | Applicable counts from 1/2/4/8/16/17/18/37 across tested M values passed |
+| K2-matched tiled row-sliced GEMM | Implemented | Same expanded slice matrix passed |
 | Host contracts | Implemented | CTest validates declared capacities, ranges, Grid Y and row partitions |
 | Host scheduler core | Implemented | Deterministic logical-time model only; not a CUDA scheduler |
 | CUDA completion integration | Device path, completion-boundary dispatch, and CUDA priority-stream baseline exercised | One workload pair/trace; limited repetitions; Nsight trace unavailable |
@@ -99,6 +99,8 @@ trace, response/deadline outcomes, throughput and GPU timeline [small explorator
 | `reports/m1_kernel_implementation.md` | Kernel, host model, build evidence and M1 limitations |
 | `reports/m1_cuda_completion_adapter_2026-12-07.md` | Completion adapter development notes; superseded by later device evidence |
 | `reports/m1_gpu_completion_and_correctness_2026-12-07.md` | Device properties and bounded GPU correctness/completion evidence with limitations |
+| `reports/m1_gpu_boundary_matrix_2026-12-07.md` | Expanded tile/tail/slice correctness matrix and four sanitizer results |
+| `reports/m1_gpu_boundary_matrix_2026-12-07.md` | Expanded tile/tail/slice correctness matrix and four sanitizer results |
 | `reports/m1_scheduler_experiment_2026-12-07.md`, `reports/m1_scheduler_gpu_raw_2026-12-07.csv` | Historical two-policy fixed-trace pilot and its raw rows |
 | `reports/m1_scheduler_4baseline_experiment_2026-12-07.md`, `reports/m1_scheduler_4baseline_raw_2026-12-07.csv` | Latest four-policy comparison including CUDA priority streams and raw rows |
 | `reports/next_actions_after_review.md` | Review findings, resolved host-side work and ordered next steps |

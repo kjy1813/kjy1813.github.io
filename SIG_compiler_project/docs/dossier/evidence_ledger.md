@@ -20,20 +20,20 @@ This ledger distinguishes implementation from test evidence. Each result applies
 | Device/runtime | Queried | Device name `Orin`, CC 8.7, 16 SMs, max grid X/Y/Z `2147483647/65535/65535`, runtime encoding 13020. Driver version was not queried. |
 | Stream priority range | Queried and exercised | Greatest `-5`, least `0`; CUDA priority streams were included in the four-baseline, three-repetition trial. This does not establish general priority behavior; priorities remain hints, not preemption. |
 | K0 | Passed | Exact output for encoded vector fixtures, including completion-path vector add. |
-| K1 naive GEMM | Passed | `(37,29,23)`, `(17,13,7)`, `(5,7,3)` in the encoded harness. |
-| K2 tiled GEMM | Passed | Same three encoded shapes. |
-| K3 row-sliced GEMM | Passed | `(17,13,7)`, slice counts 1/2/4/8/16. |
-| K2 matched tiled row-sliced | Passed | `(17,13,7)`, slice counts 1/2/4/8/16. |
+| K1 naive GEMM | Passed | Eight encoded shapes including minimum, exact tile, tail, and irregular cases; see boundary matrix report. |
+| K2 tiled GEMM | Passed | Same eight encoded shapes. |
+| K3 row-sliced GEMM | Passed | Applicable counts from 1/2/4/8/16/17/18/37 across tested M values, including `S=M`. |
+| K2 matched tiled row-sliced | Passed | Same expanded shape/slice matrix. |
 | Numerical bounds | Provisional | Max absolute errors are in `reports/m1_gpu_completion_and_correctness_2026-12-07.md`. Tolerance is `8*FLT_EPSILON*K*(1+|reference|)` and not validated over broad magnitudes/cancellation cases. |
 
 ## Sanitizer, timing, and profiler evidence
 
 | Tool/measurement | Status | Evidence / boundary |
 |---|---|---|
-| Compute Sanitizer memcheck | Passed | K0–K3 correctness harness and four-baseline HP/LP experiment, 0 reported errors. |
-| Compute Sanitizer racecheck | Passed | Correctness and scheduler harnesses; 0 hazards / 0 warnings. |
-| Compute Sanitizer synccheck | Passed | Correctness and scheduler harnesses, 0 errors. |
-| Compute Sanitizer initcheck | Passed | Correctness and scheduler harnesses, 0 errors. |
+| Compute Sanitizer memcheck | Passed | Expanded K0–K3 boundary matrix and four-baseline HP/LP experiment, 0 reported errors. |
+| Compute Sanitizer racecheck | Passed | Expanded correctness and scheduler harnesses; 0 hazards / 0 warnings. |
+| Compute Sanitizer synccheck | Passed | Expanded correctness and scheduler harnesses, 0 errors. |
+| Compute Sanitizer initcheck | Passed | Expanded correctness and scheduler harnesses, 0 errors. |
 | Event-driven dispatcher | Narrow GPU path passed | One K0 launch → event record → explicit device sync → event query → dispatcher complete. The standalone completion harness uses synchronization before query. |
 | Scheduler event polling | Exploratory GPU test passed | FIFO/host-priority/sliced runner polls completion on the default stream; the CUDA priority baseline uses two nonblocking priority streams and a completion join. One in-flight policy and one fixed HP release. |
 | HP/LP timings | Exploratory | Four baselines, three repetitions each, one Orin, tiled LP `(256,128,256)`, tiled HP `(16,16,32)`, release after 20 µs. `reports/m1_scheduler_4baseline_raw_2026-12-07.csv` is authoritative. Host completion timestamp includes query/poll scheduling delay. |
