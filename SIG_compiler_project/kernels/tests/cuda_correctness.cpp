@@ -163,11 +163,12 @@ bool run_gpu_correctness() {
     return false;
   }
 
-  const std::array<GemmSample, 8> samples{
+  const std::array<GemmSample, 9> samples{
       make_gemm_sample(1, 1, 1),
       make_gemm_sample(16, 16, 16),
       make_gemm_sample(17, 17, 17),
       make_gemm_sample(18, 15, 31),
+      make_gemm_sample(128, 64, 128),
       make_gemm_sample(37, 29, 23),
       make_gemm_sample(17, 13, 7),
       make_gemm_sample(5, 7, 3),
