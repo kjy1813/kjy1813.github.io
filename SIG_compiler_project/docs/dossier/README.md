@@ -32,7 +32,7 @@ This is a hypothesis, not an established contribution. CUDA stream priority is a
 - Host contracts validate dimensions, declared element capacities, fixed `sm_87` Grid Y bounds, row ranges, and generated row partitions.
 - The C++ `SerialDispatcher` supports FIFO/fixed-priority one-in-flight request selection. The logical replay is a unitless host model and is not hardware evidence.
 - A CUDA completion event adapter records and polls stream events; the opt-in GPU experiment connects event completion to the dispatcher.
-- Encoded K0–K3 GPU correctness cases passed on the AGX Orin. Four Compute Sanitizer modes passed for those cases. A short three-pair unsliced versus 16-slice HP/LP trace ran, but showed a throughput cost and mixed HP response.
+- Encoded K0–K3 GPU correctness cases passed on the AGX Orin. Four Compute Sanitizer modes passed for both the correctness harness and the four-baseline runner. A short four-policy HP/LP trace ran; CUDA priority and slicing completed HP before LP in this fixture, while slicing had much longer stream span. These three repetitions are exploratory only.
 - Nsight Systems capture did not run because installed Nsight Systems 2025.6.3 rejected the CUDA 13.2 Toolkit combination. AISA-side impact was not measured.
 - The compiler contribution does not exist yet: no MLIR pass, legality analysis, generated IR, emitted compiler binary, or compiler-generated GPU kernel is present.
 - PREEMPT_RT, AUTOSAR Adaptive, and SPE/FreeRTOS implementation is deferred until Core gates pass. Their compatibility, licensing, support, and recovery paths remain open.

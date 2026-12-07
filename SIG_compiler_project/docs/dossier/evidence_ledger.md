@@ -18,7 +18,7 @@ This ledger distinguishes implementation from test evidence. Each result applies
 | Item | Status | Evidence / boundary |
 |---|---|---|
 | Device/runtime | Queried | Device name `Orin`, CC 8.7, 16 SMs, max grid X/Y/Z `2147483647/65535/65535`, runtime encoding 13020. Driver version was not queried. |
-| Stream priority range | Queried | Greatest `-5`, least `0`. No CUDA priority-stream experiment was run; priorities remain hints. |
+| Stream priority range | Queried and exercised | Greatest `-5`, least `0`; CUDA priority streams were included in the four-baseline, three-repetition trial. This does not establish general priority behavior; priorities remain hints, not preemption. |
 | K0 | Passed | Exact output for encoded vector fixtures, including completion-path vector add. |
 | K1 naive GEMM | Passed | `(37,29,23)`, `(17,13,7)`, `(5,7,3)` in the encoded harness. |
 | K2 tiled GEMM | Passed | Same three encoded shapes. |
@@ -30,13 +30,13 @@ This ledger distinguishes implementation from test evidence. Each result applies
 
 | Tool/measurement | Status | Evidence / boundary |
 |---|---|---|
-| Compute Sanitizer memcheck | Passed | K0–K3 correctness harness and HP/LP experiment, 0 reported errors. |
-| Compute Sanitizer racecheck | Passed | K0–K3 harness, 0 hazards / 0 warnings. |
-| Compute Sanitizer synccheck | Passed | K0–K3 harness, 0 errors. |
-| Compute Sanitizer initcheck | Passed | K0–K3 harness, 0 errors. |
+| Compute Sanitizer memcheck | Passed | K0–K3 correctness harness and four-baseline HP/LP experiment, 0 reported errors. |
+| Compute Sanitizer racecheck | Passed | Correctness and scheduler harnesses; 0 hazards / 0 warnings. |
+| Compute Sanitizer synccheck | Passed | Correctness and scheduler harnesses, 0 errors. |
+| Compute Sanitizer initcheck | Passed | Correctness and scheduler harnesses, 0 errors. |
 | Event-driven dispatcher | Narrow GPU path passed | One K0 launch → event record → explicit device sync → event query → dispatcher complete. The standalone completion harness uses synchronization before query. |
-| Scheduler event polling | Exploratory GPU test passed | Scheduler runner polls without a device-wide sync for each slice and dispatches after observed completion. One default stream, one in-flight kernel, one fixed HP release. |
-| HP/LP timings | Exploratory | Three paired repetitions, one Orin, tiled LP `(256,128,256)`, tiled HP `(16,16,32)`, release after 20 µs. Raw CSV is authoritative. Host completion timestamp includes query/poll scheduling delay. |
+| Scheduler event polling | Exploratory GPU test passed | FIFO/host-priority/sliced runner polls completion on the default stream; the CUDA priority baseline uses two nonblocking priority streams and a completion join. One in-flight policy and one fixed HP release. |
+| HP/LP timings | Exploratory | Four baselines, three repetitions each, one Orin, tiled LP `(256,128,256)`, tiled HP `(16,16,32)`, release after 20 µs. `reports/m1_scheduler_4baseline_raw_2026-12-07.csv` is authoritative. Host completion timestamp includes query/poll scheduling delay. |
 | GPU stream span | Exploratory | CUDA events bracket the whole launch sequence; includes idle gaps between launches, not aggregate kernel-active time. |
 | Nsight Systems | Failed to launch profiler | Version 2025.6.3 refused the CUDA 13.2 installation pairing. No `.nsys-rep` timeline exists. No software was installed/changed. |
 | AISA impact / contention | Unknown | User said no inference or simulation was active. Utilization and request latency were not monitored. |
@@ -44,7 +44,7 @@ This ledger distinguishes implementation from test evidence. Each result applies
 ## Not implemented or not established
 
 - MLIR pass, legality/alias analysis, transformed IR, generated NVVM/PTX/CUBIN, compiler-to-runtime manifest.
-- CUDA priority-stream baseline and controlled in-flight concurrency 1/2/4.
+- CUDA priority-stream behavior beyond the one tested kernel pair and controlled in-flight concurrency 1/2/4.
 - cuBLAS/cuBLASLt baseline.
 - Broad shape/tail/cancellation tests, independent-host reproduction, statistical confidence intervals, p95/p99 conclusions.
 - AISA workload interference, device driver version, power/thermal stability, GPU utilization.
