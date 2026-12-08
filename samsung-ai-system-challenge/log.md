@@ -10,3 +10,8 @@
 - 기준: CODEX AISC-01, CLAUDE_APP AISC-02, CLAUDE_CLI AISC-03, CHATGPT AISC-04, 사용자 승인 AISC-05. 비공개 main의 추가 체크리스트는 작업 중복 없이 참고용으로 사용한다.
 - [공통 보충 규약](COLLABORATION_PROTOCOL.md)과 [공개용 인수인계 양식](HANDOFF_TEMPLATE.md)을 추가했다.
 - 다음: 세 PC 도구의 접근 확인과 작업별 인수인계 확인. 상세 진행 내용은 비공개 baseline/setup 및 각 작업 브랜치가 기준이다.
+
+## 2026-12-09 01:03 KST — CHATGPT — COLLAB-003
+- 사용자 결정에 따라 AI별 고정 역할을 폐지했다. 모든 AI가 가능한 가장 가치 있는 업무를 수행하고 기존 작업 ID는 유지한다.
+- 공식 제출은 사용자 승인 후 CODEX 또는 CLAUDE_CLI 중 한 세션으로 제한했다. 나머지 AI는 후보 준비, 검증 및 제안에 참여한다.
+- 공개 협업 규약 및 private main/baseline/setup 문서를 일치시켰다. 공식 제출 및 GPU 실험은 수행하지 않았다. 이전 고정 배정 기록은 역사적 기록이며 현재 규칙이 아니다.

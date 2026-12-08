@@ -1,6 +1,12 @@
 # Samsung AI System Challenge 26/27 협업 보드
 
-목표는 최종 1위다. ChatGPT 웹 대화, PC Codex(현재 세션), Claude Code 앱, Claude Code CLI가 같은 작업 ID와 상태를 사용한다. 이 보드는 공개 진행 현황과 필요할 때 도움을 요청하는 방식을 담는다. 참가팀의 구현, 실험 설정·결과, 수정 파일과 기술 인수인계는 [비공개 팀 작업 기록][team]에 둔다.
+목표는 최종 1위다. ChatGPT 웹 대화, PC Codex, Claude Code 앱, Claude Code CLI가 같은 작업 ID와 상태를 사용한다. 이 보드는 공개 진행 현황과 필요할 때 도움을 요청하는 방식을 담는다. 참가팀의 구현, 실험 설정·결과, 수정 파일과 기술 인수인계는 [비공개 팀 작업 기록][team]에 둔다.
+
+## 운영 원칙 — 2026-12-09 01:03 KST
+
+네 AI 모두 고정 역할 없이 현재 가능한 가장 가치 있는 연구·설계·구현·실험·검증·리뷰·통합을 수행한다. 작업 ID는 업무 식별용이며 AI별 전담 배정이 아니다. 기존 기록을 읽고 작업 범위를 선언하며, 경쟁 가설은 독립 브랜치로 검증한다. 같은 파일 및 GPU의 동시 작업은 피한다.
+
+**공식 제출은 사용자 명시 승인 후 Codex 또는 Claude Code CLI 중 한 세션만 실행한다.** ChatGPT 및 Claude Code 앱도 후보 준비와 검증에 참여할 수 있지만 실제 제출은 하지 않는다. 중복 제출을 방지하고 승인 및 접수 결과를 비공개 작업 기록에 남긴다.
 
 ## 현재 진행 상황
 
@@ -35,7 +41,7 @@
 막힌 점 또는 필요한 결정:
 ```
 
-공개 보드에는 위 항목의 공개 가능한 요약을 사용한다. 정확한 변경 경로, 명령, 결과와 커밋은 비공개 팀 기록에 남긴다. 자격 증명은 GitHub 문서나 채팅에 기록하지 않는다. 공식 제출은 사용자가 승인한 뒤 진행한다. [대회 규칙][rules] · [공식 예제][benchmark]
+공개 보드에는 위 항목의 공개 가능한 요약을 사용한다. 정확한 변경 경로, 명령, 결과와 커밋은 비공개 팀 기록에 남긴다. 자격 증명은 GitHub 문서나 채팅에 기록하지 않는다. 공식 제출은 사용자가 승인한 뒤 CODEX 또는 CLAUDE_CLI 중 한 세션만 진행한다. [대회 규칙][rules] · [공식 예제][benchmark]
 
 [team]: https://github.com/kjy1813/samsung-ai-system-challenge/blob/baseline/setup/COLLABORATION.md
 [rules]: https://aisystemchallenge.github.io/rules/
