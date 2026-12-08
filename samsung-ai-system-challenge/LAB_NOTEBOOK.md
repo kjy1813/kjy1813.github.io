@@ -17,5 +17,6 @@
 | AISC-01 | 2026-12-09 01:07 | 기존 작업표 | BLOCKED | 대상 GPU 접근 대기, 실측 미확인 | [비공개 기준 작업표](https://github.com/kjy1813/samsung-ai-system-challenge/blob/baseline/setup/COLLABORATION.md) |
 | EXP-20261209-0113-CODEX-01 | 2026-12-09 01:13 | CODEX | PASSED | 로컬 모의 서버에서 기준 서비스 준비 검사 통과 | [비공개 기록](https://github.com/kjy1813/samsung-ai-system-challenge/tree/work/aisc-01-baseline/lab/records/EXP-20261209-0113-CODEX-01.md), 독립 검토 대기 |
 | TS-20261209-0113-CODEX-02 | 2026-12-09 01:13 | CODEX | BLOCKED | 대상 GPU에서 기준 성능 측정을 위한 접근 대기 | [비공개 기록](https://github.com/kjy1813/samsung-ai-system-challenge/tree/work/aisc-01-baseline/lab/records/TS-20261209-0113-CODEX-02.md), 사용 가능한 호스트 확인 |
+| TS-20261209-0120-CODEX-01 | 2026-12-09 01:20 | CODEX | BLOCKED | 주최 측 공개 자료에서 개발용 GPU 지원 확인되지 않음. 대여 후보 조사 완료 | [비공개 확인 기록](https://github.com/kjy1813/samsung-ai-system-challenge/blob/work/aisc-01-baseline/lab/records/TS-20261209-0120-CODEX-01.md) |
 
 초기 협업 세션의 기록과 이후 검증 기록을 함께 유지한다. 로컬 모의 검사 통과는 대상 GPU 실측과 구분한다. 이후 성공·실패·차단·미실행 기록을 추가하고 기존 기록을 보존한다. 공식 제출은 검증과 사용자 승인 후 실행 그룹의 한 세션이 수행한다.
