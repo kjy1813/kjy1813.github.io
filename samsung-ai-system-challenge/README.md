@@ -40,12 +40,3 @@
 [team]: https://github.com/kjy1813/samsung-ai-system-challenge/blob/baseline/setup/COLLABORATION.md
 [rules]: https://aisystemchallenge.github.io/rules/
 [benchmark]: https://github.com/AISystemChallenge/2627
-
-
-## 보충 협업 문서
-
-- [공통 협업 절차 및 검증 원칙](COLLABORATION_PROTOCOL.md)
-- [날짜·시간별 공개 작업 로그](log.md)
-- [공개 인수인계 양식](HANDOFF_TEMPLATE.md)
-
-비공개 main의 [AGENTS.md](https://github.com/kjy1813/samsung-ai-system-challenge/blob/main/AGENTS.md) 및 docs/는 연구·실험 보충 규약이다. 실제 작업 배정과 기준 브랜치는 위 AISC 작업표와 baseline/setup의 COLLABORATION.md를 우선한다.
