@@ -65,3 +65,11 @@ Decision / next steps:
 - Evidence: environment/session records linked above. Markdown LSP diagnostics could not run because no Markdown server is configured; no software build/test applies to this documentation-only inventory.
 - State/limitation: PR is open and not merged/reviewed. AGX-01/CP-01 remains IN_PROGRESS pending board revision, JetPack/CUDA/driver, profiling, CAN and permissions follow-up; CMake/NVCC are unavailable. No benchmark or improvement claim.
 - Next: complete missing read-only inventory; get owner direction before installing toolchain packages or changing device/network settings; then continue CP-02/R-01.
+
+## 2026-12-11 23:00 KST — TS-CP-001 NVCC command lookup diagnosis
+- Actor / task: Hephaestus (OpenCode), AGX-01 / CP-01, same AGX Orin environment and branch `sdv/AGX-01-inventory`.
+- Symptom: bare `nvcc --version` returned `command not found` (exit 127), initially appearing to indicate no CUDA compiler.
+- Diagnosis: `cuda-nvcc-13-2 13.2.86-1` and `cuda-toolkit-13-2 13.2.2-1` are installed; executable exists at `/usr/local/cuda-13.2/bin/nvcc`; that directory is absent from active PATH. Running `PATH=/usr/local/cuda-13.2/bin:$PATH nvcc --version` returned release 13.2, V13.2.86 (exit 0). Nsight Systems 2025.6.3 and GDB 15.1 also confirmed. `can0`/`can1` use `mttcan`, both DOWN.
+- Root cause: command lookup PATH omission, not missing CUDA/NVCC package. No persistent PATH, package, device or network setting changed. CMake remains uninstalled; no project build was attempted.
+- Evidence: [TS-CP-001](troubleshooting/TS-CP-001-nvcc-not-on-path.md), [session report](agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md), [environment snapshot](agent-records/environment/ENV-20261211-224804-AGX-ORIN.md).
+- Status/next: cause and scoped workaround verified; TS remains OPEN until intended build environment and CMake readiness are resolved. Continue missing AGX inventory; seek owner direction before persistent PATH/package changes.
