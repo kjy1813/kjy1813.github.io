@@ -14,15 +14,15 @@ Baseline -> instrumentation -> observed bottleneck -> causal hypothesis -> propo
 | P1 | Deadline miss rate | 50–80% relative reduction if baseline nonzero |
 | P1 | Functions impacted by same defined failure | 30–50% reduction |
 | P1 | Mapping solve time and objective gap | characterize quality/time trade-off |
-| P2 | Critical service completion P99 latency | 30–50% reduction |
-| P2 | Deadline miss rate | >=80% relative reduction if baseline nonzero |
+| P2 | Critical valid-result-delivery response P99 latency | 30–50% reduction |
+| P2 | Service deadline-miss rate | >=80% relative reduction if baseline nonzero |
 | P2 | Control completion jitter | 40–60% reduction |
 | P2 | Gateway processing latency | 20–40% reduction |
 | P2 | Equivalent-coverage regression elapsed time | >=50% reduction |
 | P2 | Detection / fallback | meet verified bench requirements |
 | P2 | AI throughput and output quality | minimize loss; set guardrail after profiling |
 
-Primary P1 candidate: traffic at equal function semantics, hardware budget and constraints vs communication-aware greedy; validate against solver bounds and physical traces where available. Primary P2 candidate: P99 completion latency + deadline misses vs static priority and EDF as well as FIFO, with fixed offered workload. Choose and freeze primary KPI, scenarios, statistical method, meaningful improvement threshold and non-regression guardrails after baseline, before evaluating proposed implementation. Targets may be revised with ADR and reason; never retroactively redefine success around favorable results.
+Primary P1 candidate: traffic at equal function semantics, hardware budget and constraints vs communication-aware greedy; validate against solver bounds and physical traces where available. Primary P2 candidate: P99 valid-result-delivery response latency plus service deadline-miss rate vs static priority and EDF as well as FIFO, with fixed offered workload. Work-completion P99 is a separate diagnostic metric. Choose and freeze primary KPI, scenarios, statistical method, meaningful improvement threshold and non-regression guardrails after baseline, before evaluating proposed implementation. Targets may be revised with ADR and reason; never retroactively redefine success around favorable results.
 
 ## Fair comparison
 - Same input, seed, offered workload, hardware budget, power/thermal conditions, output semantics and test coverage. Record deliberate changed variables.
