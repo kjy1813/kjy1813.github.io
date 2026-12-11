@@ -1,10 +1,10 @@
 # Latest handoff — ZonalSDV
 
-Updated: 2026-12-11 23:40 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROGRESS.
+Updated: 2026-12-11 23:46 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROGRESS.
 - Primary target: Jetson AGX Orin. Optional Nano/MCU/PC later.
 - Completed: research design, collaboration and execution archive documentation; first read-only AGX-01 / CP-01 inventory plus follow-up driver/CAN/permissions checks; sanitized environment records; TS-CP-001 NVCC lookup diagnosis.
 - Actual AGX work: device confirmed as NVIDIA Jetson AGX Orin Developer Kit. L4T R39.2.1, CUDA/NVCC 13.2, NVRM release build r595_00, limited GPU-node access, and CAN driver state are recorded. No project build, benchmark, physical CAN test, or measured performance result.
-- Active claims: AGX-01/CP-01 remains in progress on `sdv/AGX-01-inventory` (PR #1 OPEN); CP-02/R-01 proposal is in progress on `sdv/CP-02-contract-proposal`, stacked on PR #1. See BACKLOG.
+- Active claims: AGX-01/CP-01 remains in progress on `sdv/AGX-01-inventory` (PR #1 OPEN); CP-02/R-01 proposal is in progress on `sdv/CP-02-contract-proposal` ([PR #2 OPEN](https://github.com/kjy1813/kjy1813.github.io/pull/2), stacked on PR #1). See BACKLOG.
 - Next task: review [CP-02 contract proposal](../../common-platform/CP-02-CONTRACT-PROPOSAL.md) and capture owner decisions before implementation. AGX-01 still has unknown board revision/JetPack and physical CAN readiness; CMake is not installed. CUDA/NVCC 13.2.86 is installed at `/usr/local/cuda-13.2/bin/nvcc`, but its directory is not in PATH; a command-scoped workaround was verified (TS-CP-001). Do not change PATH, packages or device settings without owner approval.
 - Read: ../README.md, ../../AGENTS.md, ../../STATUS.md, ../../BACKLOG.md, ../../common-platform/SYSTEM-DESIGN.md, ../../common-platform/CP-02-CONTRACT-PROPOSAL.md, ../../docs/implementation-plan.md.
 - Open questions: exact board revision and JetPack release, CUDA driver version, solver and middleware availability, physical CAN transceiver support, development permissions, and implementation repository/path. Owner review required before package/device changes.
@@ -12,7 +12,7 @@ Updated: 2026-12-11 23:40 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROG
 - Follow-up: [session](../sessions/20261211-231150-KST-HEPHAESTUS-AGX-01-CONT.md); [environment checks](../environment/ENV-20261211-231150-AGX-ORIN.md). No system setting changed.
 - CP-02 session: [session report](../sessions/20261211-233027-KST-HEPHAESTUS-CP-02.md); proposed contract only, owner review pending.
 - Troubleshooting: [TS-CP-001](../../troubleshooting/TS-CP-001-nvcc-not-on-path.md), cause confirmed; scoped workaround verified; issue remains OPEN pending intended build-environment decision.
-- Branch/commit/PR: `sdv/AGX-01-inventory`; continuation evidence is in [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1), OPEN and not merged. Latest remote-head verification and closeout sync are recorded in `log.md`. Sync status PUSHED; review pending.
+- Branch/commit/PR: AGX-01 `sdv/AGX-01-inventory` / [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) OPEN; CP-02 `sdv/CP-02-contract-proposal` head `c68aa7d` / [PR #2](https://github.com/kjy1813/kjy1813.github.io/pull/2) OPEN, base PR #1 branch. Both pushed; review pending. Neither merged.
 - Prior source/design commit: `cde6582` (latest main at session start).
 - Do not mark AGX-01 or CP-01 completed until missing checks are reviewed and the versioned inventory is accepted.
 
