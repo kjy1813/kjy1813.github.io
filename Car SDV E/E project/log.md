@@ -94,3 +94,11 @@ Decision / next steps:
 - Commands/results: `GIT_MASTER=1 git push` succeeded; remote update was `324fb4e..6dd7d9a`. `GIT_MASTER=1 git ls-remote origin refs/heads/sdv/AGX-01-inventory` and `gh pr view 1 --json state,url,headRefName,headRefOid,baseRefName,isDraft` confirmed remote branch/PR head `6dd7d9a8820eeced3e192a6af0bb7798b671ba86`; PR #1 OPEN, base `main`. `GIT_MASTER=1 git status --short --branch` showed a clean branch; `GIT_MASTER=1 git diff --check` passed.
 - Changed: session end/index, active backlog, status and handoff now reflect this continuation and verified sync. No project code or hardware configuration changed.
 - Next: review PR #1; AGX-01 remains IN_PROGRESS until board revision/JetPack and physical CAN readiness are resolved or explicitly accepted as unavailable; CMake setup requires owner direction.
+
+## 2026-12-11 23:30 KST — CP-02 / R-01 contract proposal started
+- Actor / task: Hephaestus (OpenCode), session `20261211-233027-KST-HEPHAESTUS-CP-02`; source commit `b108bef`; branch `sdv/CP-02-contract-proposal`, stacked on the open AGX-01 branch.
+- Context: PR #1 was confirmed OPEN. Existing requirements/system/validation/research docs had candidate periods and field lists but no complete typed workload contract, terminal-conservation rule or empirical clock-uncertainty acceptance plan.
+- Changes: added [CP-02 contract proposal](common-platform/CP-02-CONTRACT-PROPOSAL.md), linked it from README/SYSTEM-DESIGN, and updated the active backlog, status, session index and handoff. No code or device setting changed.
+- Decision discipline: workload/clock choices remain PROPOSED. Payload/cost/seed/TTL/queue fields and clock API/precision require owner review or calibration. Noted SAF-01's 50 ms vs non-functional 30 ms detection-target discrepancy without selecting a value.
+- Failure/limitation: attempted `git switch -c sdv/CP-02-contract-proposal` returned exit 128 because the local branch already existed; inspection found it checked out at `b108bef`, with no remote ref. No branch or existing work was overwritten. No build/test/clock calibration was run.
+- Next: validate and sync a stacked PR #2 targeting `sdv/AGX-01-inventory`; keep proposal unimplemented until owner review. AGX-01/PR #1 remains open.
