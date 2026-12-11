@@ -21,3 +21,6 @@ Stretch: sandbox OTA with version compatibility, atomic activation and rollback.
 ## Deliverables
 Service API/interface doc, C++ framework/runtime code, deterministic test scripts, baseline/proposed measurements, ablation analysis, CI/CT result records, regression report, demo, P2-specific portfolio.
 Implementation directories to create when work begins: services/, runtime/, resource-manager/, integration-tests/, benchmarks/.
+
+## Performance-first target
+Primary candidate: critical service P99 completion latency and deadline miss rate at fixed offered workload, with output equivalence and AI throughput guardrail. Strong comparisons include static priority and EDF, not just FIFO. Secondary: jitter, gateway processing delay, equivalent-coverage regression test duration and recovery time. Profile scheduling, queuing, execution and resource contention separately before choosing optimization. Target ranges and evidence rules: [performance plan](../docs/performance-plan.md). Record actual issues and failed approaches in [troubleshooting](../troubleshooting/README.md).

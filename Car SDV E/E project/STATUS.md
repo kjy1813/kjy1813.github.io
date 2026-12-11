@@ -27,3 +27,8 @@ Updated: 2026-12-11 KST | M0 / PLANNED
 - MCU OS: FreeRTOS or Zephyr after board check.
 - Linux real-time policy/clock precision and feasible deadlines.
 - Separate implementation repository vs this project subtree (currently documentation hub only).
+
+## Performance / troubleshooting status
+- Performance-first policy and candidate KPI: DRAFT, see docs/performance-plan.md. Baselines not measured, final thresholds not frozen.
+- Troubleshooting register initialized; no observed issues recorded yet. Actual problems only; planned risks are not incidents.
+- Achievement register initialized; no verified improvement claims yet.

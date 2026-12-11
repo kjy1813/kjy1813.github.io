@@ -18,3 +18,6 @@ P1: physical two-zone expansion, automated integration tests, ISO 26262-inspired
 P2/stretch: OTA/rollback, additional middleware, topology sizing, more detailed energy/cost models. Cut stretch before sacrificing baseline correctness.
 
 Gate failure: retain evidence, reduce scope explicitly in ADR, revise dates; do not report unfinished work as passed.
+
+## Performance-first exit gates
+M1: freeze reproducible baseline and workload. M3: profile root cause before selecting proposed optimization; review primary KPI and constraints. M4–M5: paired comparisons against credible baselines, ablation, stress and regression tests with raw data. M6: independently review evidence and record at least one meaningful verified performance contribution per track as a goal. If no improvement is validated, report the outcome and limitations rather than invent a success. Drop stretch features first. Troubleshooting register maintained throughout.

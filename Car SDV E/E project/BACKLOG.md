@@ -27,3 +27,12 @@ Status values: PLANNED, IN_PROGRESS, BLOCKED, REVIEW, VERIFIED. All initial task
 
 ## Claim template
 ID / owner / start timestamp KST / branch / files / status / blocker / expected evidence. Update this table or add an adjacent task note before starting.
+
+## Performance and troubleshooting workstream (initial PLANNED)
+| ID | Priority | Task | Depends | Done when |
+|---|---|---|---|---|
+| PERF-01 | P0 | Profile/freeze credible baselines and select primary KPI per track | CP-03, EE-02, SW-03 | versioned benchmark, workload and baseline trace |
+| PERF-02 | P0 | E/E optimization and root-cause evidence | PERF-01, EE-03 | feasibility checked, strong baseline comparison, measured/modelled distinction |
+| PERF-03 | P0 | SDV runtime optimization and ablation | PERF-01, SW-04 | latency/misses and AI throughput jointly reported |
+| PERF-04 | P0 | Regression, repeatability and resume evidence review | PERF-02, PERF-03 | raw runs, uncertainty, guardrails, verified or explicitly unverified claim |
+| TS-TRACK | P0 | Continuous troubleshooting and failed-attempt documentation | — | issue index, reproducible symptoms, tested fixes, regression evidence |

@@ -33,3 +33,9 @@ Open questions / next action:
 
 ## PR 완료 기준
 요구사항 ID, 변경 요약, 재현 명령, 테스트 결과(미실행이면 이유), 영향받는 인터페이스, 리뷰 항목, 문서/로그 갱신을 포함한다. 하드웨어 검증은 host-only 테스트와 구분한다. merge 충돌은 최신 변경을 검토해 해결한다.
+
+## Performance and troubleshooting policy
+- 모든 작업자는 [performance plan](docs/performance-plan.md)을 읽고 baseline, 가설, 개선 방법, 동일 조건 비교 및 회귀 검증을 수행한다. 측정값이 없는 설계는 PROPOSED로 표시한다.
+- 재현 가능한 이슈는 [troubleshooting register](troubleshooting/README.md)에 TS ID를 만들고 [template](troubleshooting/TEMPLATE.md)에 따라 별도 문서로 관리한다. 실패한 시도도 보존하고, 수정 후 동일 재현 절차와 회귀 테스트로 확인한다. 추정 원인과 실증된 원인을 구분한다.
+- 각 실험은 raw evidence, config, commit, 분석 스크립트와 연결한다. 유리한 사례만 선택하거나 dropped/expired task를 제외하지 않는다. 실제 검증되지 않은 성능 수치를 이력서에 사용하지 않는다.
+- 독립적인 기여 및 개선 실적은 [achievement register](docs/achievement-register.md)에 후보 등록하고 증거와 리뷰가 확보되면 VERIFIED로 변경한다.

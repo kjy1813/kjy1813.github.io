@@ -21,3 +21,10 @@ Commands and environment:
 Observed results (include failures):
 Evidence:
 Decision / next steps:
+
+## 2026-12-11 (KST, time unspecified) — Performance-first and troubleshooting policy
+- Actor: ChatGPT; user requested meaningful resume-grade performance improvements and troubleshooting records.
+- Decision: each track targets independently verified performance improvement, with credible baseline, root-cause analysis, fair comparison, repeatability and regression evidence. Candidate target ranges remain provisional until baseline measurement.
+- Changes: performance plan, achievement register, troubleshooting index/template, collaboration rules, roadmap, backlog, track objectives and validation protocol.
+- Tests: documentation changes only; no hardware/software benchmark executed; no observed incident or verified performance improvement yet.
+- Next: CP-01/CP-02, then baseline profiling and selection of primary KPIs. Track failures continuously.
