@@ -4,4 +4,4 @@ One timestamped report per agent session or meaningful work package. Include all
 
 | Session ID | Start/end KST | Agent | Task | Outcome | Report / evidence |
 |---|---|---|---|---|---|
-| 20261211-224804-KST-HEPHAESTUS-AGX-01 | 2026-12-11 22:48–22:57 KST | Hephaestus (OpenCode) | AGX-01 / CP-01 | Initial read-only AGX inventory recorded; PR #1 open; follow-up inventory pending | [Session](20261211-224804-KST-HEPHAESTUS-AGX-01.md), [environment](../environment/ENV-20261211-224804-AGX-ORIN.md) |
+| 20261211-224804-KST-HEPHAESTUS-AGX-01 | 2026-12-11 22:48–23:05 KST | Hephaestus (OpenCode) | AGX-01 / CP-01 | Initial read-only AGX inventory and TS-CP-001 root-cause diagnosis recorded; PR #1 open; follow-up inventory pending | [Session](20261211-224804-KST-HEPHAESTUS-AGX-01.md), [environment](../environment/ENV-20261211-224804-AGX-ORIN.md), [TS-CP-001](../../troubleshooting/TS-CP-001-nvcc-not-on-path.md) |
