@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-12 00:50 KST | M0 / IN_PROGRESS
+Updated: 2026-12-12 01:08 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -19,7 +19,7 @@ Updated: 2026-12-12 00:50 KST | M0 / IN_PROGRESS
 2. Verified: NVRM release build `r595_00`; GPU control/GPU device nodes accessible read/write; CAN interfaces use `mttcan` and are DOWN/CAN STOPPED; the checked device-tree board-ID properties are unavailable; `nvidia-jetpack` meta-package is absent. Exact board revision/JetPack release and physical CAN transceiver readiness remain unknown.
 3. CMake is absent. CUDA toolkit/NVCC 13.2 is installed but NVCC requires the command-scoped PATH workaround in TS-CP-001. Do not install packages or alter persistent PATH/device settings without owner approval. CP-02 is currently a proposal only; implementation/freeze waits on inventory review and owner decisions.
 4. CP-02 / R-01 proposal is on `sdv/CP-02-contract-proposal`, [PR #2](https://github.com/kjy1813/kjy1813.github.io/pull/2) OPEN and stacked on PR #1. Workload, signal, accounting and clock fields remain PROPOSED; owner choices remain open and no implementation is frozen. See [proposal](common-platform/CP-02-CONTRACT-PROPOSAL.md).
-5. R-01 core prototype is on `sdv/R-01-workload-core`, stacked on PR #2; 26 direct G++ checks pass. It covers periodic release arithmetic and terminal accounting only, not serialization or runtime integration. PR #3 is pending.
+5. R-01 core prototype is on `sdv/R-01-workload-core`, stacked on PR #2; 26 direct G++ checks pass. It covers periodic release arithmetic and terminal accounting only, not serialization or runtime integration. [PR #3](https://github.com/kjy1813/kjy1813.github.io/pull/3) is OPEN for review.
 6. Do not start performance optimization before a measured baseline and observed bottleneck.
 
 ## Open decisions
