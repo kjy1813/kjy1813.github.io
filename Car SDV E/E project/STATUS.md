@@ -15,7 +15,7 @@ Updated: 2026-12-11 KST | M0 / PLANNED
 | Portfolio | PLANNED | no measured claims |
 
 ## Next session
-1. CP-01: AGX/Nano/PC inventory and OS/toolchain check; identify MCU/ transceiver availability.
+1. CP-01: AGX Orin board/OS/toolchain/CUDA/network interface/power mode inventory first; optional hardware inventory second.
 2. CP-02: agree workload and vehicle signal/interface model; lock testbed limits and clock method.
 3. EE-01: define three topology configurations and function graph.
 4. SW-01: define service contracts and integration acceptance tests.
@@ -32,3 +32,8 @@ Updated: 2026-12-11 KST | M0 / PLANNED
 - Performance-first policy and candidate KPI: DRAFT, see docs/performance-plan.md. Baselines not measured, final thresholds not frozen.
 - Troubleshooting register initialized; no observed issues recorded yet. Actual problems only; planned risks are not incidents.
 - Achievement register initialized; no verified improvement claims yet.
+
+## Hardware decision (2026-12-11)
+- **DECIDED:** AGX Orin is the primary and sufficient initial target for both P1 and P2. See [ADR-0002](docs/adr/0002-agx-orin-first.md).
+- Orin Nano, MCU and PC are OPTIONAL extensions gated on verified AGX-only baseline and a justified need for physical distributed networking, RTOS or HIL evidence. Availability of owned Nano is not a prerequisite.
+- Immediate next action: AGX inventory + reproducible local virtual ECU baseline. No physical hardware measurements performed yet.

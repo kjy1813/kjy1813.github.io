@@ -39,3 +39,8 @@ Open questions / next action:
 - 재현 가능한 이슈는 [troubleshooting register](troubleshooting/README.md)에 TS ID를 만들고 [template](troubleshooting/TEMPLATE.md)에 따라 별도 문서로 관리한다. 실패한 시도도 보존하고, 수정 후 동일 재현 절차와 회귀 테스트로 확인한다. 추정 원인과 실증된 원인을 구분한다.
 - 각 실험은 raw evidence, config, commit, 분석 스크립트와 연결한다. 유리한 사례만 선택하거나 dropped/expired task를 제외하지 않는다. 실제 검증되지 않은 성능 수치를 이력서에 사용하지 않는다.
 - 독립적인 기여 및 개선 실적은 [achievement register](docs/achievement-register.md)에 후보 등록하고 증거와 리뷰가 확보되면 VERIFIED로 변경한다.
+
+## Hardware priority (ADR-0002, 2026-12-11)
+- 모든 P0 기능과 P1/P2의 주요 최적화 실험은 AGX Orin **단독 기준**으로 구현 가능하도록 설계한다. 다른 장비가 필요한 이슈는 BACKLOG에 선택적 확장 및 차단 원인을 기록한다.
+- AGX에서 동작하는 virtual ECU, SocketCAN vcan, Linux namespaces는 기능 검증용이다. 물리 CAN/Ethernet bus timing, independent hardware failure domain, HIL 주장 금지.
+- AGX에서 benchmark할 때 JetPack/L4T, kernel, compiler, CUDA/TensorRT, nvpmodel, clocks, thermal state, CPU/GPU affinity, 실행 조건 및 raw traces를 기록한다. 플랫폼 교체 시에는 플랫폼별 baseline과 proposed를 모두 재측정한다.

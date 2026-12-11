@@ -36,3 +36,6 @@ Primary P1 candidate: traffic at equal function semantics, hardware budget and c
 ## Resume-grade exit gate
 A claim is VERIFIED only if the evidence shows a real bottleneck and causal explanation, comparable credible baseline, own technical contribution, meaningful improvement under frozen conditions, uncertainty/replicates, guardrails and regression outcome, raw run IDs and commit/config, limitations, and independent review. One verified claim per track is a target, not guaranteed. If targets are missed, keep actual results; revise solution or narrow scope honestly. No certification or production-level claim.
 See achievement-register.md and troubleshooting/README.md.
+
+## Primary hardware attribution (ADR-0002)
+Primary evidence for P1 and P2 comes from Jetson AGX Orin. Record AGX-specific environment, power mode, clocks and thermal state; compare baseline and proposed on the same AGX before reporting % improvement. A single-host virtual network can validate algorithmic/functional effects but not actual cross-node wire timing. Optional Nano/MCU/PC results form supplementary platform-specific studies with separately repeated baseline/proposed pairs. Hardware expansion is not required to mark an AGX-validated claim VERIFIED when evidence level and limitations are clear.

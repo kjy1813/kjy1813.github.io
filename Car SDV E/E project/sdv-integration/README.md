@@ -24,3 +24,8 @@ Implementation directories to create when work begins: services/, runtime/, reso
 
 ## Performance-first target
 Primary candidate: critical service P99 completion latency and deadline miss rate at fixed offered workload, with output equivalence and AI throughput guardrail. Strong comparisons include static priority and EDF, not just FIFO. Secondary: jitter, gateway processing delay, equivalent-coverage regression test duration and recovery time. Profile scheduling, queuing, execution and resource contention separately before choosing optimization. Target ranges and evidence rules: [performance plan](../docs/performance-plan.md). Record actual issues and failed approaches in [troubleshooting](../troubleshooting/README.md).
+
+## AGX-first execution scope (ADR-0002)
+- AGX Linux is the primary P2 performance device. First use local services, virtual ECUs, synthetic control, health and optional TensorRT AI load on the same machine to profile CPU/GPU contention, queueing, scheduling and timing.
+- Baseline FIFO, priority and EDF vs proposed runtime on **the same AGX configuration**; record nvpmodel/power, clocks, thermal state, build and middleware versions, task losses and AI throughput guardrail.
+- AGX-local service/process crashes can test lifecycle/recovery logic but cannot prove independent ECU failover during AGX power or kernel failure. Physical Nano+MCU is a later optional network/fallback study.

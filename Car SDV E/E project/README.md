@@ -13,7 +13,7 @@
 
 ```mermaid
 flowchart TD
-  C[Common testbed: AGX Orin / Orin Nano / PC / MCU]
+  C[Core testbed: AGX Orin only; virtual ECUs]
   C --> E[P1: E/E architecture and mapping]
   C --> S[P2: SDV service runtime and validation]
   E --> R1[Architecture trade-off report]
@@ -42,3 +42,10 @@ flowchart TD
 
 ## Performance-first completion policy (2026-12-11)
 각 프로젝트는 적어도 하나의 주요 성능 병목을 실측하여 원인을 규명하고, 신뢰할 수 있는 baseline 대비 실질적 개선을 독립적으로 검증하는 것을 목표로 한다. 구현 완료만으로 최적화 성공을 주장하지 않는다. [Performance plan](docs/performance-plan.md), [Troubleshooting register](troubleshooting/README.md), [Achievement register](docs/achievement-register.md)를 반드시 유지한다. 목표 미달 또는 회귀가 있으면 원인과 결과를 남기며, 수치 달성을 위해 workload나 baseline을 임의로 변경하지 않는다.
+
+## 하드웨어 실행 전략 — AGX Orin First (ADR-0002)
+- **필수 개발·실측 플랫폼: Jetson AGX Orin 1대.** P1의 가상 ECU/논리적 토폴로지 및 최적화, P2의 서비스·런타임·제어/AI 부하 경합, 재현 가능한 벤치마크는 AGX 단독으로 우선 완성한다.
+- **선택적 확장:** (1) MCU+RTOS/CAN, (2) Orin Nano를 물리적 Zone Gateway로 추가, (3) PC/기타 장비를 시뮬레이션 및 CI에 추가. 모두 핵심 실적 검증 뒤 필요성과 장비 준비 상태를 판단한다. 확장 미진행도 프로젝트 실패가 아니다.
+- AGX 단독의 Virtual ECU·vcan·network namespace 결과는 **논리/소프트웨어 시뮬레이션**이다. 실제 다중 노드, 물리 CAN/이더넷 간 지연·고장 격리·HIL 실적으로 표시하지 않는다.
+- 장비를 바꿀 때 개선 전·후를 **해당 장비에서 각각 측정**하고 플랫폼 간 절대 성능 차이를 알고리즘 개선으로 계산하지 않는다.
+- 자세한 단계별 아키텍처 및 기준: [Common platform](common-platform/README.md), [ADR-0002](docs/adr/0002-agx-orin-first.md).

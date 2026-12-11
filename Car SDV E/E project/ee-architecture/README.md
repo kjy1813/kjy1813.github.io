@@ -28,3 +28,8 @@ Implementation directories to create when work begins: topology/, mapping/, gate
 
 ## Performance-first target
 Primary candidate: inter-node bytes/s reduction and feasible allocation versus communication-aware greedy on identical function graphs and hardware constraints; secondary: observed P99 latency, peak CPU utilization, solver time/gap and fault impact. Compare manual, greedy and solver baseline; do not claim optimality unless proven, or claim model-predicted gain as physical measurement. Select a specific measured bottleneck and proposed algorithm after profiling. Target ranges and evidence rules: [performance plan](../docs/performance-plan.md). Record actual issues and failed approaches in [troubleshooting](../troubleshooting/README.md).
+
+## AGX-first execution scope (ADR-0002)
+- Build Distributed/Domain/Zonal models, function graph, capacity/affinity validator and manual/greedy/MILP mapping **on AGX CPU**. Execute virtual ECUs/zones as separate AGX processes or namespaces while recognizing shared hardware fault domain.
+- Baseline and proposed allocator on the same AGX instances under identical modeled resources. Inter-node bytes/s from the topology model is **model-predicted**; vcan/localhost throughput is **single-host emulation**. Neither is actual physical automotive network traffic.
+- If topology costs/latency comparisons need independent physical nodes, propose Nano or MCU expansion after the AGX result is established. Physical experiments are optional, not a gate for P1 optimization claim if evidence level is stated.

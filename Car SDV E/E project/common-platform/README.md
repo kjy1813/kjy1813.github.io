@@ -1,35 +1,56 @@
-# Common testbed
+# Common testbed — AGX Orin First
 
-## Proposed hardware (verify in CP-01)
-| Node | Candidate | Role |
-|---|---|---|
-| Central HPC | Jetson AGX Orin (available) | Linux services, runtime, TensorRT AI workload |
-| Zone A | Jetson Orin Nano (available) | CAN/Ethernet gateway |
-| Zone B | PC process initially; Ethernet MCU/board optional | second logical zone |
-| Local ECU A/B | STM32 or equivalent (not yet acquired/verified) | RTOS, local signals and fallback |
-| Test host | PC | simulated plant, logging, orchestration |
-| Network | isolated Ethernet switch and compatible CAN FD transceivers | no connection to production vehicle |
+Decision: [ADR-0002](../docs/adr/0002-agx-orin-first.md) (2026-12-11). **AGX Orin is the sole required execution and performance platform for M0–M4 core work.** No other board is a prerequisite for a valid P1/P2 technical result. Platform and connected peripherals must be confirmed during AGX-01.
+
+## Stage 1 — Mandatory, one physical AGX Orin
+
+| Component | Target | Function | Evidence class |
+|---|---|---|---|
+| Central services, P2 runtime | AGX Orin Linux | versioned service framework, scheduling, AI workload | Real single-host software measurements |
+| Virtual ECU/Zone A/Zone B | Separate AGX processes / optional Linux namespaces | vehicle signals, logical gateways, injected latency/fault | Emulated ECU/topology, not separate ECU hardware |
+| Logical CAN | SocketCAN vcan if configured | frame/DBC flow and protocol correctness | Functional simulation, **not physical bus latency** |
+| Local transport | IPC or localhost UDP/TCP, as configured | service dispatch and gateways | Single-host software path |
+| Test generator/collector | AGX processes | deterministic workload and repeatable metrics | Single-host test traces |
+| P1 architecture optimizer | AGX CPU | function mapping under modeled node/link constraints | Model output + any measured AGX costs |
 
 ```mermaid
 flowchart TD
-  H[AGX Orin: central vehicle services] --- E[Isolated Ethernet]
-  E --- A[Zone A: Orin Nano]
-  E --- B[Zone B: PC or optional board]
-  A --- CA[Local CAN or virtual bus]
-  B --- CB[Local CAN or virtual bus]
-  CA --- MA[MCU A / virtual ECU]
-  CB --- MB[MCU B / virtual ECU]
-  P[PC: simulated plant and test runner] --- E
+  subgraph J[One AGX Orin - primary platform]
+    S[Central service / P2 runtime]
+    G1[Virtual Zone A / vECU 1]
+    G2[Virtual Zone B / vECU 2]
+    T[Test runner / workload / metrics]
+    A[P1 mapping optimizer]
+    S <-->|local IPC / virtual network| G1
+    S <-->|local IPC / virtual network| G2
+    T --> S
+    A --> G1
+    A --> G2
+  end
 ```
 
-## Hardware check
-Record board revision, JetPack/L4T, OS/kernel, compiler, power mode, CPU/GPU clocks, CAN controller exposure, transceiver compatibility, bus termination and switch capacity. Confirm pinout from board documentation; do not assume the two Jetson variants have identical routing. Do not use real vehicle actuators. Virtual CAN is functional simulation, not physical CAN timing evidence.
+All logical zones share the same physical CPU, OS, power source and many memory resources. Process crashes and namespace isolation do not demonstrate independence of failure domains; OS/power failures affect all local zones. Zonal network behavior must remain labelled as a **modeled or emulated** result until multiple physical nodes are added.
 
-## Interface model (initial proposal)
-Vehicle signals: simulated speed, position, temperature, body state, synthetic actuator request, health state. Use explicit units, monotonic sample time, source ID, sequence, validity, interface version. Define CAN ID/DBC mapping and service schema in M0, no production identifiers. Reject invalid, stale and unsupported-version data. Use COVESA VSS concepts where useful.
-Services: state publisher, synthetic control request, health, telemetry, AI results. Use vSomeIP initially; ROS2/DDS can supply AI workload, not automatically part of the vehicle middleware.
+## Stage 2 — Optional, MCU + RTOS / physical CAN
 
-## Initial workload
+Add STM32 or equivalent, compatible CAN/CAN FD transceiver/termination, and isolated bench equipment only if physical bus behavior, true local control independence or RTOS deadlines materially improve evidence. Confirm board transceiver pinouts and interface compatibility. Measure physically; don't equate vcan and CAN physical arbitration. Design a synthetic actuator/plant only; never attach a real vehicle.
+
+## Stage 3 — Optional, Orin Nano as physical Zone Gateway
+
+Add Orin Nano and isolated Ethernet switch/links after AGX-only benchmarks are stable and a distinct physical zone is justified. Re-validate middleware contracts, independent failure behavior, clock sync/uncertainty and actual inter-node metrics. Nano presence does not automatically make a safety-certified architecture.
+
+## Stage 4 — Optional PC / other hosts
+
+PC is optional for high-volume simulated scenarios, independent CI or multi-platform portability checks. Do not transfer PC latency numbers onto AGX claims. Run baseline and improved system on each platform before claiming improvement.
+
+## Hardware inventory / environment contract (AGX-01)
+Capture board/revision; OS and kernel; JetPack/L4T; C/C++ compiler, CMake, Python, CUDA, TensorRT and Docker versions where installed; clock and power mode, thermal state; CPU topology; Ethernet and CAN interface state; development permissions. Verify actual drivers before promising physical CAN. Freeze versioned manifest and benchmark settings.
+
+## Interface model (provisional)
+Synthetic signals: speed, position, temperature, body state, synthetic actuator request, health state. Schema fields: unit, monotonic timestamp, source, sequence, validity, interface version. Signal/service mapping and synthetic DBC/CAN identifiers to be frozen in M0. Validate stale/invalid/version mismatch; actual production identifiers not used. Start with local service transport or vSomeIP on AGX; ROS2/DDS is an optional AI workload source.
+
+## Initial synthetic workload
+
 | Task | Period ms | Relative deadline ms | Criticality (bench only) |
 |---|---:|---:|---|
 | Simulated control | 10 | 10 | High |
@@ -39,7 +60,7 @@ Services: state publisher, synthetic control request, health, telemetry, AI resu
 | Telemetry | 100 | 100 | Low |
 | Logging | 500 | 500 | Low |
 
-These are synthetic starting conditions, not OEM requirements or ASIL assignments. Freeze actual payload sizes, rates, seed and processing costs in a versioned config before comparisons.
+Not OEM requirements or ASIL assignments. Freeze payload sizes, processing cost, seed and overload policy before benchmarking.
 
-## Measurement contract
-Use monotonic local timestamps; cross-node one-way latency only with measured clock alignment/uncertainty (PTP if supported, otherwise RTT or local segments, explicitly labelled). Preserve missing/late samples; distinguish generated, transmitted, received and completed events. Log CPU/GPU frequency, thermal state, load and configuration. Keep raw data and analysis scripts separate.
+## Measurement rules
+On AGX-only stage, local monotonic timestamps can measure execution/queueing; note clock domain and methodology. Report p50/p95/p99, deadline misses incl. drops/unfinished tasks, offered/achieved load, CPU/GPU throughput, power/thermal/clocks, same-device baseline and proposed changes. Modelled inter-node latency/traffic must be labelled modelled; emulated network behavior must be labelled emulated. One-way physical inter-node latency requires verified clock synchronization and uncertainty. HIL is not claimed for local virtual ECU testing.

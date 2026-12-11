@@ -28,3 +28,6 @@ Host unit test != SIL integration != physical CAN/MCU bench != HIL with simulate
 
 ## Performance evidence extension
 See [performance plan](performance-plan.md) for primary KPI selection, matched comparisons, improvement formula and claim review. Track the original offered workload, output quality and task coverage to rule out false wins. Report per-class and overall results, effect sizes and repeat variability. Freeze primary scenarios and guardrails before optimizing; preserve original baselines, even if an improvement fails. For manual vs automated validation, compare equivalent test coverage and human active time separately from elapsed time. Log regression failures in ../troubleshooting/.
+
+## Hardware evidence stage labels (ADR-0002)
+Stage 1 (required): AGX Orin host-only virtual ECU/vcan + local service measurement. Label P1 topology and cross-node estimates MODELED or EMULATED; label P2 scheduling/queueing measured ON AGX when actually executed. Stage 2 (optional): MCU/physical CAN measurements; Stage 3 (optional): AGX–Nano physical Ethernet and distributed fault studies; Stage 4 (optional): PC. Do not call Stage 1 HIL, and do not infer independent ECU fault domains from AGX processes. Cross-device measurements require verified clock-sync uncertainty, and benchmark improvements must use per-platform baseline/proposed pairs.
