@@ -1,12 +1,12 @@
 # Project status
 
-Updated: 2026-12-11 23:21 KST | M0 / IN_PROGRESS
+Updated: 2026-12-11 23:40 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
 | Project scope and two-track split | Draft documented | README, ADR-0001 |
 | Hardware inventory | IN_PROGRESS: initial AGX snapshot captured; follow-up checks remain | [ENV-20261211-224804-AGX-ORIN](agent-records/environment/ENV-20261211-224804-AGX-ORIN.md), [AGX-01 session](agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md) |
-| Requirements / topology / interface | Draft | docs/requirements.md |
+| Requirements / topology / interface | CP-02 proposal in progress; owner review pending | [Contract proposal](common-platform/CP-02-CONTRACT-PROPOSAL.md), docs/requirements.md |
 | Virtual ECU and baseline | PLANNED | no code or measurement yet |
 | E/E optimizer | PLANNED | no implementation yet |
 | SDV runtime and integration | PLANNED | no implementation yet |
@@ -17,8 +17,9 @@ Updated: 2026-12-11 23:21 KST | M0 / IN_PROGRESS
 ## Active work / next actions
 1. AGX-01 / CP-01 is claimed by Hephaestus (OpenCode) on `sdv/AGX-01-inventory`, started 2026-12-11 22:48 KST and continued 23:11 KST; read-only follow-up and closeout records are pushed to [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) (OPEN). See BACKLOG active claims and final log sync entry.
 2. Verified: NVRM release build `r595_00`; GPU control/GPU device nodes accessible read/write; CAN interfaces use `mttcan` and are DOWN/CAN STOPPED; the checked device-tree board-ID properties are unavailable; `nvidia-jetpack` meta-package is absent. Exact board revision/JetPack release and physical CAN transceiver readiness remain unknown.
-3. CMake is absent. CUDA toolkit/NVCC 13.2 is installed but NVCC requires the command-scoped PATH workaround in TS-CP-001. Do not install packages or alter persistent PATH/device settings without owner approval. After AGX inventory review, continue CP-02/R-01 workload and vehicle signal/interface model.
-4. Do not start performance optimization before a measured baseline and observed bottleneck.
+3. CMake is absent. CUDA toolkit/NVCC 13.2 is installed but NVCC requires the command-scoped PATH workaround in TS-CP-001. Do not install packages or alter persistent PATH/device settings without owner approval. CP-02 is currently a proposal only; implementation/freeze waits on inventory review and owner decisions.
+4. CP-02 / R-01 proposal work is on `sdv/CP-02-contract-proposal`, stacked on PR #1 so inventory changes are not duplicated. The workload, signal, accounting and clock model are marked PROPOSED; owner choices remain open and no implementation is frozen.
+5. Do not start performance optimization before a measured baseline and observed bottleneck.
 
 ## Open decisions
 - Exact MCU board, CAN FD transceivers, Ethernet adapter/switch and budget.
