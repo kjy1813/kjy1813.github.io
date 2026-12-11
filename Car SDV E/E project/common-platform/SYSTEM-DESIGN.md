@@ -22,6 +22,8 @@ Initial workload (synthetic, subject to calibration): control 10ms, health 20ms,
 Scenario templates: steady, correlated perception burst, parking-like I/O activity, logging burst, service unavailable, low-load idle. Specify actual period/payload/dependency/cost values in config after M0. Reserve independently generated held-out profiles and seeds; not used for tuning.
 Every message: schema version, scenario/run ID, source, sequence, release timestamp (monotonic ns), deadline, type, units, validity and payload. Registry start/stop/restart state; reject stale/invalid/version mismatch, log terminal reason. Control uses synthetic bounded plant state only. Maintain oracle on same input/output semantics, tolerance and loss policy.
 
+Detailed CP-02 workload, signal-envelope, terminal-accounting and clock-error proposal (not frozen): [CP-02 contract proposal](CP-02-CONTRACT-PROPOSAL.md). Owner review is required before implementation uses its candidate fields or timing assumptions.
+
 ## Data formats (proposal, freeze in M0)
 - functions.json: id, allowed_nodes, io_zone, cpu_cost_by_scenario_us_per_job, ram_bytes, period_us_by_scenario, deadline_us, priority_class, separation_group.
 - edges.json: producer, consumer, bytes_per_message, rate_by_scenario_hz, maximum_age_us; explicit direction and multicast accounting.
