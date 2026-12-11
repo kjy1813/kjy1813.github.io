@@ -1,6 +1,6 @@
 # Session 20261211-231150-KST-HEPHAESTUS-AGX-01-CONT — AGX inventory follow-up
 
-- Start / end (KST, UTC+09:00): 2026-12-11 23:11 KST / pending close
+- Start / end (KST, UTC+09:00): 2026-12-11 23:11 KST / 2026-12-11 23:18 KST
 - Agent / platform / environment ID: Hephaestus (OpenCode) / NVIDIA Jetson AGX Orin Developer Kit / ENV-20261211-231150-AGX-ORIN
 - Task IDs / track: AGX-01, CP-01 continuation / COMMON
 - Status: IN_PROGRESS
@@ -17,6 +17,7 @@
 | 23:11 | Read/write checks for `/dev/nvhost-ctrl-gpu`, `/dev/nvhost-gpu`, `/dev/nvmap` | 0 | GPU control and GPU nodes readable/writable; nvmap readable but not writable. No permissions changed. |
 | 23:11 | `ip -details link show dev can0`; same for `can1` | 0 | Both report DOWN / CAN STOPPED with `mttcan` and a 50 MHz controller clock. No bitrate configured or bus communication tested. |
 | 23:11 | `dpkg-query` for `nvidia-jetpack` and `nvidia-l4t-core` | 0 | JetPack meta-package absent; L4T core is 39.2.1. Exact JetPack version is not inferred. |
+| 23:18 | `GIT_MASTER=1 git push`; `gh pr view 1 --json state,url,headRefName,headRefOid,baseRefName,isDraft`; `GIT_MASTER=1 git ls-remote origin refs/heads/sdv/AGX-01-inventory` | 0 | Continuation records pushed; GitHub branch hash `324fb4e` matches local. PR #1 confirmed OPEN, base `main`, head `sdv/AGX-01-inventory`. |
 
 ## Technical decisions and alternatives
 - Used read-only device-tree, procfs, sysfs/device-node permission and package checks. Board IDs were unavailable; reading serial-number properties or changing CAN interfaces would not add justified evidence and was avoided.
@@ -40,5 +41,5 @@
 
 ## Handoff and sync
 - Next: resolve owner decision for CMake availability and whether a persistent CUDA PATH configuration is wanted; do not install or edit system settings without approval. Then review CP-02/R-01 workload, signal schema and clock model before implementation.
-- GitHub branch/commit/PR: `sdv/AGX-01-inventory`; PR #1 is the existing review target. Final continuation commit and remote state will be recorded after push.
-- Sync status: NOT_SYNCED for this continuation until its commits are pushed and PR head is verified.
+- GitHub branch/commit/PR: `sdv/AGX-01-inventory`, pushed continuation head `324fb4e`; [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) confirmed OPEN, not merged.
+- Sync status: PUSHED; remote branch hash and PR head verified equal `324fb4e`.
