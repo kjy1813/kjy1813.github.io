@@ -46,21 +46,21 @@ PC is optional for high-volume simulated scenarios, independent CI or multi-plat
 ## Hardware inventory / environment contract (AGX-01)
 Capture board/revision; OS and kernel; JetPack/L4T; C/C++ compiler, CMake, Python, CUDA, TensorRT and Docker versions where installed; clock and power mode, thermal state; CPU topology; Ethernet and CAN interface state; development permissions. Verify actual drivers before promising physical CAN. Freeze versioned manifest and benchmark settings.
 
-## Interface model (provisional)
-Synthetic signals: speed, position, temperature, body state, synthetic actuator request, health state. Schema fields: unit, monotonic timestamp, source, sequence, validity, interface version. Signal/service mapping and synthetic DBC/CAN identifiers to be frozen in M0. Validate stale/invalid/version mismatch; actual production identifiers not used. Start with local service transport or vSomeIP on AGX; ROS2/DDS is an optional AI workload source.
+## Synthetic Signal Catalogue and interfaces
+Use the versioned [CP-02 Signal Catalogue](CP-02-CONTRACT-PROPOSAL.md): explicit value data type, SI unit, valid range, coordinate frame where applicable, meaning, source, uint64 sequence, validity/reason, schema version and CLOCK_MONOTONIC timestamp in ns. Initial catalogue values are synthetic fixture bounds only; no production identifiers or real actuators. Separate signal freshness from job deadline and TTL. Signal/service mapping and synthetic DBC/CAN IDs are versioned config, not OEM identifiers. Start with local service transport; vSomeIP and ROS2/DDS remain optional pending need and dependency review.
 
-## Initial synthetic workload
+## Initial synthetic workload (owner-approved periods; bench-only)
 
-| Task | Period ms | Relative deadline ms | Criticality (bench only) |
-|---|---:|---:|---|
-| Simulated control | 10 | 10 | High |
-| Health | 20 | 20 | High |
-| AI/ADAS synthetic | 33 | 33 | Medium |
-| Body | 50 | 50 | Medium |
-| Telemetry | 100 | 100 | Low |
-| Logging | 500 | 500 | Low |
+| Task | Period ms | Initial relative deadline ms | Initial phase offset ms | Criticality (bench label only) |
+|---|---:|---:|---:|---|
+| Simulated control | 10 | 10 | 0 | High |
+| Health | 20 | 20 | 0 | High |
+| AI/ADAS synthetic | 33 | 33 | 0 | Medium |
+| Body | 50 | 50 | 0 | Medium |
+| Telemetry | 100 | 100 | 0 | Low |
+| Logging | 500 | 500 | 0 | Low |
 
-Not OEM requirements or ASIL assignments. Freeze payload sizes, processing cost, seed and overload policy before benchmarking.
+Initial D=T and zero phase offset are owner-approved starting settings. The contract also supports 0<D<T and configurable per-task phase offset; those values remain explicit scenario variables. Initial scenario profiles are Steady, Perception Burst and Logging Burst; Parking-like, Service Failure and Idle are later extensions. Record partition, RNG algorithm/version (`std::mt19937_64`) and uint64 seed per run. Payload and virtual ECU capacity are synthetic experiment variables; CPU/GPU execution costs are calibrated on AGX after baseline. Bench labels are not OEM requirements or ASIL assignments. No real actuator is connected.
 
 ## Measurement rules
-On AGX-only stage, local monotonic timestamps can measure execution/queueing; note clock domain and methodology. Report p50/p95/p99, deadline misses incl. drops/unfinished tasks, offered/achieved load, CPU/GPU throughput, power/thermal/clocks, same-device baseline and proposed changes. Modelled inter-node latency/traffic must be labelled modelled; emulated network behavior must be labelled emulated. One-way physical inter-node latency requires verified clock synchronization and uncertainty. HIL is not claimed for local virtual ECU testing.
+On AGX-only stage, use CLOCK_MONOTONIC absolute release/event times in ns and record clock domain, resolution, observer overhead and measured uncertainty. Report p50/p95/p99; deadline-late completions separately from Dropped/Expired/Unfinished terminal counts; AI Goodput and result freshness; offered/achieved load; CPU/GPU throughput; power/thermal/clocks; and same-device baseline/proposed results. Deadline, freshness and TTL are distinct dimensions. Modelled inter-node latency/traffic must be labelled modelled; emulated network behavior must be labelled emulated. One-way physical inter-node latency requires verified clock synchronization and uncertainty. HIL is not claimed for local virtual ECU testing.

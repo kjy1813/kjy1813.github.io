@@ -1,13 +1,13 @@
 # CP-02 / R-01 — Workload, signal and clock contract proposal
 
-Status: **PROPOSED — owner review required; not frozen for implementation.**
-Task: CP-02, refined by R-01. Evidence level: design proposal only; no code, integration run or timing measurement is represented here.
+Status: **Owner-approved initial design directions (2026-12-12 KST); implementation and calibration remain in progress.**
+Task: CP-02, refined by R-01. The owner approved the structural contract and initial periods/deadlines below. Numeric synthetic signal ranges, payload/capacity values, burst parameters and measured timing tolerances remain labeled as configurable experiment inputs, not OEM facts or benchmark results.
 
 ## 1. Purpose and scope
 
 Define one deterministic synthetic workload and message contract that can be replayed unchanged through modeled topologies and the AGX-hosted service/runtime baselines. Define a local timestamp model and an empirical uncertainty plan before timing results are compared. P1 placement costs and P2 execution scheduling may consume this common contract, but remain separate experiments and claims.
 
-This proposal does not select final payload sizes, calibrated execution costs, topology capacities, queue bounds, scenario durations, criticality requirements, safety behavior, transport, or an implementation language. Those require evidence and/or owner review. The synthetic workload is not an OEM requirement, production signal set, ASIL assignment, real actuator command, or physical CAN validation.
+The owner approved using this contract direction for the prototype. Payload sizes, calibrated execution costs, virtual ECU capacities, queue capacities, phase durations and acceptable timing uncertainty remain configurable experiment variables; do not present their initial values as measured or production requirements. The synthetic workload is not an OEM requirement, production signal set, ASIL assignment, real actuator command, or physical CAN validation.
 
 Related requirements: SYS-01 through SYS-04 and VAL-01/VAL-02 in `docs/requirements.md`; T01/T03/T04/T07/T10 in `docs/validation-plan.md`; EXP-C0/EXP-C1 and R-01/R-02 in `docs/experiment-matrix.md` and `BACKLOG.md`.
 
@@ -21,29 +21,32 @@ Keep scenario configuration, source samples, scheduled work and observed executi
 |---|---|---|
 | `schema_version` | Nonempty version string (`major.minor` proposed) | Required; incompatibility is explicit, never silently defaulted |
 | `scenario_id` | Stable nonempty string naming the workload profile | Must not encode a machine hostname or private device identifier |
-| `seed` | Unsigned 64-bit integer for the run's deterministic workload seed | RNG algorithm/version still to select and test across supported builds |
+| `seed` | Unsigned 64-bit integer for the run's deterministic workload seed | Required in each run manifest; each partition/run records its actual seed |
+| `rng_algorithm` | Versioned identifier; AI-selected initial engine `std::mt19937_64` plus adapter `bounded-range-v1` | Record engine/adapter version; validate replay on supported build/toolchain |
 | `partition` | Enum: `calibration`, `train`, `validation`, `holdout` | Holdout seeds/profiles are generated independently and not used to tune parameters |
-| `phases[]` | Ordered array of `{phase_id, offset_ns, duration_ns}`; IDs are strings, times unsigned 64-bit integers | `offset_ns` is from run origin; durations and profile-specific rates remain to calibrate |
-| `tasks[]` | Array of task records with stable string ID, positive `period_ns`, positive `relative_deadline_ns`, payload/work profile, queue policy and testbench class label | Exact payload, costs, ranges and whether deadline may exceed period require owner review |
-| `signals[]` | Array of signal-catalogue references and typed synthetic value definitions | Stable signal ID, source, value type, unit and validity rules; exact catalogue and units require owner review |
+| `phases[]` | Ordered array of `{phase_id, phase_offset_ns, duration_ns}`; IDs are strings, times unsigned 64-bit integers | Offset is from run origin; phase offsets are supported and hashed in config |
+| `tasks[]` | Array of task records with stable string ID, positive `period_ns`, `relative_deadline_ns`, `phase_offset_ns`, payload/work profile, queue policy and testbench class label | Require `0 < D <= T`; initial approved tasks use `D=T`, later fixtures may use `D<T` |
+| `payload_bytes` | Explicit unsigned payload size/config variable | Synthetic experiment input, not an OEM/network frame limit |
+| `virtual_capacity` | Explicit capacity with unit and provenance (e.g. work units/s or bytes/s) | Synthetic topology parameter; not inferred from a physical ECU |
+| `signals[]` | Array of signal-catalogue references and typed synthetic value definitions | Stable signal ID, source, value type, SI unit, configurable synthetic range, optional frame and validity rules |
 | `topology_ref` | Nonempty version/hash string for logical topology input | P1 uses the same workload semantics across topology variants |
 
 Scenario changes that alter offered releases, signal values, payloads, deadlines, expiry, or terminal accounting create a new config identity and hash. Never change workload semantics only for a proposed variant.
 
-### 2.2 Periodic task workload — initial inherited proposal
+### 2.2 Periodic task workload — owner-approved initial configuration
 
-The periods below are copied from `common-platform/README.md`; this proposal does not promote them to owner-approved or measured requirements. Matching the relative deadline to the period is a starting proposal only.
+The owner approved these six existing periods as the initial workload. `D=T` is the initial deadline setting. The contract supports smaller deadlines (`0<D<T`) and per-task phase offsets so future experiments can vary them without changing field semantics. These are bench workload settings, not vehicle requirements or measured limits.
 
-| Task (provisional ID) | Period proposal | Relative deadline proposal | Bench label only |
-|---|---:|---:|---|
-| Simulated control | 10 ms | 10 ms | High |
-| Health | 20 ms | 20 ms | High |
-| Synthetic AI/ADAS | 33 ms | 33 ms | Medium |
-| Body | 50 ms | 50 ms | Medium |
-| Telemetry | 100 ms | 100 ms | Low |
-| Logging | 500 ms | 500 ms | Low |
+| Task (synthetic ID) | Period | Initial relative deadline | Initial phase offset | Bench label only |
+|---|---:|---:|---:|---|
+| Simulated control | 10 ms | 10 ms | 0 ms | High |
+| Health | 20 ms | 20 ms | 0 ms | High |
+| Synthetic AI/ADAS | 33 ms | 33 ms | 0 ms | Medium |
+| Body | 50 ms | 50 ms | 0 ms | Medium |
+| Telemetry | 100 ms | 100 ms | 0 ms | Low |
+| Logging | 500 ms | 500 ms | 0 ms | Low |
 
-`period_ns` and `relative_deadline_ns` are proposed canonical units for configuration. Releases are derived from a run-local origin and integer period index (`origin + k × period`), rather than repeatedly adding period to the previous observed wake-up. The workload generator must report actual release times and lateness; it must not silently skip delayed releases. Work cost is selected by a `work_profile_id` and scenario, not inferred from payload bytes. CPU/GPU costs and payload lengths remain unset until calibration and review.
+`period_ns`, `relative_deadline_ns` and `phase_offset_ns` are canonical nanosecond fields. Releases are derived from the run-local absolute origin plus phase offset and integer period index, rather than repeatedly adding period to the previous observed wake-up. The workload generator reports scheduled and actual release times/lateness and never silently skips a delayed release. Work cost is selected by `work_profile_id` and scenario, not inferred from payload bytes. CPU/GPU costs are calibrated on AGX after the baseline; payload and virtual ECU capacity remain explicit synthetic experiment variables.
 
 Criticality labels above are for testbench stratification only; they do not imply ASIL, functional-safety classification, or guaranteed scheduling behavior.
 
@@ -54,49 +57,64 @@ Criticality labels above are for testbench stratification only; they do not impl
 | `schema_version` | Contract version | Consumer rejects unsupported major version and records reason |
 | `signal_id` | Stable ID from the versioned catalogue | Determines value type and unit; no production identifiers |
 | `source_id` | Stable synthetic producer ID | Unique within a run; not a host name, MAC, serial or private identifier |
-| `sequence` | Unsigned 64-bit sequence per `(run, source, signal)` | Duplicate, regression and gap are observable; wrap policy must be specified before implementation |
+| `run_id` | Unique run identifier | Part of every `job_id`; prevents cross-run sequence collisions |
+| `sequence` | Unsigned 64-bit sequence per `(run_id, source_id, signal_id)` | Duplicate, regression and gap are observable; wrap policy must be specified before implementation |
 | `source_timestamp_ns` | Unsigned 64-bit source event/capture time in declared run clock domain | Never overwritten by receiver time |
 | `validity` | Proposed enum `VALID` / `INVALID` | Invalid values carry a reason; stale is a receiver decision, not a sender validity value |
 | `value` | Typed scalar or versioned structured payload | Type, range and nullability come from the catalogue |
 | `unit` | Canonical unit from the catalogue | Required in schema; run payload may omit repetition only if the catalogue hash is attached |
 
-At ingress, separately record `receive_timestamp_ns` and `clock_domain_id`. A consumer may classify a sample as stale only when producer and consumer timestamps are known to be comparable and a reviewed maximum age exists. If clock comparability or uncertainty is insufficient, report age as unknown; do not fabricate zero age or silently accept/reject based on incomparable clocks. Version mismatch, invalid value, duplicate sequence and stale-age outcomes have distinct reason codes.
+At ingress, separately record `receive_timestamp_ns` and `clock_domain_id`. Freshness is the source-event age at consumption and is checked against a per-signal `freshness_limit_ns`; TTL is the request validity window from release, and deadline is the completion bound. These are independent checks. If clock comparability or uncertainty is insufficient, report freshness as unknown; do not fabricate zero age or silently accept/reject based on incomparable clocks. Version mismatch, invalid value, duplicate sequence and stale-age outcomes have distinct reason codes.
 
-Initial signal concepts already proposed in `common-platform/README.md` are synthetic speed, position, temperature, body state, actuator-request-shaped synthetic state and health. Their data types, units, value ranges and freshness limits are unresolved owner decisions. No physical actuator is driven.
+The catalogue uses explicit SI units and data types. The ranges below are **AI-proposed synthetic fixture bounds**, editable per hashed scenario, not owner-approved vehicle limits:
+
+| Signal ID | Type | SI unit | Synthetic fixture range | Coordinate frame | Meaning |
+|---|---|---|---|---|---|
+| `vehicle.speed` | float64 | m/s | [0, 70] | none | Synthetic longitudinal vehicle speed |
+| `vehicle.position` | vector3<float64> | m | x/y [-1000, 1000], z [-100, 100] | local right-handed ENU; origin defined per run | Synthetic local plant position |
+| `vehicle.component_temperature` | float64 | K | [250, 400] | none | Synthetic component temperature |
+| `body.state` | enum `OFF`, `ACTIVE`, `FAULT` | 1 (dimensionless) | closed enum | none | Synthetic body subsystem state |
+| `actuator.request.synthetic` | float64 | 1 (dimensionless) | [-1, 1] | none | Normalized request consumed only by the simulated plant |
+| `system.health` | enum `OK`, `DEGRADED`, `FAILED` | 1 (dimensionless) | closed enum | none | Synthetic health state |
+
+The versioned Signal Catalogue defines ID, type, unit, range, frame and meaning. A value outside its configured range is invalid and records a reason. The actuator-shaped signal is never connected to hardware.
 
 ### 2.4 Scheduled job and event accounting
 
-Each offered release receives a unique `run_id` string plus `job_id` string, task ID, unsigned 64-bit release sequence, `release_ns`, absolute `deadline_ns = release_ns + relative_deadline_ns`, selected work profile and scenario/config hashes. `release_ns` belongs to the generator; it is not the time a worker happens to enqueue or start the job.
+Each offered release identity is the tuple `(run_id, task_id, sequence)`; `run_id` scopes the sequence so the same task/sequence in two runs is not the same job. Record `release_ns`, `relative_deadline_ns`, absolute `deadline_ns = release_ns + relative_deadline_ns`, `phase_offset_ns`, `ttl_ns`, selected work profile, payload size and scenario/config hashes. `release_ns` belongs to the generator; it is not the time a worker happens to enqueue or start the job.
 
-Record event stages separately when enabled: release, enqueue, dispatch, start, completion and terminal outcome. Missing stages are absent/explicitly marked, never encoded as timestamp zero. An event row carries its stage clock domain and timestamp. Keep tracing optional and bounded, and count dropped trace records so instrumentation loss cannot masquerade as workload loss.
+Record event stages separately when enabled: release, enqueue, dispatch, start, completion and terminal outcome. Missing stages are absent/explicitly marked, never encoded as timestamp zero. A completed-work event has `completion_ns >= release_ns`, even when its result is later dropped or expired. `COMPLETED_ON_TIME` means a valid result was delivered by its deadline (`completion_ns <= deadline_ns`); `LATE` means a valid result was delivered after its deadline (`completion_ns > deadline_ns`). An independent validator checks timestamp ordering and status consistency. An event row carries `run_id`, its stage clock domain and timestamp. Keep tracing optional and bounded, and count dropped trace records so instrumentation loss cannot masquerade as workload loss.
 
-Proposed terminal outcomes: `COMPLETED_ON_TIME`, `LATE`, `DROPPED`, `UNFINISHED_AFTER_DRAIN`. A separate terminal reason distinguishes queue-full, expired, superseded, invalid-input and other declared rejection causes. Every released job must reach exactly one terminal outcome after the declared drain point:
+Terminal statuses are `COMPLETED_ON_TIME`, `LATE`, `DROPPED`, `EXPIRED`, and `UNFINISHED_AFTER_DRAIN`. A typed `terminal_reason` is mandatory for non-completions: `DROPPED` uses `QUEUE_FULL`, `SUPERSEDED`, `INVALID_INPUT` or `POLICY_DROP`; `EXPIRED` uses `TTL_EXPIRED`, `INPUT_FRESHNESS_LIMIT` or `RESULT_FRESHNESS_LIMIT`; `UNFINISHED_AFTER_DRAIN` uses `DRAIN_TIMEOUT`. Record `completion_ns` whenever processing completed, even if delivery was subsequently dropped or expired; unfinished work has no completion event. Invalid status/reason/timestamp combinations are rejected by an independent validator. Every released job reaches exactly one terminal outcome after the declared drain point:
 
-`released = completed_on_time + late + dropped + unfinished_after_drain`
+`released = completed_on_time + late + dropped + expired + unfinished_after_drain`
 
-The categories are mutually exclusive. Deadline miss rate uses all released jobs as denominator and counts late, dropped and unfinished exactly once. Report completion-latency percentiles alongside the count of completed jobs; P99 over completions is conditional and does not hide loss. Drain duration and unfinished classification must be frozen in each run manifest.
+The five terminal categories are mutually exclusive and their counts conserve all releases. Separately count completed work with `completion_ns > deadline_ns` as deadline-late, including a completion whose result was subsequently dropped or expired; this measure can overlap terminal outcomes. Report Dropped, Expired and Unfinished counts separately. Freshness is source-event age at consumption; TTL is request validity from release; deadline is the completion bound. Preserve these dimensions independently. If a combined service-level valid-on-time-delivery metric is used, name and define it separately. Report completion-latency percentiles alongside completed-work and delivered-result counts; P99 over completed work is conditional and never hides loss. Drain duration and unfinished classification are in each run manifest.
+
+Queues are bounded with capacity recorded per queue/task class. Queue overflow produces `DROPPED/QUEUE_FULL`; request TTL crossing produces `EXPIRED/TTL_EXPIRED`; stale input and stale result use distinct freshness expiry reasons. The AI newest-valid-first policy applies only to queued, not-yet-dispatched requests in the same stream: superseded work receives `DROPPED/SUPERSEDED`; already-running inference is not canceled. Apply the same policy and queue semantics to all comparison baselines. Report AI Goodput (unique valid outputs delivered within result freshness limit per second) and output age distributions alongside deadline-late counts, terminal outcomes and expiry.
 
 ## 3. Scenario and replay proposal
 
-Reuse the existing scenario families: steady, correlated perception burst, parking-like I/O activity, logging burst, service unavailable, and low-load idle. A smaller main matrix should be chosen before implementation; do not multiply every profile by every topology and scheduler without a question.
+Implement these initial profiles first: `Steady`, `PerceptionBurst`, and `LoggingBurst`. Add `ParkingLike`, `ServiceFailure`, and `Idle` only after the first three are reproducible. Perception/logging burst phase offsets, durations, payloads and offered rates are explicit configuration variables; no unmeasured multiplier is embedded in the algorithm.
 
-- Same config, seed, topology inputs and release semantics must produce identical offered job identities, release indices and synthetic signal values.
-- Calibration/train, validation and holdout are distinct. The exact profiles, seeds and RNG algorithm are still open. Holdout is not read for tuning; a changed method after holdout use requires a fresh holdout and disclosure.
-- Source generation and consumer admission are measured separately. If AI is deferred, expired or replaced newest-only, all baselines must use the same semantics and account for each original offered request.
+- Each run records partition, `rng_algorithm=std::mt19937_64`, adapter version `bounded-range-v1`, and an explicit unsigned 64-bit seed. The engine/adapter is an AI-selected reproducibility default, not a separate owner choice. Calibration, Training, Validation and Holdout are separate sets; Holdout seeds/profiles are generated independently and never used for tuning. A changed method after Holdout inspection requires a fresh Holdout and disclosure.
+- Same config, seed, topology inputs and release semantics must produce identical offered job identities, release indices and synthetic signal values. Any RNG-to-range mapping is versioned with the algorithm; do not rely on an unstated distribution implementation.
+- Source generation and consumer admission are measured separately. The initial AI policy is newest-valid-first for queued, not-yet-dispatched inputs in the same stream; superseded requests are counted as Dropped. Already-running inference is not canceled. Use the identical queue and replacement policy in all comparison baselines.
+- Report AI Goodput (unique valid inference results delivered within the configured result-freshness limit per second) and result age/freshness distributions as primary P2 metrics alongside latency and deadline misses.
 - Logical endpoint/function counts (8/16/32/64) are not interchangeable with physical ECU count. AGX-hosted zones remain emulated; network costs across virtual zones are modeled/emulated, not physical bus measurements.
-- Payload sizes, per-task execution work, offered-rate burst shape, phase duration, queue capacities, AI expiry/freshness and any minimum useful AI rate remain open. Do not invent them from the provisional periods.
+- Payload sizes, virtual ECU capacity, per-task CPU/GPU execution cost, offered-rate burst shape, phase duration, queue capacities, per-class Freshness/TTL and minimum useful AI Goodput remain explicit experiment parameters. CPU/GPU cost is calibrated on AGX before use; payload/capacity can be swept synthetically. Record each selected value, unit, source and config hash.
 
 ## 4. Local clock model and error plan
 
-### 4.1 Proposed comparison boundary
+### 4.1 Approved comparison boundary
 
-The first implementation and benchmark stage is one physical AGX Orin. All release, event and completion timestamps used in a local duration must be captured from one verified host-monotonic clock domain. Wall-clock UTC/KST is metadata for ordering records only; it is not subtracted to calculate latency. Each run records the selected clock source/name, clock domain, resolution, power/thermal state and timestamp instrumentation mode. The exact Linux clock API and suspend behavior are owner/implementation review items; no cross-device timestamp comparison is authorized by this proposal.
+The first implementation and benchmark stage is one physical AGX Orin. Use `CLOCK_MONOTONIC` as the host clock for absolute release, phase offsets, event timestamps, deadlines, TTL and freshness-age calculations; timestamp storage and duration calculations use unsigned nanoseconds. Wall-clock UTC/KST is metadata for log ordering only and is never subtracted for latency. Each run records clock source (`CLOCK_MONOTONIC`), clock domain, reported resolution, suspend/reboot handling, power/thermal state and timestamp instrumentation mode. Cross-device timestamp comparison is not authorized by this single-host contract.
 
-For same-domain timestamps `t_start` and `t_end`, calculate a duration as `t_end - t_start`. Store clock-domain identifiers with events and reject or mark unknown any subtraction across domains. A reboot or clock-domain change starts a new run. Processes on the same AGX must pass a cross-process comparability check before their timestamps are combined.
+Periodic release time is absolute: `run_origin_ns + phase_offset_ns + sequence × period_ns`; deadline is `release_ns + relative_deadline_ns`. For same-domain timestamps `t_start` and `t_end`, calculate a duration as `t_end - t_start`. Store clock-domain identifiers with events and reject or mark unknown any subtraction across domains. A reboot or clock-domain change starts a new run. Processes on the same AGX must pass a cross-process comparability check before their timestamps are combined.
 
 ### 4.2 Empirical uncertainty plan (not a WCET guarantee)
 
-Before interpreting fine-grained latency differences, R-02 should produce a clock/instrumentation calibration record:
+Before interpreting fine-grained latency differences, R-02 should produce a clock/instrumentation calibration record. The minimum acceptable Timing Uncertainty is deliberately left unfrozen until this calibration:
 
 1. Query and record reported clock resolution and the selected clock source for the exact OS/kernel/build.
 2. Measure back-to-back timestamp-read deltas and the instrumentation path with tracing disabled/enabled, under idle and representative load. Preserve distributions, sample counts, quantization and lost-trace counts.
@@ -109,7 +127,7 @@ Deadline evaluation uses the observed timestamp semantics and strict declared de
 
 Cross-host or physical multi-node one-way latency is OUT OF SCOPE for this proposal. If introduced later, it requires separately verified synchronization method, offset/drift uncertainty and platform-specific baseline/proposed measurements. Otherwise report RTT or local segments only.
 
-## 5. Proposed acceptance tests before freezing CP-02
+## 5. Acceptance tests before declaring CP-02 implementation complete
 
 These are planned contract tests, not tests already run:
 
@@ -117,28 +135,30 @@ These are planned contract tests, not tests already run:
 |---|---|---|
 | CP02-C0 deterministic generation | Same versioned config and seed produce same releases, sequence IDs and values | Two-run fixture diff, generator/RNG version and hashes |
 | CP02-C1 release/deadline semantics | Absolute releases derive from origin and integer period index; deadline derives from release plus relative deadline | Boundary tests for first, delayed and phase-transition releases |
-| CP02-C2 terminal accounting | Every released job receives one and only one terminal outcome after drain | Conservation check including queue overflow, expired, late and unfinished cases |
+| CP02-C2 terminal accounting | Every released job receives one and only one terminal outcome after drain; deadline lateness is an independent, potentially overlapping measure derived from completed work | Conservation check plus late-completion count, including completed-but-expired/dropped results |
 | CP02-C3 signal validation | Unsupported version, invalid type/unit, invalid value and duplicate/regressing sequence are distinguished | Positive and negative contract fixtures |
 | CP02-C4 freshness and clock domain | Age is computed only for comparable clock domains with known uncertainty | Same-host comparable case and different/unknown-domain rejection/unknown case |
 | CP02-C5 clock error calibration | Resolution, read overhead, trace overhead and loss are reported; observed maxima are not called bounds | Calibration artifact and tracing-off/on comparison |
 | CP02-C6 workload equivalence | Topology/scheduler variants receive identical offered request semantics | Config/sequence hashes and oracle output comparison |
+| CP02-C7 queue and AI policy | Bounded queue, TTL expiry, drop reason, newest-first replacement and equal baseline semantics | Queue-full/expiry/supersede negative fixtures; Goodput/freshness counters |
+| CP02-C8 safety timing split | Detect ≤30 ms, transition ≤20 ms after detection, total fallback ≤50 ms from last valid heartbeat | T08 trace reports all three timestamps/budgets plus measured clock uncertainty |
 
-## 6. Owner review required before implementation is frozen
+## 6. Owner-approved directions and remaining experimental variables
 
-No owner choice is inferred. Please review these decision points before the proposal becomes the canonical implementation contract:
+The owner approved these design directions on 2026-12-12. The approval does not convert AI-proposed synthetic signal ranges, per-run seeds, payload/capacity values, workload costs, burst parameters, freshness/TTL limits or measured timing uncertainty into production requirements or measured facts.
 
-| Decision | Current AI proposal | Owner decision needed |
+| Decision | Owner-approved direction | Remaining experimental/configuration values |
 |---|---|---|
-| CP02-D1 Periods/deadlines | Retain the six documented periods; initially set relative deadline equal to period | Confirm/modify the table and identify any task dependency/freshness constraint |
-| CP02-D2 Signal catalogue | Keep synthetic concepts only; define each type and unit in a versioned catalogue | Approve names, units, ranges and whether any listed concept is unnecessary |
-| CP02-D3 Scenario/seed split | Use existing scenario families and separate calibration/train/validation/holdout | Select the small initial matrix, holdout policy and portable RNG before coding |
-| CP02-D4 Workload calibration | Leave payload sizes, CPU/GPU work, phase lengths and rate shapes unset until measured/calibrated | Decide calibration source and which values may be synthetic knobs |
-| CP02-D5 Freshness/overload | Require explicit max age/TTL, queue bound and terminal reason per applicable task | Approve per-class TTL, queue limits, and defer/drop/replace semantics |
-| CP02-D6 Clock source/precision | Single verified AGX monotonic domain; empirical resolution/overhead/uncertainty report; no cross-device one-way latency | Approve implementation clock source and minimum acceptable uncertainty after calibration |
-| CP02-D7 Implementation location | Keep this file as proposal; implementation path remains undecided | Confirm whether code stays in this documentation repository or a separate repository |
+| CP02-D1 Periods/deadlines | Use the six listed periods with D=T initially; support 0<D<T and phase offsets | Per-run D/offset values remain scenario configuration; initial model requires 0<D≤T |
+| CP02-D2 Signal catalogue | Use SI units and explicit data types; catalogue defines ranges, coordinate frames and meanings; no production IDs | Numeric fixture ranges in §2.3 are AI-proposed synthetic bounds, swept/changed by hashed scenario as needed |
+| CP02-D3 Scenarios/partitions/RNG | First implement Steady, PerceptionBurst and LoggingBurst; partition Calibration/Training/Validation/Holdout; record algorithm/version and uint64 seed | `std::mt19937_64` with `bounded-range-v1` is an AI-selected deterministic implementation default; phase values and seeds are run inputs; later scenario profiles are extensions |
+| CP02-D4 Workload costs/payloads | Calibrate CPU/GPU costs on AGX after baseline; payload and virtual ECU capacity are explicit synthetic experiment variables | Record units, chosen values, calibration provenance and config hashes; never infer execution cost from bytes |
+| CP02-D5 Deadline/freshness/TTL/queues | Keep these separate; use bounded queues; account every Dropped/Expired/Unfinished job; start AI with newest-valid-first and apply the same policy to comparators | Per-class TTL/freshness, queue capacity and overload values are scenario inputs |
+| CP02-D6 Clock | Use `CLOCK_MONOTONIC`, absolute release times and ns; measure instrumentation overhead and Timing Uncertainty | Set acceptable uncertainty after calibration; no cross-device one-way timing claim |
+| CP02-D7 Implementation location | Keep source inside this GitHub Car SDV E/E project, initially under `common-platform/` | No third-party dependency is currently proposed for R-01; document any dependency/version/license if introduced |
 
-Separate issue to reconcile before safety-fallback implementation: `docs/requirements.md` currently states 50 ms in SAF-01 but a 30 ms detection target in the non-functional notes. This proposal does not choose between or silently alter those values.
+Approved synthetic bench timing split: detect loss within 30 ms from the last valid heartbeat; complete the fallback transition within 20 ms after detection; establish the synthetic safe state within 50 ms from the last valid heartbeat. These values apply only to the isolated experiment and are not OEM requirements, hard-real-time guarantees or an ISO 26262/ASIL claim. T08 records all three timestamps and clock uncertainty.
 
 ## 7. Change gate
 
-After owner review, update this proposal with the decision and timestamp, promote only approved fields into the canonical contract, and implement CP-02/R-01 fixtures plus the independent semantic oracle. Until then, this document remains PROPOSED. No code, CMake install, environment change, performance result, owner viewpoint or safety claim is authorized by this draft.
+Implement against the approved directions above, preserving unmeasured values as versioned experiment inputs with hashes/seeds. Do not label synthetic ranges/costs or timing targets as measured or production requirements. Tests cover release/deadline/phase semantics, run identity, completion timestamps, signal validity, queue/TTL/expiry/drop-reason accounting, RNG reproducibility, AI policy equivalence and the safety timing split. Performance optimization remains gated on an AGX baseline and observed bottleneck evidence.
