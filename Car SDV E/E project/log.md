@@ -73,3 +73,12 @@ Decision / next steps:
 - Root cause: command lookup PATH omission, not missing CUDA/NVCC package. No persistent PATH, package, device or network setting changed. CMake remains uninstalled; no project build was attempted.
 - Evidence: [TS-CP-001](troubleshooting/TS-CP-001-nvcc-not-on-path.md), [session report](agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md), [environment snapshot](agent-records/environment/ENV-20261211-224804-AGX-ORIN.md).
 - Status/next: cause and scoped workaround verified; TS remains OPEN until intended build environment and CMake readiness are resolved. Continue missing AGX inventory; seek owner direction before persistent PATH/package changes.
+
+## 2026-12-11 23:11 KST — AGX-01 / CP-01 read-only inventory continuation
+- Actor / task: Hephaestus (OpenCode), continuation session `20261211-231150-KST-HEPHAESTUS-AGX-01-CONT`, branch `sdv/AGX-01-inventory`, source commit `34b4d19`.
+- Commands/environment: confirmed PR #1 still OPEN and branch clean; checked model board-ID properties, filtered NVIDIA driver version, GPU device-node read/write access, `can0`/`can1` details, and JetPack/L4T package state. Exact sanitized outputs are in the continuation session and environment records.
+- Observed: board-ID properties unavailable; NVRM release build `r595_00`; GPU control/GPU nodes readable and writable, nvmap readable/not writable; CAN interfaces use `mttcan`, both DOWN/CAN STOPPED with 50 MHz controller clocks; JetPack meta-package absent, L4T core 39.2.1.
+- Root cause/decision: no new failure found; board revision/JetPack cannot be inferred from unavailable properties/package. No CAN activation, serial-number read, package install, permission change, or persistent PATH update.
+- Changes: added follow-up environment/session records; updated indices, README status wording, BACKLOG, STATUS, log and handoff. No source code, benchmark or hardware configuration change.
+- Limits: no physical CAN transceiver/bus evidence, no full permission audit, no CMake install/build, and no performance run. PR #1 was open at the beginning of continuation; updated records remain pending push at this log timestamp.
+- Next: owner direction before package or persistent shell/device changes; then CP-02/R-01 interface/workload review. AGX-01 remains IN_PROGRESS while explicit unknowns are reviewed.
