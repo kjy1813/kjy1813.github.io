@@ -25,3 +25,6 @@ Store CSV/JSON raw logs and analysis script; plots cite run IDs. No cherry-picki
 
 ## Evidence levels
 Host unit test != SIL integration != physical CAN/MCU bench != HIL with simulated plant != real vehicle validation. Use exact level in report. P1 architecture and P2 runtime experiments share input workload but separate research claims.
+
+## Performance evidence extension
+See [performance plan](performance-plan.md) for primary KPI selection, matched comparisons, improvement formula and claim review. Track the original offered workload, output quality and task coverage to rule out false wins. Report per-class and overall results, effect sizes and repeat variability. Freeze primary scenarios and guardrails before optimizing; preserve original baselines, even if an improvement fails. For manual vs automated validation, compare equivalent test coverage and human active time separately from elapsed time. Log regression failures in ../troubleshooting/.

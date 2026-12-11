@@ -25,3 +25,6 @@ Metrics: link utilization, bytes/s, CPU/RAM utilization, P50/P95/P99 end-to-end 
 ## Deliverables
 Topology diagrams, system/function allocation spec, machine-readable topology/function graph, optimizer code, constraint tests, model-vs-measurement report, safety/failure-domain analysis, demo and P1-specific portfolio.
 Implementation directories to create when work begins: topology/, mapping/, gateway/, benchmarks/, tests/. Shared workload lives in common-platform.
+
+## Performance-first target
+Primary candidate: inter-node bytes/s reduction and feasible allocation versus communication-aware greedy on identical function graphs and hardware constraints; secondary: observed P99 latency, peak CPU utilization, solver time/gap and fault impact. Compare manual, greedy and solver baseline; do not claim optimality unless proven, or claim model-predicted gain as physical measurement. Select a specific measured bottleneck and proposed algorithm after profiling. Target ranges and evidence rules: [performance plan](../docs/performance-plan.md). Record actual issues and failed approaches in [troubleshooting](../troubleshooting/README.md).

@@ -39,3 +39,6 @@ flowchart TD
 격리된 저전압 벤치 및 가상 차량만 사용. 실제 차량·공용 네트워크·실차 액추에이터 연결 금지. AUTOSAR-like 계층은 인증 구현체가 아니며 ISO 26262 방법론 참고는 인증/ASIL 충족 주장이 아니다. QNX, Automotive Ethernet PHY, 완전한 OTA 및 복수 middleware 비교는 필수 범위에서 제외한다.
 
 현재는 문서 기획 단계이며 코드 구현 및 하드웨어 실측은 아직 없다.
+
+## Performance-first completion policy (2026-12-11)
+각 프로젝트는 적어도 하나의 주요 성능 병목을 실측하여 원인을 규명하고, 신뢰할 수 있는 baseline 대비 실질적 개선을 독립적으로 검증하는 것을 목표로 한다. 구현 완료만으로 최적화 성공을 주장하지 않는다. [Performance plan](docs/performance-plan.md), [Troubleshooting register](troubleshooting/README.md), [Achievement register](docs/achievement-register.md)를 반드시 유지한다. 목표 미달 또는 회귀가 있으면 원인과 결과를 남기며, 수치 달성을 위해 workload나 baseline을 임의로 변경하지 않는다.
