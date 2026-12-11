@@ -4,4 +4,4 @@ Record first AGX inventory under AGX-01 and new snapshot whenever toolchain, OS,
 
 | Environment ID | Platform | Date/time KST | Task | Snapshot | Status |
 |---|---|---|---|---|---|
-| — | — | — | — | — | No snapshot recorded |
+| ENV-20261211-224804-AGX-ORIN | Jetson AGX Orin Developer Kit | 2026-12-11 22:48 KST | AGX-01 / CP-01 | [Snapshot](ENV-20261211-224804-AGX-ORIN.md) | Initial inventory; follow-up checks remain |
