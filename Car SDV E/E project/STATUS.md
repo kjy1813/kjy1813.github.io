@@ -1,12 +1,12 @@
 # Project status
 
-Updated: 2026-12-11 23:48 KST | M0 / IN_PROGRESS
+Updated: 2026-12-12 02:49 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
 | Project scope and two-track split | Draft documented | README, ADR-0001 |
 | Hardware inventory | IN_PROGRESS: initial AGX snapshot captured; follow-up checks remain | [ENV-20261211-224804-AGX-ORIN](agent-records/environment/ENV-20261211-224804-AGX-ORIN.md), [AGX-01 session](agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md) |
-| Requirements / topology / interface | CP-02 proposal in progress; owner review pending | [Contract proposal](common-platform/CP-02-CONTRACT-PROPOSAL.md), docs/requirements.md |
+| Requirements / topology / interface | CP-02 initial design directions owner-approved; R-01 implementation and clock calibration not started | [Contract proposal](common-platform/CP-02-CONTRACT-PROPOSAL.md), docs/requirements.md |
 | Virtual ECU and baseline | PLANNED | no code or measurement yet |
 | E/E optimizer | PLANNED | no implementation yet |
 | SDV runtime and integration | PLANNED | no implementation yet |
@@ -15,10 +15,10 @@ Updated: 2026-12-11 23:48 KST | M0 / IN_PROGRESS
 | Portfolio | PLANNED | no measured claims |
 
 ## Active work / next actions
-1. AGX-01 / CP-01 is claimed by Hephaestus (OpenCode) on `sdv/AGX-01-inventory`, started 2026-12-11 22:48 KST and continued 23:11 KST; read-only follow-up and closeout records are pushed to [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) (OPEN). See BACKLOG active claims and final log sync entry.
+1. AGX-01 / CP-01 work is recorded on `sdv/AGX-01-inventory`; [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) is MERGED. Board revision/JetPack and physical CAN readiness remain unknown; see BACKLOG and the environment records.
 2. Verified: NVRM release build `r595_00`; GPU control/GPU device nodes accessible read/write; CAN interfaces use `mttcan` and are DOWN/CAN STOPPED; the checked device-tree board-ID properties are unavailable; `nvidia-jetpack` meta-package is absent. Exact board revision/JetPack release and physical CAN transceiver readiness remain unknown.
-3. CMake is absent. CUDA toolkit/NVCC 13.2 is installed but NVCC requires the command-scoped PATH workaround in TS-CP-001. Do not install packages or alter persistent PATH/device settings without owner approval. CP-02 is currently a proposal only; implementation/freeze waits on inventory review and owner decisions.
-4. CP-02 / R-01 proposal is on `sdv/CP-02-contract-proposal`, [PR #2](https://github.com/kjy1813/kjy1813.github.io/pull/2) OPEN and stacked on PR #1. Workload, signal, accounting and clock fields remain PROPOSED; owner choices remain open and no implementation is frozen. See [proposal](common-platform/CP-02-CONTRACT-PROPOSAL.md).
+3. Local CMake/Ninja copies were extracted under `/home/junyeong/Car_project/.tools/`; system installation was not completed. CUDA toolkit/NVCC 13.2 is installed but NVCC requires the command-scoped PATH workaround in TS-CP-001. No persistent PATH/device setting changed.
+4. CP-02 / R-01 is on `sdv/CP-02-contract-proposal`; [PR #2](https://github.com/kjy1813/kjy1813.github.io/pull/2) is OPEN against `main`. Owner-approved directions are documented; numeric synthetic inputs and measured timing uncertainty remain configurable/unmeasured. R-01 code/tests and AGX clock calibration have not started. Current continuation documentation edits are local and uncommitted. See [proposal](common-platform/CP-02-CONTRACT-PROPOSAL.md).
 5. Do not start performance optimization before a measured baseline and observed bottleneck.
 
 ## Open decisions
