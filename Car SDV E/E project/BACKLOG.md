@@ -7,19 +7,19 @@ Status values: PLANNED, IN_PROGRESS, BLOCKED, REVIEW, VERIFIED. All initial task
 | CP-01 | P0 | Inventory hardware and toolchains | — | versioned environment record |
 | CP-02 | P0 | Workload, interfaces, clock model | CP-01 | reviewed schema and clock error plan |
 | CP-03 | P0 | Virtual ECU simulator and repeatable baseline | CP-02 | fixed-seed runs, unit tests |
-| CP-04 | P0 | Bench MCU RTOS/CAN and Ethernet gateway | CP-02 | isolated bench round trip and trace |
+| CP-04 | P1 | Optional MCU RTOS/physical CAN expansion (decision gated) | CP-03, CP-05 | justification, bill of materials, isolated bench trace if approved |
 | CP-05 | P0 | Timestamp and benchmark collection | CP-03 | documented clock and loss accounting |
 | EE-01 | P0 | Distributed, Domain, Zonal models | CP-02 | equivalent workload and topology diagrams |
 | EE-02 | P0 | Function graph, hard constraints, manual baseline | EE-01 | constraint validator with infeasible cases |
 | EE-03 | P0 | Greedy + MILP mapping optimizer | EE-02 | comparison on same instances, solver gap |
 | EE-04 | P0 | Network and architecture verification | EE-03, CP-05 | measured/modelled results distinguished |
-| EE-05 | P1 | Fault containment/local fallback design | CP-04, EE-01 | fault impact and bounded test report |
+| EE-05 | P1 | AGX local process failure recovery; physical ECU fallback only if extended | EE-01, SW-02 | simulated fault-domain limitation and test report |
 | SW-01 | P0 | Versioned vehicle service contract | CP-02 | contract tests |
 | SW-02 | P0 | Service gateway/middleware lifecycle | SW-01, CP-03 | restart and invalid/stale input tests |
 | SW-03 | P0 | FIFO/static priority/EDF baselines | SW-02, CP-05 | same workload and queue semantics |
 | SW-04 | P0 | Adaptive mixed-criticality runtime | SW-03 | ablation and deadline/AI trade-off |
 | SW-05 | P0 | Automated integration/regression test harness | SW-02 | repeatable pass/fail reports |
-| SW-06 | P1 | AI workload and failure recovery | SW-04, CP-04 | controlled load and recovery evidence |
+| SW-06 | P1 | AGX AI workload and local service failure recovery | SW-04 | controlled same-AGX contention and recovery evidence |
 | SW-07 | P2 | OTA/rollback sandbox prototype | SW-05 | version compatibility and rollback tests |
 | DOC-01 | P0 | Safety requirements and traceability | CP-02 | reviewable requirement-to-test matrix |
 | DOC-02 | P0 | Two distinct technical reports and demo | EE-04, SW-05 | results linked to raw evidence |
@@ -36,3 +36,13 @@ ID / owner / start timestamp KST / branch / files / status / blocker / expected 
 | PERF-03 | P0 | SDV runtime optimization and ablation | PERF-01, SW-04 | latency/misses and AI throughput jointly reported |
 | PERF-04 | P0 | Regression, repeatability and resume evidence review | PERF-02, PERF-03 | raw runs, uncertainty, guardrails, verified or explicitly unverified claim |
 | TS-TRACK | P0 | Continuous troubleshooting and failed-attempt documentation | — | issue index, reproducible symptoms, tested fixes, regression evidence |
+
+## AGX-first mandatory/optional decisions
+| ID | Priority | Task | Depends | Done when |
+|---|---|---|---|---|
+| AGX-01 | P0 | AGX environment inventory (JetPack/L4T, compiler, CUDA/TRT, power/clock modes, CAN/ethernet) | — | reproducible environment manifest, verified commands |
+| AGX-02 | P0 | AGX-only multi-process virtual ECU + service baseline | AGX-01, CP-02 | fixed-seed integration traces and benchmark repeatability |
+| AGX-03 | P0 | AGX-only E/E and SDV performance improvement runs | AGX-02, PERF-01 | paired baseline/proposed evidence for each track |
+| EXT-01 | P2 | Optional Orin Nano physical zone gateway | AGX-02, AGX-03 | justified expansion ADR and cross-node measurements if approved |
+| EXT-02 | P2 | Optional MCU/RTOS + CAN transceiver | AGX-02, AGX-03 | justified expansion ADR, isolated physical CAN/RTOS report if approved |
+| EXT-03 | P2 | Optional PC scenario/CI throughput | AGX-02 | only if measurable productivity or scenario capacity benefit |

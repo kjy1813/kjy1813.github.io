@@ -28,3 +28,10 @@ Decision / next steps:
 - Changes: performance plan, achievement register, troubleshooting index/template, collaboration rules, roadmap, backlog, track objectives and validation protocol.
 - Tests: documentation changes only; no hardware/software benchmark executed; no observed incident or verified performance improvement yet.
 - Next: CP-01/CP-02, then baseline profiling and selection of primary KPIs. Track failures continuously.
+
+## 2026-12-11 (KST, time unspecified) — ADR-0002 AGX-first primary platform
+- Actor: ChatGPT; user explicitly selected AGX Orin as the initial development and evaluation platform, with Orin Nano or other hosts only if expansion is useful.
+- Decision: AGX-only development, virtual ECUs and all core P1/P2 optimization measurements are on the critical path. Optional physical MCU/CAN, Orin Nano zone and PC/CI are gated expansions, not prerequisites.
+- Changes: ADR-0002, common-platform architecture, README, roadmap, backlog, project-specific measurement guidance, collaboration and status docs.
+- Evidence: documentation commit. No code execution, hardware inventory or measured performance yet.
+- Next: AGX-01 environment and hardware capabilities; AGX-02 virtual ECU baseline; compare proposed vs baseline on the same AGX.
