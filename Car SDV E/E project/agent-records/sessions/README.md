@@ -4,4 +4,4 @@ One timestamped report per agent session or meaningful work package. Include all
 
 | Session ID | Start/end KST | Agent | Task | Outcome | Report / evidence |
 |---|---|---|---|---|---|
-| 20261211-224804-KST-HEPHAESTUS-AGX-01 | 2026-12-11 22:48 KST / pending close | Hephaestus (OpenCode) | AGX-01 / CP-01 | Initial read-only AGX inventory; toolchain gaps found; follow-up pending | [Session](20261211-224804-KST-HEPHAESTUS-AGX-01.md), [environment](../environment/ENV-20261211-224804-AGX-ORIN.md) |
+| 20261211-224804-KST-HEPHAESTUS-AGX-01 | 2026-12-11 22:48–22:57 KST | Hephaestus (OpenCode) | AGX-01 / CP-01 | Initial read-only AGX inventory recorded; PR #1 open; follow-up inventory pending | [Session](20261211-224804-KST-HEPHAESTUS-AGX-01.md), [environment](../environment/ENV-20261211-224804-AGX-ORIN.md) |
