@@ -57,3 +57,11 @@ Decision / next steps:
 - Failures/limitations: no project build attempted because CMake/NVCC are unavailable. `timeout 3s tegrastats --interval 1000` yielded two valid samples and exit 124 because the deliberate timeout stopped the continuous collector. Markdown LSP diagnostics unavailable because no `.md` server is configured.
 - Evidence: `agent-records/environment/ENV-20261211-224804-AGX-ORIN.md`; `agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md`.
 - Next: complete outstanding AGX inventory checks; seek owner approval before environment/package changes; then review CP-02/R-01 workload and interface decisions. GitHub sync and PR remain pending until verified.
+
+## 2026-12-11 22:55 KST — AGX-01 initial inventory sync and handoff
+- Actor / task: Hephaestus (OpenCode), AGX-01 / CP-01, branch `sdv/AGX-01-inventory`; session 20261211-224804-KST-HEPHAESTUS-AGX-01.
+- Changes: committed sanitized environment, session report and index, backlog/status, chronological entry and handoff as five scoped commits (`64c8999`, `62b49d8`, `6b9f06d`, `86e04fb`, `40606b3`). No project code or AGX configuration changed.
+- Commands/results: `GIT_MASTER=1 git diff --check` passed before commits; `GIT_MASTER=1 git push -u origin sdv/AGX-01-inventory` succeeded. `gh pr create ...` created PR #1; `gh pr view 1 --json state,url,headRefName,baseRefName,isDraft` confirmed OPEN, base `main`, head `sdv/AGX-01-inventory`.
+- Evidence: environment/session records linked above. Markdown LSP diagnostics could not run because no Markdown server is configured; no software build/test applies to this documentation-only inventory.
+- State/limitation: PR is open and not merged/reviewed. AGX-01/CP-01 remains IN_PROGRESS pending board revision, JetPack/CUDA/driver, profiling, CAN and permissions follow-up; CMake/NVCC are unavailable. No benchmark or improvement claim.
+- Next: complete missing read-only inventory; get owner direction before installing toolchain packages or changing device/network settings; then continue CP-02/R-01.
