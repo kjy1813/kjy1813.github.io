@@ -82,3 +82,9 @@ Decision / next steps:
 - Changes: added follow-up environment/session records; updated indices, README status wording, BACKLOG, STATUS, log and handoff. No source code, benchmark or hardware configuration change.
 - Limits: no physical CAN transceiver/bus evidence, no full permission audit, no CMake install/build, and no performance run. PR #1 was open at the beginning of continuation; updated records remain pending push at this log timestamp.
 - Next: owner direction before package or persistent shell/device changes; then CP-02/R-01 interface/workload review. AGX-01 remains IN_PROGRESS while explicit unknowns are reviewed.
+
+## 2026-12-11 23:18 KST — AGX inventory continuation pushed for review
+- Actor / task: Hephaestus (OpenCode), AGX-01 / CP-01 continuation on `sdv/AGX-01-inventory`.
+- Sync: `GIT_MASTER=1 git push` succeeded. `GIT_MASTER=1 git ls-remote origin refs/heads/sdv/AGX-01-inventory` returned `324fb4efe412f40746e371b09d9f0da29566903b`; `gh pr view 1 --json state,url,headRefName,headRefOid,baseRefName,isDraft` confirmed PR #1 OPEN with matching head hash and base `main`.
+- Contents: follow-up environment/session evidence, root README correction, status/backlog/log/handoff updates. No code or device-setting changes.
+- State: review pending; AGX-01 remains IN_PROGRESS because exact board revision/JetPack and physical CAN readiness are unconfirmed, and CMake is absent. No benchmark or performance claim.
