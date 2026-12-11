@@ -33,15 +33,19 @@ Detailed CP-02 workload, signal-envelope, terminal-accounting and clock-error pr
 - run.json: commit, platform/OS/kernel/build, config hashes, variant, warmup/duration/drain, seed, clocks/thermal/power, trace overhead, raw files and outcome.
 - events.csv: run_id, job_id, service, source, seq, release_ns, enqueue_ns, dispatch_ns, start_ns, finish_ns, deadline_ns, terminal_status, bytes, version; optional per-hop trace keyed by job_id. Missing stages explicit, not zero. Nonblocking or bounded logging with lost-trace accounting.
 
-## Proposed source tree (not created yet)
+## Prototype and planned source tree
 ```text
-common-platform/{include,src,configs,tests,tools}/
+common-platform/include/cp02/
+common-platform/src/
+common-platform/tests/
+common-platform/configs/                    (planned; not implemented)
+common-platform/tools/                      (planned; not implemented)
 ee-architecture/{model,optimizer,validator,tests,benchmarks}/
 sdv-integration/{services,transport,runtime,workloads,tests,benchmarks}/
 benchmarks/{manifests,raw,analysis,figures}/
 troubleshooting/
 ```
-C++17+ and CMake/CTest candidates for runtime; Python for analysis and optimization solver interface if ARM64 package works. Version dependencies; do not rewrite middleware. Keep transport adapter and scheduler interface pluggable. Actual implementation location pending owner decision; docs in current Pages folder only.
+The R-01 code under `common-platform/include/cp02`, `src` and `tests` is an AI-directed prototype, not the owner-frozen contract or the complete runtime. C++17+ and CMake/CTest remain proposed; the current test was compiled directly with G++ because CMake is unavailable. Python for analysis/optimization is a candidate if ARM64 package feasibility is verified. Version dependencies; do not rewrite middleware. Keep transport adapter and scheduler interface pluggable. Final implementation repository and build system remain owner decisions.
 
 ## AGX inventory & instrumentation
 Record installed OS/L4T, kernel architecture, compiler/CMake, CUDA/TRT, CPU topology, available memory, driver capabilities, nvpmodel/power/clocks, tegrastats support and available tracing tools. Read-only checks before environment changes; record unavailable/permission-limited tools. Avoid exposing serial numbers or secrets. Monotonic local clock; timestamps around release/queue/dispatch/finish; record thread CPU time vs wall time. Sample tegrastats CPU/GPU/EMC/temperature and use available perf/ftrace/Nsight on separate diagnostic runs; measure observer overhead. No manual hardware clock overrides required for first run.
