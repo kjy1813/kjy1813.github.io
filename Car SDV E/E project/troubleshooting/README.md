@@ -5,7 +5,7 @@ Purpose: durable technical evidence for collaborative debugging and interviews. 
 ## Index
 | ID | Track | Symptom | Status | Evidence |
 |---|---|---|---|---|
-| — | — | No observed issues yet | — | — |
+| TS-CP-001 | COMMON | `nvcc` command not found although CUDA toolkit is installed | OPEN | [Case](TS-CP-001-nvcc-not-on-path.md), [AGX-01 session](../agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md) |
 
 Create TS-EE-001, TS-SW-001 or TS-CP-001 sequentially within each track after checking the index and concurrent work. Use TEMPLATE.md to create a case file, update index and log.md, link related task/run/ADR. Status OPEN / INVESTIGATING / FIXED_PENDING_VERIFICATION / VERIFIED / WONT_FIX. Preserve failed attempts and unresolved hypotheses. Never claim fixed based solely on compilation or a single favorable run.
 

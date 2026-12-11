@@ -28,6 +28,11 @@ Status values: PLANNED, IN_PROGRESS, BLOCKED, REVIEW, VERIFIED. All initial task
 ## Claim template
 ID / owner / start timestamp KST / branch / files / status / blocker / expected evidence. Update this table or add an adjacent task note before starting.
 
+## Active claims
+| ID | Owner / tool | Start (KST) | Branch | Scope / target files | Status / blocker | Expected evidence |
+|---|---|---|---|---|---|---|
+| AGX-01 / CP-01 | Hephaestus (OpenCode) | 2026-12-11 22:48 KST; continuation 23:11 KST | `sdv/AGX-01-inventory` | `README.md`, `agent-records/environment/`, `agent-records/sessions/`, `troubleshooting/`, `STATUS.md`, `BACKLOG.md`, `log.md`, `agent-records/handoff/LATEST.md` | IN_PROGRESS; follow-up driver/CAN/access evidence and README correction pushed in PR #1 (OPEN); closeout metadata also synced. Board revision/JetPack unknown; CMake absent. NVCC command-scoped workaround verified; no persistent PATH change. CAN driver exists but controllers STOPPED and physical transceiver readiness unknown. | Sanitized environment/session evidence, reproducible command outcomes, truthful project status, explicit unresolved hardware/toolchain decisions |
+
 ## Performance and troubleshooting workstream (initial PLANNED)
 | ID | Priority | Task | Depends | Done when |
 |---|---|---|---|---|
