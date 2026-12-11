@@ -44,3 +44,9 @@ Open questions / next action:
 - 모든 P0 기능과 P1/P2의 주요 최적화 실험은 AGX Orin **단독 기준**으로 구현 가능하도록 설계한다. 다른 장비가 필요한 이슈는 BACKLOG에 선택적 확장 및 차단 원인을 기록한다.
 - AGX에서 동작하는 virtual ECU, SocketCAN vcan, Linux namespaces는 기능 검증용이다. 물리 CAN/Ethernet bus timing, independent hardware failure domain, HIL 주장 금지.
 - AGX에서 benchmark할 때 JetPack/L4T, kernel, compiler, CUDA/TensorRT, nvpmodel, clocks, thermal state, CPU/GPU affinity, 실행 조건 및 raw traces를 기록한다. 플랫폼 교체 시에는 플랫폼별 baseline과 proposed를 모두 재측정한다.
+
+## Research integrity / owner viewpoint
+- Read docs/research-charter.md and each RESEARCH-DESIGN.md before implementing. Treat hypotheses and algorithm names as proposals, not originality claims. Use prior-art register and compare strong baselines; if standard methods already suffice, document that outcome.
+- Before each optimization, record observed bottleneck (or explicitly no bottleneck), counter-hypothesis, experiment that could disprove it, and what will be held constant. Never change benchmark semantics to make a method win.
+- Owner viewpoint must be written/approved by the user after reviewing actual evidence. AI proposals remain labeled as such. Preserve owner decisions, rejected alternatives, negative results and dissent. See conclusion-template.md.
+- Use sanitized synthetic signals and isolated local testing only; no production vehicle, external target or actual actuator. Follow existing troubleshooting and performance gates.

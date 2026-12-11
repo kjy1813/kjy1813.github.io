@@ -39,3 +39,6 @@ See achievement-register.md and troubleshooting/README.md.
 
 ## Primary hardware attribution (ADR-0002)
 Primary evidence for P1 and P2 comes from Jetson AGX Orin. Record AGX-specific environment, power mode, clocks and thermal state; compare baseline and proposed on the same AGX before reporting % improvement. A single-host virtual network can validate algorithmic/functional effects but not actual cross-node wire timing. Optional Nano/MCU/PC results form supplementary platform-specific studies with separately repeated baseline/proposed pairs. Hardware expansion is not required to mark an AGX-validated claim VERIFIED when evidence level and limitations are clear.
+
+## v0.2 primary comparisons
+P1: nominate held-out worst-scenario peak normalized utilization or modeled overload margin as primary, with weighted inter-node traffic and feasibility guardrails; freeze after baseline. Nominal-vs-robust objective comparison and same-objective algorithm comparison are separate. P2: nominate critical miss rate/P99 at fixed valid AI goodput, or maximum valid AI goodput at a fixed control miss bound; compare Pareto frontiers and fixed-rate operating points. Freeze target/control tolerance after profiling, before final evaluation. Previously listed % targets remain ambitions, not promised outcomes. See experiment-matrix.md.

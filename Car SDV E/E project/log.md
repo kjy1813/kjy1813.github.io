@@ -35,3 +35,10 @@ Decision / next steps:
 - Changes: ADR-0002, common-platform architecture, README, roadmap, backlog, project-specific measurement guidance, collaboration and status docs.
 - Evidence: documentation commit. No code execution, hardware inventory or measured performance yet.
 - Next: AGX-01 environment and hardware capabilities; AGX-02 virtual ECU baseline; compare proposed vs baseline on the same AGX.
+
+## 2026-12-11 (KST, time unspecified) — Research-first detailed design v0.2
+- Actor: ChatGPT; owner requested personal differentiation, technical depth, meaningful problem solving, performance and an evidence-based personal conclusion.
+- Decision/proposal: common thesis on conditional centralization; P1 scenario-aware robust placement; P2 interference/slack-aware AI admission. Owner's stated project goals are confirmed; technical hypotheses and conclusion are not yet confirmed.
+- Work: initial public literature/doc screening, detailed system design, algorithm definitions, comparison/falsification protocol, weekly implementation packages, owner decision and conclusion templates.
+- Evidence: planning documents only. No hardware commands, code builds, performance data, resolved incidents or literature reproduction executed. Prior art does not establish novelty.
+- Next: AGX-01 inventory, R-01/R-02 shared workload & instrumentation; freeze baselines before choosing improvements.
