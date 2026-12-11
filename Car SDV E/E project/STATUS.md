@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-11 23:11 KST | M0 / IN_PROGRESS
+Updated: 2026-12-11 23:18 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -15,7 +15,7 @@ Updated: 2026-12-11 23:11 KST | M0 / IN_PROGRESS
 | Portfolio | PLANNED | no measured claims |
 
 ## Active work / next actions
-1. AGX-01 / CP-01 is claimed by Hephaestus (OpenCode) on `sdv/AGX-01-inventory`, started 2026-12-11 22:48 KST and continued 23:11 KST; read-only follow-up is recorded and will be pushed to [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) (OPEN). See BACKLOG active claims.
+1. AGX-01 / CP-01 is claimed by Hephaestus (OpenCode) on `sdv/AGX-01-inventory`, started 2026-12-11 22:48 KST and continued 23:11 KST; read-only follow-up is recorded and pushed to [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) (OPEN, head `324fb4e`). See BACKLOG active claims.
 2. Verified: NVRM release build `r595_00`; GPU control/GPU device nodes accessible read/write; CAN interfaces use `mttcan` and are DOWN/CAN STOPPED; the checked device-tree board-ID properties are unavailable; `nvidia-jetpack` meta-package is absent. Exact board revision/JetPack release and physical CAN transceiver readiness remain unknown.
 3. CMake is absent. CUDA toolkit/NVCC 13.2 is installed but NVCC requires the command-scoped PATH workaround in TS-CP-001. Do not install packages or alter persistent PATH/device settings without owner approval. After AGX inventory review, continue CP-02/R-01 workload and vehicle signal/interface model.
 4. Do not start performance optimization before a measured baseline and observed bottleneck.
