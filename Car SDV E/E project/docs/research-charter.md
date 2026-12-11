@@ -16,7 +16,8 @@ Measured problem selection, own model/algorithm/implementation, alternatives and
 
 ## Owner decision journal (append-only)
 Confirmed by owner: target Hyundai/Mobis bachelor-level SDV and E/E roles; two distinct tracks on shared AGX Orin; optional hardware expansion; meaningful measured improvements; retain successes and troubleshooting.
-Not yet decided: actual workload, thresholds, algorithm parameters, final interpretation. Owner reviews after evidence; no AI should fabricate an owner position.
+Not yet decided: numeric synthetic fixture ranges, per-run seeds, payload/capacity/workload values, burst parameters, per-class freshness/TTL and queue limits, acceptable timing uncertainty, minimum useful AI Goodput, algorithm parameters and final interpretation. These remain versioned experiment inputs or post-evidence decisions; no AI should fabricate an owner position.
+- 2026-12-12 KST (time unspecified): owner approved the CP-02 initial design directions: six initial task periods with D=T, support D<T and phase offsets; SI-unit typed synthetic signals; initial Steady/Perception Burst/Logging Burst scenarios and separate Calibration/Training/Validation/Holdout partitions; AGX-calibrated CPU/GPU costs; bounded queues and separate deadline/freshness/TTL; newest-valid-first for queued AI work with equivalent baseline semantics; CLOCK_MONOTONIC; and synthetic fallback targets of 30 ms detection + 20 ms transition = 50 ms total. See [CP-02 decision table](../common-platform/CP-02-CONTRACT-PROPOSAL.md#6-owner-approved-directions-and-remaining-experimental-variables) and [safety plan](safety-plan.md).
 For each entry: date/time KST, decision ID, owner or AI proposal, observed evidence, rejected alternatives, reasoning, impact and revisit trigger. Link ADR and run IDs.
 Initial questions for owner review:
 - Is reduced average traffic worth less headroom under bursty conditions?
