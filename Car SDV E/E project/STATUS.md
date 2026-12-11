@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-11 23:40 KST | M0 / IN_PROGRESS
+Updated: 2026-12-11 23:46 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -18,7 +18,7 @@ Updated: 2026-12-11 23:40 KST | M0 / IN_PROGRESS
 1. AGX-01 / CP-01 is claimed by Hephaestus (OpenCode) on `sdv/AGX-01-inventory`, started 2026-12-11 22:48 KST and continued 23:11 KST; read-only follow-up and closeout records are pushed to [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) (OPEN). See BACKLOG active claims and final log sync entry.
 2. Verified: NVRM release build `r595_00`; GPU control/GPU device nodes accessible read/write; CAN interfaces use `mttcan` and are DOWN/CAN STOPPED; the checked device-tree board-ID properties are unavailable; `nvidia-jetpack` meta-package is absent. Exact board revision/JetPack release and physical CAN transceiver readiness remain unknown.
 3. CMake is absent. CUDA toolkit/NVCC 13.2 is installed but NVCC requires the command-scoped PATH workaround in TS-CP-001. Do not install packages or alter persistent PATH/device settings without owner approval. CP-02 is currently a proposal only; implementation/freeze waits on inventory review and owner decisions.
-4. CP-02 / R-01 proposal work is on `sdv/CP-02-contract-proposal`, stacked on PR #1 so inventory changes are not duplicated. The workload, signal, accounting and clock model are marked PROPOSED; owner choices remain open and no implementation is frozen.
+4. CP-02 / R-01 proposal is on `sdv/CP-02-contract-proposal`, [PR #2](https://github.com/kjy1813/kjy1813.github.io/pull/2) OPEN and stacked on PR #1. Workload, signal, accounting and clock fields remain PROPOSED; owner choices remain open and no implementation is frozen. See [proposal](common-platform/CP-02-CONTRACT-PROPOSAL.md).
 5. Do not start performance optimization before a measured baseline and observed bottleneck.
 
 ## Open decisions
