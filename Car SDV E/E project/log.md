@@ -102,3 +102,10 @@ Decision / next steps:
 - Decision discipline: workload/clock choices remain PROPOSED. Payload/cost/seed/TTL/queue fields and clock API/precision require owner review or calibration. Noted SAF-01's 50 ms vs non-functional 30 ms detection-target discrepancy without selecting a value.
 - Failure/limitation: attempted `git switch -c sdv/CP-02-contract-proposal` returned exit 128 because the local branch already existed; inspection found it checked out at `b108bef`, with no remote ref. No branch or existing work was overwritten. No build/test/clock calibration was run.
 - Next: validate and sync a stacked PR #2 targeting `sdv/AGX-01-inventory`; keep proposal unimplemented until owner review. AGX-01/PR #1 remains open.
+
+## 2026-12-11 23:43 KST — CP-02 proposal pushed as stacked PR #2
+- Actor / task: Hephaestus (OpenCode), CP-02 / R-01 session `20261211-233027-KST-HEPHAESTUS-CP-02`.
+- Changes: proposal, project links/status, session report/index, log and handoff committed on `sdv/CP-02-contract-proposal`; no code or device setting changed.
+- Sync: push succeeded. `gh pr view 2 --json state,url,headRefName,headRefOid,baseRefName,isDraft` confirmed [PR #2](https://github.com/kjy1813/kjy1813.github.io/pull/2) OPEN at `c68aa7d`, base `sdv/AGX-01-inventory`; PR #1 remains OPEN at `b108bef` over `main`. Neither is merged.
+- Verification limits: document cross-review only; `git diff --check` passed before commits. No schema tests, implementation, build, clock calibration or benchmark run. Markdown LSP is unavailable in this workspace.
+- Next: owner reviews CP02-D1 through D7 and the 50 ms vs 30 ms safety detection target discrepancy. Keep all proposed fields unapproved until decisions are recorded.
