@@ -25,15 +25,15 @@ Each signal sample follows the versioned Signal Catalogue in `CP-02-CONTRACT-PRO
 The owner-approved CP-02 workload, signal-envelope, terminal-accounting and clock directions are recorded in [CP-02 contract proposal](CP-02-CONTRACT-PROPOSAL.md). Implementation proceeds against those directions; unmeasured ranges, costs, queue limits, freshness/TTL values and timing uncertainty remain versioned experiment inputs.
 
 ## Data formats (proposal, freeze in M0)
-- functions.json: id, allowed_nodes, io_zone, cpu_cost_by_scenario_us_per_job, ram_bytes, period_us_by_scenario, deadline_us, priority_class, separation_group.
-- edges.json: producer, consumer, bytes_per_message, rate_by_scenario_hz, maximum_age_us; explicit direction and multicast accounting.
+- functions.json: id, allowed_nodes, io_zone, cpu_cost_by_scenario_ns_per_job, ram_bytes, period_ns_by_scenario, deadline_ns, task_phase_offset_ns, priority_class, separation_group.
+- edges.json: producer, consumer, bytes_per_message, rate_by_scenario_hz, maximum_age_ns; explicit direction and multicast accounting.
 - topology.json: topology_id, node capacities/affinity, links with routes, modeled capacity/overhead, modeled failure-domain id; mark model vs measured parameter source.
-- scenario.json: version, seed, phase schedule, offered jobs, payloads, calibration reference, train/holdout label.
+- scenario.json: version, run_id, seed, scenario_phase schedule, offered jobs, payloads, calibration reference, partition and input/result freshness/TTL limits.
 - placement.json: input hashes, function-to-node mapping, solver status, objective/units, constraints, seed and time budget.
-- run.json: commit, platform/OS/kernel/build, config hashes, variant, warmup/duration/drain, seed, clocks/thermal/power, trace overhead, raw files and outcome.
-- events.csv: run_id, job_id, service, source, seq, release_ns, enqueue_ns, dispatch_ns, start_ns, completion_ns, deadline_ns, freshness_limit_ns, ttl_ns, terminal_status, terminal_reason, bytes, version; optional per-hop trace keyed by job_id. Missing stages explicit, not zero. Use bounded queues/logging and account queue drops, expiry, unfinished work and lost trace records separately. Deadline lateness is computed from completed-work timestamps and may overlap a terminal loss outcome.
+- run.json: commit, platform/OS/kernel/build, run_id, config/catalogue hashes, variant, partition, RNG algorithm/version and seed, warmup/duration/drain, CLOCK_MONOTONIC clock domain/resolution/uncertainty, power/thermal state, trace overhead, raw files and outcome.
+- events.csv: run_id, job_id, service, source, seq, clock_domain_id, release_ns, enqueue_ns, dispatch_ns, start_ns, work_completion_ns, result_delivery_ns, terminal_ns, deadline_ns, input_freshness_limit_ns, result_freshness_limit_ns, ttl_ns, terminal_status, terminal_reason, bytes, version; optional per-hop trace keyed by job_id. Missing stages explicit, not zero. Use bounded queues/logging and account queue drops, expiry, unfinished work and lost trace records separately. Compute deadline miss once per released job from valid on-time result delivery; report that metric separately from the exclusive terminal counts.
 
-## Proposed source tree (not created yet)
+## Current prototype and planned source tree
 ```text
 common-platform/{include,src,configs,tests,tools}/
 ee-architecture/{model,optimizer,validator,tests,benchmarks}/
@@ -41,7 +41,7 @@ sdv-integration/{services,transport,runtime,workloads,tests,benchmarks}/
 benchmarks/{manifests,raw,analysis,figures}/
 troubleshooting/
 ```
-C++17+ and CMake/CTest candidates for runtime; Python for analysis and optimization solver interface if ARM64 package works. Version dependencies; do not rewrite middleware. Keep transport adapter and scheduler interface pluggable. Actual implementation location pending owner decision; docs in current Pages folder only.
+The owner approved keeping code in this repository, initially under `common-platform/`. The R-01 workload/accounting core exists on PR #3; CMake/CTest integration is being added. The runtime, signal/config parser, bounded queues and cross-process clock instrumentation remain future implementation scope. Use C++17+ for the core; Python is a candidate for analysis and optimization if ARM64 package feasibility is verified. Version dependencies; do not rewrite middleware. Keep transport adapters and scheduler interfaces pluggable.
 
 ## AGX inventory & instrumentation
 Record installed OS/L4T, kernel architecture, compiler/CMake, CUDA/TRT, CPU topology, available memory, driver capabilities, nvpmodel/power/clocks, tegrastats support and available tracing tools. Read-only checks before environment changes; record unavailable/permission-limited tools. Avoid exposing serial numbers or secrets. Monotonic local clock; timestamps around release/queue/dispatch/finish; record thread CPU time vs wall time. Sample tegrastats CPU/GPU/EMC/temperature and use available perf/ftrace/Nsight on separate diagnostic runs; measure observer overhead. No manual hardware clock overrides required for first run.
