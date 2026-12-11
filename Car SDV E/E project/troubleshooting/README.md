@@ -10,3 +10,6 @@ Purpose: durable technical evidence for collaborative debugging and interviews. 
 Create TS-EE-001, TS-SW-001 or TS-CP-001 sequentially within each track after checking the index and concurrent work. Use TEMPLATE.md to create a case file, update index and log.md, link related task/run/ADR. Status OPEN / INVESTIGATING / FIXED_PENDING_VERIFICATION / VERIFIED / WONT_FIX. Preserve failed attempts and unresolved hypotheses. Never claim fixed based solely on compilation or a single favorable run.
 
 Capture exact time KST when available, environment, observed symptoms, minimal reproducible case, diagnostic traces, hypotheses, experiments, root cause evidence, fix, before/after comparison, regressions and prevention. Keep credentials and sensitive machine identifiers out of public files. Store only isolated bench evidence.
+
+## Link to AGX execution sessions
+Keep this directory as the canonical incident and troubleshooting register. Each actual issue links the originating session in ../agent-records/sessions/ and related run in ../agent-records/experiments/ if applicable. Session reports link the TS case instead of copying its full diagnosis. Failed attempts remain in the case; unresolved issues and next actions also appear in the handoff.

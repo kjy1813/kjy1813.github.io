@@ -43,3 +43,6 @@ Updated: 2026-12-11 KST | M0 / PLANNED
 - First actionable deliverable: AGX-01 inventory, then WP0–WP2 in docs/implementation-plan.md (schema, simulator, measured instrumentation). Do not implement adaptive method before baseline and root-cause evidence.
 - Open choices requiring owner review/evidence: canonical workload, resource budgets, nominal/robust trade-off, application freshness requirements, acceptable AI goodput loss, solver availability on ARM64, deployment repository, exact kernel capabilities. Record in research-charter.md/ADR.
 - Literature screening based on public abstracts and technical documentation; no comprehensive prior-art or reproducibility claim.
+
+## Agent execution archive
+Initialized 2026-12-11 KST: agent-records/ with environment, session, experiment, results, review and handoff templates. No actual AGX session, benchmark or troubleshooting incident was added in this documentation change. First agent task remains AGX-01. See agent-records/handoff/LATEST.md for current handoff.
