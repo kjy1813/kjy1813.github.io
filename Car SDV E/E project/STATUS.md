@@ -6,7 +6,7 @@ Updated: 2026-12-12 03:36 KST | M0 / IN_PROGRESS
 |---|---|---|
 | Project scope and two-track split | Draft documented | README, ADR-0001 |
 | Hardware inventory | IN_PROGRESS: initial AGX snapshot captured; follow-up checks remain | [ENV-20261211-224804-AGX-ORIN](agent-records/environment/ENV-20261211-224804-AGX-ORIN.md), [AGX-01 session](agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md) |
-| Requirements / topology / interface | CP-02 directions owner-approved; PR #2 review corrections in progress; R-01 core prototype is on PR #3 | [Contract](common-platform/CP-02-CONTRACT-PROPOSAL.md), [requirements](docs/requirements.md), [PR #3 session](agent-records/sessions/20261212-003618-KST-HEPHAESTUS-R01-WORKLOAD.md) |
+| Requirements / topology / interface | CP-02 directions owner-approved; PR #2 review corrections in progress; R-01 core prototype is on PR #3 | [Contract](common-platform/CP-02-CONTRACT-PROPOSAL.md), [requirements](docs/requirements.md), [PR #3](https://github.com/kjy1813/kjy1813.github.io/pull/3) |
 | Virtual ECU and baseline | PLANNED | no code or measurement yet |
 | E/E optimizer | PLANNED | no implementation yet |
 | SDV runtime and integration | R-01 release/accounting core prototype under review; integrated runtime PLANNED | PR #3; no runtime integration or benchmark yet |
