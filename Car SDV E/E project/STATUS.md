@@ -1,11 +1,11 @@
 # Project status
 
-Updated: 2026-12-11 KST | M0 / PLANNED
+Updated: 2026-12-11 22:51 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
 | Project scope and two-track split | Draft documented | README, ADR-0001 |
-| Hardware inventory | Needs verification | common-platform/README.md |
+| Hardware inventory | IN_PROGRESS: initial AGX snapshot captured; follow-up checks remain | [ENV-20261211-224804-AGX-ORIN](agent-records/environment/ENV-20261211-224804-AGX-ORIN.md), [AGX-01 session](agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md) |
 | Requirements / topology / interface | Draft | docs/requirements.md |
 | Virtual ECU and baseline | PLANNED | no code or measurement yet |
 | E/E optimizer | PLANNED | no implementation yet |
@@ -14,12 +14,11 @@ Updated: 2026-12-11 KST | M0 / PLANNED
 | Safety analysis | Draft plan | no completed HARA/FMEA/FTA |
 | Portfolio | PLANNED | no measured claims |
 
-## Next session
-1. CP-01: AGX Orin board/OS/toolchain/CUDA/network interface/power mode inventory first; optional hardware inventory second.
-2. CP-02: agree workload and vehicle signal/interface model; lock testbed limits and clock method.
-3. EE-01: define three topology configurations and function graph.
-4. SW-01: define service contracts and integration acceptance tests.
-5. Review M0 deliverables before implementation.
+## Active work / next actions
+1. AGX-01 / CP-01 is claimed by Hephaestus (OpenCode) on `sdv/AGX-01-inventory`, started 2026-12-11 22:48 KST; initial read-only snapshot is recorded. See BACKLOG active claims.
+2. Complete board revision, exact JetPack/CUDA and driver details, profiling tools, physical CAN readiness, and development-permission checks. Current evidence: Ubuntu 24.04.4, L4T R39.2.1, AGX Orin confirmed; CMake and NVCC unavailable; no packages or device settings changed.
+3. After inventory review, continue CP-02/R-01 workload and vehicle signal/interface model, then EE-01 and SW-01.
+4. Do not start performance optimization before a measured baseline and observed bottleneck.
 
 ## Open decisions
 - Exact MCU board, CAN FD transceivers, Ethernet adapter/switch and budget.
@@ -44,5 +43,11 @@ Updated: 2026-12-11 KST | M0 / PLANNED
 - Open choices requiring owner review/evidence: canonical workload, resource budgets, nominal/robust trade-off, application freshness requirements, acceptable AI goodput loss, solver availability on ARM64, deployment repository, exact kernel capabilities. Record in research-charter.md/ADR.
 - Literature screening based on public abstracts and technical documentation; no comprehensive prior-art or reproducibility claim.
 
+## First AGX inventory observations (2026-12-11)
+- Confirmed on device: NVIDIA Jetson AGX Orin Developer Kit; Ubuntu 24.04.4 LTS; kernel 6.8.12-tegra; L4T R39.2.1; 12 online CPUs; MODE_50W; read-only telemetry tools available.
+- Toolchain gaps: CMake and NVCC are unavailable; Python TensorRT binding unavailable. TensorRT shared library package is installed. Exact JetPack version, board revision and driver details remain unverified.
+- Network: can0/can1 are DOWN; vcan0 is not configured (vcan module metadata is available). No physical CAN validation or interface state change was performed.
+- This is an initial environment snapshot, not a code build, benchmark, sustained thermal test or performance result. See session and environment records for commands, observed values, exit codes and limitations.
+
 ## Agent execution archive
-Initialized 2026-12-11 KST: agent-records/ with environment, session, experiment, results, review and handoff templates. No actual AGX session, benchmark or troubleshooting incident was added in this documentation change. First agent task remains AGX-01. See agent-records/handoff/LATEST.md for current handoff.
+Initialized 2026-12-11 KST: agent-records/ with environment, session, experiment, results, review and handoff templates. First actual AGX read-only session is now recorded under AGX-01/CP-01; no build, benchmark or troubleshooting incident has been recorded. Inventory remains IN_PROGRESS. See agent-records/handoff/LATEST.md and the timestamped environment/session records.

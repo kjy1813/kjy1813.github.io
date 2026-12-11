@@ -28,6 +28,11 @@ Status values: PLANNED, IN_PROGRESS, BLOCKED, REVIEW, VERIFIED. All initial task
 ## Claim template
 ID / owner / start timestamp KST / branch / files / status / blocker / expected evidence. Update this table or add an adjacent task note before starting.
 
+## Active claims
+| ID | Owner / tool | Start (KST) | Branch | Scope / target files | Status / blocker | Expected evidence |
+|---|---|---|---|---|---|---|
+| AGX-01 / CP-01 | Hephaestus (OpenCode) | 2026-12-11 22:48 KST | `sdv/AGX-01-inventory` | `agent-records/environment/`, `agent-records/sessions/`, `STATUS.md`, `BACKLOG.md`, `log.md`, `agent-records/handoff/LATEST.md` | IN_PROGRESS; board revision, JetPack/CUDA details, profiling tools, physical CAN readiness and permissions remain unverified. CMake/NVCC unavailable; no installation attempted. | Sanitized versioned AGX environment snapshot, actual command/session report, follow-up inventory and owner-reviewed next step |
+
 ## Performance and troubleshooting workstream (initial PLANNED)
 | ID | Priority | Task | Depends | Done when |
 |---|---|---|---|---|
