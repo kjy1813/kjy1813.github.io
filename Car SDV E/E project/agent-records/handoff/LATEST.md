@@ -1,6 +1,6 @@
 # Latest handoff — ZonalSDV
 
-Updated: 2026-12-11 22:51 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROGRESS.
+Updated: 2026-12-11 22:57 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROGRESS.
 - Primary target: Jetson AGX Orin. Optional Nano/MCU/PC later.
 - Completed: research design, collaboration and execution archive documentation; first read-only AGX-01 / CP-01 inventory session and sanitized environment snapshot.
 - Actual AGX work: device confirmed as NVIDIA Jetson AGX Orin Developer Kit. Initial OS/L4T/toolchain/power/thermal/interface checks recorded. No project build, benchmark, physical CAN test, measured performance result, or troubleshooting incident.
@@ -9,7 +9,7 @@ Updated: 2026-12-11 22:51 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROG
 - Read: ../README.md, ../../AGENTS.md, ../../STATUS.md, ../../BACKLOG.md, ../../common-platform/SYSTEM-DESIGN.md, ../../docs/implementation-plan.md.
 - Open questions: exact board revision and JetPack release, CUDA runtime/driver version, solver and middleware availability, profiling capabilities, physical CAN support, development permissions, and implementation repository/path. Owner review required before package/device changes.
 - Evidence: [environment snapshot](../environment/ENV-20261211-224804-AGX-ORIN.md); [session report](../sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md).
-- Branch/commit/PR: `sdv/AGX-01-inventory`; documentation commit and PR pending. Sync status NOT_SYNCED until verified.
+- Branch/commit/PR: `sdv/AGX-01-inventory`; initial pushed commit `40606b3`; five scoped evidence commits; [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) is OPEN and not merged. Sync status PUSHED; review pending.
 - Prior source/design commit: `cde6582` (latest main at session start).
 - Do not mark AGX-01 or CP-01 completed until missing checks are reviewed and the versioned inventory is accepted.
 
