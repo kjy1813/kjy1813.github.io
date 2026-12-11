@@ -1,0 +1,35 @@
+# Collaboration guide
+
+## 공통 원칙
+사람과 AI (ChatGPT, Codex, Claude 등 참여 가능한 도구)는 동일 문서를 기준으로 협업한다. 고정 역할 강제 없이 누구나 연구·설계·구현·검토에 기여할 수 있다. 하드웨어 접근 가능한 작업자가 실측하며, 실행할 수 없는 도구는 실행했다고 주장하지 않는다. 프로젝트 소유자가 범위·구매·최종 설계 결정권을 가진다.
+
+## 작업 시작 전
+- 최신 main 및 이 폴더 README, STATUS, BACKLOG, log, 관련 트랙 및 ADR을 읽는다.
+- BACKLOG의 ID, 작업자/도구, 시작 시각(KST), 대상 파일 및 의존성을 기록한다. 동일 파일 작업이 진행 중이면 먼저 조율한다.
+- 작업용 브랜치 예: sdv/EE-02-mapping, sdv/SW-03-runtime. 다른 프로젝트 및 저장소 공통 설정은 변경하지 않는다.
+- 작은 단위의 변경과 테스트를 수행하고 PR로 리뷰한다. 사용자 승인 없는 강제 push, 대규모 삭제, 다른 작업 덮어쓰기 금지.
+
+## 작업 완료 후
+- log.md에 시각(YYYY-MM-DD HH:mm KST), 작성자, 작업 ID, 변경 파일, 명령/환경, 결과, 실패·원인, 증거 경로, 다음 작업 기록.
+- STATUS와 BACKLOG에 실제 상태를 반영한다. PLANNED / IN_PROGRESS / BLOCKED / REVIEW / VERIFIED 구분.
+- 측정 데이터는 run ID, commit SHA, 설정, seed, 장비/OS 버전과 함께 저장. 실패 run도 보존한다. 개인정보, 토큰, 비밀키, 장비 식별 정보는 공개 저장소에 넣지 않는다.
+- 설계 변경은 ADR에 근거·대안·trade-off 기록. 목표치와 측정치를 명확히 구분한다.
+- 코드는 C++17 이상을 초기 후보로 두고 CMake, 단위 테스트, 재현 가능한 실행 방법을 포함한다. 실제 선택은 M0에서 기록.
+- 외부 라이브러리/논문은 URL, 버전·라이선스, 확인한 내용 및 적용 한계를 기록한다. 검증되지 않은 출처나 수치를 만들지 않는다.
+- 실험은 자체 격리 테스트베드에서만 진행한다.
+
+## Handoff 양식
+```text
+Task ID:
+Actor / timestamp (KST):
+Base commit:
+Hypothesis / objective:
+Changes:
+Tests actually run:
+Observed results / failures:
+Evidence paths:
+Open questions / next action:
+```
+
+## PR 완료 기준
+요구사항 ID, 변경 요약, 재현 명령, 테스트 결과(미실행이면 이유), 영향받는 인터페이스, 리뷰 항목, 문서/로그 갱신을 포함한다. 하드웨어 검증은 host-only 테스트와 구분한다. merge 충돌은 최신 변경을 검토해 해결한다.

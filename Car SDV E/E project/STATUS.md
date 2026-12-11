@@ -1,0 +1,29 @@
+# Project status
+
+Updated: 2026-12-11 KST | M0 / PLANNED
+
+| Area | Status | Evidence |
+|---|---|---|
+| Project scope and two-track split | Draft documented | README, ADR-0001 |
+| Hardware inventory | Needs verification | common-platform/README.md |
+| Requirements / topology / interface | Draft | docs/requirements.md |
+| Virtual ECU and baseline | PLANNED | no code or measurement yet |
+| E/E optimizer | PLANNED | no implementation yet |
+| SDV runtime and integration | PLANNED | no implementation yet |
+| Physical CAN / MCU / SIL/HIL | PLANNED | no verified runs yet |
+| Safety analysis | Draft plan | no completed HARA/FMEA/FTA |
+| Portfolio | PLANNED | no measured claims |
+
+## Next session
+1. CP-01: AGX/Nano/PC inventory and OS/toolchain check; identify MCU/ transceiver availability.
+2. CP-02: agree workload and vehicle signal/interface model; lock testbed limits and clock method.
+3. EE-01: define three topology configurations and function graph.
+4. SW-01: define service contracts and integration acceptance tests.
+5. Review M0 deliverables before implementation.
+
+## Open decisions
+- Exact MCU board, CAN FD transceivers, Ethernet adapter/switch and budget.
+- Primary middleware: vSomeIP candidate; DDS/Zenoh only if justified.
+- MCU OS: FreeRTOS or Zephyr after board check.
+- Linux real-time policy/clock precision and feasible deadlines.
+- Separate implementation repository vs this project subtree (currently documentation hub only).

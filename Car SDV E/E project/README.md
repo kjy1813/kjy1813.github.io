@@ -1,1 +1,41 @@
-# Car SDV E/E project
+# Car SDV E/E project — ZonalSDV
+
+> 2026-12-11 KST | v0.1 | Planning / M0 | 2027년 상반기 공채 대비 개인 엔지니어링 프로젝트
+
+## 목표
+실험용 차량 테스트베드 하나를 구축하고 서로 다른 두 연구 문제를 해결한다. 현대자동차 SDV 플랫폼·통합검증·차량 SW/HW 아키텍처, 현대모비스 자율주행 통합제어기·SW 프레임워크·BCU 등 학사 신입 직무를 목표로 한다. 기업의 실제 내부 설계나 양산 인증을 재현한다고 주장하지 않는다.
+
+| Track | 독립 연구 기여 | 대표 산출물 |
+|---|---|---|
+| P1 E/E Architecture | 제약조건 기반 ECU 기능 배치 및 Zonal topology 최적화 | E/E 사양, mapping optimizer, 통신·장애 영향 비교 |
+| P2 SDV Integration | Mixed-criticality 서비스 실행 최적화 및 자동 통합검증 | 서비스 프레임워크, runtime, 성능 및 검증 보고서 |
+| Common | 공통 AP/MCU/가상 ECU·실험망·계측 환경 | 인터페이스, reproducible baseline |
+
+```mermaid
+flowchart TD
+  C[Common testbed: AGX Orin / Orin Nano / PC / MCU]
+  C --> E[P1: E/E architecture and mapping]
+  C --> S[P2: SDV service runtime and validation]
+  E --> R1[Architecture trade-off report]
+  S --> R2[Runtime and regression report]
+  E -->|Versioned topology and interfaces| S
+```
+
+## 읽는 순서
+1. [AGENTS.md](AGENTS.md): 사람 및 AI 협업 규칙
+2. [STATUS.md](STATUS.md): 현재 진행 상황과 다음 작업
+3. [ROADMAP.md](ROADMAP.md): 14주 계획 및 완료 기준
+4. [Common platform](common-platform/README.md): 장비, 인터페이스, 환경
+5. [P1 E/E architecture](ee-architecture/README.md)
+6. [P2 SDV integration](sdv-integration/README.md)
+7. [Requirements](docs/requirements.md), [Validation plan](docs/validation-plan.md)
+8. [Safety plan](docs/safety-plan.md), [References](docs/references.md), [Career mapping](docs/career-mapping.md)
+9. [Backlog](BACKLOG.md), [log.md](log.md), [ADR](docs/adr/0001-shared-testbed.md)
+
+## 성공 기준
+각 트랙에서 가설 → baseline → 개선 설계 → 통제된 반복 실험 → 한계 분석 → 재현 가능한 코드·데이터를 확보한다. 미리 정한 KPI는 목표이며 실측 결과가 아니다. 같은 산출물을 두 프로젝트의 독립 실적으로 중복 계산하지 않는다.
+
+## 범위 제한
+격리된 저전압 벤치 및 가상 차량만 사용. 실제 차량·공용 네트워크·실차 액추에이터 연결 금지. AUTOSAR-like 계층은 인증 구현체가 아니며 ISO 26262 방법론 참고는 인증/ASIL 충족 주장이 아니다. QNX, Automotive Ethernet PHY, 완전한 OTA 및 복수 middleware 비교는 필수 범위에서 제외한다.
+
+현재는 문서 기획 단계이며 코드 구현 및 하드웨어 실측은 아직 없다.

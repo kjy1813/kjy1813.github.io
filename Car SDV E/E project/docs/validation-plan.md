@@ -1,0 +1,27 @@
+# Validation & benchmark protocol
+
+## Test matrix
+| ID | Scope | Test | Acceptance / evidence |
+|---|---|---|---|
+| T01 | Common | same scenario through each topology | equivalent expected outputs, workload identity |
+| T02 | EE | capacity, affinity, separation, infeasible mapping | independent validator and negative tests |
+| T03 | Common/SW | signal/service round trip, schema version | correct units, IDs, sequence and payload |
+| T04 | Common/SW | invalid/stale/missing signal | controlled rejection, no stale output |
+| T05 | EE | mapping/topology traffic and latency | model vs measurement, solver gap, trace |
+| T06 | SW | service lifecycle/restart | deterministic startup and recovery state |
+| T07 | SW | workload sweeps, baseline vs proposed | p50/p95/p99/max observed, jitter, miss, throughput |
+| T08 | Safety | central service/link interruption on own bench | detection and fallback times, expected simulated output |
+| T09 | Safety | recovery and repeated fault | no stale state use; verified recovery criteria |
+| T10 | Both | reproduce experiment from run manifest | matching config, evidence, test report |
+
+## Fair comparisons
+Synthetic logical ECU counts 8/16/32/64; offered network load nominal 10/30/50/70/90/95% where feasible; AI off/on; fixed seed and payload distribution. Label achieved rather than only requested load, and explain bottlenecks. Start with a smaller matrix, expand after stability. Use randomized/alternating order, fixed warmup and measurement interval, at least 5 repeats per key condition as initial plan. Report individual runs and dispersion/confidence intervals as appropriate. Keep power mode, thermal conditions, CPU affinity, compiler/build flags, OS and middleware version fixed unless the variable is part of the experiment.
+
+Deadline miss rate = (late + dropped + unfinished after defined drain policy)/released tasks; avoid double-counting. P99 for completed messages is conditional and must be reported alongside loss. Compare arrival and completion timestamps; jitter definition must be fixed (e.g. deviation from nominal inter-completion period). One-way latency requires verified clock uncertainty; otherwise RTT or local segment only. Max observed is not WCET.
+
+## Run record
+run_id, track, test_id, UTC/KST timestamp, commit_sha, hardware, OS/kernel/toolchain, config path/hash, seed, warmup/duration, clock error, temperature/power mode, offered/achieved load, sample count, raw path, analysis version, result, limitations.
+Store CSV/JSON raw logs and analysis script; plots cite run IDs. No cherry-picking; retain failed tests and anomalous runs with explanation.
+
+## Evidence levels
+Host unit test != SIL integration != physical CAN/MCU bench != HIL with simulated plant != real vehicle validation. Use exact level in report. P1 architecture and P2 runtime experiments share input workload but separate research claims.
