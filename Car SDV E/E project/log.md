@@ -48,3 +48,49 @@ Decision / next steps:
 - Change: created agent-records/ with structured environment/session/experiment/result/review/handoff templates and indices; updated collaboration rules and links to canonical troubleshooting and achievement registers.
 - Evidence: documentation commit only; no AGX access, hardware commands, code builds, test results or observed incidents.
 - Next: executing agent records AGX-01 environment snapshot and first session, then commits/pushes scoped evidence and reports PR/commit and sync status.
+
+## 2026-12-11 22:51 KST — First AGX-01 / CP-01 inventory session
+- Actor: Hephaestus (OpenCode); task start 22:48 KST; branch `sdv/AGX-01-inventory`; source/base commit `cde6582`.
+- Commands/environment: cloned the provided repository in the local workspace; verified clean latest `main`; performed read-only OS/kernel/device/L4T, compiler/runtime, storage, power/thermal, interface and clock checks on the NVIDIA Jetson AGX Orin Developer Kit. Exact sanitized observations and exit outcomes are in the session report and environment snapshot.
+- Observed: Ubuntu 24.04.4; kernel 6.8.12-tegra; L4T R39.2.1; MODE_50W; GCC/G++ 13.3.0; Python 3.12.3; Docker 29.7.2; TensorRT library package 10.16.2.10. CMake/NVCC unavailable; TensorRT Python binding unavailable; can0/can1 DOWN; no vcan0. Board revision and JetPack version not confirmed.
+- Changes: added a sanitized environment snapshot and session report; updated their indices, active backlog claim, project status and handoff. No code or device configuration changed; no package install, build, benchmark, physical CAN test or performance claim.
+- Failures/limitations: no project build attempted because CMake/NVCC are unavailable. `timeout 3s tegrastats --interval 1000` yielded two valid samples and exit 124 because the deliberate timeout stopped the continuous collector. Markdown LSP diagnostics unavailable because no `.md` server is configured.
+- Evidence: `agent-records/environment/ENV-20261211-224804-AGX-ORIN.md`; `agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md`.
+- Next: complete outstanding AGX inventory checks; seek owner approval before environment/package changes; then review CP-02/R-01 workload and interface decisions. GitHub sync and PR remain pending until verified.
+
+## 2026-12-11 22:55 KST — AGX-01 initial inventory sync and handoff
+- Actor / task: Hephaestus (OpenCode), AGX-01 / CP-01, branch `sdv/AGX-01-inventory`; session 20261211-224804-KST-HEPHAESTUS-AGX-01.
+- Changes: committed sanitized environment, session report and index, backlog/status, chronological entry and handoff as five scoped commits (`64c8999`, `62b49d8`, `6b9f06d`, `86e04fb`, `40606b3`). No project code or AGX configuration changed.
+- Commands/results: `GIT_MASTER=1 git diff --check` passed before commits; `GIT_MASTER=1 git push -u origin sdv/AGX-01-inventory` succeeded. `gh pr create ...` created PR #1; `gh pr view 1 --json state,url,headRefName,baseRefName,isDraft` confirmed OPEN, base `main`, head `sdv/AGX-01-inventory`.
+- Evidence: environment/session records linked above. Markdown LSP diagnostics could not run because no Markdown server is configured; no software build/test applies to this documentation-only inventory.
+- State/limitation: PR is open and not merged/reviewed. AGX-01/CP-01 remains IN_PROGRESS pending board revision, JetPack/CUDA/driver, profiling, CAN and permissions follow-up; CMake/NVCC are unavailable. No benchmark or improvement claim.
+- Next: complete missing read-only inventory; get owner direction before installing toolchain packages or changing device/network settings; then continue CP-02/R-01.
+
+## 2026-12-11 23:00 KST — TS-CP-001 NVCC command lookup diagnosis
+- Actor / task: Hephaestus (OpenCode), AGX-01 / CP-01, same AGX Orin environment and branch `sdv/AGX-01-inventory`.
+- Symptom: bare `nvcc --version` returned `command not found` (exit 127), initially appearing to indicate no CUDA compiler.
+- Diagnosis: `cuda-nvcc-13-2 13.2.86-1` and `cuda-toolkit-13-2 13.2.2-1` are installed; executable exists at `/usr/local/cuda-13.2/bin/nvcc`; that directory is absent from active PATH. Running `PATH=/usr/local/cuda-13.2/bin:$PATH nvcc --version` returned release 13.2, V13.2.86 (exit 0). Nsight Systems 2025.6.3 and GDB 15.1 also confirmed. `can0`/`can1` use `mttcan`, both DOWN.
+- Root cause: command lookup PATH omission, not missing CUDA/NVCC package. No persistent PATH, package, device or network setting changed. CMake remains uninstalled; no project build was attempted.
+- Evidence: [TS-CP-001](troubleshooting/TS-CP-001-nvcc-not-on-path.md), [session report](agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md), [environment snapshot](agent-records/environment/ENV-20261211-224804-AGX-ORIN.md).
+- Status/next: cause and scoped workaround verified; TS remains OPEN until intended build environment and CMake readiness are resolved. Continue missing AGX inventory; seek owner direction before persistent PATH/package changes.
+
+## 2026-12-11 23:11 KST — AGX-01 / CP-01 read-only inventory continuation
+- Actor / task: Hephaestus (OpenCode), continuation session `20261211-231150-KST-HEPHAESTUS-AGX-01-CONT`, branch `sdv/AGX-01-inventory`, source commit `34b4d19`.
+- Commands/environment: confirmed PR #1 still OPEN and branch clean; checked model board-ID properties, filtered NVIDIA driver version, GPU device-node read/write access, `can0`/`can1` details, and JetPack/L4T package state. Exact sanitized outputs are in the continuation session and environment records.
+- Observed: board-ID properties unavailable; NVRM release build `r595_00`; GPU control/GPU nodes readable and writable, nvmap readable/not writable; CAN interfaces use `mttcan`, both DOWN/CAN STOPPED with 50 MHz controller clocks; JetPack meta-package absent, L4T core 39.2.1.
+- Root cause/decision: no new failure found; board revision/JetPack cannot be inferred from unavailable properties/package. No CAN activation, serial-number read, package install, permission change, or persistent PATH update.
+- Changes: added follow-up environment/session records; updated indices, README status wording, BACKLOG, STATUS, log and handoff. No source code, benchmark or hardware configuration change.
+- Limits: no physical CAN transceiver/bus evidence, no full permission audit, no CMake install/build, and no performance run. PR #1 was open at the beginning of continuation; updated records remain pending push at this log timestamp.
+- Next: owner direction before package or persistent shell/device changes; then CP-02/R-01 interface/workload review. AGX-01 remains IN_PROGRESS while explicit unknowns are reviewed.
+
+## 2026-12-11 23:18 KST — AGX inventory continuation pushed for review
+- Actor / task: Hephaestus (OpenCode), AGX-01 / CP-01 continuation on `sdv/AGX-01-inventory`.
+- Sync: `GIT_MASTER=1 git push` succeeded. `GIT_MASTER=1 git ls-remote origin refs/heads/sdv/AGX-01-inventory` returned `324fb4efe412f40746e371b09d9f0da29566903b`; `gh pr view 1 --json state,url,headRefName,headRefOid,baseRefName,isDraft` confirmed PR #1 OPEN with matching head hash and base `main`.
+- Contents: follow-up environment/session evidence, root README correction, status/backlog/log/handoff updates. No code or device-setting changes.
+- State: review pending; AGX-01 remains IN_PROGRESS because exact board revision/JetPack and physical CAN readiness are unconfirmed, and CMake is absent. No benchmark or performance claim.
+
+## 2026-12-11 23:20 KST — Session closeout records synchronized
+- Actor / task: Hephaestus (OpenCode), AGX-01 / CP-01 continuation.
+- Commands/results: `GIT_MASTER=1 git push` succeeded; remote update was `324fb4e..6dd7d9a`. `GIT_MASTER=1 git ls-remote origin refs/heads/sdv/AGX-01-inventory` and `gh pr view 1 --json state,url,headRefName,headRefOid,baseRefName,isDraft` confirmed remote branch/PR head `6dd7d9a8820eeced3e192a6af0bb7798b671ba86`; PR #1 OPEN, base `main`. `GIT_MASTER=1 git status --short --branch` showed a clean branch; `GIT_MASTER=1 git diff --check` passed.
+- Changed: session end/index, active backlog, status and handoff now reflect this continuation and verified sync. No project code or hardware configuration changed.
+- Next: review PR #1; AGX-01 remains IN_PROGRESS until board revision/JetPack and physical CAN readiness are resolved or explicitly accepted as unavailable; CMake setup requires owner direction.
