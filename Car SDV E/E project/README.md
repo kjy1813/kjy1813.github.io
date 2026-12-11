@@ -56,6 +56,7 @@ flowchart TD
 - [P1 detailed algorithm and experiments](ee-architecture/RESEARCH-DESIGN.md)
 - [P2 detailed algorithm and experiments](sdv-integration/RESEARCH-DESIGN.md)
 - [Common system and implementation specification](common-platform/SYSTEM-DESIGN.md)
+- [CP-02 workload, signal and clock contract proposal](common-platform/CP-02-CONTRACT-PROPOSAL.md) (PROPOSED; owner review pending)
 - [Experiment protocol and cross-track study](docs/experiment-matrix.md)
 - [14-week implementation work packages](docs/implementation-plan.md)
 - [Prior art and differentiation](docs/prior-art.md)
