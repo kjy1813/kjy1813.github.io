@@ -1,6 +1,6 @@
 # Latest handoff — ZonalSDV
 
-Updated: 2026-12-11 23:18 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROGRESS.
+Updated: 2026-12-11 23:21 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROGRESS.
 - Primary target: Jetson AGX Orin. Optional Nano/MCU/PC later.
 - Completed: research design, collaboration and execution archive documentation; first read-only AGX-01 / CP-01 inventory plus follow-up driver/CAN/permissions checks; sanitized environment records; TS-CP-001 NVCC lookup diagnosis.
 - Actual AGX work: device confirmed as NVIDIA Jetson AGX Orin Developer Kit. L4T R39.2.1, CUDA/NVCC 13.2, NVRM release build r595_00, limited GPU-node access, and CAN driver state are recorded. No project build, benchmark, physical CAN test, or measured performance result.
@@ -11,7 +11,7 @@ Updated: 2026-12-11 23:18 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROG
 - Evidence: [environment snapshot](../environment/ENV-20261211-224804-AGX-ORIN.md); [session report](../sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md).
 - Follow-up: [session](../sessions/20261211-231150-KST-HEPHAESTUS-AGX-01-CONT.md); [environment checks](../environment/ENV-20261211-231150-AGX-ORIN.md). No system setting changed.
 - Troubleshooting: [TS-CP-001](../../troubleshooting/TS-CP-001-nvcc-not-on-path.md), cause confirmed; scoped workaround verified; issue remains OPEN pending intended build-environment decision.
-- Branch/commit/PR: `sdv/AGX-01-inventory`, continuation head `324fb4e` verified on GitHub; initial evidence and follow-up commits are in [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1), OPEN and not merged. Sync status PUSHED; review pending.
+- Branch/commit/PR: `sdv/AGX-01-inventory`; continuation evidence is in [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1), OPEN and not merged. Latest remote-head verification and closeout sync are recorded in `log.md`. Sync status PUSHED; review pending.
 - Prior source/design commit: `cde6582` (latest main at session start).
 - Do not mark AGX-01 or CP-01 completed until missing checks are reviewed and the versioned inventory is accepted.
 
