@@ -31,7 +31,7 @@ ID / owner / start timestamp KST / branch / files / status / blocker / expected 
 ## Active claims
 | ID | Owner / tool | Start (KST) | Branch | Scope / target files | Status / blocker | Expected evidence |
 |---|---|---|---|---|---|---|
-| AGX-01 / CP-01 | Hephaestus (OpenCode) | 2026-12-11 22:48 KST | `sdv/AGX-01-inventory` | `agent-records/environment/`, `agent-records/sessions/`, `troubleshooting/`, `STATUS.md`, `BACKLOG.md`, `log.md`, `agent-records/handoff/LATEST.md` | IN_PROGRESS; initial inventory and TS-CP-001 pushed in PR #1 (OPEN). Board revision, JetPack/driver, physical CAN readiness and permissions remain unverified. CMake unavailable; NVCC 13.2.86 installed but absent from PATH; no persistent change attempted. | Sanitized versioned AGX environment snapshot, actual command/session report, root-cause evidence, follow-up inventory and owner-reviewed next step |
+| AGX-01 / CP-01 | Hephaestus (OpenCode) | 2026-12-11 22:48 KST; continuation 23:11 KST | `sdv/AGX-01-inventory` | `README.md`, `agent-records/environment/`, `agent-records/sessions/`, `troubleshooting/`, `STATUS.md`, `BACKLOG.md`, `log.md`, `agent-records/handoff/LATEST.md` | IN_PROGRESS; follow-up driver/CAN/access evidence and README correction being added to PR #1 (OPEN). Board revision/JetPack unknown; CMake absent. NVCC command-scoped workaround verified; no persistent PATH change. CAN driver exists but controllers STOPPED and physical transceiver readiness unknown. | Sanitized environment/session evidence, reproducible command outcomes, truthful project status, explicit unresolved hardware/toolchain decisions |
 
 ## Performance and troubleshooting workstream (initial PLANNED)
 | ID | Priority | Task | Depends | Done when |

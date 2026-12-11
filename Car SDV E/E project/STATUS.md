@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-11 23:05 KST | M0 / IN_PROGRESS
+Updated: 2026-12-11 23:11 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -15,9 +15,9 @@ Updated: 2026-12-11 23:05 KST | M0 / IN_PROGRESS
 | Portfolio | PLANNED | no measured claims |
 
 ## Active work / next actions
-1. AGX-01 / CP-01 is claimed by Hephaestus (OpenCode) on `sdv/AGX-01-inventory`, started 2026-12-11 22:48 KST; initial read-only snapshot is recorded and pushed in [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) (OPEN). See BACKLOG active claims.
-2. Complete board revision, exact JetPack/CUDA driver details, physical CAN transceiver readiness, development-permission, middleware/solver, and CMake checks. Current evidence: Ubuntu 24.04.4, L4T R39.2.1, AGX Orin confirmed; CUDA toolkit/NVCC 13.2 installed but NVCC is not on PATH (root cause/workaround: TS-CP-001); CMake absent. Nsight Systems and GDB are available; no packages or persistent device settings changed.
-3. After inventory review, continue CP-02/R-01 workload and vehicle signal/interface model, then EE-01 and SW-01.
+1. AGX-01 / CP-01 is claimed by Hephaestus (OpenCode) on `sdv/AGX-01-inventory`, started 2026-12-11 22:48 KST and continued 23:11 KST; read-only follow-up is recorded and will be pushed to [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) (OPEN). See BACKLOG active claims.
+2. Verified: NVRM release build `r595_00`; GPU control/GPU device nodes accessible read/write; CAN interfaces use `mttcan` and are DOWN/CAN STOPPED; the checked device-tree board-ID properties are unavailable; `nvidia-jetpack` meta-package is absent. Exact board revision/JetPack release and physical CAN transceiver readiness remain unknown.
+3. CMake is absent. CUDA toolkit/NVCC 13.2 is installed but NVCC requires the command-scoped PATH workaround in TS-CP-001. Do not install packages or alter persistent PATH/device settings without owner approval. After AGX inventory review, continue CP-02/R-01 workload and vehicle signal/interface model.
 4. Do not start performance optimization before a measured baseline and observed bottleneck.
 
 ## Open decisions
@@ -49,6 +49,12 @@ Updated: 2026-12-11 23:05 KST | M0 / IN_PROGRESS
 - Profiling/debug: Nsight Systems 2025.6.3 and GDB 15.1 available; `perf`, `nvprof`, `strace` and `valgrind` unavailable.
 - Network: can0/can1 are DOWN and use `mttcan`; vcan0 is not configured (vcan module metadata is available). No physical transceiver readiness or bus validation was established; no interface was changed.
 - This is an initial environment snapshot, not a code build, benchmark, sustained thermal test or performance result. See session, environment and TS-CP-001 records for commands, observed values, exit codes, root cause and limitations.
+
+## AGX-01 follow-up (2026-12-11)
+- NVRM driver release build `r595_00` recorded with build-host identifiers omitted. Exact JetPack version and board revision remain unavailable from queried package/device-tree data.
+- GPU control/GPU nodes are readable and writable by this process; nvmap is readable but not writable. This is not a complete permission audit.
+- `can0` and `can1` are `mttcan`, DOWN/CAN STOPPED with 50 MHz controller clocks. No physical bus, bitrate, transceiver or termination test was performed.
+- README now distinguishes the recorded AGX environment inventory from still-unperformed project implementation and performance benchmarking.
 
 ## Agent execution archive
 Initialized 2026-12-11 KST: agent-records/ with environment, session, experiment, results, review and handoff templates. First actual AGX read-only session and TS-CP-001 tool lookup diagnosis are recorded under AGX-01/CP-01; no project build or benchmark has been recorded. Inventory remains IN_PROGRESS. See agent-records/handoff/LATEST.md and the timestamped environment/session and troubleshooting records.
