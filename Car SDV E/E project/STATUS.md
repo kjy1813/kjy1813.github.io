@@ -1,13 +1,13 @@
 # Project status
 
-Updated: 2026-12-11 23:48 KST | M0 / IN_PROGRESS
+Updated: 2026-12-12 00:50 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
 | Project scope and two-track split | Draft documented | README, ADR-0001 |
 | Hardware inventory | IN_PROGRESS: initial AGX snapshot captured; follow-up checks remain | [ENV-20261211-224804-AGX-ORIN](agent-records/environment/ENV-20261211-224804-AGX-ORIN.md), [AGX-01 session](agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md) |
 | Requirements / topology / interface | CP-02 proposal in progress; owner review pending | [Contract proposal](common-platform/CP-02-CONTRACT-PROPOSAL.md), docs/requirements.md |
-| Virtual ECU and baseline | PLANNED | no code or measurement yet |
+| Virtual ECU and baseline | R-01 generic release/accounting core prototype | 26 standalone checks; no integrated baseline or benchmark |
 | E/E optimizer | PLANNED | no implementation yet |
 | SDV runtime and integration | PLANNED | no implementation yet |
 | Physical CAN / MCU / SIL/HIL | PLANNED | no verified runs yet |
@@ -19,7 +19,8 @@ Updated: 2026-12-11 23:48 KST | M0 / IN_PROGRESS
 2. Verified: NVRM release build `r595_00`; GPU control/GPU device nodes accessible read/write; CAN interfaces use `mttcan` and are DOWN/CAN STOPPED; the checked device-tree board-ID properties are unavailable; `nvidia-jetpack` meta-package is absent. Exact board revision/JetPack release and physical CAN transceiver readiness remain unknown.
 3. CMake is absent. CUDA toolkit/NVCC 13.2 is installed but NVCC requires the command-scoped PATH workaround in TS-CP-001. Do not install packages or alter persistent PATH/device settings without owner approval. CP-02 is currently a proposal only; implementation/freeze waits on inventory review and owner decisions.
 4. CP-02 / R-01 proposal is on `sdv/CP-02-contract-proposal`, [PR #2](https://github.com/kjy1813/kjy1813.github.io/pull/2) OPEN and stacked on PR #1. Workload, signal, accounting and clock fields remain PROPOSED; owner choices remain open and no implementation is frozen. See [proposal](common-platform/CP-02-CONTRACT-PROPOSAL.md).
-5. Do not start performance optimization before a measured baseline and observed bottleneck.
+5. R-01 core prototype is on `sdv/R-01-workload-core`, stacked on PR #2; 26 direct G++ checks pass. It covers periodic release arithmetic and terminal accounting only, not serialization or runtime integration. PR #3 is pending.
+6. Do not start performance optimization before a measured baseline and observed bottleneck.
 
 ## Open decisions
 - Exact MCU board, CAN FD transceivers, Ethernet adapter/switch and budget.
@@ -39,8 +40,8 @@ Updated: 2026-12-11 23:48 KST | M0 / IN_PROGRESS
 - Immediate next action: AGX inventory + reproducible local virtual ECU baseline. No physical hardware measurements performed yet.
 
 ## Detailed research plan v0.2
-- P1: proposed scenario-aware robust mapping (nominal vs robust objectives and strong matched baselines). P2: proposed slack/interference-aware AI admission and bounded runtime. Both PROPOSED, no code or results.
-- First actionable deliverable: AGX-01 inventory, then WP0–WP2 in docs/implementation-plan.md (schema, simulator, measured instrumentation). Do not implement adaptive method before baseline and root-cause evidence.
+- P1: proposed scenario-aware robust mapping (nominal vs robust objectives and strong matched baselines). P2: proposed slack/interference-aware AI admission and bounded runtime. Methods remain PROPOSED with no performance results. R-01 has a parameterized release/accounting prototype only; no end-to-end workload or runtime implementation.
+- First actionable deliverable: AGX-01 inventory, then WP0–WP2 in docs/implementation-plan.md (schema, simulator, measured instrumentation). A parameterized R-01 release/accounting core prototype exists; no canonical schema values, virtual ECU, clock calibration or end-to-end baseline is frozen or measured. Do not implement an adaptive method before baseline and root-cause evidence.
 - Open choices requiring owner review/evidence: canonical workload, resource budgets, nominal/robust trade-off, application freshness requirements, acceptable AI goodput loss, solver availability on ARM64, deployment repository, exact kernel capabilities. Record in research-charter.md/ADR.
 - Literature screening based on public abstracts and technical documentation; no comprehensive prior-art or reproducibility claim.
 
@@ -58,4 +59,4 @@ Updated: 2026-12-11 23:48 KST | M0 / IN_PROGRESS
 - README now distinguishes the recorded AGX environment inventory from still-unperformed project implementation and performance benchmarking.
 
 ## Agent execution archive
-Initialized 2026-12-11 KST: agent-records/ with environment, session, experiment, results, review and handoff templates. First actual AGX read-only session and TS-CP-001 tool lookup diagnosis are recorded under AGX-01/CP-01; no project build or benchmark has been recorded. Inventory remains IN_PROGRESS. See agent-records/handoff/LATEST.md and the timestamped environment/session and troubleshooting records.
+Initialized 2026-12-11 KST: agent-records/ with environment, session, experiment, results, review and handoff templates. AGX inventory, TS-CP-001, CP-02 proposal and R-01 prototype sessions are recorded. R-01 is verified only by a standalone host test; no CMake/runtime integration build or performance benchmark is recorded. AGX-01 and CP-02 review remain open. See agent-records/handoff/LATEST.md and timestamped records.
