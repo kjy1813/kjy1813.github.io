@@ -31,3 +31,6 @@ See [performance plan](performance-plan.md) for primary KPI selection, matched c
 
 ## Hardware evidence stage labels (ADR-0002)
 Stage 1 (required): AGX Orin host-only virtual ECU/vcan + local service measurement. Label P1 topology and cross-node estimates MODELED or EMULATED; label P2 scheduling/queueing measured ON AGX when actually executed. Stage 2 (optional): MCU/physical CAN measurements; Stage 3 (optional): AGX–Nano physical Ethernet and distributed fault studies; Stage 4 (optional): PC. Do not call Stage 1 HIL, and do not infer independent ECU fault domains from AGX processes. Cross-device measurements require verified clock-sync uncertainty, and benchmark improvements must use per-platform baseline/proposed pairs.
+
+## v0.2 expanded tests
+R-01 deterministic scenario replay, R-02 accounting and instrumentation overhead, R-03 tiny exhaustive mapping oracle and independent validator, R-04/R-05 held-out scenarios, equal-budget objectives and solver status, R-06 absolute release timing and deadline accounting, R-07 controlled resource interference, R-08 freshness/admission/overload/fixed-rate comparison, R-09 negative and recovery regression, R-10 cross-track factorial. Detailed protocol in experiment-matrix.md. Preserve all scenarios, runs and negative results.

@@ -29,3 +29,6 @@ Primary candidate: critical service P99 completion latency and deadline miss rat
 - AGX Linux is the primary P2 performance device. First use local services, virtual ECUs, synthetic control, health and optional TensorRT AI load on the same machine to profile CPU/GPU contention, queueing, scheduling and timing.
 - Baseline FIFO, priority and EDF vs proposed runtime on **the same AGX configuration**; record nvpmodel/power, clocks, thermal state, build and middleware versions, task losses and AI throughput guardrail.
 - AGX-local service/process crashes can test lifecycle/recovery logic but cannot prove independent ECU failover during AGX power or kernel failure. Physical Nano+MCU is a later optional network/fallback study.
+
+## v0.2 research candidate
+See [RESEARCH-DESIGN.md](RESEARCH-DESIGN.md): measured interference and slack-aware admission control for AI jobs, with bounded in-flight inference and age-aware goodput. Compare tuned fixed AI rates and simple feedback, not just FIFO, at equal control requirements. No assumption of arbitrary CUDA kernel preemption or certified real-time behavior. Explicitly separate software queue policy from OS scheduling.

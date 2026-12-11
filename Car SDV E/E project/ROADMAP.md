@@ -26,3 +26,6 @@ M1: freeze reproducible baseline and workload. M3: profile root cause before sel
 - Gate A (after M1/M2): AGX-only baseline, regression suite and main metrics stable. **Then** decide if physical MCU+CAN provides material timing/RTOS evidence not available in vcan.
 - Gate B (after M3/M4): stable single-host P1/P2 performance comparison and interfaces. **Then** add Orin Nano as an independent zone only if distributed topology/real network uncertainty makes the results materially better.
 - If expanded, run dedicated cross-node clock sync verification, link-loss test and platform-specific baselines. PC remains optional for high-volume scenario generation/CI. Reserve M5/M6 for reproducibility and achievements, not mandatory hardware acquisition.
+
+## Detailed work breakdown v0.2
+Use [implementation plan](docs/implementation-plan.md) as the executable weekly breakdown; the M0–M6 milestones above remain high-level. Prioritize one demonstrated contribution per track, strong baselines and holdout/negative experiments; cross-track factorial is a secondary study. Optional equipment expansion, multiple middleware, full OTA, RTOS hardware and novel solver engineering are not mandatory.

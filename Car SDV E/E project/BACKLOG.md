@@ -46,3 +46,20 @@ ID / owner / start timestamp KST / branch / files / status / blocker / expected 
 | EXT-01 | P2 | Optional Orin Nano physical zone gateway | AGX-02, AGX-03 | justified expansion ADR and cross-node measurements if approved |
 | EXT-02 | P2 | Optional MCU/RTOS + CAN transceiver | AGX-02, AGX-03 | justified expansion ADR, isolated physical CAN/RTOS report if approved |
 | EXT-03 | P2 | Optional PC scenario/CI throughput | AGX-02 | only if measurable productivity or scenario capacity benefit |
+
+## Detailed research work packages (all PLANNED)
+| ID | P | Work | Depends | Acceptance |
+|---|---|---|---|---|
+| R-01 | P0 | Canonical workload graph, signals, scenario config and train/holdout split | AGX-01, CP-02 | deterministic fixtures, independent semantic oracle |
+| R-02 | P0 | Instrumentation: absolute releases, completion, queue, sequence, CPU/GPU metrics | R-01 | timestamp/loss accounting tests, overhead study |
+| R-03 | P0 | P1 nominal and robust cost evaluator, independent feasibility validator | R-01 | tiny exhaustive oracle, invalid-input tests |
+| R-04 | P0 | P1 manual, greedy, nominal/robust solver baselines | R-03 | feasible status and solver bound/time evidence |
+| R-05 | P0 | P1 scenario-aware local search / optional incremental repair | R-04, R-02 | same objective/budget, held-out tests, ablation |
+| R-06 | P0 | P2 periodic workload, FIFO/priority/EDF/default OS | R-01, R-02 | reproducible queue and release traces |
+| R-07 | P0 | P2 interference characterization (CPU/GPU/EMC, thermal, lock/queue) | R-06 | controlled interventions and TS evidence |
+| R-08 | P0 | P2 fixed-rate Pareto baseline and adaptive admission prototype | R-07 | bounded in-flight, freshness, hysteresis, guardrail tests |
+| R-09 | P0 | P2 end-to-end regression/negative scenarios | R-08 | no unexplained loss, goodput/misses jointly reported |
+| R-10 | P1 | Cross-track 2×2 experiment, P1 mapping × P2 policy | R-05, R-09 | interactions, no double counting |
+| R-11 | P0 | Independent conclusion and reproducible portfolio review | R-05, R-09 | owner decision, counterexamples, evidence register |
+| R-12 | P1 | Optional physical Nano or MCU study | AGX-03 | separate evidence and justified expansion |
+Detailed acceptance, sequence and scope cuts: docs/implementation-plan.md. R-IDs refine CP/EE/SW/PERF tasks, not extra parallel work.

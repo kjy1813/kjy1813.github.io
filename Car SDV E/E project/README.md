@@ -1,6 +1,6 @@
 # Car SDV E/E project — ZonalSDV
 
-> 2026-12-11 KST | v0.1 | Planning / M0 | 2027년 상반기 공채 대비 개인 엔지니어링 프로젝트
+> 2026-12-11 KST | v0.2 | Planning / M0 | 2027년 상반기 공채 대비 개인 엔지니어링 프로젝트
 
 ## 목표
 실험용 차량 테스트베드 하나를 구축하고 서로 다른 두 연구 문제를 해결한다. 현대자동차 SDV 플랫폼·통합검증·차량 SW/HW 아키텍처, 현대모비스 자율주행 통합제어기·SW 프레임워크·BCU 등 학사 신입 직무를 목표로 한다. 기업의 실제 내부 설계나 양산 인증을 재현한다고 주장하지 않는다.
@@ -49,3 +49,16 @@ flowchart TD
 - AGX 단독의 Virtual ECU·vcan·network namespace 결과는 **논리/소프트웨어 시뮬레이션**이다. 실제 다중 노드, 물리 CAN/이더넷 간 지연·고장 격리·HIL 실적으로 표시하지 않는다.
 - 장비를 바꿀 때 개선 전·후를 **해당 장비에서 각각 측정**하고 플랫폼 간 절대 성능 차이를 알고리즘 개선으로 계산하지 않는다.
 - 자세한 단계별 아키텍처 및 기준: [Common platform](common-platform/README.md), [ADR-0002](docs/adr/0002-agx-orin-first.md).
+
+## Research-driven detailed design v0.2
+**Thesis (working hypothesis, not a result):** SDV centralization should be justified by measured communication cost, timing robustness and availability, not by the number of consolidated ECUs. P1 optimizes spatial allocation, P2 optimizes temporal resource use; both use the same AGX-first testbed. Avoid forcing an expected conclusion.
+- [Research charter and owner decision journal](docs/research-charter.md)
+- [P1 detailed algorithm and experiments](ee-architecture/RESEARCH-DESIGN.md)
+- [P2 detailed algorithm and experiments](sdv-integration/RESEARCH-DESIGN.md)
+- [Common system and implementation specification](common-platform/SYSTEM-DESIGN.md)
+- [Experiment protocol and cross-track study](docs/experiment-matrix.md)
+- [14-week implementation work packages](docs/implementation-plan.md)
+- [Prior art and differentiation](docs/prior-art.md)
+- [Evidence-based report / conclusion template](docs/conclusion-template.md)
+- [ADR-0003](docs/adr/0003-research-first.md)
+These are design proposals to be refined using owner judgement, measured evidence and literature, not completed work or confirmed scientific novelty.

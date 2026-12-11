@@ -37,3 +37,9 @@ Updated: 2026-12-11 KST | M0 / PLANNED
 - **DECIDED:** AGX Orin is the primary and sufficient initial target for both P1 and P2. See [ADR-0002](docs/adr/0002-agx-orin-first.md).
 - Orin Nano, MCU and PC are OPTIONAL extensions gated on verified AGX-only baseline and a justified need for physical distributed networking, RTOS or HIL evidence. Availability of owned Nano is not a prerequisite.
 - Immediate next action: AGX inventory + reproducible local virtual ECU baseline. No physical hardware measurements performed yet.
+
+## Detailed research plan v0.2
+- P1: proposed scenario-aware robust mapping (nominal vs robust objectives and strong matched baselines). P2: proposed slack/interference-aware AI admission and bounded runtime. Both PROPOSED, no code or results.
+- First actionable deliverable: AGX-01 inventory, then WP0–WP2 in docs/implementation-plan.md (schema, simulator, measured instrumentation). Do not implement adaptive method before baseline and root-cause evidence.
+- Open choices requiring owner review/evidence: canonical workload, resource budgets, nominal/robust trade-off, application freshness requirements, acceptable AI goodput loss, solver availability on ARM64, deployment repository, exact kernel capabilities. Record in research-charter.md/ADR.
+- Literature screening based on public abstracts and technical documentation; no comprehensive prior-art or reproducibility claim.

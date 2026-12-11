@@ -33,3 +33,6 @@ Primary candidate: inter-node bytes/s reduction and feasible allocation versus c
 - Build Distributed/Domain/Zonal models, function graph, capacity/affinity validator and manual/greedy/MILP mapping **on AGX CPU**. Execute virtual ECUs/zones as separate AGX processes or namespaces while recognizing shared hardware fault domain.
 - Baseline and proposed allocator on the same AGX instances under identical modeled resources. Inter-node bytes/s from the topology model is **model-predicted**; vcan/localhost throughput is **single-host emulation**. Neither is actual physical automotive network traffic.
 - If topology costs/latency comparisons need independent physical nodes, propose Nano or MCU expansion after the AGX result is established. Physical experiments are optional, not a gate for P1 optimization claim if evidence level is stated.
+
+## v0.2 research candidate
+See [RESEARCH-DESIGN.md](RESEARCH-DESIGN.md): scenario-aware robust function placement under common resource/semantic constraints. Compare nominal optimizer vs robust optimizer to isolate objective choice; compare own heuristic to a solver with the same robust objective and time budget to isolate algorithm contribution. Report both average cost and worst-scenario headroom on unseen scenarios. No claim of a globally novel algorithm or physical multi-ECU traffic improvement from AGX-only evidence.

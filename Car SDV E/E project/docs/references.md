@@ -20,3 +20,6 @@ Starting links from project discussion; verify document version, availability, l
 
 Research topics to add: automotive function-to-ECU mapping, zonal topology optimization, real-time mixed-criticality scheduling, network gateway timing, clock synchronization, software integration/regression.
 For each paper record DOI/URL, year, authors, tested platform, baseline, result, limitation, candidate hypothesis and reproduction plan. Do not equate inspiration with novelty; verify prior art before claiming originality.
+
+## Screened research leads (2026-12-11)
+See [prior-art.md](prior-art.md) for source URLs, observed overlap, implications and limitations. Initial public abstract/doc screening only; full text, reproducibility and exact installed software versions remain to verify.
