@@ -48,3 +48,12 @@ Decision / next steps:
 - Change: created agent-records/ with structured environment/session/experiment/result/review/handoff templates and indices; updated collaboration rules and links to canonical troubleshooting and achievement registers.
 - Evidence: documentation commit only; no AGX access, hardware commands, code builds, test results or observed incidents.
 - Next: executing agent records AGX-01 environment snapshot and first session, then commits/pushes scoped evidence and reports PR/commit and sync status.
+
+## 2026-12-11 22:51 KST — First AGX-01 / CP-01 inventory session
+- Actor: Hephaestus (OpenCode); task start 22:48 KST; branch `sdv/AGX-01-inventory`; source/base commit `cde6582`.
+- Commands/environment: cloned the provided repository in the local workspace; verified clean latest `main`; performed read-only OS/kernel/device/L4T, compiler/runtime, storage, power/thermal, interface and clock checks on the NVIDIA Jetson AGX Orin Developer Kit. Exact sanitized observations and exit outcomes are in the session report and environment snapshot.
+- Observed: Ubuntu 24.04.4; kernel 6.8.12-tegra; L4T R39.2.1; MODE_50W; GCC/G++ 13.3.0; Python 3.12.3; Docker 29.7.2; TensorRT library package 10.16.2.10. CMake/NVCC unavailable; TensorRT Python binding unavailable; can0/can1 DOWN; no vcan0. Board revision and JetPack version not confirmed.
+- Changes: added a sanitized environment snapshot and session report; updated their indices, active backlog claim, project status and handoff. No code or device configuration changed; no package install, build, benchmark, physical CAN test or performance claim.
+- Failures/limitations: no project build attempted because CMake/NVCC are unavailable. `timeout 3s tegrastats --interval 1000` yielded two valid samples and exit 124 because the deliberate timeout stopped the continuous collector. Markdown LSP diagnostics unavailable because no `.md` server is configured.
+- Evidence: `agent-records/environment/ENV-20261211-224804-AGX-ORIN.md`; `agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md`.
+- Next: complete outstanding AGX inventory checks; seek owner approval before environment/package changes; then review CP-02/R-01 workload and interface decisions. GitHub sync and PR remain pending until verified.
