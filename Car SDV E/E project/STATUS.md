@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-11 22:51 KST | M0 / IN_PROGRESS
+Updated: 2026-12-11 22:57 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -15,7 +15,7 @@ Updated: 2026-12-11 22:51 KST | M0 / IN_PROGRESS
 | Portfolio | PLANNED | no measured claims |
 
 ## Active work / next actions
-1. AGX-01 / CP-01 is claimed by Hephaestus (OpenCode) on `sdv/AGX-01-inventory`, started 2026-12-11 22:48 KST; initial read-only snapshot is recorded. See BACKLOG active claims.
+1. AGX-01 / CP-01 is claimed by Hephaestus (OpenCode) on `sdv/AGX-01-inventory`, started 2026-12-11 22:48 KST; initial read-only snapshot is recorded and pushed in [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) (OPEN). See BACKLOG active claims.
 2. Complete board revision, exact JetPack/CUDA and driver details, profiling tools, physical CAN readiness, and development-permission checks. Current evidence: Ubuntu 24.04.4, L4T R39.2.1, AGX Orin confirmed; CMake and NVCC unavailable; no packages or device settings changed.
 3. After inventory review, continue CP-02/R-01 workload and vehicle signal/interface model, then EE-01 and SW-01.
 4. Do not start performance optimization before a measured baseline and observed bottleneck.
