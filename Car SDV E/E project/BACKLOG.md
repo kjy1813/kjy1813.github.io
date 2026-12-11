@@ -63,3 +63,6 @@ ID / owner / start timestamp KST / branch / files / status / blocker / expected 
 | R-11 | P0 | Independent conclusion and reproducible portfolio review | R-05, R-09 | owner decision, counterexamples, evidence register |
 | R-12 | P1 | Optional physical Nano or MCU study | AGX-03 | separate evidence and justified expansion |
 Detailed acceptance, sequence and scope cuts: docs/implementation-plan.md. R-IDs refine CP/EE/SW/PERF tasks, not extra parallel work.
+
+## Continuous documentation gate
+Every AGX task must include a timestamped session record, reproducible evidence or explicit NOT_RUN/BLOCKED reason, TS/ADR links when applicable, and a handoff. See agent-records/README.md. This is an acceptance criterion for existing tasks, not an additional implementation milestone.

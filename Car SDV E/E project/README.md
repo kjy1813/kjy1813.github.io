@@ -62,3 +62,6 @@ flowchart TD
 - [Evidence-based report / conclusion template](docs/conclusion-template.md)
 - [ADR-0003](docs/adr/0003-research-first.md)
 These are design proposals to be refined using owner judgement, measured evidence and literature, not completed work or confirmed scientific novelty.
+
+## AGX Orin execution records and agent handoff
+[agent-records/README.md](agent-records/README.md) is the entry point for actual development sessions, environment snapshots, experiment evidence, analysis and handoff. All agents must record work performed, including failures and blocked tasks, before ending a session. Keep issue diagnoses in [troubleshooting/](troubleshooting/README.md), design decisions in docs/adr/, verified claims in docs/achievement-register.md, and a short chronological pointer in log.md. The records are initialized as templates only; no AGX results have been recorded yet.

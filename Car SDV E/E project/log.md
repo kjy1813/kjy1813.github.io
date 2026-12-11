@@ -42,3 +42,9 @@ Decision / next steps:
 - Work: initial public literature/doc screening, detailed system design, algorithm definitions, comparison/falsification protocol, weekly implementation packages, owner decision and conclusion templates.
 - Evidence: planning documents only. No hardware commands, code builds, performance data, resolved incidents or literature reproduction executed. Prior art does not establish novelty.
 - Next: AGX-01 inventory, R-01/R-02 shared workload & instrumentation; freeze baselines before choosing improvements.
+
+## 2026-12-11 22:36 KST (request time) — Agent execution evidence archive
+- Actor: ChatGPT; owner requested all project work performed on AGX Orin, results, process, problems and troubleshooting be captured on GitHub.
+- Change: created agent-records/ with structured environment/session/experiment/result/review/handoff templates and indices; updated collaboration rules and links to canonical troubleshooting and achievement registers.
+- Evidence: documentation commit only; no AGX access, hardware commands, code builds, test results or observed incidents.
+- Next: executing agent records AGX-01 environment snapshot and first session, then commits/pushes scoped evidence and reports PR/commit and sync status.

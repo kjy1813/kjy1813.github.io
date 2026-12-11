@@ -34,3 +34,6 @@ Stage 1 (required): AGX Orin host-only virtual ECU/vcan + local service measurem
 
 ## v0.2 expanded tests
 R-01 deterministic scenario replay, R-02 accounting and instrumentation overhead, R-03 tiny exhaustive mapping oracle and independent validator, R-04/R-05 held-out scenarios, equal-budget objectives and solver status, R-06 absolute release timing and deadline accounting, R-07 controlled resource interference, R-08 freshness/admission/overload/fixed-rate comparison, R-09 negative and recovery regression, R-10 cross-track factorial. Detailed protocol in experiment-matrix.md. Preserve all scenarios, runs and negative results.
+
+## Execution evidence location
+Use [agent-records/experiments](../agent-records/experiments/README.md) for the canonical published run manifest and compact sanitized evidence, with analysis in agent-records/results/. Existing proposed benchmarks/ code/raw working directories may hold working data; avoid duplicate canonical records. Each report links the exact code commit/config and run IDs, includes invalid/failed runs and explains any external raw-data storage or unavailable evidence. No secrets or large raw binaries in Pages repository.
