@@ -142,3 +142,5 @@ Separate issue to reconcile before safety-fallback implementation: `docs/require
 ## 7. Change gate
 
 After owner review, update this proposal with the decision and timestamp, promote only approved fields into the canonical contract, and implement CP-02/R-01 fixtures plus the independent semantic oracle. Until then, this document remains PROPOSED. No code, CMake install, environment change, performance result, owner viewpoint or safety claim is authorized by this draft.
+
+On 2026-12-12, the owner requested continued project progress. A separate AI-owned, parameterized R-01 release/accounting prototype was started in stacked PR #3; it does not freeze or imply owner acceptance of any proposal values.

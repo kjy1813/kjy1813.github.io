@@ -62,5 +62,19 @@ Synthetic signals: speed, position, temperature, body state, synthetic actuator 
 
 Not OEM requirements or ASIL assignments. Freeze payload sizes, processing cost, seed and overload policy before benchmarking.
 
+## R-01 release/accounting core — prototype
+
+The current prototype is limited to `include/cp02/workload.hpp`, `src/workload.cpp` and `tests/workload_tests.cpp`: caller-parameterized periodic releases, deadline classification and exact-once terminal accounting. It does not choose the candidate workload values above, parse serialized scenario files, capture clocks, run virtual ECUs or provide a benchmark.
+
+With the working directory set to `common-platform/`, the current standalone test command is:
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror -pedantic -I include src/workload.cpp tests/workload_tests.cpp -o workload_tests
+./workload_tests
+rm workload_tests
+```
+
+This direct G++ check is an interim host correctness test because CMake is not installed in the current environment. It is not a substitute for the planned CMake/CTest integration or an AGX performance run. All contract values remain PROPOSED pending owner review.
+
 ## Measurement rules
 On AGX-only stage, local monotonic timestamps can measure execution/queueing; note clock domain and methodology. Report p50/p95/p99, deadline misses incl. drops/unfinished tasks, offered/achieved load, CPU/GPU throughput, power/thermal/clocks, same-device baseline and proposed changes. Modelled inter-node latency/traffic must be labelled modelled; emulated network behavior must be labelled emulated. One-way physical inter-node latency requires verified clock synchronization and uncertainty. HIL is not claimed for local virtual ECU testing.

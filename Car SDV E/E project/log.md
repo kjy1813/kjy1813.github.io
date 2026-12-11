@@ -114,3 +114,17 @@ Decision / next steps:
 - Actor / task: Hephaestus (OpenCode), CP-02 / R-01 session `20261211-233027-KST-HEPHAESTUS-CP-02`.
 - Commands/results: `GIT_MASTER=1 git status --short --branch` showed a clean worktree; remote branch `sdv/CP-02-contract-proposal` matched `da0a51c`; `gh pr view 2 --json state,url,headRefName,headRefOid,baseRefName,isDraft` confirmed PR #2 OPEN with matching head and base `sdv/AGX-01-inventory`; PR #1 remained OPEN over `main`.
 - State: proposal and session records are synced for owner review. CP-02 stays IN_PROGRESS/PROPOSED; owner decisions and implementation tests remain outstanding.
+
+## 2026-12-12 00:36 KST — R-01 parameterized release/accounting prototype
+- Actor / task: Hephaestus (OpenCode), session `20261212-003618-KST-HEPHAESTUS-R01-WORKLOAD`; base `4b0e3f3`; branch `sdv/R-01-workload-core`, stacked on CP-02 PR #2.
+- Scope: implemented caller-parameterized C++17 periodic release generation, deadline classification, exact-once terminal outcome accounting and focused standalone tests under `common-platform/`. No proposal workload values or clock source are frozen.
+- TDD evidence: first compile attempt before adding the API header failed as expected (`cp02/workload.hpp` missing). After implementation, strict-warning G++ build and the test driver passed 26 checks. The documented `common-platform/` command was rerun successfully; its temporary binary was removed.
+- Commands: `g++ -std=c++17 -Wall -Wextra -Werror -pedantic -I include src/workload.cpp tests/workload_tests.cpp -o workload_tests`; `./workload_tests`; `rm workload_tests` (all from `common-platform/`).
+- Limits: CMake remains unavailable and was not installed. clangd is unavailable; LSP diagnostics could not run. No JSON parsing, runtime/service integration, clock capture/calibration, physical CAN or benchmark is included. This is standalone host correctness only.
+- State/next: R-01 prototype is AI-directed and parameterized under the owner's general request to continue; CP-02 fields remain PROPOSED and require review. Update records and submit stacked PR #3 for review.
+
+## 2026-12-12 01:00 KST — R-01 prototype opened for review
+- Actor / task: Hephaestus (OpenCode), session `20261212-003618-KST-HEPHAESTUS-R01-WORKLOAD`, branch `sdv/R-01-workload-core`.
+- Sync: PR #3 was created OPEN with head `a460cac`, base `sdv/CP-02-contract-proposal`; remote branch and PR head matched at verification. PR #2 remains OPEN. Review order is #1 → #2 → #3.
+- Evidence: strict-warning G++ build and 26 passing standalone checks; source/test docs and session records are in the stacked PR. No CMake, runtime integration, clock measurement or benchmark run.
+- Next: review prototype scope and CP-02 owner decisions; keep task IN_PROGRESS until approved schema integration and corresponding tests are complete.
