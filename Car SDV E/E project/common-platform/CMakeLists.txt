@@ -18,7 +18,10 @@ add_test(NAME workload_contract_tests COMMAND workload_contract_tests)
 add_executable(workload_runner tools/workload_runner.cpp)
 target_link_libraries(workload_runner PRIVATE cp02_workload)
 add_executable(clock_calibration tools/clock_calibration.cpp)
-add_executable(realtime_baseline tools/realtime_baseline.cpp)
+add_executable(realtime_baseline
+  tools/realtime_baseline.cpp
+  tools/realtime_baseline_cli.cpp
+)
 target_link_libraries(realtime_baseline PRIVATE cp02_workload)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")

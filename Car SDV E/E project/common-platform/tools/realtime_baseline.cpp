@@ -1,8 +1,8 @@
 #include "cp02/workload.hpp"
+#include "realtime_baseline.hpp"
 
 #include <algorithm>
 #include <array>
-#include <charconv>
 #include <cerrno>
 #include <cmath>
 #include <cstdint>
@@ -13,7 +13,6 @@
 #include <limits>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <variant>
 #include <vector>
 
@@ -27,6 +26,7 @@ using zonalsdv::common::TaskSpec;
 using zonalsdv::common::TerminalOutcome;
 using zonalsdv::common::TerminalReason;
 using zonalsdv::common::TerminalStatus;
+using zonalsdv::common::tools::RealtimeBaselineOptions;
 using zonalsdv::common::account_terminal_outcomes;
 using zonalsdv::common::classify_completion;
 using zonalsdv::common::generate_releases;
@@ -34,13 +34,6 @@ using zonalsdv::common::generate_releases;
 constexpr Nanoseconds nanoseconds_per_millisecond = 1'000'000;
 constexpr ReleaseCount maximum_jobs = 1'000'000;
 constexpr std::uint64_t maximum_total_work_iterations = 100'000'000;
-
-struct Options {
-  std::string run_id;
-  std::uint64_t duration_ms{};
-  std::uint64_t work_iterations{};
-  std::uint64_t seed{};
-};
 
 struct Measurement {
   JobRelease release;
@@ -58,36 +51,6 @@ std::optional<Nanoseconds> monotonic_now() {
   }
   return static_cast<Nanoseconds>(timestamp.tv_sec) * 1'000'000'000ULL +
          static_cast<Nanoseconds>(timestamp.tv_nsec);
-}
-
-bool parse_unsigned(const std::string_view value, std::uint64_t& parsed) {
-  const auto result = std::from_chars(value.data(), value.data() + value.size(), parsed);
-  return result.ec == std::errc{} && result.ptr == value.data() + value.size();
-}
-
-bool valid_run_id(const std::string& run_id) {
-  return !run_id.empty() &&
-         std::all_of(run_id.begin(), run_id.end(), [](const unsigned char character) {
-           return (character >= 'a' && character <= 'z') ||
-                  (character >= 'A' && character <= 'Z') ||
-                  (character >= '0' && character <= '9') || character == '-' ||
-                  character == '_';
-         });
-}
-
-void print_usage() {
-  std::cerr << "Usage: realtime_baseline RUN_ID DURATION_MS WORK_ITERATIONS SEED\n";
-}
-
-bool parse_options(const int argc, char** argv, Options& options) {
-  if (argc != 5) return false;
-  options.run_id = argv[1];
-  return valid_run_id(options.run_id) &&
-         parse_unsigned(argv[2], options.duration_ms) && options.duration_ms > 0 &&
-         options.duration_ms <= UINT64_MAX / nanoseconds_per_millisecond &&
-         parse_unsigned(argv[3], options.work_iterations) &&
-         options.work_iterations <= 10'000'000 &&
-         parse_unsigned(argv[4], options.seed);
 }
 
 bool wait_until(const Nanoseconds target_ns) {
@@ -127,7 +90,7 @@ const char* status_name(const TerminalStatus status) {
   }
 }
 
-int run(const Options& options) {
+int run_impl(const RealtimeBaselineOptions& options) {
   const auto duration_ns = options.duration_ms * nanoseconds_per_millisecond;
   std::uint64_t total_work_iterations = 0;
   const std::array<TaskSpec, 6> tasks{{
@@ -297,15 +260,10 @@ int run(const Options& options) {
 
 }
 
-int main(const int argc, char** argv) {
-  if (argc == 2 && std::string_view{argv[1]} == "--help") {
-    print_usage();
-    return 0;
-  }
-  Options options;
-  if (!parse_options(argc, argv, options)) {
-    print_usage();
-    return 2;
-  }
-  return run(options);
+namespace zonalsdv::common::tools {
+
+int run_realtime_baseline(const RealtimeBaselineOptions& options) {
+  return run_impl(options);
+}
+
 }
