@@ -27,6 +27,7 @@
   "clock_domain_id": null,
   "clock_resolution_ns": null,
   "clock_uncertainty_ns": null,
+  "freshness_uncertainty_limit_ns": null,
   "warmup_s": null,
   "duration_s": null,
   "drain_duration_s": null,
