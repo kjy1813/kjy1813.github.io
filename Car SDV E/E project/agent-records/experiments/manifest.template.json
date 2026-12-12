@@ -3,6 +3,7 @@
   "run_id": null,
   "experiment_id": null,
   "task_ids": [],
+  "test_id": null,
   "track": null,
   "actor": null,
   "start_kst": null,
@@ -10,6 +11,10 @@
   "platform": null,
   "environment_id": null,
   "evidence_class": null,
+  "os": null,
+  "kernel": null,
+  "toolchain": null,
+  "build": null,
   "source_repository": null,
   "source_commit": null,
   "source_dirty": null,
@@ -32,6 +37,14 @@
   "duration_s": null,
   "drain_duration_s": null,
   "drain_policy": null,
+  "offered_load": {
+    "value": null,
+    "unit": null
+  },
+  "achieved_load": {
+    "value": null,
+    "unit": null
+  },
   "clock_source": null,
   "power_mode": null,
   "thermal_summary": null,
@@ -54,6 +67,22 @@
   "work_completed_count": null,
   "deadline_miss_count": null,
   "deadline_miss_rate": null,
+  "work_completion_latency": {
+    "unit": "ns",
+    "sample_count": null,
+    "p50": null,
+    "p95": null,
+    "p99": null,
+    "max_observed": null
+  },
+  "result_delivery_latency": {
+    "unit": "ns",
+    "sample_count": null,
+    "p50": null,
+    "p95": null,
+    "p99": null,
+    "max_observed": null
+  },
   "trace_loss": null,
   "analysis_version": null,
   "result_summary": null,
@@ -61,7 +90,12 @@
   "guardrails": {},
   "status": null,
   "exit_code": null,
-  "artifacts": [],
+  "artifacts": [
+    {
+      "path": null,
+      "sha256": null
+    }
+  ],
   "limitations": [],
   "related_ts": [],
   "related_session": null
