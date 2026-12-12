@@ -55,6 +55,8 @@
   "deadline_miss_count": null,
   "deadline_miss_rate": null,
   "trace_loss": null,
+  "analysis_version": null,
+  "result_summary": null,
   "metrics": {},
   "guardrails": {},
   "status": null,
