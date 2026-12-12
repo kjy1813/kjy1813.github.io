@@ -15,6 +15,11 @@
   "kernel": null,
   "toolchain": null,
   "build": null,
+  "hardware": {
+    "model": null,
+    "board_revision": null,
+    "inventory_reference": null
+  },
   "source_repository": null,
   "source_commit": null,
   "source_dirty": null,
@@ -69,6 +74,9 @@
   "deadline_miss_rate": null,
   "work_completion_latency": {
     "unit": "ns",
+    "start_event": "release_ns",
+    "end_event": "work_completion_ns",
+    "sample_population": "all jobs with work_completion_ns",
     "sample_count": null,
     "p50": null,
     "p95": null,
@@ -77,6 +85,9 @@
   },
   "result_delivery_latency": {
     "unit": "ns",
+    "start_event": "release_ns",
+    "end_event": "result_delivery_ns",
+    "sample_population": "first valid result delivery for each released job",
     "sample_count": null,
     "p50": null,
     "p95": null,
