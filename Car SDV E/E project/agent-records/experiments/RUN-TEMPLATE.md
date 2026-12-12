@@ -8,8 +8,9 @@ Template only; copy into run directory as summary.md and pair with manifest.json
 - Actual sanitized reproduction commands and exit codes:
 - Expected behavior and acceptance criteria:
 - Observed behavior, raw evidence paths / artifact checksums:
-- Released/admitted/completed/late/dropped/unfinished accounting where applicable:
-- Metrics, units, sample count, trace loss/overhead, clock/thermal limitations:
+- Released count and terminal counts (`completed_on_time`, `late`, `dropped`, `expired`, `unfinished_after_drain`):
+- Service `deadline_miss_count` / `deadline_miss_rate` (separate from terminal counts):
+- Work-completion and valid result-delivery latency metrics, units/sample counts, trace loss/overhead, clock/thermal limitations:
 - Guardrails, unexpected failures, deviations and status:
 - TS/session links:
 - Next run or analysis:
