@@ -1,6 +1,6 @@
 # Backlog
 
-Status values: PLANNED, IN_PROGRESS, BLOCKED, REVIEW, VERIFIED. All initial tasks unassigned and PLANNED. Assign before starting.
+Status values: PLANNED, IN_PROGRESS, BLOCKED, REVIEW, VERIFIED. Tasks begin PLANNED; record active owners, branches, scope and blockers in the claim table before work.
 
 | ID | Priority | Task | Depends | Done when |
 |---|---|---|---|---|
@@ -31,7 +31,8 @@ ID / owner / start timestamp KST / branch / files / status / blocker / expected 
 ## Active claims
 | ID | Owner / tool | Start (KST) | Branch | Scope / target files | Status / blocker | Expected evidence |
 |---|---|---|---|---|---|---|
-| AGX-01 / CP-01 | Hephaestus (OpenCode) | 2026-12-11 22:48 KST; continuation 23:11 KST | `sdv/AGX-01-inventory` | `README.md`, `agent-records/environment/`, `agent-records/sessions/`, `troubleshooting/`, `STATUS.md`, `BACKLOG.md`, `log.md`, `agent-records/handoff/LATEST.md` | IN_PROGRESS; follow-up driver/CAN/access evidence and README correction pushed in PR #1 (OPEN); closeout metadata also synced. Board revision/JetPack unknown; CMake absent. NVCC command-scoped workaround verified; no persistent PATH change. CAN driver exists but controllers STOPPED and physical transceiver readiness unknown. | Sanitized environment/session evidence, reproducible command outcomes, truthful project status, explicit unresolved hardware/toolchain decisions |
+| AGX-01 / CP-01 | Hephaestus (OpenCode) | 2026-12-11 22:48 KST; continuation 23:11 KST | `sdv/AGX-01-inventory` | `README.md`, `agent-records/environment/`, `agent-records/sessions/`, `troubleshooting/`, `STATUS.md`, `BACKLOG.md`, `log.md`, `agent-records/handoff/LATEST.md` | IN_PROGRESS; PR #1 MERGED. Board revision/JetPack unknown; CMake absent at inventory time. NVCC command-scoped workaround verified; no persistent PATH change. CAN driver exists but controllers STOPPED and physical transceiver readiness unknown. | Sanitized environment/session evidence, reproducible command outcomes, truthful project status, explicit unresolved hardware/toolchain decisions |
+| CP-02 / R-01 | Hephaestus (OpenCode) | 2026-12-11 23:30 KST; continuations 2026-12-12 02:05 and 03:08 KST | `sdv/CP-02-contract-proposal` (PR #2 against `main`); PR #3 branch `sdv/R-01-workload-core` | CP-02 contract and linked docs; R-01 API/source/tests; CMake/CTest integration; session/handoff/status records | IN_PROGRESS; PR #2 is OPEN and review corrections are being addressed before merge. PR #3 contains the existing R-01 prototype with 26 documented standalone checks. Need to synchronize CP-02 into PR #3 without rewriting commits, extend negative tests/CMake, and calibrate clocks. Numeric experiment inputs remain configurable. | PR #2 reviewed and merged; PR #3 updated non-force; R-01 negative tests and CTest evidence; separate AGX clock and workload baseline evidence |
 
 ## Performance and troubleshooting workstream (initial PLANNED)
 | ID | Priority | Task | Depends | Done when |
