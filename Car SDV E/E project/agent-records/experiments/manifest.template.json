@@ -36,7 +36,10 @@
   "thermal_summary": null,
   "clock_suspend_observed": null,
   "clock_suspend_handling": null,
+  "clock_reboot_observed": null,
   "clock_reboot_handling": null,
+  "clock_domain_change_observed": null,
+  "clock_domain_change_handling": null,
   "timestamp_instrumentation_mode": null,
   "instrumentation_overhead_ns": null,
   "terminal_counts": {
