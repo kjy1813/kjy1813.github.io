@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <iostream>
 #include <limits>
+#include <optional>
 #include <string>
 #include <variant>
 #include <vector>
@@ -15,10 +16,24 @@ using zonalsdv::common::JobId;
 using zonalsdv::common::JobRelease;
 using zonalsdv::common::TaskSpec;
 using zonalsdv::common::TerminalOutcome;
+using zonalsdv::common::TerminalReason;
 using zonalsdv::common::TerminalStatus;
 using zonalsdv::common::account_terminal_outcomes;
 using zonalsdv::common::classify_completion;
 using zonalsdv::common::generate_releases;
+
+struct OutcomeData {
+  TerminalStatus status;
+  std::optional<TerminalReason> reason;
+  std::uint64_t terminal_ns;
+  std::optional<std::uint64_t> work_completion_ns;
+  std::optional<std::uint64_t> result_delivery_ns;
+};
+
+TerminalOutcome outcome(const JobRelease& release, const OutcomeData& data) {
+  return {release.id, data.status, data.reason, data.terminal_ns,
+          data.work_completion_ns, data.result_delivery_ns};
+}
 
 int failures = 0;
 
@@ -38,8 +53,8 @@ bool has_error(const Result& result, ContractError expected) {
 }
 
 void test_periodic_releases_use_origin_and_integer_periods() {
-  const TaskSpec task{"synthetic-control", 10, 8};
-  const auto result = generate_releases(task, 100, 4);
+  const TaskSpec task{"synthetic-control", 10, 8, 0, std::nullopt};
+  const auto result = generate_releases(task, "run-1", 100, 4);
   const auto* releases = std::get_if<std::vector<JobRelease>>(&result);
 
   check(releases != nullptr, "valid task produces releases");
@@ -48,7 +63,8 @@ void test_periodic_releases_use_origin_and_integer_periods() {
   }
 
   check(releases->size() == 4, "release count matches requested count");
-  check((*releases)[0].id.sequence == 0 && (*releases)[0].release_ns == 100 &&
+  check((*releases)[0].id.sequence == 0 && (*releases)[0].id.run_id == "run-1" &&
+            (*releases)[0].release_ns == 100 &&
             (*releases)[0].deadline_ns == 108,
         "first release uses run origin");
   check((*releases)[1].id.sequence == 1 && (*releases)[1].release_ns == 110 &&
@@ -60,24 +76,24 @@ void test_periodic_releases_use_origin_and_integer_periods() {
 }
 
 void test_invalid_task_and_timestamp_overflow_are_rejected() {
-  check(has_error(generate_releases(TaskSpec{"", 10, 8}, 0, 1),
+  check(has_error(generate_releases(TaskSpec{"", 10, 8, 0, std::nullopt}, "run-1", 0, 1),
                   ContractError::InvalidTaskId),
         "empty task ID rejected");
-  check(has_error(generate_releases(TaskSpec{"task", 0, 8}, 0, 1),
+  check(has_error(generate_releases(TaskSpec{"task", 0, 8, 0, std::nullopt}, "run-1", 0, 1),
                   ContractError::ZeroPeriod),
         "zero period rejected");
-  check(has_error(generate_releases(TaskSpec{"task", 10, 0}, 0, 1),
+  check(has_error(generate_releases(TaskSpec{"task", 10, 0, 0, std::nullopt}, "run-1", 0, 1),
                   ContractError::ZeroDeadline),
         "zero relative deadline rejected");
 
   const auto maximum = std::numeric_limits<std::uint64_t>::max();
-  check(has_error(generate_releases(TaskSpec{"task", 10, 1}, maximum - 5, 2),
+  check(has_error(generate_releases(TaskSpec{"task", 10, 1, 0, std::nullopt}, "run-1", maximum - 5, 2),
                   ContractError::ReleaseTimeOverflow),
         "release timestamp overflow rejected");
-  check(has_error(generate_releases(TaskSpec{"task", 10, 5}, maximum - 3, 1),
+  check(has_error(generate_releases(TaskSpec{"task", 10, 5, 0, std::nullopt}, "run-1", maximum - 3, 1),
                   ContractError::DeadlineOverflow),
         "absolute deadline overflow rejected");
-  const auto empty_result = generate_releases(TaskSpec{"task", 10, 5}, 10, 0);
+  const auto empty_result = generate_releases(TaskSpec{"task", 10, 5, 0, std::nullopt}, "run-1", 10, 0);
   const auto* empty_releases = std::get_if<std::vector<JobRelease>>(&empty_result);
   check(empty_releases != nullptr && empty_releases->empty(),
         "zero requested releases returns an empty schedule");
@@ -91,17 +107,20 @@ void test_completion_boundary_is_inclusive() {
 }
 
 void test_terminal_outcomes_conserve_releases() {
-  const auto release_result = generate_releases(TaskSpec{"task", 10, 8}, 100, 4);
+  const auto release_result = generate_releases(TaskSpec{"task", 10, 8, 0, std::nullopt}, "run-1", 100, 4);
   const auto* releases = std::get_if<std::vector<JobRelease>>(&release_result);
   check(releases != nullptr, "accounting fixture releases are generated");
   if (releases == nullptr) {
     return;
   }
   const std::vector<TerminalOutcome> outcomes{
-      {(*releases)[0].id, TerminalStatus::CompletedOnTime},
-      {(*releases)[1].id, TerminalStatus::Late},
-      {(*releases)[2].id, TerminalStatus::Dropped},
-      {(*releases)[3].id, TerminalStatus::UnfinishedAfterDrain},
+      outcome((*releases)[0], {TerminalStatus::CompletedOnTime, std::nullopt, 108, 105, 108}),
+      outcome((*releases)[1], {TerminalStatus::Late, std::nullopt, 119, 114, 119}),
+      outcome((*releases)[2], {TerminalStatus::Dropped, TerminalReason::QueueFull, 122,
+                                std::nullopt, std::nullopt}),
+      outcome((*releases)[3], {TerminalStatus::UnfinishedAfterDrain,
+                                TerminalReason::DrainTimeout, 150, std::nullopt,
+                                std::nullopt}),
   };
   const auto result = account_terminal_outcomes(*releases, outcomes);
   const auto* accounting = std::get_if<Accounting>(&result);
@@ -112,38 +131,41 @@ void test_terminal_outcomes_conserve_releases() {
   }
   check(accounting->released == 4, "all releases are counted");
   check(accounting->completed_on_time == 1 && accounting->late == 1 &&
-            accounting->dropped == 1 && accounting->unfinished_after_drain == 1,
+            accounting->dropped == 1 && accounting->expired == 0 &&
+            accounting->unfinished_after_drain == 1,
         "terminal classes are counted separately");
   check(accounting->released == accounting->completed_on_time + accounting->late +
-                                   accounting->dropped + accounting->unfinished_after_drain,
+                                    accounting->dropped + accounting->expired +
+                                    accounting->unfinished_after_drain,
         "terminal classes conserve all released jobs");
 }
 
 void test_duplicate_unknown_and_missing_outcomes_are_rejected() {
-  const auto release_result = generate_releases(TaskSpec{"task", 10, 8}, 100, 2);
+  const auto release_result = generate_releases(TaskSpec{"task", 10, 8, 0, std::nullopt}, "run-1", 100, 2);
   const auto* releases = std::get_if<std::vector<JobRelease>>(&release_result);
   check(releases != nullptr, "accounting negative-case releases are generated");
   if (releases == nullptr) {
     return;
   }
   const std::vector<TerminalOutcome> duplicate{
-      {(*releases)[0].id, TerminalStatus::CompletedOnTime},
-      {(*releases)[0].id, TerminalStatus::Late},
+      outcome((*releases)[0], {TerminalStatus::CompletedOnTime, std::nullopt, 108, 105, 108}),
+      outcome((*releases)[0], {TerminalStatus::Late, std::nullopt, 109, 105, 109}),
   };
   check(has_error(account_terminal_outcomes(*releases, duplicate),
                   ContractError::DuplicateOutcome),
         "duplicate terminal outcome rejected");
 
   const std::vector<TerminalOutcome> unknown{
-      {JobId{"other-task", 0}, TerminalStatus::Dropped},
-      {(*releases)[1].id, TerminalStatus::CompletedOnTime},
+      {JobId{"other-task", 0, "run-1"}, TerminalStatus::Dropped,
+       TerminalReason::QueueFull, 100, std::nullopt, std::nullopt},
+      outcome((*releases)[1], {TerminalStatus::CompletedOnTime, std::nullopt, 118, 115, 118}),
   };
   check(has_error(account_terminal_outcomes(*releases, unknown),
                   ContractError::UnknownOutcomeJob),
         "outcome for unknown job rejected");
 
   const std::vector<TerminalOutcome> missing{
-      {(*releases)[0].id, TerminalStatus::CompletedOnTime},
+      outcome((*releases)[0], {TerminalStatus::CompletedOnTime, std::nullopt, 108, 105, 108}),
   };
   check(has_error(account_terminal_outcomes(*releases, missing),
                   ContractError::MissingOutcome),
@@ -156,15 +178,16 @@ void test_duplicate_unknown_and_missing_outcomes_are_rejected() {
         "duplicate release identity rejected");
 
   const std::vector<JobRelease> invalid_release{
-      {JobId{"task", 0}, 100, 100},
+      {JobId{"task", 0, "run-1"}, 100, 100, std::nullopt},
   };
   check(has_error(account_terminal_outcomes(invalid_release, {}),
                   ContractError::InvalidReleaseDeadline),
         "non-positive relative deadline rejected");
 
   const std::vector<TerminalOutcome> invalid_status{
-      {(*releases)[0].id, static_cast<TerminalStatus>(255)},
-      {(*releases)[1].id, TerminalStatus::CompletedOnTime},
+      {(*releases)[0].id, static_cast<TerminalStatus>(255), std::nullopt, 100,
+       std::nullopt, std::nullopt},
+      outcome((*releases)[1], {TerminalStatus::CompletedOnTime, std::nullopt, 118, 115, 118}),
   };
   check(has_error(account_terminal_outcomes(*releases, invalid_status),
                   ContractError::InvalidTerminalStatus),
