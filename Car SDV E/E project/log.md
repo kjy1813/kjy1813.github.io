@@ -94,3 +94,34 @@ Decision / next steps:
 - Commands/results: `GIT_MASTER=1 git push` succeeded; remote update was `324fb4e..6dd7d9a`. `GIT_MASTER=1 git ls-remote origin refs/heads/sdv/AGX-01-inventory` and `gh pr view 1 --json state,url,headRefName,headRefOid,baseRefName,isDraft` confirmed remote branch/PR head `6dd7d9a8820eeced3e192a6af0bb7798b671ba86`; PR #1 OPEN, base `main`. `GIT_MASTER=1 git status --short --branch` showed a clean branch; `GIT_MASTER=1 git diff --check` passed.
 - Changed: session end/index, active backlog, status and handoff now reflect this continuation and verified sync. No project code or hardware configuration changed.
 - Next: review PR #1; AGX-01 remains IN_PROGRESS until board revision/JetPack and physical CAN readiness are resolved or explicitly accepted as unavailable; CMake setup requires owner direction.
+
+## 2026-12-11 23:30 KST — CP-02 / R-01 contract proposal started
+- Actor / task: Hephaestus (OpenCode), session `20261211-233027-KST-HEPHAESTUS-CP-02`; source commit `b108bef`; branch `sdv/CP-02-contract-proposal`, stacked on the open AGX-01 branch.
+- Context: PR #1 was confirmed OPEN. Existing requirements/system/validation/research docs had candidate periods and field lists but no complete typed workload contract, terminal-conservation rule or empirical clock-uncertainty acceptance plan.
+- Changes: added [CP-02 contract proposal](common-platform/CP-02-CONTRACT-PROPOSAL.md), linked it from README/SYSTEM-DESIGN, and updated the active backlog, status, session index and handoff. No code or device setting changed.
+- Decision discipline: workload/clock choices remain PROPOSED. Payload/cost/seed/TTL/queue fields and clock API/precision require owner review or calibration. Noted SAF-01's 50 ms vs non-functional 30 ms detection-target discrepancy without selecting a value.
+- Failure/limitation: attempted `git switch -c sdv/CP-02-contract-proposal` returned exit 128 because the local branch already existed; inspection found it checked out at `b108bef`, with no remote ref. No branch or existing work was overwritten. No build/test/clock calibration was run.
+- Next: validate and sync a stacked PR #2 targeting `sdv/AGX-01-inventory`; keep proposal unimplemented until owner review. AGX-01/PR #1 remains open.
+
+## 2026-12-11 23:43 KST — CP-02 proposal pushed as stacked PR #2
+- Actor / task: Hephaestus (OpenCode), CP-02 / R-01 session `20261211-233027-KST-HEPHAESTUS-CP-02`.
+- Changes: proposal, project links/status, session report/index, log and handoff committed on `sdv/CP-02-contract-proposal`; no code or device setting changed.
+- Sync: push succeeded. `gh pr view 2 --json state,url,headRefName,headRefOid,baseRefName,isDraft` confirmed [PR #2](https://github.com/kjy1813/kjy1813.github.io/pull/2) OPEN at `c68aa7d`, base `sdv/AGX-01-inventory`; PR #1 remains OPEN at `b108bef` over `main`. Neither is merged.
+- Verification limits: document cross-review only; `git diff --check` passed before commits. No schema tests, implementation, build, clock calibration or benchmark run. Markdown LSP is unavailable in this workspace.
+- Next: owner reviews CP02-D1 through D7 and the 50 ms vs 30 ms safety detection target discrepancy. Keep all proposed fields unapproved until decisions are recorded.
+
+## 2026-12-11 23:48 KST — CP-02 session closeout verified
+- Actor / task: Hephaestus (OpenCode), CP-02 / R-01 session `20261211-233027-KST-HEPHAESTUS-CP-02`.
+- Commands/results: `GIT_MASTER=1 git status --short --branch` showed a clean worktree; remote branch `sdv/CP-02-contract-proposal` matched `da0a51c`; `gh pr view 2 --json state,url,headRefName,headRefOid,baseRefName,isDraft` confirmed PR #2 OPEN with matching head and base `sdv/AGX-01-inventory`; PR #1 remained OPEN over `main`.
+- State: proposal and session records are synced for owner review. CP-02 stays IN_PROGRESS/PROPOSED; owner decisions and implementation tests remain outstanding.
+
+## 2026-12-12 02:05–02:54 KST — CP-02 owner-approved documentation continuation
+- Actor / task: Hephaestus (OpenCode), CP-02 / R-01 continuation on `sdv/CP-02-contract-proposal`, local source head `4b0e3f354baee2157393958fee7dd028d8ddf38d`.
+- Context verified: `gh pr view` showed PR #1 MERGED and PR #2 OPEN against `main`, at the recorded source head. Owner-approved CP-02 directions had been provided; prior local documents still contained stale “owner review pending” wording and conflated late completions with terminal drops/expiry.
+- Changes: clarified owner approval versus configurable experimental values in the contract, common-platform docs, system requirements/safety/validation plans, SDV research design and research charter; distinguished conserved terminal outcomes from potentially overlapping deadline-late completed-work metrics; recorded this continuation in session/index, status, backlog and handoff records.
+- Decisions preserved: six initial periods with D=T and support for D<T/phase offsets; SI-typed synthetic signals; initial Steady/Perception Burst/Logging Burst and separate data partitions; AGX-calibrated compute costs; bounded queues; distinct deadline/freshness/TTL; newest-valid-first queued AI admission applied equally to baselines; CLOCK_MONOTONIC; synthetic 30 ms detection + 20 ms transition = 50 ms fallback targets. Numeric fixture/workload/queue/freshness/TTL values and measured clock uncertainty remain experimental inputs or unmeasured.
+- Verification: `GIT_MASTER=1 git diff --check` passed; `git diff --no-index --check /dev/null <new-session-report>` produced no whitespace errors. Targeted `grep` found no remaining stale owner-review-pending or conflated deadline-miss formula in the edited contract docs. `rg` is unavailable in the environment. Markdown LSP is not configured.
+- Failures/limitations: several patch attempts failed exact-context matching and made no change; files were reread before narrower edits. No R-01 code/test, build, AGX clock calibration, CUDA/TensorRT smoke test or benchmark was run.
+- Sync: documentation edits remain local/uncommitted and NOT_SYNCED; no push or PR update was attempted. PR #2 remote still points to `4b0e3f3`.
+- Evidence: [session report](agent-records/sessions/20261212-020500-KST-HEPHAESTUS-CP-02-CONT.md); [CP-02 contract](common-platform/CP-02-CONTRACT-PROPOSAL.md); current pointer [handoff](agent-records/handoff/LATEST.md).
+- Next: continue R-01 implementation and tests under the approved contract; retain no-measurement status until empirical work is performed. Empirical AGX clock calibration precedes interpreting timing results.
