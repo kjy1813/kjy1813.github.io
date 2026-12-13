@@ -274,3 +274,10 @@ Decision / next steps:
 - Runtime evidence correction now labels the earlier AGX scheduler diagnostic as synthetic CPU work; worker count and exact invocation settings remain unknown, and 200/200 jobs missed the configured 1 ms deadline. No performance, multi-worker, hard-real-time, WCET, physical CAN or HIL claim.
 - System CMake/Ninja are absent, but shared workspace-local tools worked with command-scoped environment paths; no machine configuration changed. clangd and Markdown LSP are unavailable. `git diff --check` passed.
 - Sync at this entry: local changes not yet committed/pushed. PR #5 remains open against PR #4; refreshed hosted checks are required after normal push. Do not merge without independent review.
+
+## 2026-12-14 08:05 KST — SW-03 review fixes published
+- Actor / task: Hephaestus (OpenCode), SW-03 / PR #5 continuation.
+- Five focused commits were pushed normally to `sdv/SW-03-runtime`: `3f110c2` (proposed handler-failure terminal reason), `f12c740` (signal source/frame checks), `a288ea0` (runtime lifecycle/outcome accounting), `61960ac` (scheduler evidence-class correction), `2fa67b2` (verification and handoff records). No existing history was rewritten.
+- PR #5 remains OPEN against PR #4 at `2fa67b28c5f7c458210d7195e544efcac851fa0d`; all three hosted C++ project checks pass. No independent reviewer approval and no merge.
+- EE-02 was separately pushed at `8efcaf07bf3333bc14f533e2824c50cff2519646` and PR #6 opened against PR #4. Its local CTest was 3/3 and the 17-case mapping driver passed; hosted checks also pass on the created head.
+- Next: request independent review on both PRs; keep both open/unmerged. Runtime experiment limitations and lack of performance/physical-bus/HIL claims remain unchanged.
