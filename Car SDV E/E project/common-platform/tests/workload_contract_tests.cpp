@@ -103,6 +103,20 @@ void test_run_identity_phase_and_deadline_validation() {
   }
 }
 
+void test_release_count_bound_precedes_timestamp_preflight() {
+  const auto maximum = std::numeric_limits<std::uint64_t>::max();
+  check(has_error(generate_releases(
+                      TaskSpec{"control", 10, 1, 0, std::nullopt}, "run-a",
+                      maximum - 1, zonalsdv::common::max_generated_releases + 1),
+                  ContractError::ReleaseCountTooLarge),
+        "oversized release count is rejected before timestamp validation");
+  check(has_error(generate_releases(
+                      TaskSpec{"control", 10, 1, 0, std::nullopt}, "run-a",
+                      maximum - 5, zonalsdv::common::max_generated_releases),
+                  ContractError::ReleaseTimeOverflow),
+        "large timestamp-overflow schedule is rejected before materialization");
+}
+
 void test_expiry_and_unique_deadline_miss_accounting() {
   const auto release_result =
       generate_releases(TaskSpec{"control", 10, 8, 0, std::nullopt}, "run-a", 100, 4);
@@ -228,6 +242,7 @@ void test_terminal_reason_and_timestamp_matrix() {
 
 int main() {
   test_run_identity_phase_and_deadline_validation();
+  test_release_count_bound_precedes_timestamp_preflight();
   test_expiry_and_unique_deadline_miss_accounting();
   test_terminal_reason_and_timestamp_matrix();
   return failures == 0 ? 0 : 1;

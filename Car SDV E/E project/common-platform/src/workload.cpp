@@ -112,6 +112,9 @@ ReleaseResult generate_releases(const TaskSpec& task,
   if (task.ttl_ns.has_value() && *task.ttl_ns == 0) {
     return ContractError::ZeroTtl;
   }
+  if (release_count > max_generated_releases) {
+    return ContractError::ReleaseCountTooLarge;
+  }
   if constexpr (sizeof(std::size_t) < sizeof(ReleaseCount)) {
     if (release_count > std::numeric_limits<std::size_t>::max()) {
       return ContractError::ReleaseCountTooLarge;
@@ -119,13 +122,13 @@ ReleaseResult generate_releases(const TaskSpec& task,
   }
 
   std::vector<JobRelease> releases;
+  if (release_count == 0) {
+    return releases;
+  }
+
   const auto count = static_cast<std::size_t>(release_count);
   if (count > releases.max_size()) {
     return ContractError::ReleaseCountTooLarge;
-  }
-  releases.reserve(count);
-  if (release_count == 0) {
-    return releases;
   }
 
   const auto maximum = std::numeric_limits<Nanoseconds>::max();
@@ -133,19 +136,23 @@ ReleaseResult generate_releases(const TaskSpec& task,
     return ContractError::ReleaseTimeOverflow;
   }
   const auto first_release_ns = run_origin_ns + task.task_phase_offset_ns;
+  const auto last_sequence = release_count - 1;
+  if (last_sequence > (maximum - first_release_ns) / task.period_ns) {
+    return ContractError::ReleaseTimeOverflow;
+  }
+  const auto last_release_ns = first_release_ns + last_sequence * task.period_ns;
+  if (task.relative_deadline_ns > maximum - last_release_ns) {
+    return ContractError::DeadlineOverflow;
+  }
+  if (task.ttl_ns.has_value() && *task.ttl_ns > maximum - last_release_ns) {
+    return ContractError::TtlExpiryOverflow;
+  }
+
+  releases.reserve(count);
   for (ReleaseCount sequence = 0; sequence < release_count; ++sequence) {
-    if (sequence > (maximum - first_release_ns) / task.period_ns) {
-      return ContractError::ReleaseTimeOverflow;
-    }
     const auto release_ns = first_release_ns + sequence * task.period_ns;
-    if (task.relative_deadline_ns > maximum - release_ns) {
-      return ContractError::DeadlineOverflow;
-    }
     std::optional<Nanoseconds> ttl_expiry_ns;
     if (task.ttl_ns.has_value()) {
-      if (*task.ttl_ns > maximum - release_ns) {
-        return ContractError::TtlExpiryOverflow;
-      }
       ttl_expiry_ns = release_ns + *task.ttl_ns;
     }
     releases.push_back(JobRelease{
