@@ -7,7 +7,9 @@ namespace {
 
 bool valid_definition(const SignalDefinition& definition) {
   if (definition.signal_id.empty() || definition.schema_version == 0 ||
-      definition.unit.empty()) {
+      definition.unit.empty() || definition.expected_source_id.empty() ||
+      (definition.coordinate_frame.has_value() &&
+       definition.coordinate_frame->empty())) {
     return false;
   }
   if ((definition.minimum.has_value() && !std::isfinite(*definition.minimum)) ||
@@ -72,9 +74,16 @@ SignalValidationResult validate_signal(
     return SignalValidationError::InvalidRunId;
   }
   if (sample.source_id.empty()) return SignalValidationError::MissingSourceId;
+  if (sample.source_id != definition.expected_source_id) {
+    return SignalValidationError::SourceIdMismatch;
+  }
   if (sample.signal_id != definition.signal_id) {
     return SignalValidationError::SignalIdMismatch;
   }
+  if (sample.coordinate_frame != definition.coordinate_frame) {
+    return SignalValidationError::CoordinateFrameMismatch;
+  }
+  if (!sample.valid) return SignalValidationError::InvalidValidity;
   if (sample.schema_version != definition.schema_version) {
     return SignalValidationError::UnsupportedVersion;
   }
@@ -85,8 +94,11 @@ SignalValidationResult validate_signal(
   if (!value_in_range(definition, sample.value)) {
     return SignalValidationError::OutOfRange;
   }
-  if (previous_sequence.has_value() && sample.sequence <= *previous_sequence) {
-    return SignalValidationError::SequenceNotIncreasing;
+  if (previous_sequence.has_value() && sample.sequence == *previous_sequence) {
+    return SignalValidationError::DuplicateSequence;
+  }
+  if (previous_sequence.has_value() && sample.sequence < *previous_sequence) {
+    return SignalValidationError::SequenceRegressed;
   }
   if (receiver_clock_domain_id.empty() || sample.clock_domain_id.empty() ||
       sample.clock_domain_id != receiver_clock_domain_id) {

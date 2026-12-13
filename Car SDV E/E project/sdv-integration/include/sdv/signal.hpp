@@ -24,6 +24,8 @@ struct SignalDefinition {
   std::string unit;
   std::optional<double> minimum;
   std::optional<double> maximum;
+  std::string expected_source_id;
+  std::optional<std::string> coordinate_frame;
 };
 
 struct SignalSample {
@@ -36,18 +38,24 @@ struct SignalSample {
   std::string clock_domain_id;
   std::uint64_t sequence;
   zonalsdv::common::Nanoseconds source_timestamp_ns;
+  std::optional<std::string> coordinate_frame;
+  bool valid{true};
 };
 
 enum class SignalValidationError {
   InvalidDefinition,
   InvalidRunId,
   MissingSourceId,
+  SourceIdMismatch,
   SignalIdMismatch,
+  CoordinateFrameMismatch,
+  InvalidValidity,
   UnsupportedVersion,
   InvalidType,
   InvalidUnit,
   OutOfRange,
-  SequenceNotIncreasing,
+  DuplicateSequence,
+  SequenceRegressed,
   IncomparableClock,
   SourceTimeAfterCheck,
   Stale,
