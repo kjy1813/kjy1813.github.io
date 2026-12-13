@@ -66,6 +66,8 @@ Initial D=T and zero phase offset are owner-approved starting settings. The cont
 
 The R-01 core in `include/cp02/workload.hpp` and `src/workload.cpp` generates run-scoped phase-offset releases, validates `0 < relative_deadline <= period` and TTL overflow, checks reason/timestamp consistency for all five terminal outcomes, and computes unique-job deadline misses separately from conserved outcome counts. The two test drivers cover the preserved behavior and negative contract cases.
 
+Local CLI run IDs are limited to 128 ASCII bytes, must begin with an alphanumeric character, and may then contain alphanumerics, `-` or `_`; this keeps CSV rows literal and bounds per-release copies.
+
 With the working directory set to `common-platform/`, the standalone check remains available:
 
 ```sh

@@ -23,6 +23,7 @@ using zonalsdv::common::TaskSpec;
 using zonalsdv::common::TerminalStatus;
 using zonalsdv::common::classify_completion;
 using zonalsdv::common::generate_releases;
+using zonalsdv::common::is_valid_run_id;
 
 constexpr Nanoseconds nanoseconds_per_millisecond = 1'000'000;
 constexpr std::uint64_t maximum_jobs = 1'000'000;
@@ -47,6 +48,20 @@ struct ScheduledJob {
   Nanoseconds release_ns;
 };
 
+struct BurstPlan {
+  std::string_view task_id;
+  Nanoseconds start_ns;
+  Nanoseconds end_ns;
+  Nanoseconds period_ns;
+};
+
+struct ReleasePlan {
+  const Options& options;
+  Nanoseconds duration_ns;
+  std::optional<BurstPlan> burst;
+  std::vector<ScheduledJob> jobs;
+};
+
 struct VirtualPlant {
   double speed_mps{0.0};
   double position_m{0.0};
@@ -67,16 +82,6 @@ void print_usage() {
 bool parse_unsigned(const std::string_view value, std::uint64_t& parsed) {
   const auto result = std::from_chars(value.data(), value.data() + value.size(), parsed);
   return result.ec == std::errc{} && result.ptr == value.data() + value.size();
-}
-
-bool valid_run_id(const std::string& run_id) {
-  return !run_id.empty() &&
-         std::all_of(run_id.begin(), run_id.end(), [](const unsigned char character) {
-           return (character >= 'a' && character <= 'z') ||
-                  (character >= 'A' && character <= 'Z') ||
-                  (character >= '0' && character <= '9') || character == '-' ||
-                  character == '_';
-         });
 }
 
 bool parse_options(const int argc, char** argv, Options& options) {
@@ -117,7 +122,7 @@ bool parse_options(const int argc, char** argv, Options& options) {
       return false;
     }
   }
-  return valid_run_id(options.run_id) && options.duration_ms > 0 &&
+  return is_valid_run_id(options.run_id) && options.duration_ms > 0 &&
          options.duration_ms <= UINT64_MAX / nanoseconds_per_millisecond &&
          options.burst_start_ms <= UINT64_MAX / nanoseconds_per_millisecond &&
          options.burst_duration_ms <= UINT64_MAX / nanoseconds_per_millisecond &&
@@ -139,32 +144,29 @@ std::uint64_t bounded_range_v1(std::mt19937_64& generator,
   return value % bound;
 }
 
-bool add_task_releases(const TaskSpec& task, const Options& options,
-                       const Nanoseconds duration_ns, const Nanoseconds burst_start_ns,
-                       const Nanoseconds burst_end_ns, const Nanoseconds burst_period_ns,
-                       const std::string_view burst_task_id,
-                       std::vector<ScheduledJob>& jobs) {
-  const auto count = release_count(duration_ns, task);
-  if (count > maximum_jobs - jobs.size()) return false;
-  const auto result = generate_releases(task, options.run_id, 0, count);
+bool add_task_releases(const TaskSpec& task, ReleasePlan& plan) {
+  const auto count = release_count(plan.duration_ns, task);
+  if (count > maximum_jobs - plan.jobs.size()) return false;
+  const auto result = generate_releases(task, plan.options.run_id, 0, count);
   const auto* releases = std::get_if<std::vector<JobRelease>>(&result);
   if (releases == nullptr) return false;
-  const auto is_burst_task = task.task_id == burst_task_id;
+  const auto is_burst_task = plan.burst.has_value() &&
+                             task.task_id == plan.burst->task_id;
   for (const auto& release : *releases) {
-    if (is_burst_task && release.release_ns >= burst_start_ns &&
-        release.release_ns < burst_end_ns) {
+    if (is_burst_task && release.release_ns >= plan.burst->start_ns &&
+        release.release_ns < plan.burst->end_ns) {
       continue;
     }
-    jobs.push_back({task.task_id, task.period_ns, task.relative_deadline_ns,
-                    release.release_ns});
+    plan.jobs.push_back(
+        {task.task_id, task.period_ns, task.relative_deadline_ns, release.release_ns});
   }
   if (!is_burst_task) return true;
-  for (auto release_ns = burst_start_ns; release_ns < burst_end_ns;) {
-    if (jobs.size() >= maximum_jobs) return false;
-    jobs.push_back({task.task_id, task.period_ns, task.relative_deadline_ns,
-                    release_ns});
-    if (burst_period_ns >= burst_end_ns - release_ns) break;
-    release_ns += burst_period_ns;
+  for (auto release_ns = plan.burst->start_ns; release_ns < plan.burst->end_ns;) {
+    if (plan.jobs.size() >= maximum_jobs) return false;
+    plan.jobs.push_back(
+        {task.task_id, task.period_ns, task.relative_deadline_ns, release_ns});
+    if (plan.burst->period_ns >= plan.burst->end_ns - release_ns) break;
+    release_ns += plan.burst->period_ns;
   }
   return true;
 }
@@ -174,19 +176,25 @@ int run(const Options& options) {
   const auto burst_start_ns = options.burst_start_ms * nanoseconds_per_millisecond;
   const auto burst_duration_ns = options.burst_duration_ms * nanoseconds_per_millisecond;
   const auto burst_period_ns = options.burst_period_ms * nanoseconds_per_millisecond;
-  if (options.scenario != Scenario::Steady &&
+  const auto needs_burst = options.scenario != Scenario::Steady;
+  if (needs_burst &&
       (burst_start_ns >= duration_ns || burst_duration_ns > duration_ns - burst_start_ns)) {
     std::cerr << "burst window must fit inside duration\n";
     return 2;
   }
-  const auto burst_end_ns = options.scenario == Scenario::Steady
-                                ? 0
-                                : burst_start_ns + burst_duration_ns;
-  const auto burst_task_id = options.scenario == Scenario::PerceptionBurst
-                                 ? std::string_view{"synthetic-ai-adas"}
-                                 : options.scenario == Scenario::LoggingBurst
-                                       ? std::string_view{"logging"}
-                                       : std::string_view{};
+  std::optional<BurstPlan> burst;
+  switch (options.scenario) {
+    case Scenario::Steady:
+      break;
+    case Scenario::PerceptionBurst:
+      burst = BurstPlan{"synthetic-ai-adas", burst_start_ns,
+                        burst_start_ns + burst_duration_ns, burst_period_ns};
+      break;
+    case Scenario::LoggingBurst:
+      burst = BurstPlan{"logging", burst_start_ns,
+                        burst_start_ns + burst_duration_ns, burst_period_ns};
+      break;
+  }
   const std::array<TaskSpec, 6> tasks{{
       {"simulated-control", 10'000'000, 10'000'000, 0, std::nullopt},
       {"health", 20'000'000, 20'000'000, 0, std::nullopt},
@@ -196,14 +204,14 @@ int run(const Options& options) {
       {"logging", 500'000'000, 500'000'000, 0, std::nullopt},
   }};
 
-  std::vector<ScheduledJob> jobs;
+  ReleasePlan plan{options, duration_ns, burst, {}};
   for (const auto& task : tasks) {
-    if (!add_task_releases(task, options, duration_ns, burst_start_ns, burst_end_ns,
-                           burst_period_ns, burst_task_id, jobs)) {
+    if (!add_task_releases(task, plan)) {
       std::cerr << "release generation failed or exceeded the one-million-job limit\n";
       return 2;
     }
   }
+  auto& jobs = plan.jobs;
   std::stable_sort(jobs.begin(), jobs.end(), [](const ScheduledJob& left,
                                                 const ScheduledJob& right) {
     return left.release_ns < right.release_ns;
@@ -241,11 +249,14 @@ int run(const Options& options) {
               << (status == TerminalStatus::CompletedOnTime ? "COMPLETED_ON_TIME" : "LATE")
               << ',' << plant.speed_mps << ',' << plant.position_m << '\n';
   }
-  std::cerr << "evidence_class=MODELED\nscenario="
-            << (options.scenario == Scenario::Steady
-                    ? "Steady"
-                    : options.scenario == Scenario::PerceptionBurst ? "PerceptionBurst"
-                                                                    : "LoggingBurst")
+  const char* scenario_name = "";
+  switch (options.scenario) {
+    case Scenario::Steady: scenario_name = "Steady"; break;
+    case Scenario::PerceptionBurst: scenario_name = "PerceptionBurst"; break;
+    case Scenario::LoggingBurst: scenario_name = "LoggingBurst"; break;
+    default: scenario_name = "INVALID"; break;
+  }
+  std::cerr << "evidence_class=MODELED\nscenario=" << scenario_name
             << "\nseed=" << options.seed << "\nrng_algorithm=std::mt19937_64"
             << "\nrng_adapter=bounded-range-v1\nmodeled_work_cost_ns="
             << options.modeled_work_cost_ns << "\nduration_ms=" << options.duration_ms
