@@ -1,0 +1,40 @@
+name: SDV C++ checks
+
+on:
+  pull_request:
+    branches:
+      - main
+      - sdv/R-01-workload-core
+    paths:
+      - "Car SDV E/E project/common-platform/**"
+      - ".github/workflows/sdv-cpp.yml"
+  push:
+    branches:
+      - main
+      - sdv/R-01-workload-core
+      - sdv/SW-CI-CMake
+    paths:
+      - "Car SDV E/E project/common-platform/**"
+      - ".github/workflows/sdv-cpp.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sdv-cpp-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  common-platform:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure
+        run: >-
+          cmake -S "Car SDV E/E project/common-platform"
+          -B build/common-platform -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build/common-platform --parallel 2
+      - name: Test
+        run: ctest --test-dir build/common-platform --output-on-failure
