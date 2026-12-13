@@ -42,6 +42,31 @@ std::chrono::steady_clock::time_point to_time_point(const Nanoseconds timestamp_
           std::chrono::nanoseconds{static_cast<std::int64_t>(timestamp_ns)})};
 }
 
+std::string terminal_label(const zonalsdv::common::TerminalOutcome& outcome) {
+  switch (outcome.status) {
+    case zonalsdv::common::TerminalStatus::CompletedOnTime:
+      return "COMPLETED_ON_TIME";
+    case zonalsdv::common::TerminalStatus::Late:
+      return "LATE";
+    case zonalsdv::common::TerminalStatus::Dropped:
+      if (outcome.reason == zonalsdv::common::TerminalReason::QueueFull) {
+        return "DROPPED_QUEUE_FULL";
+      }
+      if (outcome.reason == zonalsdv::common::TerminalReason::HandlerFailed) {
+        return "DROPPED_HANDLER_FAILED";
+      }
+      return "DROPPED";
+    case zonalsdv::common::TerminalStatus::Expired:
+      if (outcome.reason == zonalsdv::common::TerminalReason::TtlExpiredBeforeWork) {
+        return "EXPIRED_BEFORE_WORK";
+      }
+      return "EXPIRED_AFTER_WORK";
+    case zonalsdv::common::TerminalStatus::UnfinishedAfterDrain:
+      return "UNFINISHED_AFTER_DRAIN";
+  }
+  return "INVALID_TERMINAL_STATUS";
+}
+
 std::optional<RunSummary> run_repetition(const Options& options,
                                          const std::uint64_t repetition) {
   auto run_id = options.run_id + "-r" + std::to_string(repetition + 1);
@@ -75,22 +100,12 @@ std::optional<RunSummary> run_repetition(const Options& options,
     const auto work_start_ns = monotonic_now_ns();
     const auto checksum = deterministic_cpu_work(
         options.work_iterations, request.release.id.sequence + repetition + 1);
-    const auto completion_ns = monotonic_now_ns();
-    const auto response_ns = completion_ns - request.release.release_ns;
-    const auto actual_response_ns = completion_ns - request.actual_release_ns;
-    const auto terminal_status = completion_ns <= request.release.deadline_ns
-                                     ? "COMPLETED_ON_TIME"
-                                     : "LATE";
     const auto index = static_cast<std::size_t>(request.release.id.sequence);
     std::lock_guard lock(records_mutex);
-    records[index] = CompletionRecord{request.release,
-                                      request.actual_release_ns,
-                                      work_start_ns,
-                                      completion_ns,
-                                      response_ns,
-                                      actual_response_ns,
-                                      terminal_status,
-                                      checksum};
+    if (records[index].has_value()) {
+      records[index]->work_start_ns = work_start_ns;
+      records[index]->checksum = checksum;
+    }
   };
   if (!runtime.register_service("cpu", handler) || !runtime.start()) {
     return std::nullopt;
@@ -99,6 +114,13 @@ std::optional<RunSummary> run_repetition(const Options& options,
   for (const auto& release : *releases) {
     std::this_thread::sleep_until(to_time_point(release.release_ns));
     const auto actual_release_ns = monotonic_now_ns();
+    const auto index = static_cast<std::size_t>(release.id.sequence);
+    {
+      std::lock_guard lock(records_mutex);
+      records[index] = CompletionRecord{release, actual_release_ns, std::nullopt,
+                                        std::nullopt, std::nullopt, std::nullopt,
+                                        {}, 0};
+    }
     const auto dispatch_result = runtime.dispatch(
         "cpu", RuntimeRequest{release, actual_release_ns,
                               static_cast<std::int32_t>(release.id.sequence % 3)});
@@ -107,16 +129,6 @@ std::optional<RunSummary> run_repetition(const Options& options,
       runtime.stop();
       return std::nullopt;
     }
-    const auto index = static_cast<std::size_t>(release.id.sequence);
-    std::lock_guard lock(records_mutex);
-    records[index] = CompletionRecord{release,
-                                      actual_release_ns,
-                                      std::nullopt,
-                                      std::nullopt,
-                                      std::nullopt,
-                                      std::nullopt,
-                                      "DROPPED_QUEUE_FULL",
-                                      0};
   }
 
   if (!runtime.wait_idle(std::chrono::seconds{60})) {
@@ -124,6 +136,25 @@ std::optional<RunSummary> run_repetition(const Options& options,
     return std::nullopt;
   }
   runtime.stop();
+  const auto outcomes = runtime.terminal_outcomes();
+  if (outcomes.size() != records.size()) return std::nullopt;
+  for (const auto& outcome : outcomes) {
+    const auto index = static_cast<std::size_t>(outcome.id.sequence);
+    if (index >= records.size() || !records[index].has_value() ||
+        records[index]->release.id.run_id != outcome.id.run_id ||
+        records[index]->release.id.task_id != outcome.id.task_id ||
+        records[index]->release.id.sequence != outcome.id.sequence) {
+      return std::nullopt;
+    }
+    auto& record = *records[index];
+    record.completion_ns = outcome.work_completion_ns;
+    record.terminal_status = terminal_label(outcome);
+    if (outcome.result_delivery_ns.has_value()) {
+      record.response_ns = *outcome.result_delivery_ns - record.release.release_ns;
+      record.actual_response_ns =
+          *outcome.result_delivery_ns - record.actual_release_ns;
+    }
+  }
   const auto end_ns = monotonic_now_ns();
   const auto elapsed_ns = end_ns - start_ns;
   if (elapsed_ns == 0) return std::nullopt;

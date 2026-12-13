@@ -7,7 +7,10 @@ add_subdirectory("../common-platform" common-platform-build)
 
 add_library(sdv_runtime
   src/runtime.cpp
+  src/runtime_policy.cpp
+  src/runtime_telemetry.cpp
   src/signal.cpp
+  src/synthetic_work.cpp
 )
 target_include_directories(sdv_runtime PUBLIC
   include
@@ -16,9 +19,17 @@ target_include_directories(sdv_runtime PUBLIC
 target_compile_features(sdv_runtime PUBLIC cxx_std_17)
 target_link_libraries(sdv_runtime PUBLIC Threads::Threads cp02_workload)
 
-add_executable(runtime_tests tests/runtime_tests.cpp)
-target_link_libraries(runtime_tests PRIVATE sdv_runtime)
-add_test(NAME runtime_tests COMMAND runtime_tests)
+add_executable(runtime_scheduler_tests tests/runtime_scheduler_tests.cpp)
+target_link_libraries(runtime_scheduler_tests PRIVATE sdv_runtime)
+add_test(NAME runtime_scheduler_tests COMMAND runtime_scheduler_tests)
+
+add_executable(runtime_lifecycle_tests tests/runtime_lifecycle_tests.cpp)
+target_link_libraries(runtime_lifecycle_tests PRIVATE sdv_runtime)
+add_test(NAME runtime_lifecycle_tests COMMAND runtime_lifecycle_tests)
+
+add_executable(runtime_start_failure_tests tests/runtime_start_failure_tests.cpp)
+target_link_libraries(runtime_start_failure_tests PRIVATE sdv_runtime)
+add_test(NAME runtime_start_failure_tests COMMAND runtime_start_failure_tests)
 
 add_executable(signal_tests tests/signal_tests.cpp)
 target_link_libraries(signal_tests PRIVATE sdv_runtime)
@@ -45,7 +56,7 @@ set_tests_properties(runtime_baseline_csv_smoke PROPERTIES
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  foreach(target sdv_runtime runtime_tests signal_tests runtime_baseline)
+  foreach(target sdv_runtime runtime_scheduler_tests runtime_lifecycle_tests runtime_start_failure_tests signal_tests runtime_baseline)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -pedantic)
   endforeach()
 endif()

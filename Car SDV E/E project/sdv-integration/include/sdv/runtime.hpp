@@ -8,9 +8,11 @@
 #include <cstdint>
 #include <functional>
 #include <mutex>
+#include <set>
 #include <string>
 #include <string_view>
 #include <thread>
+#include <tuple>
 #include <unordered_map>
 #include <vector>
 
@@ -27,6 +29,8 @@ enum class DispatchResult {
   QueueFull,
   UnknownService,
   InvalidRequest,
+  DuplicateJob,
+  CapacityReached,
   Expired,
   NotRunning,
 };
@@ -34,6 +38,8 @@ enum class DispatchResult {
 enum class TraceStage {
   Enqueued,
   QueueFull,
+  DuplicateJob,
+  CapacityReached,
   Started,
   CompletedOnTime,
   Late,
@@ -67,11 +73,15 @@ struct TraceEvent {
 };
 
 struct RuntimeCounts {
+  std::size_t released{0};
   std::size_t completed_on_time{0};
   std::size_t late{0};
+  std::size_t dropped{0};
   std::size_t queue_full{0};
   std::size_t expired_before_work{0};
   std::size_t expired_after_work{0};
+  std::size_t unfinished_after_drain{0};
+  std::size_t capacity_reached{0};
   std::size_t handler_failures{0};
   std::size_t deadline_miss_count{0};
   std::size_t trace_dropped{0};
@@ -96,6 +106,8 @@ class VehicleServiceFramework {
   void stop();
 
   [[nodiscard]] RuntimeCounts counts() const;
+  [[nodiscard]] std::vector<zonalsdv::common::TerminalOutcome>
+  terminal_outcomes() const;
   [[nodiscard]] std::size_t queue_depth() const;
   [[nodiscard]] std::vector<TraceEvent> trace_snapshot() const;
 
@@ -110,15 +122,19 @@ class VehicleServiceFramework {
                               const QueuedRequest& right) const;
   [[nodiscard]] std::vector<QueuedRequest>::iterator next_request();
   void record_trace(const zonalsdv::common::JobId& id, TraceStage stage);
+  void record_terminal(zonalsdv::common::TerminalOutcome outcome);
   void worker_loop();
 
   RuntimeOptions options_;
+  std::mutex lifecycle_mutex_;
   mutable std::mutex mutex_;
   std::condition_variable queue_changed_;
   std::condition_variable became_idle_;
   std::unordered_map<std::string, ServiceHandler> services_;
   std::vector<QueuedRequest> queue_;
   std::vector<std::thread> workers_;
+  std::set<std::tuple<std::string, std::string, std::uint64_t>> seen_job_ids_;
+  std::vector<zonalsdv::common::TerminalOutcome> terminal_outcomes_;
   std::vector<TraceEvent> trace_;
   RuntimeCounts counts_;
   std::uint64_t next_enqueue_order_{0};

@@ -67,13 +67,17 @@ void print_summary(const RunSummary& summary, const bool tracing_enabled) {
   const auto deadline_misses = counts.deadline_miss_count;
   const auto measured_seconds =
       static_cast<double>(summary.measured_duration_ns) / 1'000'000'000.0;
-  std::cerr << "evidence_class=MEASURED_CPU_WORKLOAD_MULTIWORKER\n"
+  std::cerr << "evidence_class=MEASURED_SYNTHETIC_CPU_WORKLOAD\n"
             << "run_id=" << summary.run_id << "\noffered_count=" << summary.offered
+            << "\nreleased_count=" << counts.released
             << "\ncompleted_on_time_count=" << counts.completed_on_time
             << "\nlate_count=" << counts.late
+            << "\ndropped_count=" << counts.dropped
             << "\ndropped_queue_full_count=" << counts.queue_full
             << "\nexpired_before_work_count=" << counts.expired_before_work
             << "\nexpired_after_work_count=" << counts.expired_after_work
+            << "\nunfinished_after_drain_count=" << counts.unfinished_after_drain
+            << "\ncapacity_reached_count=" << counts.capacity_reached
             << "\nhandler_failure_count=" << counts.handler_failures
             << "\ndeadline_miss_count=" << deadline_misses
             << "\ndeadline_miss_rate="

@@ -1,6 +1,6 @@
 # P2 — SDV Software Platform, Integration & Validation
 
-Status: IN_PROGRESS. Independent contribution: runtime/service integration and automated verification, using P1 topology as a versioned input. A minimal single-host worker/service prototype is implemented and CMake/CTest-tested on `sdv/SW-03-runtime`, stacked on the C++ CI branch; it is not yet merged or a production runtime.
+Status: IN_PROGRESS. Independent contribution: runtime/service integration and automated verification, using P1 topology as a versioned input. A minimal single-host worker/service prototype is implemented and CMake/CTest-tested on `sdv/SW-03-runtime`, stacked on the C++ CI branch; it is not yet merged or a production runtime. Versioned service-contract negotiation and forced cancellation remain outside this prototype.
 
 ## Problem
 When periodic control/health services and variable AI/telemetry workloads share a central Linux compute node, how can software preserve timing under contention without unnecessary AI throughput loss? How can integration and regression results be reproduced?
@@ -19,16 +19,16 @@ Contract/version checks, deterministic configuration, service startup/restart an
 Stretch: sandbox OTA with version compatibility, atomic activation and rollback. No production vehicle update.
 
 ## Current local prototype
-- `VehicleServiceFramework` provides one in-process virtual ECU with a bounded pending queue, service registration/lifecycle, and configurable FIFO, static-priority or EDF dispatch across a bounded worker count. It does not model separate process failure domains or a Linux scheduler policy.
-- `validate_signal` checks run/source identity, schema version, typed value/unit/range, monotonic sequence, clock-domain comparability, future timestamps and freshness. Freshness age equal to the limit is accepted; a different clock domain is explicitly classified incomparable. It does not perform cross-clock conversion.
-- `runtime_baseline` drives periodic CPU-only synthetic work through the real worker/service path, emitting per-job release/response/terminal CSV rows and summary metrics. The `on|off` trace-mode argument toggles bounded trace collection; lost trace rows are counted. The command is:
+- `VehicleServiceFramework` provides one in-process virtual ECU with a bounded pending queue, service registration, owner-thread start/stop/restart, duplicate run/task/sequence rejection, and a terminal-outcome ledger capped at the CP-02 one-million-release limit per framework instance. The ledger persists across stop/restart; construct a new framework for a new accounting epoch. A synchronous handler return is the local result-delivery event in this prototype; it is not a transport measurement. Handler exceptions map to the AI-proposed `DROPPED/HANDLER_FAILED` extension documented in CP-02; owner review is pending. `CapacityReached` is a pre-admission rejection, not a terminal outcome. The runtime does not model separate process failure domains or a Linux scheduler policy.
+- `validate_signal` checks run/source identity, schema version, typed value/unit/range, expected source, coordinate frame, source validity, distinct duplicate/regressing sequence outcomes, clock-domain comparability, future timestamps and freshness. Freshness age equal to the limit is accepted; a different clock domain is explicitly classified incomparable. These are in-memory API errors; event-file serialization and cross-clock conversion are not implemented.
+- `runtime_baseline` drives periodic CPU-only synthetic work through the real worker/service path, emitting per-job release/response/terminal CSV rows and summary metrics. The `on|off` trace-mode argument toggles bounded trace collection; lost trace rows are counted. The CLI labels these runs `MEASURED_SYNTHETIC_CPU_WORKLOAD`; a run can only be called multi-worker when its recorded worker count confirms that configuration. The command is:
 
 ```sh
 runtime_baseline RUN_ID REPEATS JOBS WORK_ITERATIONS WORKERS QUEUE_CAPACITY \
   fifo|static-priority|edf on|off PERIOD_NS RELATIVE_DEADLINE_NS [--csv-output PATH]
 ```
 
-- `sdv-integration` builds with CMake and registers runtime, signal and common-platform contract tests. The CLI labels output `MEASURED_CPU_WORKLOAD_MULTIWORKER`; CPU loop cost is synthetic and uncalibrated, so this is a measured software microbaseline, not application performance evidence or a hard-real-time claim.
+- `sdv-integration` builds with CMake and registers runtime, lifecycle/accounting, startup-failure, CLI-surface, signal and common-platform contract tests (CTest 9/9 on the current branch). CPU loop cost is synthetic and uncalibrated, so this is a measured software microbaseline, not application performance evidence or a hard-real-time claim.
 - CSV rows go to stdout by default; `--csv-output PATH` writes the raw per-job trace to the chosen file while summaries remain on stderr.
 
 ## Deliverables
