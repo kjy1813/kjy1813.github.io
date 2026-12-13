@@ -38,7 +38,7 @@ flowchart TD
 ## 범위 제한
 격리된 저전압 벤치 및 가상 차량만 사용. 실제 차량·공용 네트워크·실차 액추에이터 연결 금지. AUTOSAR-like 계층은 인증 구현체가 아니며 ISO 26262 방법론 참고는 인증/ASIL 충족 주장이 아니다. QNX, Automotive Ethernet PHY, 완전한 OTA 및 복수 middleware 비교는 필수 범위에서 제외한다.
 
-현재는 초기 구현 단계다. Jetson AGX Orin 환경 인벤토리와 NVCC 경로 문제를 기록했고, 승인된 CP-02 계약 방향에 맞춰 기존 parameterized C++17 R-01 release/accounting prototype을 재사용 중이다. PR #3에서 검토 중인 standalone checks 26개는 로컬에서 재현했다. CMake/CTest 통합, Virtual ECU/workload generator와 통합 baseline은 아직 구현·검증되지 않았으며, synthetic workload 값과 성능 결과는 계속 설정 변수 또는 미측정 상태다.
+현재는 초기 구현 단계다. 승인된 CP-02 방향을 반영한 기존 C++17 R-01 release/accounting core를 재사용 중이며, PR #3에서 검토 중이다. 기존 26개 회귀 체크와 추가 contract-negative tests는 CMake/CTest에서 통과했다. 초기 Virtual ECU trace는 MODELED이고 CPU-only single-thread microbaseline은 통합 runtime이나 calibrated application baseline이 아니다. 상세한 상태와 한계는 [STATUS](STATUS.md) 및 [run evidence](agent-records/experiments/README.md)를 참조한다.
 
 ## Performance-first completion policy (2026-12-11)
 각 프로젝트는 적어도 하나의 주요 성능 병목을 실측하여 원인을 규명하고, 신뢰할 수 있는 baseline 대비 실질적 개선을 독립적으로 검증하는 것을 목표로 한다. 구현 완료만으로 최적화 성공을 주장하지 않는다. [Performance plan](docs/performance-plan.md), [Troubleshooting register](troubleshooting/README.md), [Achievement register](docs/achievement-register.md)를 반드시 유지한다. 목표 미달 또는 회귀가 있으면 원인과 결과를 남기며, 수치 달성을 위해 workload나 baseline을 임의로 변경하지 않는다.
@@ -65,4 +65,4 @@ flowchart TD
 Technical hypotheses and scientific novelty remain unverified. Approved CP-02 contract directions may guide R-01 implementation; synthetic values and performance conclusions still require experiment configuration and evidence.
 
 ## AGX Orin execution records and agent handoff
-[agent-records/README.md](agent-records/README.md) is the entry point for actual development sessions, environment snapshots, experiment evidence, analysis and handoff. All agents must record work performed, including failures and blocked tasks, before ending a session. Keep issue diagnoses in [troubleshooting/](troubleshooting/README.md), design decisions in docs/adr/, verified claims in docs/achievement-register.md, and a short chronological pointer in log.md. The first AGX environment inventory and NVCC PATH diagnosis are recorded; no project benchmark or performance result has been recorded yet.
+[agent-records/README.md](agent-records/README.md) is the entry point for actual development sessions, environment snapshots, experiment evidence, analysis and handoff. All agents must record work performed, including failures and blocked tasks, before ending a session. Keep issue diagnoses in [troubleshooting/](troubleshooting/README.md), design decisions in docs/adr/, verified claims in docs/achievement-register.md, and a short chronological pointer in log.md. The initial clock diagnostic and CPU-only microbaseline are recorded; no integrated runtime result or performance improvement claim exists.
