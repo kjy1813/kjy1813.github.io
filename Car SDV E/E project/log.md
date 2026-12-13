@@ -281,3 +281,7 @@ Decision / next steps:
 - PR #5 remains OPEN against PR #4 at `2fa67b28c5f7c458210d7195e544efcac851fa0d`; all three hosted C++ project checks pass. No independent reviewer approval and no merge.
 - EE-02 was separately pushed at `8efcaf07bf3333bc14f533e2824c50cff2519646` and PR #6 opened against PR #4. Its local CTest was 3/3 and the 17-case mapping driver passed; hosted checks also pass on the created head.
 - Next: request independent review on both PRs; keep both open/unmerged. Runtime experiment limitations and lack of performance/physical-bus/HIL claims remain unchanged.
+
+## 2026-12-14 08:12 KST — Final published heads and checks confirmed
+- PR #5 head is `79f8547692d7a936333760787ef6d157b623c4b5`; PR #6 head is `dc3c7567e98c9c7699715a70a193d4f9d5b007e8`. Both remain OPEN/CLEAN against PR #4 and all three hosted C++ checks pass on each current head.
+- The latest commits after each feature commit are tracking-only synchronization updates. Independent review remains outstanding; neither PR was merged.
