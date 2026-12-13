@@ -221,3 +221,17 @@ Decision / next steps:
 - Verification: manifest/config JSON parse; recomputed all seven artifact hashes (config, five CSVs, summary) and all match. The five CSVs remain unchanged at 45 lines each. `git diff --check` passed.
 - Sync: this correction and status/review/session/log updates are local/unpushed; latest remote PR head remains `6a1916e`. Context re-review is pending after a normal push. PR remains open/unmerged, with no independent GitHub review; security verdict remains unavailable.
 - Next: push scoped documentation commits normally, verify the live PR head and checks, and have a focused context audit confirm all seven remote artifact hashes; do not merge.
+
+## 2026-12-13 22:10 KST — Final context audit passes artifacts, finds stale status text
+- Actor / task: Hephaestus (OpenCode), R-01 / PR #3 review continuation.
+- Live audit: exact PR head `fb64402cad7dbd22dc51f7acdc5a5e8b92cd03a7` was OPEN/UNSTABLE with no reviews. All seven baseline artifact hashes matched. The five CSV blobs were unchanged by `451acaf`. Prettier failed on 79 repository-wide files; Deploy was still in progress at this observation.
+- Finding: context reviewer returned FAIL only for project tracking text: STATUS/BACKLOG/LATEST at `fb64402` still said already-pushed hash fixes were local/pending. Follow-up records now distinguish immutable audit head `fb64402` from the live PR ref and state both artifact corrections are pushed. No code or evidence artifacts changed in this follow-up.
+- Review status: context artifact-verification finding is resolved and stale tracking wording has been corrected. Security remains INCONCLUSIVE due unavailable team-mode capability; no independent GitHub approval exists. Overall PR review remains INCONCLUSIVE and merge is not authorized.
+- Next: confirm the pushed status/handoff wording at the current live PR head and refresh CI state; obtain independent security/GitHub review. Leave PR open.
+
+## 2026-12-13 22:20 KST — Tracking text aligned to pushed evidence commits
+- Actor / task: Hephaestus (OpenCode), R-01 / PR #3 review continuation.
+- Context: audit at `fb64402` passed all seven manifest-artifact hashes, then flagged STATUS/BACKLOG/LATEST as still describing fixes already pushed in `7bdb939` and `451acaf` as local/pending.
+- Correction: project status now distinguishes immutable audit head `fb64402` from the live PR reference; backlog/handoff state both artifact corrections are pushed and link mutable PR status/checks. Review/session records preserve the stale-wording finding and the INCONCLUSIVE overall review (security lane unavailable; no GitHub approval).
+- No source code, raw CSV, or measured value changed. Manifest and summary corrections are present in pushed `451acaf`; all seven artifacts matched at `fb64402`.
+- Next: push these scoped tracking-only records normally, verify latest PR head/checks, and confirm no stale local/pending claims remain. Do not merge PR #3.
