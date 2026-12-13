@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-13 13:47 KST | M0 / IN_PROGRESS
+Updated: 2026-12-13 14:13 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -21,7 +21,7 @@ Updated: 2026-12-13 13:47 KST | M0 / IN_PROGRESS
 1. AGX-01 / CP-01 work is recorded on `sdv/AGX-01-inventory`; [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) is MERGED. Board revision/JetPack and physical CAN readiness remain unknown; see BACKLOG and the environment records.
 2. Verified: NVRM release build `r595_00`; GPU control/GPU device nodes accessible read/write; CAN interfaces use `mttcan` and are DOWN/CAN STOPPED; the checked device-tree board-ID properties are unavailable; `nvidia-jetpack` meta-package is absent. Exact board revision/JetPack release and physical CAN transceiver readiness remain unknown.
 3. Workspace-local CMake 3.28.3, CTest 3.28.3 and Ninja 1.11.1 build PR #3 without system installation or persistent settings. The current CMake/CTest suite passes 2/2; the original 26 checks remain preserved.
-4. CP-02 is merged to `main` through PR #2. PR #3 is OPEN, targets `main`, and is mergeable at `09ccbdc1e079bb79fd4267e3a4c484943cd923b4`. A normal merge of latest `main` is preserved in `43c4f13`; no rewrite/force-push was used. Deploy passes; the repository-wide Prettier job is red on baseline debt already present on PR #1. `main` has no required branch-protection checks. Independent review is pending; no merge has occurred.
+4. CP-02 is merged to `main` through PR #2. PR #3 is OPEN, targets `main`, and is mergeable at `bffb56701c19c90b62343c8af3fa308e326e7828`. A normal merge of latest `main` is preserved in `43c4f13`; no rewrite/force-push was used. Deploy passes; repository-wide Prettier fails on the same baseline debt seen on PR #1. `main` has no required branch-protection checks. Independent re-review is pending; no merge has occurred.
 5. Initial clock diagnostics and a five-repeat CPU-only baseline are recorded under `agent-records/experiments/2026-12-13/`. Clock uncertainty remains unknown; the baseline uses an uncalibrated synthetic loop and is not an integrated SDV runtime baseline. Numeric workload values remain configurable/unmeasured.
 6. Do not start performance optimization before a matched application-level baseline and observed bottleneck; the current CPU-only synthetic loop is a tool microbaseline, not the runtime baseline.
 
