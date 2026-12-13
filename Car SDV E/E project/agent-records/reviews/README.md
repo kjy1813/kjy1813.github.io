@@ -4,4 +4,4 @@ Record independent agent/owner reviews of code, algorithms, assumptions, measure
 
 | Review ID | Reviewer | Scope | Outcome | Report |
 |---|---|---|---|---|
-| REV-20261213-204824-HEPHAESTUS-R01-PR-REVIEW | Hephaestus (OpenCode) | PR #3 R-01 code, tests, CLI/evidence, requirements | INCONCLUSIVE; goal/code/QA pass; context failed at `0ae73d2`, fix `7bdb939` awaits remote recheck; security inconclusive | [Review](REV-20261213-204824-HEPHAESTUS-R01-PR-REVIEW.md) |
+| REV-20261213-204824-HEPHAESTUS-R01-PR-REVIEW | Hephaestus (OpenCode) | PR #3 R-01 code, tests, CLI/evidence, requirements | INCONCLUSIVE; goal/code/QA pass; context found stale summary hash at `6a1916e`, correction verifies locally and awaits push; security inconclusive | [Review](REV-20261213-204824-HEPHAESTUS-R01-PR-REVIEW.md) |
