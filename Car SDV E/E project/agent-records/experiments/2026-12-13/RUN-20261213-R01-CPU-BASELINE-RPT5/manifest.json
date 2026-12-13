@@ -116,18 +116,23 @@
     {"path": "baseline-03.csv", "sha256": "3067b36b7b6d2852df0f5f598dcf8aa120707ab7541295dcb6b9300702e3051a"},
     {"path": "baseline-04.csv", "sha256": "3f9d87eb12d15baf0e48809c31c5e4c48d01b756f7528a2d6a24599bc146645a"},
     {"path": "baseline-05.csv", "sha256": "a2b5912d081bccc6e26952f26e6c5d07002dbca1b475335ff6662f6cfa8892da"},
-    {"path": "summary.md", "sha256": "8890f6a30c006efcfb742131309565bdbe4436c2d3288e09c45b7944bde983b4"}
+    {"path": "summary.md", "sha256": "036ff74a9e77ac4c8e4e41d25d2772e67ab842c99a2db456f693d47dcfd51ad8"}
   ],
   "integrity_audit": {
     "checked_at_kst": "2026-12-13T20:48:24+09:00",
     "command": "sha256sum baseline-*.csv",
-    "finding": "The previously recorded manifest hashes for baseline-02.csv through baseline-05.csv did not match the committed CSV bytes.",
-    "action": "Updated only those manifest hashes; the CSV artifacts and measured values were not changed or regenerated.",
+    "verified_at_kst": "2026-12-13T21:41:56+09:00",
+    "finding": "The previously recorded manifest hashes for baseline-02.csv through baseline-05.csv did not match the committed CSV bytes. The summary.md artifact hash also became stale after the correction note was added.",
+    "action": "Updated the four CSV hashes and summary.md hash; no CSV artifact or measured value was changed or regenerated.",
     "previous_recorded_sha256": {
       "baseline-02.csv": "592fd646f791b7b9123df01441948c7a0dd31fe1d00f70daa53b9f4033248389",
       "baseline-03.csv": "596b6b72e8a99838d1703f0ec2bbed3e5ef0e478e4a968299c7739cb4e251cf1",
       "baseline-04.csv": "8e8912f0719ab30d91d8e576271d5fb008531176ddb18b71724beecaed795200",
-      "baseline-05.csv": "31b1ed1188799537f3b3d6889459f0e8af5edfbeae4b26cf758e342bda340b6d"
+      "baseline-05.csv": "31b1ed1188799537f3b3d6889459f0e8af5edfbeae4b26cf758e342bda340b6d",
+      "summary.md": "8890f6a30c006efcfb742131309565bdbe4436c2d3288e09c45b7944bde983b4"
+    },
+    "intermediate_unrecorded_sha256": {
+      "summary.md": "58a730297aeaea81d95cab8d97c16575c5f36fe58cf47ed3baaa5010c7cc15cb"
     }
   },
   "limitations": [
