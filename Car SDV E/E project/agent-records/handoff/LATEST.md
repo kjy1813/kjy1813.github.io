@@ -1,6 +1,6 @@
 # Latest handoff — ZonalSDV
 
-Updated: 2026-12-13 14:13 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROGRESS.
+Updated: 2026-12-13 14:25 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROGRESS.
 - Primary target: Jetson AGX Orin. Optional Nano/MCU/PC later.
 - PR #1 (`sdv/AGX-01-inventory`) and PR #2 (`sdv/CP-02-contract-proposal`) are MERGED to `main`; PR #2 merge commit is `6a1664f563a038faf21fcf67a3e5ac97df54d4c4`.
 - CP-02 owner-approved design directions are now documented: initial periods/deadlines and phase semantics, SI-typed synthetic signals, initial scenarios/partitions, AGX-calibrated compute costs, bounded queues, independent deadline/freshness/TTL, newest-valid-first queued AI semantics shared with baselines, CLOCK_MONOTONIC and the synthetic 30+20=50 ms fallback budget. Numeric fixture/workload/queue/freshness/TTL inputs and acceptable timing uncertainty remain configurable or unmeasured.
