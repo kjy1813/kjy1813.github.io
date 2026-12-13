@@ -24,8 +24,11 @@ add_executable(signal_tests tests/signal_tests.cpp)
 target_link_libraries(signal_tests PRIVATE sdv_runtime)
 add_test(NAME signal_tests COMMAND signal_tests)
 
+add_executable(runtime_baseline tools/runtime_baseline.cpp)
+target_link_libraries(runtime_baseline PRIVATE sdv_runtime)
+
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  foreach(target sdv_runtime runtime_tests signal_tests)
+  foreach(target sdv_runtime runtime_tests signal_tests runtime_baseline)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -pedantic)
   endforeach()
 endif()

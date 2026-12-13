@@ -1,6 +1,6 @@
 # P2 — SDV Software Platform, Integration & Validation
 
-Status: PLANNED. Independent contribution: runtime/service integration and automated verification, using P1 topology as a versioned input.
+Status: IN_PROGRESS. Independent contribution: runtime/service integration and automated verification, using P1 topology as a versioned input. A minimal single-host worker/service prototype is implemented and CMake/CTest-tested on `sdv/SW-03-runtime`, stacked on the C++ CI branch; it is not yet merged or a production runtime.
 
 ## Problem
 When periodic control/health services and variable AI/telemetry workloads share a central Linux compute node, how can software preserve timing under contention without unnecessary AI throughput loss? How can integration and regression results be reproduced?
@@ -18,9 +18,22 @@ Ablate priority, deadline, affinity and adaptive rate separately. Preserve same 
 Contract/version checks, deterministic configuration, service startup/restart and health monitoring; test stale/missing data, bounded queues, local fallback, synthetic workload bursts. Automate host/SIL unit + integration tests with CMake/CTest or pytest; actual MCU bench tests separately labelled HIL only if physical hardware interfaces with simulated plant.
 Stretch: sandbox OTA with version compatibility, atomic activation and rollback. No production vehicle update.
 
+## Current local prototype
+- `VehicleServiceFramework` provides one in-process virtual ECU with a bounded pending queue, service registration/lifecycle, and configurable FIFO, static-priority or EDF dispatch across a bounded worker count. It does not model separate process failure domains or a Linux scheduler policy.
+- `validate_signal` checks run/source identity, schema version, typed value/unit/range, monotonic sequence, clock-domain comparability, future timestamps and freshness. Freshness age equal to the limit is accepted; a different clock domain is explicitly classified incomparable. It does not perform cross-clock conversion.
+- `runtime_baseline` drives periodic CPU-only synthetic work through the real worker/service path, emitting per-job release/response/terminal CSV rows and summary metrics. The `on|off` trace-mode argument toggles bounded trace collection; lost trace rows are counted. The command is:
+
+```sh
+runtime_baseline RUN_ID REPEATS JOBS WORK_ITERATIONS WORKERS QUEUE_CAPACITY \
+  fifo|static-priority|edf on|off PERIOD_NS RELATIVE_DEADLINE_NS [--csv-output PATH]
+```
+
+- `sdv-integration` builds with CMake and registers runtime, signal and common-platform contract tests. The CLI labels output `MEASURED_CPU_WORKLOAD_MULTIWORKER`; CPU loop cost is synthetic and uncalibrated, so this is a measured software microbaseline, not application performance evidence or a hard-real-time claim.
+- CSV rows go to stdout by default; `--csv-output PATH` writes the raw per-job trace to the chosen file while summaries remain on stderr.
+
 ## Deliverables
 Service API/interface doc, C++ framework/runtime code, deterministic test scripts, baseline/proposed measurements, ablation analysis, CI/CT result records, regression report, demo, P2-specific portfolio.
-Implementation directories to create when work begins: services/, runtime/, resource-manager/, integration-tests/, benchmarks/.
+Implemented prototype paths are `include/sdv/`, `src/`, `tests/` and `tools/`; resource-manager integration, middleware adapters and AI admission are future work.
 
 ## Performance-first target
 Primary candidate: critical service P99 completion latency and deadline miss rate at fixed offered workload, with output equivalence and AI throughput guardrail. Strong comparisons include static priority and EDF, not just FIFO. Secondary: jitter, gateway processing delay, equivalent-coverage regression test duration and recovery time. Profile scheduling, queuing, execution and resource contention separately before choosing optimization. Target ranges and evidence rules: [performance plan](../docs/performance-plan.md). Record actual issues and failed approaches in [troubleshooting](../troubleshooting/README.md).
