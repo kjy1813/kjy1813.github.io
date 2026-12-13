@@ -271,3 +271,10 @@ Decision / next steps:
 - Refreshed tracking: README and STATUS now reflect the runtime's fresh local CTest 9/9; BACKLOG scope points to the actual `common-platform/` implementation and status is REVIEW. EE-02 remains explicitly AI-proposed and unpushed.
 - No model values were frozen and no optimizer, JSON parser, physical network test or performance claim was added. clangd/Markdown LSP are unavailable in this environment; no source edits were made in this continuation.
 - Sync remains NOT_SYNCED at this entry; intended base remains open PR #4. Push EE-02 and open a review PR only after runtime review changes are pushed; do not merge either PR without independent review.
+
+## 2026-12-14 08:05 KST — EE-02 validator published for review
+- Actor / task: Hephaestus (OpenCode), EE-02 continuation on `sdv/EE-02-mapping-validator`.
+- Three scoped commits were pushed normally; head `8efcaf07bf3333bc14f533e2824c50cff2519646`. PR #6 is OPEN against `sdv/SW-CI-CMake` (PR #4): https://github.com/kjy1813/kjy1813.github.io/pull/6.
+- PR #6 hosted C++ matrix checks pass for common-platform, sdv-integration and ee-architecture. Local verification remains CTest 3/3 and 17 direct mapping validator checks; no source changes were made after those tests.
+- PR #5 is also pushed at `2fa67b2` with all three hosted C++ checks passing. No independent review approval exists; do not merge either stacked PR.
+- EE-02 remains an AI-proposed in-memory candidate validator, not an optimizer/global-infeasibility proof or owner-frozen model. Numeric defaults and logical fault-domain semantics remain unapproved/configurable.

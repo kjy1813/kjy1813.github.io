@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-14 07:10 KST | M0 / IN_PROGRESS
+Updated: 2026-12-14 08:05 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -11,9 +11,9 @@ Updated: 2026-12-14 07:10 KST | M0 / IN_PROGRESS
 | Virtual ECU/workload generator | Deterministic modelled tool under PR #3 | Steady/PerceptionBurst/LoggingBurst CSVs; explicitly MODELED, not runtime measurements |
 | Clock diagnostic | Initial AGX CLOCK_MONOTONIC run recorded | 1 ns reported resolution; observed samples only, uncertainty remains UNKNOWN |
 | CPU-only baseline | Initial single-thread baseline plus separate runtime scheduler diagnostic recorded | Initial baseline: 220/220 on time. Scheduler diagnostic: 200/200 late at 1 ms; worker count and other invocation settings not retained; no calibrated application claim |
-| E/E feasibility validator | IN_PROGRESS on `sdv/EE-02-mapping-validator`; typed implementation is under the owner-approved `common-platform/` source location; v0.1 API remains an AI proposal | Common-platform CMake/CTest 3/3 and direct mapping API driver pass on AGX host; fixtures distinguish invalid model, invalid mapping, infeasible candidate and feasible candidate. No optimizer or performance claim |
+| E/E feasibility validator | REVIEW in PR #6 on `sdv/EE-02-mapping-validator`; typed implementation is under the owner-approved `common-platform/` source location; v0.1 API remains an AI proposal | Local common-platform CMake/CTest 3/3 and direct 17-check mapping API driver pass; hosted C++ project matrix checks pass on PR #6 head `8efcaf0`. No optimizer or performance claim |
 | E/E optimizer | PLANNED | no optimizer implementation |
-| SDV runtime and integration | Minimal worker/service runtime and signal validation prototype in separate PR #5; not merged | Fresh local CMake/CTest 9/9 including lifecycle/accounting, startup failure, signal and CLI checks. Synthetic AGX scheduler run is negative and worker count is unknown. See live PR #5 and run evidence in that branch. |
+| SDV runtime and integration | Minimal worker/service runtime and signal validation prototype in separate PR #5; not merged | Fresh local CMake/CTest 9/9 including lifecycle/accounting, startup failure, signal and CLI checks; review fixes are pushed and hosted C++ checks pass. Synthetic AGX scheduler run is negative and worker count is unknown. See live PR #5 and run evidence in that branch. |
 | Physical CAN / MCU / SIL/HIL | PLANNED | no verified runs yet |
 | Safety analysis | Draft plan | no completed HARA/FMEA/FTA |
 | Portfolio | PLANNED | no measured claims |
@@ -25,8 +25,8 @@ Updated: 2026-12-14 07:10 KST | M0 / IN_PROGRESS
 4. CP-02 is merged to `main` through PR #2. PR #3 remains OPEN against `main`; consult its live ref for current head and checks. R-01 implementation source commit is `bffb567` (normal merge `43c4f13`). CSV hash correction `7bdb939` and summary hash correction `451acaf` are pushed. Final context audit at immutable head `7ae4f35` verified all seven artifact hashes and found no current stale local/pending claims; no CSV or measured value changed. At that audit head, Prettier failed and Deploy passed; C++ tests are not in CI. Targeted goal/core/CLI QA and context retries passed; security review remains inconclusive because team mode is unavailable, and no independent GitHub approval exists. This entry distinguishes the immutable audit head from the live PR reference. No history rewrite/force-push or merge occurred.
 5. Initial clock diagnostics and a five-repeat CPU-only baseline are recorded under `agent-records/experiments/2026-12-13/`. Clock uncertainty remains unknown; the baseline uses an uncalibrated synthetic loop and is not an integrated SDV runtime baseline. Numeric workload values remain configurable/unmeasured.
 6. Do not start performance optimization before a matched application-level baseline and observed bottleneck; the current CPU-only synthetic loop is a tool microbaseline, not the runtime baseline.
-7. EE-02 v0.1 validator is implemented as an AI-proposed in-memory model under `common-platform/include/ee/` and `common-platform/src/`; numeric values remain configurable. It checks the supplied candidate mapping only and is not an optimizer or proof that no feasible mapping exists. CTest/API tests pass locally; branch review/push remains pending.
-8. PR #5 (`sdv/SW-03-runtime`) is open against the C++ CI branch; local review fixes pass CTest 9/9 and runtime CLI surface checks, pending normal push and refreshed hosted checks. It remains unmerged and the synthetic run's worker count is unrecorded, so no multi-worker measurement claim is supported.
+7. EE-02 v0.1 validator is an AI-proposed in-memory model under `common-platform/include/ee/` and `common-platform/src/`; numeric values remain configurable. PR #6 is open against PR #4 at `8efcaf0`; local CTest 3/3, direct mapping API driver and hosted C++ matrix checks pass. It validates only the supplied mapping and is not an optimizer or proof that no feasible mapping exists.
+8. PR #5 (`sdv/SW-03-runtime`) is open against the C++ CI branch at `2fa67b2`; local review fixes pass CTest 9/9 and runtime CLI surface checks, and hosted C++ checks pass. It remains unmerged and the synthetic run's worker count is unrecorded, so no multi-worker measurement claim is supported.
 
 ## Open decisions
 - Exact MCU board, CAN FD transceivers, Ethernet adapter/switch and budget.
