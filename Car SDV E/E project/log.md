@@ -158,3 +158,27 @@ Decision / next steps:
 - GitHub: PR #3 is OPEN against `main`, MERGEABLE, at the recorded source head. No CI checks were reported at verification. PR #3 is not merged.
 - Review status: earlier review agents were inconclusive due tool usage/timeouts/team-mode availability; focused replacements are pending. Do not claim independent approval or merge until review is complete.
 - Next: collect focused PR #3 reviews, push evidence/status commits normally, then proceed to multi-worker Virtual ECU/service runtime and an application-level baseline. Clock uncertainty acceptance, tracing-on/off observer cost, board revision, JetPack and physical CAN readiness remain unresolved.
+
+## 2026-12-13 14:02 KST — PR #3 review findings fixed and pushed
+- Actor / task: Hephaestus (OpenCode), R-01 review follow-up on `sdv/R-01-workload-core`.
+- Findings/fixes: a terminal success/late outcome now rejects delivery at or after `ttl_expiry_ns`; shared run-ID validation caps IDs at 128 ASCII bytes and requires an alphanumeric first byte, preventing CSV formula-leading IDs; `clock_calibration` explicitly requires C++17. Added TTL-boundary and ID-boundary negative tests. Review fixes are commits `d9802a8`, `cb5a10c`, `09ccbdc`.
+- Verification: CMake/CTest 2/2 passes; `clock_calibration` builds even with project `CMAKE_CXX_STANDARD=14`; `workload_runner` rejects `-formula` and 129-byte IDs; the real-time baseline still accepts a valid run ID and completes a short smoke run.
+- GitHub: PR #3 is OPEN, base `main`, MERGEABLE at `09ccbdc1e079bb79fd4267e3a4c484943cd923b4`. Refreshed Deploy passes. The repository-wide Prettier job fails across 72 files; the same failure was present on merged PR #1, and main has no branch-protection required checks. No unrelated files were reformatted.
+- Review status: first pass discovered these issues; focused independent re-review is in progress. Do not merge PR #3 or claim approval until review completes.
+- Next: publish the current handoff/session update, finish focused review, then continue with multi-worker Virtual ECU/service queues and an application-level matched baseline. Full clock-uncertainty calibration and P1 optimizer/P2 adaptive runtime remain open.
+
+## 2026-12-13 14:21 KST — TTL/run-ID/CMake fixes pushed to PR #3
+- Actor / task: Hephaestus (OpenCode), R-01 review follow-up, branch `sdv/R-01-workload-core`.
+- Findings/fixes: the accounting validator no longer accepts COMPLETED/LATE deliveries at or after the exclusive TTL boundary; tests cover exact-boundary expiry. Shared run-ID validation now caps at 128 ASCII bytes, requires an alphanumeric prefix, and is used by both CLIs, preventing oversized per-job copies and CSV formula-leading IDs. The standalone clock tool target explicitly requires C++17, verified with a CMake project defaulting to C++14.
+- Verification: workspace-local CMake build and CTest pass 2/2; CLI rejects `-formula` and a 129-byte ID, accepts valid IDs, and the measured baseline smoke completes. Source-size check: `workload.cpp` 231 pure LOC, `workload_runner.cpp` 250, `realtime_baseline.cpp` 235, `clock_calibration.cpp` 192.
+- Sync/CI: commits `d9802a8`, `cb5a10c`, `09ccbdc`, `bffb567` are pushed normally. PR #3 is OPEN/MERGEABLE at `bffb567`; refreshed Deploy passes, Prettier fails repo-wide as before on PR #1, and `main` has no required check protection. PR #3 remains unmerged.
+- Review: focused independent reviewers are still running; initial issues are fixed, but no independent approval is claimed until those lanes finish.
+- Next: finish focused review and move to multi-worker Virtual ECU/service queues plus an application-level baseline. P1 optimizer/adaptive runtime work stays gated on that baseline and observed bottleneck evidence.
+
+## 2026-12-13 14:25 KST — Final input-boundary and build-standard fixes verified
+- Actor / task: Hephaestus (OpenCode), R-01 PR #3 follow-up.
+- Fixes: TTL-expired deliveries cannot be classified as Completed/Late; run-ID validation is shared by the core and both CLIs, capped at 128 ASCII bytes, and rejects non-alphanumeric first bytes; `clock_calibration` has an explicit C++17 target feature. The shared validator was moved inline to keep `workload.cpp` at 231 pure LOC.
+- Verification: workspace-local CMake build and CTest 2/2 passed after all fixes; a separate build with project default C++14 successfully built the clock target as C++17. CLI rejects formula-leading and 129-byte IDs, help works, and valid modeled/measured smoke runs pass. `workload_runner.cpp` is 250 pure LOC; realtime baseline 235.
+- GitHub: normal push updated PR #3 to `bffb56701c19c90b62343c8af3fa308e326e7828`, base `main`, MERGEABLE. Deploy passed; Prettier failed repo-wide across 72 files as on merged PR #1. Main has no required checks; no unrelated formatting changes.
+- Review: initial findings were fixed; focused independent re-review of the new head remains pending. No approval/merge claimed.
+- Next: obtain independent review, then proceed to multi-worker runtime and a matched application-level baseline. Full clock uncertainty, trace observer overhead, P1 optimizer and adaptive P2 remain open.
