@@ -5,8 +5,11 @@ on:
     branches:
       - main
       - sdv/R-01-workload-core
+      - sdv/SW-CI-CMake
     paths:
       - "Car SDV E/E project/common-platform/**"
+      - "Car SDV E/E project/sdv-integration/**"
+      - "Car SDV E/E project/ee-architecture/**"
       - ".github/workflows/sdv-cpp.yml"
   push:
     branches:
@@ -15,6 +18,8 @@ on:
       - sdv/SW-CI-CMake
     paths:
       - "Car SDV E/E project/common-platform/**"
+      - "Car SDV E/E project/sdv-integration/**"
+      - "Car SDV E/E project/ee-architecture/**"
       - ".github/workflows/sdv-cpp.yml"
 
 permissions:
@@ -25,16 +30,46 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  common-platform:
+  cpp-projects:
     runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        project:
+          - name: common-platform
+            path: "Car SDV E/E project/common-platform"
+          - name: sdv-integration
+            path: "Car SDV E/E project/sdv-integration"
+          - name: ee-architecture
+            path: "Car SDV E/E project/ee-architecture"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Check for CMake project
+        id: project
+        env:
+          PROJECT_DIR: ${{ matrix.project.path }}
+        run: |
+          if [[ -f "$PROJECT_DIR/CMakeLists.txt" ]]; then
+            echo "has_cmake=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_cmake=false" >> "$GITHUB_OUTPUT"
+            echo "No CMakeLists.txt yet; CI activates when this project adds a C++ target."
+          fi
       - name: Configure
+        if: ${{ steps.project.outputs.has_cmake == 'true' }}
+        env:
+          PROJECT_DIR: ${{ matrix.project.path }}
+          BUILD_DIR: build/${{ matrix.project.name }}
         run: >-
-          cmake -S "Car SDV E/E project/common-platform"
-          -B build/common-platform -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake -S "$PROJECT_DIR" -B "$BUILD_DIR" -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
       - name: Build
-        run: cmake --build build/common-platform --parallel 2
+        if: ${{ steps.project.outputs.has_cmake == 'true' }}
+        env:
+          BUILD_DIR: build/${{ matrix.project.name }}
+        run: cmake --build "$BUILD_DIR" --parallel 2
       - name: Test
-        run: ctest --test-dir build/common-platform --output-on-failure
+        if: ${{ steps.project.outputs.has_cmake == 'true' }}
+        env:
+          BUILD_DIR: build/${{ matrix.project.name }}
+        run: ctest --test-dir "$BUILD_DIR" --output-on-failure
