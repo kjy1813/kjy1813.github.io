@@ -13,6 +13,7 @@ namespace zonalsdv::common {
 using Nanoseconds = std::uint64_t;
 using ReleaseCount = std::uint64_t;
 inline constexpr std::size_t max_run_id_bytes = 128;
+inline constexpr ReleaseCount max_generated_releases = 1'000'000;
 
 [[nodiscard]] inline bool is_valid_run_id(const std::string_view run_id) noexcept {
   if (run_id.empty() || run_id.size() > max_run_id_bytes) {
