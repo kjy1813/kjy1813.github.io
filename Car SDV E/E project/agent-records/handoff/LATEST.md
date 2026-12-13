@@ -1,6 +1,6 @@
 # Latest handoff — ZonalSDV
 
-Updated: 2026-12-14 08:05 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROGRESS.
+Updated: 2026-12-14 08:16 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROGRESS.
 - Primary target: Jetson AGX Orin. Optional Nano/MCU/PC later.
 - PR #1 (`sdv/AGX-01-inventory`) and PR #2 (`sdv/CP-02-contract-proposal`) are MERGED to `main`; PR #2 merge commit is `6a1664f563a038faf21fcf67a3e5ac97df54d4c4`.
 - CP-02 owner-approved design directions are now documented: initial periods/deadlines and phase semantics, SI-typed synthetic signals, initial scenarios/partitions, AGX-calibrated compute costs, bounded queues, independent deadline/freshness/TTL, newest-valid-first queued AI semantics shared with baselines, CLOCK_MONOTONIC and the synthetic 30+20=50 ms fallback budget. Numeric fixture/workload/queue/freshness/TTL inputs and acceptable timing uncertainty remain configurable or unmeasured.
@@ -10,10 +10,9 @@ Updated: 2026-12-14 08:05 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROG
 - Workspace-local CMake/CTest 3.28.3 and Ninja 1.11.1 are used without system package or persistent-setting changes. Board revision, exact JetPack release and physical CAN transceiver readiness remain unknown. NVCC lookup workaround remains in [TS-CP-001](../../troubleshooting/TS-CP-001-nvcc-not-on-path.md).
 - The context audit at pushed PR head `fb64402` verified all seven hashes for the baseline manifest artifacts. CSV hashes were corrected in `7bdb939`, the summary hash in `451acaf`; prior values are preserved in `integrity_audit`. No CSV or measurement changed. Signal/config parsing, freshness, bounded queues and integrated runtime remain deferred requirements.
 - PR #4 (`sdv/SW-CI-CMake`) is OPEN/CLEAN against PR #3 at `13995ab`; the six reported common-platform/runtime/E-E CI matrix checks passed. It remains unmerged.
-- PR #5 (`sdv/SW-03-runtime`) is OPEN against PR #4 at head `2fa67b2`; the local review fixes were pushed normally and all three hosted C++ matrix checks pass. Local CMake/CTest 9/9 and CLI help/invalid/CSV checks passed. No independent review approval exists.
-- EE-02 validator v0.1 is pushed on `sdv/EE-02-mapping-validator`; PR #6 is OPEN against PR #4 at `8efcaf0`, and the three hosted C++ matrix checks pass. It is AI-proposed, validates only the supplied mapping, has no optimizer/JSON parser, and is not an owner-frozen or measured model. Local CMake/CTest 3/3 and 17 direct API checks passed.
-- No independent GitHub reviewer approval exists for PR #3, #4, #5, or the pending EE-02 work. Preserve all measured limits; no runtime optimization, WCET, hard-real-time, safety, physical CAN or HIL claim.
-- Fresh EE-02 verification in this continuation: workspace-local CMake configure/build and CTest 3/3 pass; mapping validator test prints 17 passing fixture checks. EE-02 remains local and no PR exists yet.
+- PR #5 (`sdv/SW-03-runtime`) is OPEN against PR #4; review fixes were pushed normally and all three hosted C++ matrix checks pass. Local CMake/CTest 9/9 and CLI help/invalid/CSV checks passed. No independent review approval exists.
+- EE-02 validator v0.1 is pushed on `sdv/EE-02-mapping-validator`; PR #6 is OPEN against PR #4, and all three hosted C++ matrix checks pass. It is AI-proposed, validates only the supplied mapping, has no optimizer/JSON parser, and is not an owner-frozen or measured model. Local CMake/CTest 3/3 and 17 direct API checks passed.
+- No independent GitHub reviewer approval exists for PR #3, #4, #5 or #6. Preserve all measured limits; no runtime optimization, WCET, hard-real-time, safety, physical CAN or HIL claim.
 - Next: request independent review on PRs #5 and #6; do not merge either. Repeat the runtime diagnostic with fully recorded, randomized matched configuration before making scheduler or performance claims.
 
 After each session, update this pointer; session files preserve history. Use TEMPLATE.md. If multiple agents are working, list each active task/branch and unresolved conflict; do not overwrite another agent's progress.
