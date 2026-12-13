@@ -1,0 +1,24 @@
+cmake_minimum_required(VERSION 3.16)
+project(sdv_integration_runtime LANGUAGES CXX)
+
+include(CTest)
+find_package(Threads REQUIRED)
+add_subdirectory("../common-platform" common-platform-build)
+
+add_library(sdv_runtime src/runtime.cpp)
+target_include_directories(sdv_runtime PUBLIC
+  include
+  "${CMAKE_CURRENT_SOURCE_DIR}/../common-platform/include"
+)
+target_compile_features(sdv_runtime PUBLIC cxx_std_17)
+target_link_libraries(sdv_runtime PUBLIC Threads::Threads cp02_workload)
+
+add_executable(runtime_tests tests/runtime_tests.cpp)
+target_link_libraries(runtime_tests PRIVATE sdv_runtime)
+add_test(NAME runtime_tests COMMAND runtime_tests)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  foreach(target sdv_runtime runtime_tests)
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -pedantic)
+  endforeach()
+endif()
