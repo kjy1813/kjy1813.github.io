@@ -66,6 +66,8 @@ Initial D=T and zero phase offset are owner-approved starting settings. The cont
 
 The R-01 core in `include/cp02/workload.hpp` and `src/workload.cpp` generates run-scoped phase-offset releases, validates `0 < relative_deadline <= period` and TTL overflow, checks reason/timestamp consistency for all five terminal outcomes, and computes unique-job deadline misses separately from conserved outcome counts. The two test drivers cover the preserved behavior and negative contract cases.
 
+The EE-02 v0.1 candidate-mapping validator in `include/ee/mapping.hpp` and `src/mapping_*.cpp` checks a supplied mapping for model validity, exact assignments, affinity, CPU/RAM capacity, relation constraints, explicit directed edge routes and scenario bandwidth. It labels invalid model, invalid candidate mapping, infeasible candidate and feasible candidate separately; it is not an optimizer or a proof that no other mapping exists. Numeric model values and the microcore/payload-only accounting conventions are AI-proposed and remain configurable pending owner review.
+
 `generate_releases` accepts at most `max_generated_releases` (1,000,000) per call. It checks the final scheduled release, deadline, and optional TTL for `uint64_t` overflow before reserving the output vector; oversized or out-of-range requests return a `ContractError` without materializing the schedule.
 
 Local CLI run IDs are limited to 128 ASCII bytes, must begin with an alphanumeric character, and may then contain alphanumerics, `-` or `_`; this keeps CSV rows literal and bounds per-release copies.
@@ -78,7 +80,7 @@ g++ -std=c++17 -Wall -Wextra -Werror -pedantic -I include src/workload.cpp tests
 rm workload_tests
 ```
 
-The workspace-local CMake/CTest path builds both test drivers without a system install:
+The workspace-local CMake/CTest path builds the R-01 and EE-02 libraries and all three test drivers without a system install:
 
 ```sh
 TOOLS_ROOT="$(realpath ../../../..)/.tools/root/usr"
@@ -89,7 +91,7 @@ PATH="$TOOLS_ROOT/bin:$PATH" LD_LIBRARY_PATH="$TOOLS_ROOT/lib/aarch64-linux-gnu$
 
 The environment prefixes apply only to each command; they do not change persistent PATH or system packages.
 
-These are host correctness tests, not an integrated Virtual ECU or AGX performance run. Contract-approved directions are implemented incrementally; workload values and measured timing uncertainty remain experiment inputs or unmeasured.
+These are host correctness tests (the current EE-02 CTest was executed on the AGX host), not an integrated Virtual ECU or performance run. Contract-approved directions are implemented incrementally; workload values and measured timing uncertainty remain experiment inputs or unmeasured.
 
 The read-only `clock_calibration` utility reports `CLOCK_MONOTONIC` resolution, back-to-back read intervals and local cross-process marker round-trip/midpoint discrepancy. The midpoint discrepancy includes IPC and scheduler asymmetry; it is an observed diagnostic, not a clock-error bound. It does not configure clocks or power modes. `realtime_baseline RUN_ID DURATION_MS WORK_ITERATIONS SEED` runs the six periodic task classes on one thread with an explicitly synthetic CPU loop and reports measured release lateness/response times; it is not a complete SDV runtime or calibrated task-cost baseline.
 
