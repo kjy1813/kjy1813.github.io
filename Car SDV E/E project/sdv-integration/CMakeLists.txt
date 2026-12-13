@@ -5,7 +5,10 @@ include(CTest)
 find_package(Threads REQUIRED)
 add_subdirectory("../common-platform" common-platform-build)
 
-add_library(sdv_runtime src/runtime.cpp)
+add_library(sdv_runtime
+  src/runtime.cpp
+  src/signal.cpp
+)
 target_include_directories(sdv_runtime PUBLIC
   include
   "${CMAKE_CURRENT_SOURCE_DIR}/../common-platform/include"
@@ -17,8 +20,12 @@ add_executable(runtime_tests tests/runtime_tests.cpp)
 target_link_libraries(runtime_tests PRIVATE sdv_runtime)
 add_test(NAME runtime_tests COMMAND runtime_tests)
 
+add_executable(signal_tests tests/signal_tests.cpp)
+target_link_libraries(signal_tests PRIVATE sdv_runtime)
+add_test(NAME signal_tests COMMAND signal_tests)
+
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  foreach(target sdv_runtime runtime_tests)
+  foreach(target sdv_runtime runtime_tests signal_tests)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -pedantic)
   endforeach()
 endif()
