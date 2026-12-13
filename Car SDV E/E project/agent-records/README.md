@@ -1,6 +1,6 @@
 # AGX Orin agent execution archive
 
-Initialized 2026-12-11 KST. AGX-01 environment observations are recorded; no project benchmark or performance results yet.
+Initialized 2026-12-11 KST. AGX-01 environment observations, an initial clock diagnostic, and a measured CPU-only single-thread microbaseline are recorded. No integrated Virtual ECU/service-runtime benchmark or performance improvement result exists yet.
 
 This is the evidence hub for all agents (Codex, Claude Code, ChatGPT and the owner). Planning documents remain elsewhere in this project. Record what actually happened, not speculative results.
 
