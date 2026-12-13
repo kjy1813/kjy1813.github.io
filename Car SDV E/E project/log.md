@@ -206,3 +206,18 @@ Decision / next steps:
 - Correction/sync state: manifest-only hash correction is local commit `7bdb939`; CSVs were not changed, all five current CSV hashes match locally, and old values are preserved in `integrity_audit`. This correction and follow-up review/status commits are not yet pushed at this log entry; recheck the new remote head before closing the context finding.
 - Review state: goal/core/CLI QA retries pass for their scoped checks; security remains INCONCLUSIVE because team-mode capability is unavailable; no GitHub approval exists. Overall review remains INCONCLUSIVE and PR #3 must stay open.
 - Next: complete the remaining scoped log commit, push normally, verify the corrected manifest is present at the live PR head, rerun the context audit against that head, and refresh CI state. Do not merge.
+
+## 2026-12-13 21:48 KST — Summary artifact hash corrected after pushed context review
+- Actor / task: Hephaestus (OpenCode), R-01 / PR #3 review continuation.
+- Live state checked: PR #3 OPEN, base `6a1664f`, head `6a1916e`, mergeable with CI state UNSTABLE; no reviews. Deploy passed; Prettier failed repository-wide on 79 files. No C++ build/test CI job exists.
+- Context recheck: the five CSV hashes corrected in `7bdb939` matched at head `6a1916e`, but the `summary.md` checksum was stale because the correction note modified that summary. The manifest now records the final summary hash `036ff74a9e77ac4c8e4e41d25d2772e67ab842c99a2db456f693d47dcfd51ad8`; the originally recorded and intermediate summary hashes are preserved under `integrity_audit`.
+- Verification: `jq` parsed manifest/config; a loop recomputed every listed artifact SHA-256 and all seven values matched. All five CSVs remain 45 lines; no CSV or measured value changed. `git diff --check` passed.
+- Records: updated status/backlog/handoff, review report/index, session report/index and experiment summary/manifest. No C++ source changed.
+- Next: commit and push this follow-up normally, then verify the latest remote head and all seven artifact hashes in a fresh context review; leave PR open and unmerged. Security lane still lacks a verdict because team mode is unavailable.
+
+## 2026-12-13 21:57 KST — Seven-artifact manifest revalidated locally
+- Actor / task: Hephaestus (OpenCode), R-01 / PR #3 review continuation.
+- Follow-up: updated the summary's integrity note, refreshed its manifest SHA-256, and preserved the manifest's initially recorded `summary.md` hash plus the intermediate pushed hash in `integrity_audit`.
+- Verification: manifest/config JSON parse; recomputed all seven artifact hashes (config, five CSVs, summary) and all match. The five CSVs remain unchanged at 45 lines each. `git diff --check` passed.
+- Sync: this correction and status/review/session/log updates are local/unpushed; latest remote PR head remains `6a1916e`. Context re-review is pending after a normal push. PR remains open/unmerged, with no independent GitHub review; security verdict remains unavailable.
+- Next: push scoped documentation commits normally, verify the live PR head and checks, and have a focused context audit confirm all seven remote artifact hashes; do not merge.
