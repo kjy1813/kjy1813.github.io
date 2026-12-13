@@ -14,7 +14,26 @@ using Nanoseconds = std::uint64_t;
 using ReleaseCount = std::uint64_t;
 inline constexpr std::size_t max_run_id_bytes = 128;
 
-[[nodiscard]] bool is_valid_run_id(std::string_view run_id) noexcept;
+[[nodiscard]] inline bool is_valid_run_id(const std::string_view run_id) noexcept {
+  if (run_id.empty() || run_id.size() > max_run_id_bytes) {
+    return false;
+  }
+  const auto is_ascii_alphanumeric = [](const unsigned char character) {
+    return (character >= 'a' && character <= 'z') ||
+           (character >= 'A' && character <= 'Z') ||
+           (character >= '0' && character <= '9');
+  };
+  if (!is_ascii_alphanumeric(static_cast<unsigned char>(run_id.front()))) {
+    return false;
+  }
+  for (const auto character : run_id) {
+    const auto byte = static_cast<unsigned char>(character);
+    if (!is_ascii_alphanumeric(byte) && byte != '-' && byte != '_') {
+      return false;
+    }
+  }
+  return true;
+}
 
 struct TaskSpec {
   std::string task_id;
