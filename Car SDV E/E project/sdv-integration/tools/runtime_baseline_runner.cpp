@@ -29,7 +29,6 @@ using zonalsdv::sdv::VehicleServiceFramework;
 using zonalsdv::sdv::deterministic_cpu_work;
 
 constexpr std::uint64_t maximum_run_duration_ns = 3'600'000'000'000ULL;
-constexpr Nanoseconds scheduled_start_lead_ns = 10'000'000;
 
 std::uint64_t monotonic_now_ns() {
   const auto elapsed = std::chrono::steady_clock::now().time_since_epoch();

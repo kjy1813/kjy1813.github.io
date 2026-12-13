@@ -12,6 +12,8 @@
 
 namespace zonalsdv::sdv::baseline {
 
+inline constexpr zonalsdv::common::Nanoseconds scheduled_start_lead_ns = 10'000'000;
+
 struct Options {
   std::string run_id;
   std::uint64_t repetitions{};

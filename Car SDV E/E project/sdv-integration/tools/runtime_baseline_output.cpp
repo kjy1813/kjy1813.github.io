@@ -109,7 +109,7 @@ void print_summary(const RunSummary& summary, const bool tracing_enabled) {
             << static_cast<double>(counts.completed_on_time + counts.late) /
                    measured_seconds
             << "\ntrace_mode=" << (tracing_enabled ? "on" : "off")
-            << "\nscheduled_start_lead_ns=10000000"
+            << "\nscheduled_start_lead_ns=" << scheduled_start_lead_ns
             << "\ntrace_event_count=" << summary.trace_event_count
             << "\ntrace_loss_count=" << counts.trace_dropped
             << "\nchecksum=" << summary.checksum
