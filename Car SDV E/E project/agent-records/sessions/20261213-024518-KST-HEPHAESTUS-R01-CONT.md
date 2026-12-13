@@ -1,11 +1,11 @@
 # Session 20261213-024518-KST-HEPHAESTUS-R01-CONT — R-01 implementation and AGX evidence
 
-- Start / end (KST, UTC+09:00): 2026-12-13 02:45:18–14:25:46 KST. Start is the first recorded R-01 branch-sync commit; source-edit start was earlier and not timed separately.
+- Start / end (KST, UTC+09:00): 2026-12-13 02:45:18–14:29:20 KST. Start is the first recorded R-01 branch-sync commit; source-edit start was earlier and not timed separately.
 - Agent / platform / environment ID: Hephaestus (OpenCode) / NVIDIA Jetson AGX Orin Developer Kit / ENV-20261211-224804-AGX-ORIN. Board revision remains unknown.
 - Task IDs / track: CP-02, R-01, CP-03 prep, R-02 / COMMON + P2.
-- Status: REVIEW; PR #3 is OPEN against `main` at `bffb56701c19c90b62343c8af3fa308e326e7828`.
+- Status: REVIEW; PR #3 is OPEN against `main` at `1a429a74b428ae49563bf83675805a157432866f`.
 - Base commit / branch: CP-02 merge `6a1664f563a038faf21fcf67a3e5ac97df54d4c4`; `sdv/R-01-workload-core`.
-- Source changes: normal main merge `43c4f13`; implementation commits `62e025b`, `b05cb3e`, `4440904`, `ea807b6`, `22314f1`, `02117a0`; follow-up fixes `d9802a8`, `cb5a10c`, `09ccbdc`, `bffb567`; latest branch head verified on GitHub.
+- Source changes: normal main merge `43c4f13`; implementation commits `62e025b`, `b05cb3e`, `4440904`, `ea807b6`, `22314f1`, `02117a0`; follow-up fixes `d9802a8`, `cb5a10c`, `09ccbdc`, `bffb567`; evidence/status commits `1509cb0`, `6f4fc51`; latest branch head verified on GitHub.
 - Objective / requirement / hypothesis: reuse the existing R-01 prototype, align release and accounting behavior with the owner-approved CP-02 directions, provide CMake/CTest and initial Virtual ECU/workload/clock/baseline surfaces, and preserve all system and hardware settings.
 
 ## Actual work and observations
