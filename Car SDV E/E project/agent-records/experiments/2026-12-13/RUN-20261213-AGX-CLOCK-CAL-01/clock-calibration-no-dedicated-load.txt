@@ -1,0 +1,15 @@
+condition=no_dedicated_workload
+clock_source=CLOCK_MONOTONIC
+clock_resolution_ns=1
+back_to_back_read_samples=100000
+back_to_back_read_interval_ns_p50=128
+back_to_back_read_interval_ns_p95=192
+back_to_back_read_interval_ns_p99=224
+back_to_back_read_interval_ns_max_observed=84353
+cross_process_marker_samples=2000
+marker_round_trip_ns_p50=8096
+marker_round_trip_ns_p95=8608
+child_vs_parent_midpoint_discrepancy_ns_p50=32
+child_vs_parent_midpoint_discrepancy_ns_p95=112
+child_vs_parent_midpoint_discrepancy_ns_max_observed=253028
+midpoint_discrepancy_note=includes pipe and scheduler asymmetry; not a bound
