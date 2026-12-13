@@ -2,7 +2,7 @@
 
 - Reviewer / start (KST): Hephaestus (OpenCode) / 2026-12-13 20:48 KST.
 - Scope: PR #3 `sdv/R-01-workload-core`, audited head `0ae73d20611a3ba13545fcb3af0a360aa014e779`, base `6a1664f563a038faf21fcf67a3e5ac97df54d4c4`.
-- Overall outcome: **INCONCLUSIVE; do not treat as approval and do not merge.** GitHub reported no submitted reviews. Retry verdicts: goal PASS for the scoped prototype, code-quality PASS for the scoped core, hands-on QA PASS for tested CLI paths. A context audit at PR head `fb64402` verified the seven artifact hashes fixed by `7bdb939` and `451acaf`. That audit found stale project-status wording saying the corrections were still local/pending push; subsequent status/handoff updates distinguish the immutable audit head from the live PR ref. The security lane remains INCONCLUSIVE because its required team-mode capability is unavailable. Direct local tests/CLI checks passed for the exercised surfaces.
+- Overall outcome: **INCONCLUSIVE; do not treat as approval and do not merge.** GitHub reported no submitted reviews. Retry verdicts: goal PASS for the scoped prototype, code-quality PASS for the scoped core, hands-on QA PASS for tested CLI paths. Context at `fb64402` verified all seven artifact hashes; at `6a36e48` it confirmed status/backlog/handoff were corrected but identified stale “push pending” prose in this review report and the log. That wording is now time-qualified as historical. The security lane remains INCONCLUSIVE because its required team-mode capability is unavailable. Direct local tests/CLI checks passed for the exercised surfaces.
 
 ## Findings
 
@@ -27,7 +27,7 @@
 - Goal and code-quality targeted retries returned PASS for the scoped release/accounting prototype; neither represents full CP-02/runtime completion.
 - A targeted hands-on QA retry returned PASS for help, modeled valid/invalid run IDs, and baseline smoke. The initial broader QA parent task timed out.
 - Security remains **INCONCLUSIVE**: its targeted retry reported that required team-mode capability is disabled/unavailable. No security approval is claimed.
-- The context parent task timed out. Its evidence subtasks returned requirements, GitHub, command-flow and history findings. Targeted audits found and drove both artifact corrections; at `fb64402`, all seven hashes verified. The latest audit found stale STATUS/BACKLOG/LATEST wording, which subsequent follow-up documentation corrected. The context lane remains **INCONCLUSIVE** until the tracking update is confirmed at the live PR head.
+- The context parent task timed out. Its evidence subtasks returned requirements, GitHub, command-flow and history findings. Targeted audits found and drove both artifact corrections; at `fb64402`, all seven hashes verified. A later audit at `6a36e48` confirmed the status/backlog/handoff wording was corrected, but found this review report and the log still described a push as pending. Those sentences are now explicitly time-qualified historical actions; verify the final live head once more before handoff. The context lane remains **INCONCLUSIVE** until that last wording check completes.
 
 ## Sources
 
