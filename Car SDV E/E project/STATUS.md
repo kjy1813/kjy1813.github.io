@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-13 14:29 KST | M0 / IN_PROGRESS
+Updated: 2026-12-13 21:06 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -21,7 +21,7 @@ Updated: 2026-12-13 14:29 KST | M0 / IN_PROGRESS
 1. AGX-01 / CP-01 work is recorded on `sdv/AGX-01-inventory`; [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) is MERGED. Board revision/JetPack and physical CAN readiness remain unknown; see BACKLOG and the environment records.
 2. Verified: NVRM release build `r595_00`; GPU control/GPU device nodes accessible read/write; CAN interfaces use `mttcan` and are DOWN/CAN STOPPED; the checked device-tree board-ID properties are unavailable; `nvidia-jetpack` meta-package is absent. Exact board revision/JetPack release and physical CAN transceiver readiness remain unknown.
 3. Workspace-local CMake 3.28.3, CTest 3.28.3 and Ninja 1.11.1 build PR #3 without system installation or persistent settings. CTest passes 2/2, and `clock_calibration` builds under a project-wide C++14 setting because its target requires C++17; the original 26 checks remain preserved.
-4. CP-02 is merged to `main` through PR #2. PR #3 is OPEN against `main`; the R-01 code head `bffb567` includes a normal merge of latest `main` in `43c4f13`, with follow-up evidence/session commits on top. No rewrite/force-push was used. At the last checked code head, Deploy passed and repository-wide Prettier failed on the same baseline debt seen on PR #1. `main` has no required branch-protection checks. Independent re-review is pending; no merge has occurred.
+4. CP-02 is merged to `main` through PR #2. PR #3 remains OPEN against `main`; the R-01 implementation source commit is `bffb567` (including the normal merge of latest `main` in `43c4f13`). The independent evidence audit at PR head `0ae73d2` found four incorrect CSV hashes in the CPU-baseline manifest; the manifest-only correction is local commit `7bdb939` and all five CSV hashes verify locally, with no CSV or measurement changed. Targeted goal, scoped core-quality and CLI QA retries passed. A context retry failed on the old audited head for the hash mismatch; recheck after the correction is pushed. Security remains inconclusive because team mode is unavailable. No independent GitHub approval exists. CI at audited head `0ae73d2` had Deploy pass and repository-wide Prettier fail (78 files); the C++ tests are not in CI. Consult the live PR for current checks after sync. No history rewrite/force-push or merge occurred.
 5. Initial clock diagnostics and a five-repeat CPU-only baseline are recorded under `agent-records/experiments/2026-12-13/`. Clock uncertainty remains unknown; the baseline uses an uncalibrated synthetic loop and is not an integrated SDV runtime baseline. Numeric workload values remain configurable/unmeasured.
 6. Do not start performance optimization before a matched application-level baseline and observed bottleneck; the current CPU-only synthetic loop is a tool microbaseline, not the runtime baseline.
 
