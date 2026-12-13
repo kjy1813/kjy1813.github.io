@@ -9,6 +9,7 @@
 - Median of per-run release-lateness p50/p95/p99: 71,424 / 123,617 / 129,518 ns. Max observed across runs: 174,799 ns.
 - Measured run duration: approximately 200.06 ms; median achieved rate: approximately 219.93 jobs/s.
 - Each CSV preserves all 44 rows and the run-specific identifier. Checksums are recorded in `manifest.json`.
+- Integrity follow-up (2026-12-13 20:48 KST): an independent `sha256sum baseline-*.csv` check found that the recorded hashes for repetitions 02–05 did not match the committed CSV bytes. The manifest now records the actual hashes and preserves the previous values in `integrity_audit`; no CSV or measurement was changed or regenerated.
 - Limitations: no queue, GPU, service transport or calibrated task cost; no workload instrumentation on/off comparison; background OS load/affinity/thermal drift were not controlled or sampled during each repetition. These results do not establish a product/runtime performance claim.
 
 | Repetition | Response p50 / p95 / p99 / max (ns) | Release-lateness p50 / p95 / p99 / max (ns) | Jobs/s | Deadline misses |
