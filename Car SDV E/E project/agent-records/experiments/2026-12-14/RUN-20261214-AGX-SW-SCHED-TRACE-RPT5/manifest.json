@@ -10,7 +10,7 @@
   "end_kst": null,
   "platform": "NVIDIA Jetson AGX Orin Developer Kit",
   "environment_id": "ENV-20261214-020543-AGX-ORIN-SW-RUNTIME",
-  "evidence_class": "MEASURED_CPU_WORKLOAD_MULTIWORKER",
+  "evidence_class": "MEASURED_SYNTHETIC_CPU_WORKLOAD",
   "os": "Ubuntu 24.04.4 LTS",
   "kernel": "6.8.12-1021-tegra",
   "toolchain": "GCC/G++ 13.3.0; workspace-local CMake/CTest 3.28.3; Ninja 1.11.1",
@@ -130,7 +130,7 @@
     {"path": "priority-off.csv", "sha256": "e9f3e51901ad9c45352f62213cd8cea2f84d9c7483f400876a99472140291aaf"},
     {"path": "edf-off.csv", "sha256": "33edf631c1d715f07e9699056bc7a3603f9fe6f1489aaf703a3027964555cb63"},
     {"path": "edf-on.csv", "sha256": "f83d3cdb5d883b3c25fb656227dc4bd1ab63db502f11f80685f8f9e017537838"},
-    {"path": "summary.md", "sha256": "27c90f3df9c2ecf73961991a55d064bd8f3beaad946392576affa0aafd12bcb5"}
+    {"path": "summary.md", "sha256": "29cbf041b616c97a255095bac680383081ff10f73c8986548a34e9d4e1241dec"}
   ],
   "limitations": [
     "Worker count, queue capacity, CPU-loop iteration input, seed, exact invocation arguments, process start/end timestamps, and source dirty state at execution were not retained; this bundle is not fully reproducible.",

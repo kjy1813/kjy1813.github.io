@@ -1,7 +1,7 @@
 # Run RUN-20261214-AGX-SW-SCHED-TRACE-RPT5
 
 - Experiment/task/track and hypothesis: SW-03 / runtime scheduling and instrumentation diagnostic. The measured CPU work might consume most or all of a 1 ms deadline; scheduler and bounded-trace mode differences are descriptive, not assumed improvements.
-- Platform/environment/evidence: Jetson AGX Orin Developer Kit; [environment snapshot](../../../environment/ENV-20261214-020543-AGX-ORIN-SW-RUNTIME.md); `MEASURED_CPU_WORKLOAD_MULTIWORKER` software microbenchmark.
+- Platform/environment/evidence: Jetson AGX Orin Developer Kit; [environment snapshot](../../../environment/ENV-20261214-020543-AGX-ORIN-SW-RUNTIME.md); `MEASURED_SYNTHETIC_CPU_WORKLOAD` software microbenchmark. Worker count was not retained, so configured or observed parallelism cannot be confirmed.
 - Source/config: source commit `6baac0727173b0e3387576e26bef30d84d1e376a`; config and its gaps in [config.json](config.json). Exact command arguments, worker count, queue capacity, CPU-loop iteration input, seed, and clean-tree state at execution were not retained.
 - Clock/drain: `CLOCK_MONOTONIC` timestamps appear in the CSV. Clock uncertainty and run-local resolution calibration are unknown. The earlier clock diagnostic's reported 1 ns resolution is not an uncertainty bound. Drain settings and instrumentation-loss counters were not retained.
 - Conditions: FIFO/tracing off, static priority/tracing off, EDF/tracing off, EDF/tracing on; five repetitions × ten jobs in each condition. Period and relative deadline are both 1,000,000 ns. CPUs 8–11 were selected with `taskset`; MODE_50W was read-only and frequency scaling remained enabled. Run order was fixed, not randomized.
