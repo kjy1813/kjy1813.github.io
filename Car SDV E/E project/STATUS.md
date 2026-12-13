@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-14 03:03 KST | M0 / IN_PROGRESS
+Updated: 2026-12-14 07:45 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -10,9 +10,9 @@ Updated: 2026-12-14 03:03 KST | M0 / IN_PROGRESS
 | R-01 release/accounting core | Implemented under PR #3; existing code reused | Existing 26 checks preserved; CMake/CTest 2/2 and contract-negative driver pass |
 | Virtual ECU/workload generator | Deterministic modelled tool under PR #3 | Steady/PerceptionBurst/LoggingBurst CSVs; explicitly MODELED, not runtime measurements |
 | Clock diagnostic | Initial AGX CLOCK_MONOTONIC run recorded | 1 ns reported resolution; observed samples only, uncertainty remains UNKNOWN |
-| CPU-only baseline | Initial single-thread baseline plus four-arm multi-worker runtime diagnostic recorded | Initial baseline: 220/220 on time. Multi-worker diagnostic: 200/200 late at a 1 ms deadline; exact workload settings incomplete; no calibrated application claim |
+| CPU-only baseline | Initial single-thread baseline plus four-arm synthetic runtime diagnostic recorded | Initial baseline: 220/220 on time. Follow-up diagnostic: 200/200 late at a 1 ms deadline; worker count and other settings incomplete; no calibrated application claim |
 | E/E optimizer | PLANNED | no implementation yet |
-| SDV runtime and integration | Minimal worker/service runtime and signal validation implemented on `sdv/SW-03-runtime`; not merged | CMake/CTest 4/4; manual CLI smoke passed in the preceding implementation session. AGX synthetic CPU diagnostic recorded, all jobs late; exact config gaps remain. See [run](agent-records/experiments/2026-12-14/RUN-20261214-AGX-SW-SCHED-TRACE-RPT5/summary.md) |
+| SDV runtime and integration | Bounded worker/service runtime, restart, duplicate-ID accounting, per-job outcomes, and signal source/frame/validity validation in PR #5; not merged | Fresh workspace-local CMake build and CTest 9/9; direct CLI help, invalid-argument, and CSV-output paths exercised. Earlier ASan/UBSan and GCC `-fanalyzer` CTest 9/9 are recorded. Review fixes are local pending push. AGX synthetic scheduler diagnostic remains 200/200 late with worker count unknown. See [run](agent-records/experiments/2026-12-14/RUN-20261214-AGX-SW-SCHED-TRACE-RPT5/summary.md) |
 | Physical CAN / MCU / SIL/HIL | PLANNED | no verified runs yet |
 | Safety analysis | Draft plan | no completed HARA/FMEA/FTA |
 | Portfolio | PLANNED | no measured claims |
@@ -24,8 +24,8 @@ Updated: 2026-12-14 03:03 KST | M0 / IN_PROGRESS
 4. CP-02 is merged to `main` through PR #2. PR #3 remains OPEN against `main`; consult its live ref for current head and checks. R-01 implementation source commit is `bffb567` (normal merge `43c4f13`). CSV hash correction `7bdb939` and summary hash correction `451acaf` are pushed. Final context audit at immutable head `7ae4f35` verified all seven artifact hashes and found no current stale local/pending claims; no CSV or measured value changed. At that audit head, Prettier failed and Deploy passed; C++ tests are not in CI. Targeted goal/core/CLI QA and context retries passed; security review remains inconclusive because team mode is unavailable, and no independent GitHub approval exists. This entry distinguishes the immutable audit head from the live PR reference. No history rewrite/force-push or merge occurred.
 5. Initial clock diagnostics and a five-repeat CPU-only baseline are recorded under `agent-records/experiments/2026-12-13/`. Clock uncertainty remains unknown; the baseline uses an uncalibrated synthetic loop and is not an integrated SDV runtime baseline. Numeric workload values remain configurable/unmeasured.
 6. Do not start performance optimization before a matched application-level baseline and observed bottleneck; the current CPU-only synthetic loop is a tool microbaseline, not the runtime baseline.
-7. `sdv/SW-03-runtime` is a separate local branch stacked on the open C++ CI branch. Its service-runtime implementation and four-arm CPU diagnostic are not merged; the measured run failed the 1 ms deadline in every arm and has incomplete invocation metadata. See the run manifest and latest session before re-running.
-8. EE-02 has no source interface yet. Research documents describe a proposed graph/topology model but do not freeze concrete types or all constraint semantics; implementation is waiting for owner confirmation of the initial API scope.
+7. `sdv/SW-03-runtime` is a separate branch stacked on the open C++ CI branch. PR #5 exists; fresh local build/CTest 9/9 and CLI happy/error/CSV paths pass. The latest correctness fixes are not yet pushed. The measured synthetic run failed the 1 ms deadline in every arm and has incomplete invocation metadata. Re-run with exact settings before making scheduler claims.
+8. EE-02 v0.1 typed mapping validator is being implemented on `sdv/EE-02-mapping-validator` under `common-platform/` per the existing source-location decision. Its model is explicitly AI-proposed; no optimizer or performance claim is included.
 
 ## Open decisions
 - Exact MCU board, CAN FD transceivers, Ethernet adapter/switch and budget.

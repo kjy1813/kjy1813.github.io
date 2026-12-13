@@ -266,3 +266,11 @@ Decision / next steps:
 - Live dependencies checked: PR #3 remains OPEN/UNSTABLE (Prettier failure, Deploy success, no review decision). PR #4 is OPEN/CLEAN and its six reported matrix checks passed. Runtime branch/evidence was NOT_SYNCED at this log entry.
 - E/E next step is blocked on approval of a concrete initial function-graph/topology/mapping API; the research document's model is proposed, not an owner-frozen interface. Runtime next step is a fully configured, randomized matched sweep with recorded clock/trace-loss data.
 - Closeout at 2026-12-14 03:03 KST: analyzer has 183 pure LOC and passed the Python no-excuse audit with no violations. Git publication remains blocked because this repository has no configured author/committer identity; no Git config was changed.
+
+## 2026-12-14 07:51 KST — SW-03 runtime review-fix verification
+- Actor / task: Hephaestus (OpenCode), session `20261214-074531-KST-HEPHAESTUS-SW-03-REVIEW-FIXES`, branch `sdv/SW-03-runtime`, base remote head `34c1666a276edaa165046b2a352e20faab319f09`.
+- Fresh workspace-local CMake configure/build succeeded with GCC 13.3.0, CMake 3.28.3 and Ninja 1.11.1; CTest passed 9/9. Direct runtime CLI `--help`, invalid-argument rejection (exit 2) and a two-job synthetic CSV run passed; CSV contained its header and two rows. This is surface verification, not a benchmark claim.
+- Review delta includes failure-safe partial worker startup, restart/identity constraints, unique terminal-outcome accounting and timestamps, signal source/frame/validity and sequence classification, and honest evidence labeling. `HANDLER_FAILED` remains a proposed extension, not owner-approved.
+- Runtime evidence correction now labels the earlier AGX scheduler diagnostic as synthetic CPU work; worker count and exact invocation settings remain unknown, and 200/200 jobs missed the configured 1 ms deadline. No performance, multi-worker, hard-real-time, WCET, physical CAN or HIL claim.
+- System CMake/Ninja are absent, but shared workspace-local tools worked with command-scoped environment paths; no machine configuration changed. clangd and Markdown LSP are unavailable. `git diff --check` passed.
+- Sync at this entry: local changes not yet committed/pushed. PR #5 remains open against PR #4; refreshed hosted checks are required after normal push. Do not merge without independent review.
