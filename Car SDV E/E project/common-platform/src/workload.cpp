@@ -29,8 +29,11 @@ bool valid_reason_and_timestamps(const JobRelease& release,
   const auto delivery_in_bounds =
       !has_delivery || (*outcome.result_delivery_ns >= release.release_ns &&
                         *outcome.result_delivery_ns <= outcome.terminal_ns);
+  const auto delivery_before_ttl =
+      !has_delivery || !release.ttl_expiry_ns.has_value() ||
+      *outcome.result_delivery_ns < *release.ttl_expiry_ns;
   if (outcome.terminal_ns < release.release_ns || !work_in_bounds ||
-      !delivery_in_bounds ||
+      !delivery_in_bounds || !delivery_before_ttl ||
       (has_work && has_delivery &&
        *outcome.result_delivery_ns < *outcome.work_completion_ns)) {
     return false;
@@ -87,11 +90,32 @@ bool valid_reason_and_timestamps(const JobRelease& release,
 
 }
 
+bool is_valid_run_id(const std::string_view run_id) noexcept {
+  if (run_id.empty() || run_id.size() > max_run_id_bytes) {
+    return false;
+  }
+  const auto is_ascii_alphanumeric = [](const unsigned char character) {
+    return (character >= 'a' && character <= 'z') ||
+           (character >= 'A' && character <= 'Z') ||
+           (character >= '0' && character <= '9');
+  };
+  if (!is_ascii_alphanumeric(static_cast<unsigned char>(run_id.front()))) {
+    return false;
+  }
+  for (const auto character : run_id) {
+    const auto byte = static_cast<unsigned char>(character);
+    if (!is_ascii_alphanumeric(byte) && byte != '-' && byte != '_') {
+      return false;
+    }
+  }
+  return true;
+}
+
 ReleaseResult generate_releases(const TaskSpec& task,
                                 const std::string& run_id,
                                 const Nanoseconds run_origin_ns,
                                 const ReleaseCount release_count) {
-  if (run_id.empty()) {
+  if (!is_valid_run_id(run_id)) {
     return ContractError::InvalidRunId;
   }
   if (task.task_id.empty()) {
@@ -167,7 +191,7 @@ AccountingResult account_terminal_outcomes(
     const std::vector<TerminalOutcome>& outcomes) {
   std::map<JobId, const JobRelease*, JobIdLess> expected_releases;
   for (const auto& release : releases) {
-    if (release.id.run_id.empty()) {
+    if (!is_valid_run_id(release.id.run_id)) {
       return ContractError::InvalidRunId;
     }
     if (release.id.task_id.empty()) {

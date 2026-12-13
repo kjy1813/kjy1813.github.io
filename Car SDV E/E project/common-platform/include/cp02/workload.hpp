@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <variant>
 #include <vector>
 
@@ -11,6 +12,9 @@ namespace zonalsdv::common {
 
 using Nanoseconds = std::uint64_t;
 using ReleaseCount = std::uint64_t;
+inline constexpr std::size_t max_run_id_bytes = 128;
+
+[[nodiscard]] bool is_valid_run_id(std::string_view run_id) noexcept;
 
 struct TaskSpec {
   std::string task_id;

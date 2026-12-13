@@ -21,6 +21,7 @@ using zonalsdv::common::TerminalReason;
 using zonalsdv::common::TerminalStatus;
 using zonalsdv::common::account_terminal_outcomes;
 using zonalsdv::common::generate_releases;
+using zonalsdv::common::is_valid_run_id;
 
 int failures = 0;
 
@@ -57,6 +58,9 @@ void test_run_identity_phase_and_deadline_validation() {
   check(has_error(generate_releases(TaskSpec{"control", 10, 8, 0, std::nullopt}, "", 0, 1),
                   ContractError::InvalidRunId),
         "empty run ID rejected");
+  check(!is_valid_run_id("-formula") &&
+            !is_valid_run_id(std::string(zonalsdv::common::max_run_id_bytes + 1, 'a')),
+        "run ID rejects spreadsheet formulas and excessive byte length");
   check(has_error(generate_releases(TaskSpec{"control", 10, 11, 0, std::nullopt}, "run-a", 0, 1),
                   ContractError::DeadlineExceedsPeriod),
         "relative deadline greater than period rejected");
@@ -101,24 +105,30 @@ void test_run_identity_phase_and_deadline_validation() {
 
 void test_expiry_and_unique_deadline_miss_accounting() {
   const auto release_result =
-      generate_releases(TaskSpec{"control", 10, 8, 0, std::uint64_t{5}}, "run-a", 100, 5);
-  const auto* releases = std::get_if<std::vector<JobRelease>>(&release_result);
-  check(releases != nullptr, "terminal fixture releases are generated");
-  if (releases == nullptr) {
+      generate_releases(TaskSpec{"control", 10, 8, 0, std::nullopt}, "run-a", 100, 4);
+  const auto* regular_releases = std::get_if<std::vector<JobRelease>>(&release_result);
+  const auto ttl_release_result =
+      generate_releases(TaskSpec{"control-ttl", 10, 8, 0, 5}, "run-a", 130, 1);
+  const auto* ttl_releases = std::get_if<std::vector<JobRelease>>(&ttl_release_result);
+  check(regular_releases != nullptr && ttl_releases != nullptr,
+        "terminal fixture releases are generated");
+  if (regular_releases == nullptr || ttl_releases == nullptr) {
     return;
   }
+  auto releases = *regular_releases;
+  releases.push_back((*ttl_releases)[0]);
 
   const std::vector<TerminalOutcome> outcomes{
-      {(*releases)[0].id, TerminalStatus::CompletedOnTime, std::nullopt, 107, 105, 107},
-      {(*releases)[1].id, TerminalStatus::Late, std::nullopt, 120, 114, 120},
-      {(*releases)[2].id, TerminalStatus::Dropped, TerminalReason::QueueFull, 122,
+      {releases[0].id, TerminalStatus::CompletedOnTime, std::nullopt, 107, 105, 107},
+      {releases[1].id, TerminalStatus::Late, std::nullopt, 120, 114, 120},
+      {releases[2].id, TerminalStatus::Dropped, TerminalReason::QueueFull, 122,
        std::nullopt, std::nullopt},
-      {(*releases)[3].id, TerminalStatus::Expired,
+      {releases[4].id, TerminalStatus::Expired,
        TerminalReason::TtlExpiredAfterWork, 135, 134, std::nullopt},
-      {(*releases)[4].id, TerminalStatus::UnfinishedAfterDrain,
+      {releases[3].id, TerminalStatus::UnfinishedAfterDrain,
        TerminalReason::DrainTimeout, 150, std::nullopt, std::nullopt},
   };
-  const auto accounting_result = account_terminal_outcomes(*releases, outcomes);
+  const auto accounting_result = account_terminal_outcomes(releases, outcomes);
   const auto* accounting = std::get_if<Accounting>(&accounting_result);
   check(accounting != nullptr, "valid five-category terminal outcomes are accepted");
   if (accounting == nullptr) {
@@ -192,6 +202,26 @@ void test_terminal_reason_and_timestamp_matrix() {
                         106}}),
                   ContractError::InvalidOutcomeSemantics),
         "delivery preceding work completion rejected");
+
+  const auto ttl_release_result = generate_releases(
+      TaskSpec{"control", 10, 8, 0, std::uint64_t{5}}, "run-a", 100, 1);
+  const auto* ttl_releases =
+      std::get_if<std::vector<JobRelease>>(&ttl_release_result);
+  check(ttl_releases != nullptr, "TTL boundary fixture release is generated");
+  if (ttl_releases != nullptr) {
+    const auto ttl_release = (*ttl_releases)[0];
+    check(has_error(account_terminal_outcomes(
+                        *ttl_releases,
+                        {{ttl_release.id, TerminalStatus::CompletedOnTime, std::nullopt,
+                          105, 104, 105}}),
+                    ContractError::InvalidOutcomeSemantics),
+          "result delivered exactly at exclusive TTL expiry is rejected as on-time");
+    check(std::holds_alternative<Accounting>(account_terminal_outcomes(
+              *ttl_releases,
+              {{ttl_release.id, TerminalStatus::Expired,
+                TerminalReason::TtlExpiredAfterWork, 105, 104, std::nullopt}})),
+          "work completing at TTL expiry maps to expired-after-work");
+  }
 }
 
 }
