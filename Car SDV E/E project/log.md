@@ -234,4 +234,11 @@ Decision / next steps:
 - Context: audit at `fb64402` passed all seven manifest-artifact hashes, then flagged STATUS/BACKLOG/LATEST as still describing fixes already pushed in `7bdb939` and `451acaf` as local/pending.
 - Correction: project status now distinguishes immutable audit head `fb64402` from the live PR reference; backlog/handoff state both artifact corrections are pushed and link mutable PR status/checks. Review/session records preserve the stale-wording finding and the INCONCLUSIVE overall review (security lane unavailable; no GitHub approval).
 - No source code, raw CSV, or measured value changed. Manifest and summary corrections are present in pushed `451acaf`; all seven artifacts matched at `fb64402`.
-- Next: push these scoped tracking-only records normally, verify latest PR head/checks, and confirm no stale local/pending claims remain. Do not merge PR #3.
+- Next step recorded at that time: push these scoped tracking-only records normally, verify the live PR head/checks, and confirm no stale local/pending claims remain. Follow-up entry below records the eventual sync; do not merge PR #3.
+
+## 2026-12-13 22:39 KST — Final context wording qualified by observation time
+- Actor / task: Hephaestus (OpenCode), R-01 / PR #3 review continuation.
+- A context check at pushed head `6a36e48` passed the seven-artifact manifest audit and confirmed STATUS/BACKLOG/LATEST no longer claim fixes are pending. It found two historical “next push” phrases in this review report and log; they have been made time-qualified rather than presented as current state.
+- The overall review remains INCONCLUSIVE: goal/core/CLI QA and artifact-integrity checks pass, but the security lane remains unavailable and GitHub has no independent approval. PR #3 remains unmerged.
+- Local follow-up commits now cover status (`15f72ab`), handoff (`4fab741`), report/index (`c5cc1ef`), and session index (`3647660`); this append-only entry records the continuation. These are documentation-only; no source, CSV, or measurement changed.
+- Next step recorded at this observation: push the remaining tracking-only docs normally, then check the exact live head for PR state/checks and stale current-state wording. Follow-up entry below records the outcome. Do not merge.
