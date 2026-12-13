@@ -256,3 +256,11 @@ Decision / next steps:
 - The isolated context reviewer confirmed the GitHub head matched the worktree, all seven manifest artifact hashes matched, CSV data was unchanged, and no current status/review/session/handoff/log claim says pushed fixes are local or pending. Dated historical next-step entries are marked as such.
 - Review disposition remains INCONCLUSIVE: scoped goal/code/QA/context checks pass, but a security review could not run because team mode is unavailable and there is no independent GitHub approval. Do not merge.
 - Next: archive this exact-head review observation, push the documentation-only record normally, and confirm updated PR checks/head. Preserve the repository-wide Prettier failure as existing quality debt; do not reformat unrelated projects.
+
+## 2026-12-14 00:22 KST — AGX release allocation preflight and test evidence
+- Actor / task: Hephaestus (OpenCode), R-01 allocation-boundary correction / COMMON on `sdv/R-01-workload-core`.
+- Implementation: added `max_generated_releases = 1'000'000`, checked last periodic release/deadline/TTL range before vector reserve, and added contract-negative tests for over-cap count and large timestamp overflow. Commits `cb5d635`, `8891e8e`, `35fcdd2` are local at this entry.
+- AGX platform confirmed: NVIDIA Jetson AGX Orin Developer Kit, aarch64, Ubuntu 24.04.4, L4T R39.2.1, kernel 6.8.12-tegra; GCC 13.3.0; workspace-local CMake/CTest 3.28.3 and Ninja 1.11.1.
+- Verification: fresh `/tmp/zonal-sdv-r01-build-final` configure/build succeeded; CTest 2/2; contract tests pass under 64 MiB virtual-memory limit; ASan/UBSan and GCC `-fanalyzer` emit no diagnostics. The previously populated `/tmp/zonal-sdv-r01-build` referred to an old review worktree and was left intact.
+- Review limitation: team-mode tools unavailable; manual source-path review, static analysis and sanitizer/bounded-memory tests were used instead. This is not security review or human approval. No performance experiment or hardware-setting change was performed.
+- Parallel work: project-scoped C++ workflow commit `a5d4955` is on separate local branch `sdv/SW-CI-CMake`; workflow syntax/hosted run not yet verified. Runtime and E/E branches remain to be implemented. Next: push core fix, verify PR checks, publish separate CI PR, then start dependent runtime and independent E/E vertical slices without merging PR #3.

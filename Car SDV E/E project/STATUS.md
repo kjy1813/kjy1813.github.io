@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-13 23:12 KST | M0 / IN_PROGRESS
+Updated: 2026-12-14 00:22 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -21,7 +21,7 @@ Updated: 2026-12-13 23:12 KST | M0 / IN_PROGRESS
 1. AGX-01 / CP-01 work is recorded on `sdv/AGX-01-inventory`; [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) is MERGED. Board revision/JetPack and physical CAN readiness remain unknown; see BACKLOG and the environment records.
 2. Verified: NVRM release build `r595_00`; GPU control/GPU device nodes accessible read/write; CAN interfaces use `mttcan` and are DOWN/CAN STOPPED; the checked device-tree board-ID properties are unavailable; `nvidia-jetpack` meta-package is absent. Exact board revision/JetPack release and physical CAN transceiver readiness remain unknown.
 3. Workspace-local CMake 3.28.3, CTest 3.28.3 and Ninja 1.11.1 build PR #3 without system installation or persistent settings. CTest passes 2/2, and `clock_calibration` builds under a project-wide C++14 setting because its target requires C++17; the original 26 checks remain preserved.
-4. CP-02 is merged to `main` through PR #2. PR #3 remains OPEN against `main`; consult its live ref for current head and checks. R-01 implementation source commit is `bffb567` (normal merge `43c4f13`). CSV hash correction `7bdb939` and summary hash correction `451acaf` are pushed. Final context audit at immutable head `7ae4f35` verified all seven artifact hashes and found no current stale local/pending claims; no CSV or measured value changed. At that audit head, Prettier failed and Deploy passed; C++ tests are not in CI. Targeted goal/core/CLI QA and context retries passed; security review remains inconclusive because team mode is unavailable, and no independent GitHub approval exists. This entry distinguishes the immutable audit head from the live PR reference. No history rewrite/force-push or merge occurred.
+4. CP-02 is merged to `main` through PR #2. PR #3 remains OPEN against `main`; consult its live ref for current head and checks. R-01 code now bounds `generate_releases()` to 1,000,000 requests per call and checks final release/deadline/TTL arithmetic before `reserve()`; negative tests cover over-limit and large timestamp-overflow inputs. On the verified AGX Orin, workspace-local CMake 3.28.3/Ninja 1.11.1 with GCC 13.3.0 built and CTest passed 2/2; the contract driver also passed under a 64 MiB address-space limit and ASan/UBSan, while GCC `-fanalyzer` reported no diagnostics. Source commits `cb5d635`/`8891e8e` and README note `35fcdd2` are on the branch; scoped CI workflow draft is on separate local branch `sdv/SW-CI-CMake`, with hosted validation pending. PR #3 remains unmerged; no GitHub approval exists. No performance experiment or improvement claim was made in this code-fix session.
 5. Initial clock diagnostics and a five-repeat CPU-only baseline are recorded under `agent-records/experiments/2026-12-13/`. Clock uncertainty remains unknown; the baseline uses an uncalibrated synthetic loop and is not an integrated SDV runtime baseline. Numeric workload values remain configurable/unmeasured.
 6. Do not start performance optimization before a matched application-level baseline and observed bottleneck; the current CPU-only synthetic loop is a tool microbaseline, not the runtime baseline.
 
