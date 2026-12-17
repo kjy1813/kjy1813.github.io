@@ -12,3 +12,9 @@
 - Never run package/OS/JetPack/CUDA/driver/kernel/boot/power-mode/Device-Tree/SPE firmware changes, privileged RT setup, or reboot without explicit user approval and a rollback plan.
 - Treat CUDA stream priority as a hint, not in-flight preemption; implement cooperative scheduling only at independently executable kernel boundaries. Do not claim WCET, hard real-time, AUTOSAR certification, or unmeasured improvement.
 - This worktree is initialized on `main` but has no project commits; do not claim a commit hash or configure guessed author data. Check `gh auth status` before publishing. Do not modify `log.md` unless the user explicitly asks.
+
+## Follow-up project gate (2026-12-17 KST)
+
+- Four planned research folders are indexed in README.md: E1 through E4. They are future extensions, not new tasks in the current M1/M2/M3 work. Do not activate them before RT-MLIR M0–M7 acceptance evidence and explicit user approval.
+- On activation, read that folder's README.md in full. Re-check the live environment and the latest GitHub branch/SHA rather than assuming historical branch names or reports are current. Use an independent build directory and keep all tests within the permitted civilian, non-actuating scopes described in the plans.
+- Implement only the proposed feature justified by a reproduced baseline problem. Retain correctness, reproducible data, and negative results. No claims of unverified performance, novelty or certification. Do not modify parent CMake, project logs or shared hardware settings as a side effect.
