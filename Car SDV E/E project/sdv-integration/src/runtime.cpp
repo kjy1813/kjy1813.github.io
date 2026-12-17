@@ -1,7 +1,6 @@
 #include "sdv/runtime.hpp"
 
 #include <algorithm>
-#include <chrono>
 #include <iterator>
 #include <utility>
 
@@ -10,18 +9,13 @@ namespace {
 
 thread_local const VehicleServiceFramework* active_worker_runtime = nullptr;
 
-std::uint64_t monotonic_now_ns() {
-  const auto elapsed = std::chrono::steady_clock::now().time_since_epoch();
-  return static_cast<std::uint64_t>(
-      std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed).count());
-}
-
 bool valid_request(const RuntimeRequest& request) {
   const auto& release = request.release;
+  const auto now_ns = monotonic_now_ns();
   return zonalsdv::common::is_valid_run_id(release.id.run_id) &&
          !release.id.task_id.empty() && release.deadline_ns > release.release_ns &&
          request.actual_release_ns >= release.release_ns &&
-         request.actual_release_ns <= monotonic_now_ns() &&
+         now_ns != 0 && request.actual_release_ns <= now_ns &&
          (!release.ttl_expiry_ns.has_value() ||
           *release.ttl_expiry_ns > release.release_ns);
 }
@@ -56,7 +50,7 @@ bool VehicleServiceFramework::start() {
   try {
     workers_.reserve(options_.worker_count);
     for (std::size_t index = 0; index < options_.worker_count; ++index) {
-      workers_.emplace_back([this] { worker_loop(); });
+      workers_.emplace_back([this, index] { worker_loop(index); });
     }
   } catch (...) {
     stopping_ = true;
@@ -119,9 +113,11 @@ DispatchResult VehicleServiceFramework::dispatch(
     return DispatchResult::QueueFull;
   }
 
-  queue_.push_back(QueuedRequest{std::move(request), service->second,
-                                 next_enqueue_order_++});
-  record_trace(queue_.back().request.release.id, TraceStage::Enqueued);
+  const auto enqueue_order = next_enqueue_order_++;
+  queue_.push_back(
+      QueuedRequest{std::move(request), service->second, enqueue_order});
+  record_trace(queue_.back().request.release.id, TraceStage::Enqueued,
+               enqueue_order);
   queue_changed_.notify_one();
   return DispatchResult::Accepted;
 }
@@ -159,7 +155,7 @@ void VehicleServiceFramework::stop() {
   stopping_ = false;
 }
 
-void VehicleServiceFramework::worker_loop() {
+void VehicleServiceFramework::worker_loop(const std::size_t worker_index) {
   active_worker_runtime = this;
   for (;;) {
     QueuedRequest queued;
@@ -176,6 +172,8 @@ void VehicleServiceFramework::worker_loop() {
       queued = std::move(*selected);
       queue_.erase(selected);
       ++active_workers_;
+      record_trace(queued.request.release.id, TraceStage::Dequeued,
+                   queued.enqueue_order, worker_index);
 
       if (queued.request.release.ttl_expiry_ns.has_value() &&
           monotonic_now_ns() >= *queued.request.release.ttl_expiry_ns) {
@@ -186,11 +184,13 @@ void VehicleServiceFramework::worker_loop() {
             queued.request.release.id, zonalsdv::common::TerminalStatus::Expired,
             zonalsdv::common::TerminalReason::TtlExpiredBeforeWork,
             monotonic_now_ns(), std::nullopt, std::nullopt});
-        record_trace(queued.request.release.id, TraceStage::ExpiredBeforeWork);
+        record_trace(queued.request.release.id, TraceStage::ExpiredBeforeWork,
+                     queued.enqueue_order, worker_index);
         if (queue_.empty() && active_workers_ == 0) became_idle_.notify_all();
         continue;
       }
-      record_trace(queued.request.release.id, TraceStage::Started);
+      record_trace(queued.request.release.id, TraceStage::Started,
+                   queued.enqueue_order, worker_index);
     }
 
     bool handler_succeeded = true;
@@ -212,7 +212,8 @@ void VehicleServiceFramework::worker_loop() {
             queued.request.release.id, zonalsdv::common::TerminalStatus::Dropped,
             zonalsdv::common::TerminalReason::HandlerFailed,
             completed_ns, std::nullopt, std::nullopt});
-        record_trace(queued.request.release.id, TraceStage::HandlerFailed);
+        record_trace(queued.request.release.id, TraceStage::HandlerFailed,
+                     queued.enqueue_order, worker_index);
       } else if (queued.request.release.ttl_expiry_ns.has_value() &&
                  completed_ns >= *queued.request.release.ttl_expiry_ns) {
         ++counts_.expired_after_work;
@@ -221,21 +222,24 @@ void VehicleServiceFramework::worker_loop() {
             queued.request.release.id, zonalsdv::common::TerminalStatus::Expired,
             zonalsdv::common::TerminalReason::TtlExpiredAfterWork,
             completed_ns, completed_ns, std::nullopt});
-        record_trace(queued.request.release.id, TraceStage::ExpiredAfterWork);
+        record_trace(queued.request.release.id, TraceStage::ExpiredAfterWork,
+                     queued.enqueue_order, worker_index);
       } else if (completed_ns <= queued.request.release.deadline_ns) {
         ++counts_.completed_on_time;
         record_terminal(zonalsdv::common::TerminalOutcome{
             queued.request.release.id,
             zonalsdv::common::TerminalStatus::CompletedOnTime, std::nullopt,
             completed_ns, completed_ns, completed_ns});
-        record_trace(queued.request.release.id, TraceStage::CompletedOnTime);
+        record_trace(queued.request.release.id, TraceStage::CompletedOnTime,
+                     queued.enqueue_order, worker_index);
       } else {
         ++counts_.late;
         ++counts_.deadline_miss_count;
         record_terminal(zonalsdv::common::TerminalOutcome{
             queued.request.release.id, zonalsdv::common::TerminalStatus::Late,
             std::nullopt, completed_ns, completed_ns, completed_ns});
-        record_trace(queued.request.release.id, TraceStage::Late);
+        record_trace(queued.request.release.id, TraceStage::Late,
+                     queued.enqueue_order, worker_index);
       }
       if (queue_.empty() && active_workers_ == 0) became_idle_.notify_all();
     }

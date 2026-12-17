@@ -20,12 +20,21 @@ std::uint64_t percentile(const std::vector<std::uint64_t>& sorted_values,
 bool write_csv_records(const RunSummary& summary, std::ostream& csv_output) {
   for (const auto& record : summary.records) {
     csv_output << summary.run_id << ',' << record.release.id.task_id << ','
-               << record.release.id.sequence << ',' << record.release.release_ns << ','
+               << record.release.id.sequence << ',' << record.priority << ','
+               << record.work_iterations << ',' << record.release.release_ns << ','
                << record.actual_release_ns << ','
                << record.actual_release_ns - record.release.release_ns << ',';
-    if (record.work_start_ns.has_value()) csv_output << *record.work_start_ns;
+    if (record.enqueue_ns) csv_output << *record.enqueue_ns;
+    csv_output << ',';
+    if (record.dequeue_ns) csv_output << *record.dequeue_ns;
+    csv_output << ',';
+    if (record.worker_start_ns) csv_output << *record.worker_start_ns;
     csv_output << ',' << record.release.deadline_ns << ',';
     if (record.completion_ns.has_value()) csv_output << *record.completion_ns;
+    csv_output << ',';
+    if (record.result_delivery_ns) csv_output << *record.result_delivery_ns;
+    csv_output << ',';
+    if (record.terminal_ns) csv_output << *record.terminal_ns;
     csv_output << ',';
     if (record.response_ns.has_value()) csv_output << *record.response_ns;
     csv_output << ',';
@@ -34,7 +43,53 @@ bool write_csv_records(const RunSummary& summary, std::ostream& csv_output) {
     if (record.work_start_ns.has_value() && record.completion_ns.has_value()) {
       csv_output << *record.completion_ns - *record.work_start_ns;
     }
-    csv_output << ',' << record.terminal_status << ',' << record.checksum << '\n';
+    csv_output << ',';
+    if (record.worker_wall_interval_ns) csv_output << *record.worker_wall_interval_ns;
+    csv_output << ',';
+    if (record.worker_thread_cpu_interval_ns) {
+      csv_output << *record.worker_thread_cpu_interval_ns;
+    }
+    csv_output << ',';
+    if (record.worker_index) csv_output << *record.worker_index;
+    csv_output << ',' << record.stage_status
+               << ",synchronous_handler_return," << record.terminal_status << ','
+               << record.checksum << ',';
+    if (record.trace_terminal_ns) csv_output << *record.trace_terminal_ns;
+    csv_output << ',';
+    if (record.enqueue_event_sequence) csv_output << *record.enqueue_event_sequence;
+    csv_output << ',';
+    if (record.dequeue_event_sequence) csv_output << *record.dequeue_event_sequence;
+    csv_output << ',';
+    if (record.worker_start_event_sequence) {
+      csv_output << *record.worker_start_event_sequence;
+    }
+    csv_output << ',';
+    if (record.terminal_event_sequence) csv_output << *record.terminal_event_sequence;
+    csv_output << ',';
+    if (record.enqueue_order) csv_output << *record.enqueue_order;
+    csv_output << ',';
+    if (record.enqueue_queue_depth) csv_output << *record.enqueue_queue_depth;
+    csv_output << ',';
+    if (record.dequeue_queue_depth) csv_output << *record.dequeue_queue_depth;
+    csv_output << ',';
+    if (record.worker_start_queue_depth) csv_output << *record.worker_start_queue_depth;
+    csv_output << ',';
+    if (record.terminal_queue_depth) csv_output << *record.terminal_queue_depth;
+    csv_output << ',';
+    if (record.enqueue_active_workers) csv_output << *record.enqueue_active_workers;
+    csv_output << ',';
+    if (record.dequeue_active_workers) csv_output << *record.dequeue_active_workers;
+    csv_output << ',';
+    if (record.worker_start_active_workers) {
+      csv_output << *record.worker_start_active_workers;
+    }
+    csv_output << ',';
+    if (record.terminal_active_workers) csv_output << *record.terminal_active_workers;
+    csv_output << ',';
+    if (summary.observed_queue_depth_high_water) {
+      csv_output << *summary.observed_queue_depth_high_water;
+    }
+    csv_output << ',' << summary.telemetry_status << '\n';
     if (!csv_output) return false;
   }
   return true;
@@ -43,11 +98,13 @@ bool write_csv_records(const RunSummary& summary, std::ostream& csv_output) {
 void print_summary(const RunSummary& summary, const bool tracing_enabled) {
   std::vector<std::uint64_t> responses;
   std::vector<std::uint64_t> actual_responses;
-  std::vector<std::uint64_t> cpu_work_durations;
+  std::vector<std::uint64_t> handler_wall_durations;
+  std::vector<std::uint64_t> worker_thread_cpu_durations;
   std::vector<std::uint64_t> release_lateness;
   responses.reserve(summary.records.size());
   actual_responses.reserve(summary.records.size());
-  cpu_work_durations.reserve(summary.records.size());
+  handler_wall_durations.reserve(summary.records.size());
+  worker_thread_cpu_durations.reserve(summary.records.size());
   release_lateness.reserve(summary.records.size());
   for (const auto& record : summary.records) {
     if (record.response_ns.has_value()) responses.push_back(*record.response_ns);
@@ -55,13 +112,21 @@ void print_summary(const RunSummary& summary, const bool tracing_enabled) {
       actual_responses.push_back(*record.actual_response_ns);
     }
     if (record.work_start_ns.has_value() && record.completion_ns.has_value()) {
-      cpu_work_durations.push_back(*record.completion_ns - *record.work_start_ns);
+      handler_wall_durations.push_back(*record.completion_ns - *record.work_start_ns);
+    }
+    if (record.worker_thread_cpu_interval_ns) {
+      worker_thread_cpu_durations.push_back(*record.worker_thread_cpu_interval_ns);
     }
     release_lateness.push_back(record.actual_release_ns - record.release.release_ns);
   }
   if (!responses.empty()) std::sort(responses.begin(), responses.end());
   if (!actual_responses.empty()) std::sort(actual_responses.begin(), actual_responses.end());
-  if (!cpu_work_durations.empty()) std::sort(cpu_work_durations.begin(), cpu_work_durations.end());
+  if (!handler_wall_durations.empty()) {
+    std::sort(handler_wall_durations.begin(), handler_wall_durations.end());
+  }
+  if (!worker_thread_cpu_durations.empty()) {
+    std::sort(worker_thread_cpu_durations.begin(), worker_thread_cpu_durations.end());
+  }
   if (!release_lateness.empty()) std::sort(release_lateness.begin(), release_lateness.end());
   const auto& counts = summary.runtime_counts;
   const auto deadline_misses = counts.deadline_miss_count;
@@ -97,12 +162,24 @@ void print_summary(const RunSummary& summary, const bool tracing_enabled) {
               << "\nactual_response_ns_p99=" << percentile(actual_responses, 99)
               << "\nactual_response_ns_max_observed=" << actual_responses.back();
   }
-  std::cerr << "\ncpu_work_sample_count=" << cpu_work_durations.size();
-  if (!cpu_work_durations.empty()) {
-    std::cerr << "\ncpu_work_ns_p50=" << percentile(cpu_work_durations, 50)
-              << "\ncpu_work_ns_p95=" << percentile(cpu_work_durations, 95)
-              << "\ncpu_work_ns_p99=" << percentile(cpu_work_durations, 99)
-              << "\ncpu_work_ns_max_observed=" << cpu_work_durations.back();
+  std::cerr << "\nhandler_wall_sample_count=" << handler_wall_durations.size();
+  if (!handler_wall_durations.empty()) {
+    std::cerr << "\nhandler_wall_ns_p50=" << percentile(handler_wall_durations, 50)
+              << "\nhandler_wall_ns_p95=" << percentile(handler_wall_durations, 95)
+              << "\nhandler_wall_ns_p99=" << percentile(handler_wall_durations, 99)
+              << "\nhandler_wall_ns_max_observed=" << handler_wall_durations.back();
+  }
+  std::cerr << "\nworker_thread_cpu_sample_count="
+            << worker_thread_cpu_durations.size();
+  if (!worker_thread_cpu_durations.empty()) {
+    std::cerr << "\nworker_thread_cpu_ns_p50="
+              << percentile(worker_thread_cpu_durations, 50)
+              << "\nworker_thread_cpu_ns_p95="
+              << percentile(worker_thread_cpu_durations, 95)
+              << "\nworker_thread_cpu_ns_p99="
+              << percentile(worker_thread_cpu_durations, 99)
+              << "\nworker_thread_cpu_ns_max_observed="
+              << worker_thread_cpu_durations.back();
   }
   std::cerr << "\nrelease_lateness_ns_p50=" << percentile(release_lateness, 50)
             << "\nrelease_lateness_ns_p95=" << percentile(release_lateness, 95)

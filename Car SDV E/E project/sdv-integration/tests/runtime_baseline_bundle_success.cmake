@@ -28,7 +28,7 @@ if(NOT EXISTS "${manifest_path}" OR NOT EXISTS "${result_path}" OR
 endif()
 file(READ "${manifest_path}" manifest)
 foreach(expected
-    "\"schema_version\": 1"
+  "\"schema_version\": 2"
     "\"status\": \"PASS\""
     "\"exit_code\": 0"
     "\"end_time_utc\": \"20"
@@ -38,7 +38,7 @@ foreach(expected
     "\"seed\": 17"
     "\"trace_loss_count\": 0"
     "\"trace_collection_status\": \"COMPLETE\""
-    "CMake configure-time git observation; not a runtime-tree observation"
+    "CMake configure/build-time git observation; not a runtime-tree observation"
     "\"power_mode\": \"UNKNOWN\""
     "\"sha256\": \"")
   string(FIND "${manifest}" "${expected}" position)

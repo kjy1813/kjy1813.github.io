@@ -1,5 +1,6 @@
 #include "sdv/runtime.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -7,7 +8,9 @@
 #include <iostream>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <thread>
+#include <tuple>
 #include <vector>
 
 namespace {
@@ -19,7 +22,10 @@ using zonalsdv::sdv::RuntimeOptions;
 using zonalsdv::sdv::RuntimeRequest;
 using zonalsdv::sdv::SchedulingPolicy;
 using zonalsdv::sdv::ServiceHandler;
+using zonalsdv::sdv::TraceEvent;
+using zonalsdv::sdv::TraceStage;
 using zonalsdv::sdv::VehicleServiceFramework;
+using zonalsdv::sdv::monotonic_now_ns;
 
 int failures = 0;
 
@@ -105,6 +111,69 @@ void test_fifo_priority_and_edf_baselines() {
         "EDF baseline schedules earliest absolute deadline first");
 }
 
+std::vector<std::uint64_t> tied_order(const SchedulingPolicy policy) {
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 4;
+  options.policy = policy;
+  VehicleServiceFramework runtime(options);
+  std::mutex gate_mutex;
+  std::condition_variable gate_changed;
+  bool blocker_started = false;
+  bool release_blocker = false;
+  std::vector<std::uint64_t> order;
+  const ServiceHandler handler = [&](const RuntimeRequest& item) {
+    if (item.release.id.sequence == 0) {
+      std::unique_lock lock(gate_mutex);
+      blocker_started = true;
+      gate_changed.notify_all();
+      gate_changed.wait(lock, [&] { return release_blocker; });
+      return;
+    }
+    order.push_back(item.release.id.sequence);
+  };
+  if (!runtime.register_service("control", handler) || !runtime.start()) return {};
+  if (runtime.dispatch("control", request(0, 0, 10'000)) !=
+      DispatchResult::Accepted) {
+    runtime.stop();
+    return {};
+  }
+  {
+    std::unique_lock lock(gate_mutex);
+    if (!gate_changed.wait_for(lock, std::chrono::seconds(2),
+                               [&] { return blocker_started; })) {
+      release_blocker = true;
+      lock.unlock();
+      gate_changed.notify_all();
+      runtime.stop();
+      return {};
+    }
+  }
+  for (std::uint64_t sequence = 1; sequence <= 3; ++sequence) {
+    if (runtime.dispatch("control", request(sequence, 5, 500)) !=
+        DispatchResult::Accepted) {
+      runtime.stop();
+      return {};
+    }
+  }
+  {
+    std::lock_guard lock(gate_mutex);
+    release_blocker = true;
+  }
+  gate_changed.notify_all();
+  const auto drained = runtime.wait_idle(std::chrono::seconds(2));
+  runtime.stop();
+  return drained ? order : std::vector<std::uint64_t>{};
+}
+
+void test_policy_ties_preserve_enqueue_order() {
+  const std::vector<std::uint64_t> expected{1, 2, 3};
+  check(tied_order(SchedulingPolicy::StaticPriority) == expected,
+        "equal static priorities use FIFO enqueue order");
+  check(tied_order(SchedulingPolicy::EarliestDeadlineFirst) == expected,
+        "equal EDF deadlines use FIFO enqueue order");
+}
+
 void test_multiworker_service_dispatch() {
   RuntimeOptions options;
   options.worker_count = 2;
@@ -133,7 +202,13 @@ void test_multiworker_service_dispatch() {
   runtime.stop();
   check(maximum_active.load() >= 2, "virtual ECU executes work on multiple workers");
   check(runtime.counts().completed_on_time + runtime.counts().late == 8,
-        "each accepted worker request is classified once");
+         "each accepted worker request is classified once");
+  std::set<std::tuple<std::string, std::string, std::uint64_t>> identities;
+  for (const auto& outcome : runtime.terminal_outcomes()) {
+    identities.emplace(outcome.id.run_id, outcome.id.task_id, outcome.id.sequence);
+  }
+  check(identities.size() == 8,
+        "multi-worker terminal ledger preserves every exact job identity once");
 }
 
 void test_trace_toggle_and_deterministic_cpu_work() {
@@ -156,8 +231,8 @@ void test_trace_toggle_and_deterministic_cpu_work() {
   }
   check(traced.wait_idle(std::chrono::seconds(2)), "traced workload drains");
   traced.stop();
-  check(traced.trace_snapshot().size() == 12,
-        "tracing records enqueue/start/completion events");
+  check(traced.trace_snapshot().size() == 16,
+        "tracing records enqueue/dequeue/start/terminal events");
   check(checksum.load() != 0, "CPU work result is consumed by the service");
   check(zonalsdv::sdv::deterministic_cpu_work(100, 7) ==
             zonalsdv::sdv::deterministic_cpu_work(100, 7),
@@ -175,11 +250,201 @@ void test_trace_toggle_and_deterministic_cpu_work() {
         "tracing-off records no events and reports no trace loss");
 }
 
+void test_queue_contention_and_trace_stage_semantics() {
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 2;
+  options.tracing_enabled = true;
+  options.trace_capacity = 32;
+  VehicleServiceFramework runtime(options);
+  std::mutex gate_mutex;
+  std::condition_variable gate_changed;
+  bool blocker_started = false;
+  bool release_blocker = false;
+  const ServiceHandler handler = [&](const RuntimeRequest& item) {
+    if (item.release.id.sequence != 0) return;
+    std::unique_lock lock(gate_mutex);
+    blocker_started = true;
+    gate_changed.notify_all();
+    gate_changed.wait(lock, [&] { return release_blocker; });
+  };
+  check(runtime.register_service("control", handler) && runtime.start(),
+        "contention fixture starts one blocked worker");
+  check(runtime.dispatch("control", request(0, 0)) == DispatchResult::Accepted,
+        "contention blocker is accepted");
+  {
+    std::unique_lock lock(gate_mutex);
+    check(gate_changed.wait_for(lock, std::chrono::seconds(2),
+                                [&] { return blocker_started; }),
+          "contention blocker reaches worker start");
+  }
+  check(runtime.dispatch("control", request(1, 0)) == DispatchResult::Accepted &&
+            runtime.dispatch("control", request(2, 0)) == DispatchResult::Accepted,
+        "contention fixture fills the bounded pending queue");
+  check(runtime.dispatch("control", request(3, 0)) == DispatchResult::QueueFull,
+        "contention fixture observes queue-full admission");
+  {
+    std::lock_guard lock(gate_mutex);
+    release_blocker = true;
+  }
+  gate_changed.notify_all();
+  check(runtime.wait_idle(std::chrono::seconds(2)), "contended queue drains");
+  runtime.stop();
+  const auto counts = runtime.counts();
+  check(counts.released == 4 && counts.queue_full == 1 &&
+            counts.completed_on_time + counts.late == 3 &&
+            counts.released == counts.completed_on_time + counts.late +
+                                   counts.dropped + counts.expired_before_work +
+                                   counts.expired_after_work +
+                                   counts.unfinished_after_drain,
+        "contended queue conserves every exact job identity");
+
+  const auto trace = runtime.trace_snapshot();
+  bool ordered = true;
+  std::uint64_t previous_event_sequence = 0;
+  bool first = true;
+  for (const auto& event : trace) {
+    if (!first && event.event_sequence <= previous_event_sequence) ordered = false;
+    previous_event_sequence = event.event_sequence;
+    first = false;
+  }
+  check(ordered, "trace event sequence is strictly increasing under runtime lock");
+  std::vector<TraceStage> stages;
+  std::vector<std::uint64_t> timestamps;
+  bool telemetry_preserved = true;
+  for (const auto& event : trace) {
+    if (event.id.sequence == 1) {
+      stages.push_back(event.stage);
+      timestamps.push_back(event.timestamp_ns);
+      telemetry_preserved = telemetry_preserved && event.enqueue_order == 1;
+      if (event.stage == TraceStage::Enqueued) {
+        telemetry_preserved = telemetry_preserved && event.queue_depth == 1 &&
+                              event.active_workers == 1;
+      }
+    }
+  }
+  check(stages == std::vector<TraceStage>{TraceStage::Enqueued,
+                                          TraceStage::Dequeued,
+                                          TraceStage::Started,
+                                          TraceStage::Late},
+        "accepted job exposes enqueue/dequeue/worker-start/terminal stages");
+  check(std::is_sorted(timestamps.begin(), timestamps.end()),
+        "stage timestamps are nondecreasing from enqueue through terminal");
+  check(telemetry_preserved,
+        "trace preserves enqueue order, queue depth, and active-worker snapshots");
+}
+
+void test_wall_and_thread_cpu_are_separate() {
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 1;
+  options.tracing_enabled = true;
+  options.trace_capacity = 8;
+  VehicleServiceFramework runtime(options);
+  std::mutex gate_mutex;
+  std::condition_variable gate_changed;
+  bool started = false;
+  bool released = false;
+  const ServiceHandler handler = [&](const RuntimeRequest&) {
+    std::unique_lock lock(gate_mutex);
+    started = true;
+    gate_changed.notify_all();
+    gate_changed.wait(lock, [&] { return released; });
+  };
+  check(runtime.register_service("control", handler) && runtime.start(),
+        "CPU/wall fixture starts");
+  check(runtime.dispatch("control", request(0, 0)) == DispatchResult::Accepted,
+        "CPU/wall fixture accepts work");
+  {
+    std::unique_lock lock(gate_mutex);
+    check(gate_changed.wait_for(lock, std::chrono::seconds(2), [&] { return started; }),
+          "CPU/wall fixture reaches handler");
+  }
+  std::this_thread::sleep_for(std::chrono::milliseconds(30));
+  {
+    std::lock_guard lock(gate_mutex);
+    released = true;
+  }
+  gate_changed.notify_all();
+  check(runtime.wait_idle(std::chrono::seconds(2)), "CPU/wall fixture drains");
+  runtime.stop();
+  std::optional<TraceEvent> worker_start;
+  std::optional<TraceEvent> terminal;
+  for (const auto& event : runtime.trace_snapshot()) {
+    if (event.stage == TraceStage::Started) worker_start = event;
+    if (event.stage == TraceStage::Late ||
+        event.stage == TraceStage::CompletedOnTime) terminal = event;
+  }
+  const bool clocks_present = worker_start && terminal &&
+                              worker_start->thread_cpu_timestamp_ns &&
+                              terminal->thread_cpu_timestamp_ns;
+  check(clocks_present, "worker stages carry CLOCK_THREAD_CPUTIME_ID samples");
+  if (clocks_present) {
+    const auto wall_ns = terminal->timestamp_ns - worker_start->timestamp_ns;
+    const auto cpu_ns = *terminal->thread_cpu_timestamp_ns -
+                        *worker_start->thread_cpu_timestamp_ns;
+    check(wall_ns >= 20'000'000 && cpu_ns < wall_ns,
+          "blocked handler wall interval exceeds its worker thread CPU interval");
+  }
+}
+
+void test_trace_loss_has_explicit_missing_stage_semantics() {
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 1;
+  options.tracing_enabled = true;
+  options.trace_capacity = 2;
+  VehicleServiceFramework runtime(options);
+  check(runtime.register_service("control", [](const RuntimeRequest&) {}) &&
+            runtime.start(),
+        "trace-loss fixture starts");
+  check(runtime.dispatch("control", request(0, 0)) == DispatchResult::Accepted,
+        "trace-loss fixture accepts work");
+  check(runtime.wait_idle(std::chrono::seconds(2)), "trace-loss fixture drains");
+  runtime.stop();
+  check(runtime.trace_snapshot().size() == 2 &&
+            runtime.counts().trace_dropped == 2,
+        "bounded trace reports exact missing-stage count separately from jobs");
+  check(runtime.counts().released == 1 &&
+            runtime.counts().completed_on_time + runtime.counts().late == 1,
+        "trace loss does not alter terminal job accounting");
+}
+
+void test_runtime_and_trace_share_monotonic_clock_api() {
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 1;
+  options.tracing_enabled = true;
+  options.trace_capacity = 8;
+  VehicleServiceFramework runtime(options);
+  check(runtime.register_service("control", [](const RuntimeRequest&) {}) &&
+            runtime.start(),
+        "shared-clock fixture starts");
+  const auto before_ns = monotonic_now_ns();
+  check(runtime.dispatch("control", request(0, 0)) == DispatchResult::Accepted,
+        "shared-clock fixture accepts work");
+  check(runtime.wait_idle(std::chrono::seconds(2)), "shared-clock fixture drains");
+  const auto after_ns = monotonic_now_ns();
+  runtime.stop();
+  bool trace_in_range = before_ns != 0 && after_ns >= before_ns;
+  for (const auto& event : runtime.trace_snapshot()) {
+    trace_in_range = trace_in_range && event.timestamp_ns >= before_ns &&
+                     event.timestamp_ns <= after_ns;
+  }
+  check(trace_in_range,
+        "runtime and trace timestamps use the exported CLOCK_MONOTONIC API");
+}
+
 }
 
 int main() {
   test_fifo_priority_and_edf_baselines();
+  test_policy_ties_preserve_enqueue_order();
   test_multiworker_service_dispatch();
   test_trace_toggle_and_deterministic_cpu_work();
+  test_queue_contention_and_trace_stage_semantics();
+  test_wall_and_thread_cpu_are_separate();
+  test_trace_loss_has_explicit_missing_stage_semantics();
+  test_runtime_and_trace_share_monotonic_clock_api();
   return failures == 0 ? 0 : 1;
 }

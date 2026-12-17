@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <functional>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <string_view>
@@ -37,6 +38,7 @@ enum class DispatchResult {
 
 enum class TraceStage {
   Enqueued,
+  Dequeued,
   QueueFull,
   DuplicateJob,
   CapacityReached,
@@ -51,6 +53,8 @@ enum class TraceStage {
 inline constexpr std::size_t max_worker_count = 64;
 inline constexpr std::size_t max_queue_capacity = 100'000;
 inline constexpr std::size_t max_trace_capacity = 100'000;
+
+[[nodiscard]] std::uint64_t monotonic_now_ns() noexcept;
 
 struct RuntimeRequest {
   zonalsdv::common::JobRelease release;
@@ -70,6 +74,12 @@ struct TraceEvent {
   zonalsdv::common::JobId id;
   TraceStage stage;
   std::uint64_t timestamp_ns;
+  std::optional<std::uint64_t> thread_cpu_timestamp_ns;
+  std::uint64_t event_sequence;
+  std::optional<std::uint64_t> enqueue_order;
+  std::optional<std::size_t> worker_index;
+  std::size_t queue_depth;
+  std::size_t active_workers;
 };
 
 struct RuntimeCounts {
@@ -121,9 +131,11 @@ class VehicleServiceFramework {
   [[nodiscard]] bool precedes(const QueuedRequest& left,
                               const QueuedRequest& right) const;
   [[nodiscard]] std::vector<QueuedRequest>::iterator next_request();
-  void record_trace(const zonalsdv::common::JobId& id, TraceStage stage);
+  void record_trace(const zonalsdv::common::JobId& id, TraceStage stage,
+                    std::optional<std::uint64_t> enqueue_order = std::nullopt,
+                    std::optional<std::size_t> worker_index = std::nullopt);
   void record_terminal(zonalsdv::common::TerminalOutcome outcome);
-  void worker_loop();
+  void worker_loop(std::size_t worker_index);
 
   RuntimeOptions options_;
   std::mutex lifecycle_mutex_;
@@ -138,6 +150,7 @@ class VehicleServiceFramework {
   std::vector<TraceEvent> trace_;
   RuntimeCounts counts_;
   std::uint64_t next_enqueue_order_{0};
+  std::uint64_t next_trace_event_sequence_{0};
   std::size_t active_workers_{0};
   bool started_{false};
   bool stopping_{false};

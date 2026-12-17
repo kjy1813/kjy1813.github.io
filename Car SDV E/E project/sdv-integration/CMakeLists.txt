@@ -5,51 +5,51 @@ include(CTest)
 find_package(Threads REQUIRED)
 add_subdirectory("../common-platform" common-platform-build)
 
-function(escape_cpp_string input output)
-  set(value "${input}")
-  string(REPLACE "\\" "\\\\" value "${value}")
-  string(REPLACE "\"" "\\\"" value "${value}")
-  string(REPLACE "\n" "\\n" value "${value}")
-  set(${output} "${value}" PARENT_SCOPE)
-endfunction()
-
 set(RUNTIME_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../..")
-execute_process(
-  COMMAND "${CMAKE_COMMAND}" -E env GIT_MASTER=1 git -C "${RUNTIME_REPOSITORY_ROOT}" rev-parse HEAD
-  RESULT_VARIABLE RUNTIME_SOURCE_COMMIT_RESULT
-  OUTPUT_VARIABLE RUNTIME_SOURCE_COMMIT
-  OUTPUT_STRIP_TRAILING_WHITESPACE
-  ERROR_QUIET
-)
-execute_process(
-  COMMAND "${CMAKE_COMMAND}" -E env GIT_MASTER=1 git -C "${RUNTIME_REPOSITORY_ROOT}" status --porcelain
-  RESULT_VARIABLE RUNTIME_SOURCE_DIRTY_RESULT
-  OUTPUT_VARIABLE RUNTIME_SOURCE_STATUS
-  OUTPUT_STRIP_TRAILING_WHITESPACE
-  ERROR_QUIET
-)
-if(NOT RUNTIME_SOURCE_COMMIT_RESULT EQUAL 0)
-  set(RUNTIME_SOURCE_COMMIT "UNKNOWN")
-endif()
-if(NOT RUNTIME_SOURCE_DIRTY_RESULT EQUAL 0)
-  set(RUNTIME_SOURCE_DIRTY_JSON "null")
-elseif(RUNTIME_SOURCE_STATUS STREQUAL "")
-  set(RUNTIME_SOURCE_DIRTY_JSON "false")
-else()
-  set(RUNTIME_SOURCE_DIRTY_JSON "true")
-endif()
-string(TIMESTAMP RUNTIME_SOURCE_CAPTURE_TIME "%Y-%m-%dT%H:%M:%SZ" UTC)
-escape_cpp_string("${RUNTIME_SOURCE_COMMIT}" RUNTIME_SOURCE_COMMIT_ESCAPED)
-escape_cpp_string("${RUNTIME_SOURCE_CAPTURE_TIME}" RUNTIME_SOURCE_CAPTURE_TIME_ESCAPED)
-escape_cpp_string("${CMAKE_GENERATOR}" RUNTIME_CMAKE_GENERATOR_ESCAPED)
-escape_cpp_string("${CMAKE_BUILD_TYPE}" RUNTIME_BUILD_TYPE_ESCAPED)
-escape_cpp_string("${CMAKE_CXX_COMPILER_ID}" RUNTIME_COMPILER_ID_ESCAPED)
-escape_cpp_string("${CMAKE_CXX_COMPILER_VERSION}" RUNTIME_COMPILER_VERSION_ESCAPED)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated")
-configure_file(
-  tools/runtime_baseline_build_provenance.hpp.in
+set(RUNTIME_BUILD_PROVENANCE_HEADER
   "${CMAKE_CURRENT_BINARY_DIR}/generated/runtime_baseline_build_provenance.hpp"
-  @ONLY
+)
+file(GLOB_RECURSE RUNTIME_BUILD_PROVENANCE_INPUTS CONFIGURE_DEPENDS
+  "${CMAKE_CURRENT_SOURCE_DIR}/include/*.hpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/tools/*.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/tools/*.hpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../common-platform/include/*.hpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../common-platform/src/*.cpp"
+)
+execute_process(
+  COMMAND "${CMAKE_COMMAND}"
+          -DRUNTIME_REPOSITORY_ROOT=${RUNTIME_REPOSITORY_ROOT}
+          -DRUNTIME_PROVENANCE_TEMPLATE=${CMAKE_CURRENT_SOURCE_DIR}/tools/runtime_baseline_build_provenance.hpp.in
+          -DRUNTIME_PROVENANCE_OUTPUT=${RUNTIME_BUILD_PROVENANCE_HEADER}
+          -DRUNTIME_CMAKE_GENERATOR=${CMAKE_GENERATOR}
+          -DRUNTIME_BUILD_TYPE=${CMAKE_BUILD_TYPE}
+          -DRUNTIME_COMPILER_ID=${CMAKE_CXX_COMPILER_ID}
+          -DRUNTIME_COMPILER_VERSION=${CMAKE_CXX_COMPILER_VERSION}
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_runtime_build_provenance.cmake"
+  RESULT_VARIABLE RUNTIME_CONFIGURE_PROVENANCE_RESULT
+)
+if(NOT RUNTIME_CONFIGURE_PROVENANCE_RESULT EQUAL 0)
+  message(FATAL_ERROR "Unable to capture runtime build provenance")
+endif()
+add_custom_command(
+  OUTPUT "${RUNTIME_BUILD_PROVENANCE_HEADER}"
+  COMMAND "${CMAKE_COMMAND}"
+          -DRUNTIME_REPOSITORY_ROOT=${RUNTIME_REPOSITORY_ROOT}
+          -DRUNTIME_PROVENANCE_TEMPLATE=${CMAKE_CURRENT_SOURCE_DIR}/tools/runtime_baseline_build_provenance.hpp.in
+          -DRUNTIME_PROVENANCE_OUTPUT=${RUNTIME_BUILD_PROVENANCE_HEADER}
+          -DRUNTIME_CMAKE_GENERATOR=${CMAKE_GENERATOR}
+          -DRUNTIME_BUILD_TYPE=${CMAKE_BUILD_TYPE}
+          -DRUNTIME_COMPILER_ID=${CMAKE_CXX_COMPILER_ID}
+          -DRUNTIME_COMPILER_VERSION=${CMAKE_CXX_COMPILER_VERSION}
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_runtime_build_provenance.cmake"
+  DEPENDS
+    ${RUNTIME_BUILD_PROVENANCE_INPUTS}
+    "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../common-platform/CMakeLists.txt"
+    tools/generate_runtime_build_provenance.cmake
+    tools/runtime_baseline_build_provenance.hpp.in
+  VERBATIM
 )
 
 add_library(sdv_runtime
@@ -83,6 +83,7 @@ target_link_libraries(signal_tests PRIVATE sdv_runtime)
 add_test(NAME signal_tests COMMAND signal_tests)
 
 add_library(runtime_baseline_provenance
+  "${RUNTIME_BUILD_PROVENANCE_HEADER}"
   tools/runtime_baseline_manifest.cpp
   tools/runtime_baseline_provenance.cpp
   tools/runtime_baseline_platform.cpp
@@ -125,6 +126,12 @@ add_test(NAME runtime_baseline_bundle_failure
           -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
           -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_bundle_failure.cmake"
 )
+add_test(NAME runtime_baseline_contention
+  COMMAND "${CMAKE_COMMAND}"
+          -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>
+          -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_contention.cmake"
+)
 add_test(NAME runtime_baseline_symlink_rejection
   COMMAND "${CMAKE_COMMAND}"
           -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>
@@ -138,6 +145,14 @@ target_link_libraries(runtime_baseline_provenance_tests PRIVATE runtime_baseline
 add_test(NAME runtime_baseline_provenance_tests
   COMMAND runtime_baseline_provenance_tests
 )
+add_test(NAME runtime_baseline_build_provenance
+  COMMAND "${CMAKE_COMMAND}"
+          -DSDV_SOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}/..
+          -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
+          -DOUTER_GENERATOR=${CMAKE_GENERATOR}
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_build_provenance.cmake"
+)
+set_tests_properties(runtime_baseline_build_provenance PROPERTIES TIMEOUT 120)
 add_executable(runtime_baseline_interruption_tests
   tests/runtime_baseline_interruption_tests.cpp
 )

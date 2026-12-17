@@ -78,6 +78,26 @@ std::string trace_collection_status(const ExecutionResult* execution) {
   return "UNKNOWN";
 }
 
+std::string render_tasks(const std::vector<TaskConfig>& tasks) {
+  std::ostringstream output;
+  output << "[\n";
+  for (std::size_t index = 0; index < tasks.size(); ++index) {
+    const auto& task = tasks[index];
+    output << "    {\"task_id\": " << json_string(task.task_id)
+           << ", \"jobs\": " << task.jobs
+           << ", \"period_ns\": " << task.period_ns
+           << ", \"relative_deadline_ns\": " << task.relative_deadline_ns
+           << ", \"phase_ns\": " << task.phase_ns
+           << ", \"priority\": " << task.priority
+           << ", \"burst_size\": " << task.burst_size
+           << ", \"work_iterations\": " << task.work_iterations << '}';
+    if (index + 1 != tasks.size()) output << ',';
+    output << '\n';
+  }
+  output << "  ]";
+  return output.str();
+}
+
 }
 
 std::string render_normalized_config(const RunBundle& bundle) {
@@ -92,13 +112,22 @@ std::string render_normalized_config(const RunBundle& bundle) {
          << "  \"queue_capacity\": " << options.queue_capacity << ",\n"
          << "  \"policy\": " << json_string(policy_name(options.policy)) << ",\n"
          << "  \"seed\": " << options.seed << ",\n"
-         << "  \"seed_rule\": \"base seed + job sequence + repetition + 1\",\n"
+         << "  \"seed_rule\": \"base seed + merged release-plan index + repetition + 1\",\n"
          << "  \"workload\": \"deterministic synthetic CPU loop\",\n"
+         << "  \"task_graph_mode\": "
+         << json_string(options.explicit_task_graph ? "explicit --task graph"
+                                                    : "positional single-task compatibility")
+         << ",\n"
+         << "  \"release_model\": \"burst groups at phase + group_index * period\",\n"
+         << "  \"task_graph\": " << render_tasks(options.tasks) << ",\n"
          << "  \"period_ns\": " << options.period_ns << ",\n"
          << "  \"relative_deadline_ns\": " << options.relative_deadline_ns << ",\n"
          << "  \"affinity_mode\": \"inherited; not changed by runtime_baseline\",\n"
          << "  \"observed_cpu_list\": " << json_string(bundle.affinity_cpu_list) << ",\n"
          << "  \"tracing_enabled\": " << (options.tracing_enabled ? "true" : "false") << ",\n"
+         << "  \"trace_capacity\": " << options.trace_capacity << ",\n"
+         << "  \"timestamp_instrumentation_mode\": \"enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included\",\n"
+         << "  \"clock_source_api\": \"clock_gettime(CLOCK_MONOTONIC)\",\n"
          << "  \"csv_output_path\": " << optional_json_string(options.csv_output_path) << ",\n"
          << "  \"bundle_output_path\": " << json_string(bundle.directory_path) << "\n"
          << '}';
@@ -112,7 +141,7 @@ std::string render_manifest(const RunBundle& bundle,
   const auto trace_status = trace_collection_status(completion.execution);
   std::ostringstream output;
   output << "{\n"
-         << "  \"schema_version\": 1,\n"
+         << "  \"schema_version\": 2,\n"
          << "  \"template\": false,\n"
          << "  \"run_id\": " << json_string(options.run_id) << ",\n"
          << "  \"status\": " << json_string(completion.status) << ",\n"
@@ -133,10 +162,14 @@ std::string render_manifest(const RunBundle& bundle,
          << (bundle.config_sha256 ? json_string(*bundle.config_sha256) : "null") << ",\n"
          << "  \"normalized_config_checksum_status\": "
          << json_string(bundle.config_checksum_status) << ",\n"
-         << "  \"source_commit\": " << json_string(build_provenance::source_commit) << ",\n"
+         << "  \"source_commit\": "
+         << (build_provenance::source_commit_known
+                 ? json_string(build_provenance::source_commit)
+                 : "null")
+         << ",\n"
          << "  \"source_dirty\": " << build_provenance::source_dirty_json << ",\n"
          << "  \"source_capture_time_utc\": " << json_string(build_provenance::source_capture_time_utc) << ",\n"
-         << "  \"source_capture_method\": \"CMake configure-time git observation; not a runtime-tree observation\",\n"
+         << "  \"source_capture_method\": \"CMake configure/build-time git observation; not a runtime-tree observation\",\n"
          << "  \"os\": " << json_string(bundle.os) << ",\n"
          << "  \"kernel\": " << json_string(bundle.kernel) << ",\n"
          << "  \"toolchain\": " << json_string(std::string{build_provenance::compiler_id} + " " + build_provenance::compiler_version) << ",\n"
@@ -144,6 +177,7 @@ std::string render_manifest(const RunBundle& bundle,
          << "  \"seed\": " << options.seed << ",\n"
          << "  \"repetition\": " << options.repetitions << ",\n"
          << "  \"clock_source\": \"CLOCK_MONOTONIC\",\n"
+         << "  \"worker_cpu_clock_source\": \"CLOCK_THREAD_CPUTIME_ID\",\n"
          << "  \"clock_resolution_ns\": " << bundle.clock_resolution_ns << ",\n"
          << "  \"clock_uncertainty_ns\": null,\n"
          << "  \"power_mode\": \"UNKNOWN\",\n"
@@ -159,6 +193,17 @@ std::string render_manifest(const RunBundle& bundle,
     output << completion.execution->trace_loss_count;
   } else output << "null";
   output << ",\n  \"trace_collection_status\": " << json_string(trace_status) << ",\n"
+         << "  \"observed_queue_depth_high_water\": ";
+  if (completion.execution != nullptr &&
+      completion.execution->observed_queue_depth_high_water) {
+    output << *completion.execution->observed_queue_depth_high_water;
+  } else output << "null";
+  output << ",\n  \"telemetry_status\": "
+         << json_string(completion.execution != nullptr
+                            ? completion.execution->telemetry_status
+                            : "NOT_STARTED")
+         << ",\n"
+         << "  \"result_delivery_semantics\": \"synchronous handler return; no independent delivery event\",\n"
          << "  \"outputs\": {\n"
          << "    \"bundle_path\": " << json_string(bundle.directory_path) << ",\n"
          << "    \"manifest_path\": " << json_string(bundle.manifest_path) << ",\n"
@@ -183,6 +228,9 @@ std::string render_manifest(const RunBundle& bundle,
          << "  \"limitations\": [\n"
          << "    \"Synthetic CPU-loop work is not calibrated application work or hard-real-time evidence\",\n"
          << "    \"Clock uncertainty, power mode, and thermal state are UNKNOWN\",\n"
+         << "    \"Source commit and dirty state describe the repository observed when this binary was built, not when it was run; unavailable Git observations are null\",\n"
+         << "    \"Handler return is both work completion and result delivery; no independent delivery event exists\",\n"
+         << "    \"Queue high-water is the maximum retained trace snapshot; TRACE_DISABLED or TRACE_LOSS means it is unavailable or a lower bound, not a complete runtime maximum\",\n"
          << "    \"manifest.json is excluded from artifact hashing because it contains artifact digest fields\"\n"
          << "  ]\n}\n";
   return output.str();

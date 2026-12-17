@@ -12,6 +12,7 @@
 #include <streambuf>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -19,6 +20,7 @@ namespace {
 using zonalsdv::common::is_valid_run_id;
 using zonalsdv::sdv::SchedulingPolicy;
 using zonalsdv::sdv::baseline::Options;
+using zonalsdv::sdv::baseline::TaskConfig;
 using zonalsdv::sdv::baseline::ExecutionResult;
 using zonalsdv::sdv::baseline::DurableOutputFile;
 using zonalsdv::sdv::baseline::run;
@@ -49,11 +51,56 @@ bool parse_policy(const std::string_view text, SchedulingPolicy& policy) {
   return false;
 }
 
+bool valid_task_id(const std::string_view value) {
+  if (value.empty()) return false;
+  for (const unsigned char byte : value) {
+    if (!((byte >= 'a' && byte <= 'z') || (byte >= 'A' && byte <= 'Z') ||
+          (byte >= '0' && byte <= '9') || byte == '-' || byte == '_')) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool parse_task(const std::string_view text, TaskConfig& task) {
+  std::vector<std::string_view> fields;
+  std::size_t start = 0;
+  while (start <= text.size()) {
+    const auto comma = text.find(',', start);
+    fields.push_back(text.substr(start, comma == std::string_view::npos
+                                           ? text.size() - start
+                                           : comma - start));
+    if (comma == std::string_view::npos) break;
+    start = comma + 1;
+  }
+  std::uint64_t priority = 0;
+  if (fields.size() != 8 || !valid_task_id(fields[0]) ||
+      !parse_unsigned(fields[1], task.jobs) ||
+      !parse_unsigned(fields[2], task.period_ns) ||
+      !parse_unsigned(fields[3], task.relative_deadline_ns) ||
+      !parse_unsigned(fields[4], task.phase_ns) ||
+      !parse_unsigned(fields[5], priority) ||
+      !parse_unsigned(fields[6], task.burst_size) ||
+      !parse_unsigned(fields[7], task.work_iterations) ||
+      priority > static_cast<std::uint64_t>(std::numeric_limits<std::int32_t>::max())) {
+    return false;
+  }
+  task.task_id = fields[0];
+  task.priority = static_cast<std::int32_t>(priority);
+  return task.jobs > 0 && task.period_ns > 0 && task.relative_deadline_ns > 0 &&
+         task.relative_deadline_ns <= task.period_ns && task.burst_size > 0 &&
+         task.burst_size <= task.jobs && task.work_iterations > 0 &&
+         task.work_iterations <= 10'000'000 &&
+         task.phase_ns <= maximum_run_duration_ns;
+}
+
 void print_usage() {
   std::cerr << "Usage: runtime_baseline RUN_ID REPEATS JOBS WORK_ITERATIONS WORKERS "
                "QUEUE_CAPACITY fifo|static-priority|edf on|off PERIOD_NS "
                "RELATIVE_DEADLINE_NS [--csv-output PATH] [--bundle-output PATH] "
-               "[--seed N]\n";
+                "[--seed N] [--trace-capacity N] "
+                "[--task ID,JOBS,PERIOD_NS,DEADLINE_NS,PHASE_NS,PRIORITY,"
+                "BURST_SIZE,WORK_ITERATIONS]...\n";
 }
 
 bool parse_options(const int argc, char** argv, Options& options) {
@@ -74,9 +121,16 @@ bool parse_options(const int argc, char** argv, Options& options) {
     return false;
   }
   options.tracing_enabled = tracing_value != 0;
+  if (!parse_unsigned(argv[9], options.period_ns) || options.period_ns == 0 ||
+      !parse_unsigned(argv[10], options.relative_deadline_ns) ||
+      options.relative_deadline_ns == 0 ||
+      options.relative_deadline_ns > options.period_ns) {
+    return false;
+  }
   bool csv_seen = false;
   bool bundle_seen = false;
   bool seed_seen = false;
+  bool trace_capacity_seen = false;
   for (int index = 11; index < argc; index += 2) {
     const std::string_view flag{argv[index]};
     const std::string_view value{argv[index + 1]};
@@ -90,21 +144,51 @@ bool parse_options(const int argc, char** argv, Options& options) {
     } else if (flag == "--seed" && !seed_seen) {
       if (!parse_unsigned(value, options.seed)) return false;
       seed_seen = true;
+    } else if (flag == "--trace-capacity" && !trace_capacity_seen) {
+      if (!parse_unsigned(value, options.trace_capacity)) return false;
+      trace_capacity_seen = true;
+    } else if (flag == "--task") {
+      TaskConfig task;
+      if (!parse_task(value, task)) return false;
+      options.tasks.push_back(std::move(task));
+      options.explicit_task_graph = true;
     } else {
       return false;
     }
   }
+  if (options.tasks.empty()) {
+    options.tasks.push_back(TaskConfig{"synthetic-cpu", options.jobs,
+                                       options.period_ns,
+                                       options.relative_deadline_ns, 0, 0, 1,
+                                       options.work_iterations});
+  }
+  std::uint64_t task_jobs = 0;
+  std::uint64_t total_work = 0;
+  for (std::size_t task_index = 0; task_index < options.tasks.size(); ++task_index) {
+    const auto& task = options.tasks[task_index];
+    for (std::size_t other = 0; other < task_index; ++other) {
+      if (options.tasks[other].task_id == task.task_id) return false;
+    }
+    if (task_jobs > maximum_jobs - task.jobs ||
+        task.work_iterations > maximum_total_work / task.jobs ||
+        total_work > maximum_total_work - task.work_iterations * task.jobs) {
+      return false;
+    }
+    task_jobs += task.jobs;
+    total_work += task.work_iterations * task.jobs;
+  }
+  if (!trace_capacity_seen) {
+    options.trace_capacity = std::min<std::uint64_t>(task_jobs * 4, 100'000);
+  }
   return is_valid_run_id(options.run_id) && options.run_id.size() <= 120 &&
          options.repetitions > 0 && options.repetitions <= maximum_repetitions &&
-         options.jobs > 0 && options.jobs <= maximum_jobs &&
+          options.jobs > 0 && options.jobs <= maximum_jobs && task_jobs == options.jobs &&
          options.work_iterations > 0 && options.work_iterations <= 10'000'000 &&
          options.jobs <= maximum_total_work / options.work_iterations &&
          options.workers > 0 && options.workers <= zonalsdv::sdv::max_worker_count &&
          options.queue_capacity > 0 &&
-         options.queue_capacity <= zonalsdv::sdv::max_queue_capacity &&
-         parse_unsigned(argv[9], options.period_ns) && options.period_ns > 0 &&
-         parse_unsigned(argv[10], options.relative_deadline_ns) &&
-         options.relative_deadline_ns > 0 &&
+          options.queue_capacity <= zonalsdv::sdv::max_queue_capacity &&
+          options.trace_capacity <= zonalsdv::sdv::max_trace_capacity &&
           options.relative_deadline_ns <= options.period_ns &&
           options.seed <= std::numeric_limits<std::uint64_t>::max() -
                               options.jobs - options.repetitions + 1 &&
@@ -162,7 +246,9 @@ int main(const int argc, char** argv) {
                                             output_error);
   if (!bundle_csv) {
     const std::string failure{"unable to open run bundle result path"};
-    const ExecutionResult execution{2, failure};
+    ExecutionResult execution;
+    execution.exit_code = 2;
+    execution.failure = failure;
     zonalsdv::sdv::baseline::finalize_run_bundle(*bundle, execution,
                                                   bundle_error);
     std::cerr << failure << '\n';
@@ -176,7 +262,9 @@ int main(const int argc, char** argv) {
     if (!requested_csv) {
       bundle_csv->finish(output_error);
       const std::string failure{"unable to open CSV output path"};
-      const ExecutionResult execution{2, failure};
+      ExecutionResult execution;
+      execution.exit_code = 2;
+      execution.failure = failure;
       zonalsdv::sdv::baseline::finalize_run_bundle(*bundle, execution,
                                                     bundle_error);
       std::cerr << failure << '\n';

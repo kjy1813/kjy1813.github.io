@@ -3,6 +3,7 @@
 namespace zonalsdv::sdv::baseline::build_provenance {
 
 inline constexpr const char* source_commit = "@RUNTIME_SOURCE_COMMIT_ESCAPED@";
+inline constexpr bool source_commit_known = @RUNTIME_SOURCE_COMMIT_KNOWN@;
 inline constexpr const char* source_dirty_json = "@RUNTIME_SOURCE_DIRTY_JSON@";
 inline constexpr const char* source_capture_time_utc = "@RUNTIME_SOURCE_CAPTURE_TIME_ESCAPED@";
 inline constexpr const char* cmake_generator = "@RUNTIME_CMAKE_GENERATOR_ESCAPED@";
