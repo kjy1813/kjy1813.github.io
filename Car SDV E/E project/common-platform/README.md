@@ -66,7 +66,7 @@ Initial D=T and zero phase offset are owner-approved starting settings. The cont
 
 The R-01 core in `include/cp02/workload.hpp` and `src/workload.cpp` generates run-scoped phase-offset releases, validates `0 < relative_deadline <= period` and TTL overflow, checks reason/timestamp consistency for all five terminal outcomes, and computes unique-job deadline misses separately from conserved outcome counts. The two test drivers cover the preserved behavior and negative contract cases.
 
-The EE-02 v0.1 candidate-mapping validator in `include/ee/mapping.hpp` and `src/mapping_*.cpp` checks a supplied mapping for model validity, exact assignments, affinity, CPU/RAM capacity, relation constraints, explicit directed edge routes and scenario bandwidth. EE-03 adds a public ppm cost evaluator, per-node/scenario CPU, per-node RAM, per-link/scenario traffic, per-edge logical/inter-node/routed traffic, per-scenario headroom, a manual wrapper, two deterministic greedy candidates and a caller-capped tiny exhaustive oracle without solver dependencies. All generated candidates use the validator as authority. Greedy failure is not global infeasibility, and capped exhaustive search is reported separately. Exact units, overflow/UNKNOWN behavior, objective/routing/search semantics and synthetic fixtures are in [the mapping baseline contract](../ee-architecture/MAPPING-BASELINES.md).
+The EE-02 v0.1 candidate-mapping validator in `include/ee/mapping.hpp` and `src/mapping_*.cpp` checks a supplied mapping for model validity, exact assignments, affinity, CPU/RAM capacity, relation constraints, explicit directed edge routes and scenario bandwidth. EE-03 adds a public ppm cost evaluator, per-node/scenario CPU, per-node RAM, per-link/scenario traffic, per-edge logical/inter-node/routed traffic, per-scenario headroom, a manual wrapper, two deterministic greedy candidates and a caller-capped tiny exhaustive oracle without solver dependencies. Greedy and exhaustive APIs require an explicit global canonical-path exploration bound; results report inspected-link steps and whether that bound truncated the search. All generated candidates use the validator as authority. Greedy failure and any capped search are not global infeasibility. Exact units, overflow/UNKNOWN behavior, objective/routing/search semantics and synthetic fixtures are in [the mapping baseline contract](../ee-architecture/MAPPING-BASELINES.md).
 
 `generate_releases` accepts at most `max_generated_releases` (1,000,000) per call. It checks the final scheduled release, deadline, and optional TTL for `uint64_t` overflow before reserving the output vector; oversized or out-of-range requests return a `ContractError` without materializing the schedule.
 
@@ -80,7 +80,7 @@ g++ -std=c++17 -Wall -Wextra -Werror -pedantic -I include src/workload.cpp tests
 rm workload_tests
 ```
 
-The workspace-local CMake/CTest path builds the R-01 and E/E libraries and all five test drivers without a system install:
+The workspace-local CMake/CTest path builds the R-01 and E/E libraries, eight test drivers and the mapping benchmark CLI smoke test without a system install:
 
 ```sh
 TOOLS_ROOT="$(realpath ../../../..)/.tools/root/usr"
@@ -91,7 +91,15 @@ PATH="$TOOLS_ROOT/bin:$PATH" LD_LIBRARY_PATH="$TOOLS_ROOT/lib/aarch64-linux-gnu$
 
 The environment prefixes apply only to each command; they do not change persistent PATH or system packages.
 
-These are host correctness tests, not an integrated Virtual ECU or performance run. The EE-03 clean build on 2026-12-17 passed CTest 5/5; no performance benchmark was run. Contract-approved directions are implemented incrementally; workload values and measured timing uncertainty remain experiment inputs or unmeasured.
+The small deterministic placement fixture can be run after the build:
+
+```sh
+/tmp/zonal-sdv-r01-build/mapping_benchmark > mapping-results.jsonl
+```
+
+The JSONL records contain metadata, matched topology resources, candidate status, validation status, actual assignments/routes, the fixed lexicographic ppm cost, raw detailed metrics, search bounds and observed per-call host elapsed nanoseconds. Build metadata regenerates before each benchmark target build and reports the current Git `HEAD` plus `-dirty` when tracked, staged or untracked files under the `common-platform` source tree differ; it reports `unknown` when Git or either query is unavailable. The emitted `source_revision_capture` and `source_revision_scope` fields make that build-time capture and source-tree-only limit explicit. The fixture uses no RNG and emits `seed: null`. Its five-node Distributed/Domain/Zonal models each contain the same four functions and three scenarios, two allowed nodes per function, 4,000,000 total microcores, 1,000 modeled RAM bytes, eight directed links and 1,600,000 aggregate modeled link bytes/s. Topology descriptions and caveats are emitted with the data.
+
+These are host correctness tests and modeled placement records, not an integrated Virtual ECU or controlled performance run. The CLI timing fields are single-call observations, not timing comparisons. The EE-03 bounded path-search regression is a functional work-limit check. No AGX performance comparison was run. Contract-approved directions are implemented incrementally; workload values and measured timing uncertainty remain experiment inputs or unmeasured.
 
 The read-only `clock_calibration` utility reports `CLOCK_MONOTONIC` resolution, back-to-back read intervals and local cross-process marker round-trip/midpoint discrepancy. The midpoint discrepancy includes IPC and scheduler asymmetry; it is an observed diagnostic, not a clock-error bound. It does not configure clocks or power modes. `realtime_baseline RUN_ID DURATION_MS WORK_ITERATIONS SEED` runs the six periodic task classes on one thread with an explicitly synthetic CPU loop and reports measured release lateness/response times; it is not a complete SDV runtime or calibrated task-cost baseline.
 

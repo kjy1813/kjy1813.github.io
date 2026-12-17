@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-17 22:07 KST | M0 / IN_PROGRESS
+Updated: 2026-12-17 23:27 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -12,7 +12,7 @@ Updated: 2026-12-17 22:07 KST | M0 / IN_PROGRESS
 | Clock diagnostic | Initial AGX CLOCK_MONOTONIC run recorded | 1 ns reported resolution; observed samples only, uncertainty remains UNKNOWN |
 | CPU-only baseline | Initial single-thread baseline plus separate runtime scheduler diagnostic recorded | Initial baseline: 220/220 on time. Scheduler diagnostic: 200/200 late at 1 ms; worker count and other invocation settings not retained; no calibrated application claim |
 | E/E feasibility validator | REVIEW in PR #6 on `sdv/EE-02-mapping-validator`; typed implementation is under the owner-approved `common-platform/` source location; v0.1 API remains an AI proposal | Local common-platform CMake/CTest 3/3 and direct 17-check mapping API driver pass; hosted C++ project matrix checks pass. No optimizer or performance claim |
-| E/E mapping baselines | REVIEW: local EE-03 public aggregate/detailed evaluator, deterministic manual/capacity-aware/communication-aware candidates and capped tiny exhaustive oracle; NOT_SYNCED | Clean host CTest 5/5 and 17 validator/17 evaluator/17 baseline checks pass. Detailed metrics cover per-node CPU/RAM, per-link and edge traffic, and scenario headroom. Objective/fixtures are synthetic AI proposals; no MILP/CP-SAT, benchmark or performance claim |
+| E/E mapping baselines | REVIEW: local EE-03 evaluator, deterministic manual/two greedy candidates, bounded tiny exhaustive oracle and runnable multi-choice topology fixture; NOT_SYNCED | Strict clean host CTest 10/10 passes. JSONL CLI emits build-time scoped source provenance, runtime/bounds, placements, raw metrics and caveats for matched-resource Distributed/Domain/Zonal models; independent 16-assignment and incremental provenance checks pass. Objective/fixtures remain synthetic AI proposals; no MILP/CP-SAT, AGX timing comparison or performance claim |
 | SDV runtime and integration | Minimal worker/service runtime and signal validation prototype in separate PR #5; not merged | Fresh local CMake/CTest 9/9 including lifecycle/accounting, startup failure, signal and CLI checks; review fixes are pushed and hosted C++ checks pass. Synthetic AGX scheduler run is negative and worker count is unknown. See live PR #5 and run evidence in that branch. |
 | Physical CAN / MCU / SIL/HIL | PLANNED | no verified runs yet |
 | Safety analysis | Draft plan | no completed HARA/FMEA/FTA |
@@ -27,7 +27,7 @@ Updated: 2026-12-17 22:07 KST | M0 / IN_PROGRESS
 6. Do not start performance optimization before a matched application-level baseline and observed bottleneck; the current CPU-only synthetic loop is a tool microbaseline, not the runtime baseline.
 7. EE-02 v0.1 validator is an AI-proposed in-memory model under `common-platform/include/ee/` and `common-platform/src/`; numeric values remain configurable. PR #6 is open against PR #4; local CTest 3/3, direct mapping API driver and hosted C++ matrix checks pass. It validates only the supplied mapping and is not an optimizer or proof that no feasible mapping exists.
 8. PR #5 (`sdv/SW-03-runtime`) is open against the C++ CI branch; local review fixes pass CTest 9/9 and runtime CLI surface checks, and hosted C++ checks pass. It remains unmerged and the synthetic run's worker count is unrecorded, so no multi-worker measurement claim is supported.
-9. EE-03 local changes add the ppm evaluator, deterministic manual/two greedy baselines and a caller-capped tiny exhaustive oracle. Clean CTest passes 5/5. Greedy failure and capped search are not global infeasibility; only a complete allowed-assignment/simple-route oracle result may report no feasible mapping. The diff is NOT_SYNCED and requires lead review.
+9. EE-03 local changes add the ppm evaluator, deterministic manual/two greedy baselines, caller-capped tiny exhaustive oracle and `ee03-small-placement-v1` JSONL CLI. The new four-function/three-scenario fixtures give every function two node choices across distinct five-node Distributed/Domain/Zonal trees with matched total CPU/RAM/link count/link capacity. Clean CTest passes 10/10; independent enumeration matches each complete 16-assignment oracle, and disposable source-control coverage verifies build-time SHA/dirty refresh plus unavailable-Git `unknown`. Greedy failure and capped search are not global infeasibility. Raw elapsed fields are metadata, not timing comparisons. The diff is NOT_SYNCED and requires lead review.
 
 ## Open decisions
 - Exact MCU board, CAN FD transceivers, Ethernet adapter/switch and budget.
