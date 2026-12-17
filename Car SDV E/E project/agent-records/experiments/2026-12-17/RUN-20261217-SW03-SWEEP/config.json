@@ -1,0 +1,42 @@
+{
+  "run_id": "RUN-20261217-SW03-SWEEP",
+  "source_run_ids": ["SW03-SWEEP-LOW-20261217", "SW03-SWEEP-HIGH-20261217"],
+  "source_per_run_config_sha256": {
+    "SW03-SWEEP-LOW-20261217": "af74d836f872ac496fe3bc2e5268a24e018da47378e77ce7f1ab5283a7bc4403",
+    "SW03-SWEEP-HIGH-20261217": "d629cfee2902b54dbce67acb8046e0a46297597590974423a2d04708ccb87b05"
+  },
+  "config_provenance": "This is a sanitized aggregate config; the source_per_run_config_sha256 values are the original normalized per-run config hashes.",
+  "condition_order": ["low", "high"],
+  "order_randomized": false,
+  "repetitions_per_condition": 5,
+  "jobs_per_repetition": 200,
+  "workers": 1,
+  "queue_capacity": 256,
+  "policy": "fifo",
+  "tracing_enabled": false,
+  "seed": 42,
+  "seed_rule": "base seed + job sequence + repetition + 1",
+  "workload": "deterministic synthetic CPU loop",
+  "conditions": {
+    "low": {"work_iterations": 1000},
+    "high": {"work_iterations": 100000}
+  },
+  "period_ns": 1000000,
+  "relative_deadline_ns": 1000000,
+  "affinity_mode": "inherited; not changed by runtime_baseline",
+  "observed_cpu_list": "0-11",
+  "clock_source": "CLOCK_MONOTONIC",
+  "clock_resolution_ns": 1,
+  "clock_uncertainty_ns": null,
+  "power_mode": "MODE_50W point query only; no power or clock setting change",
+  "thermal_summary": "UNKNOWN",
+  "metric_definition": "cpu_work_ns is the wall-clock interval recorded around synthetic CPU work, not a CPU-time measurement",
+  "status": "PASS",
+  "limitations": [
+    "Fixed low-then-high order; conditions were not randomized or counterbalanced",
+    "One worker, FIFO policy, tracing off; scheduler ranking and causal claims are out of scope",
+    "Two condition runs are not independent replication and do not support a replication claim",
+    "Thermal state and clock uncertainty were unknown",
+    "Synthetic CPU-loop work is not calibrated application work or hard-real-time evidence"
+  ]
+}
