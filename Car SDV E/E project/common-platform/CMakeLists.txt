@@ -61,6 +61,30 @@ target_include_directories(mapping_canonical_path_tests PRIVATE src)
 target_link_libraries(mapping_canonical_path_tests PRIVATE ee_mapping_validator)
 add_test(NAME mapping_canonical_path_tests COMMAND mapping_canonical_path_tests)
 
+add_executable(mapping_path_comparison_tests
+  tests/mapping_path_comparison_tests.cpp
+)
+add_library(mapping_path_comparison
+  tools/mapping_path_comparison.cpp
+  tools/mapping_path_fixture.cpp
+)
+target_include_directories(mapping_path_comparison PUBLIC tools PRIVATE src)
+target_link_libraries(mapping_path_comparison PUBLIC ee_mapping_validator)
+target_compile_features(mapping_path_comparison PUBLIC cxx_std_17)
+target_link_libraries(mapping_path_comparison_tests PRIVATE
+  mapping_path_comparison
+)
+add_test(NAME mapping_path_comparison_tests COMMAND mapping_path_comparison_tests)
+
+add_executable(mapping_path_compare tools/mapping_path_compare_cli.cpp)
+target_link_libraries(mapping_path_compare PRIVATE mapping_path_comparison)
+add_test(NAME mapping_path_compare_cli_guard
+  COMMAND mapping_path_compare --fixture dense --max-reference-paths 1
+)
+set_tests_properties(mapping_path_compare_cli_guard PROPERTIES
+  PASS_REGULAR_EXPRESSION "\"search_truncated\":true"
+)
+
 add_executable(mapping_benchmark tools/mapping_benchmark.cpp)
 target_link_libraries(mapping_benchmark PRIVATE ee_mapping_validator)
 
@@ -110,9 +134,16 @@ target_include_directories(mapping_benchmark PRIVATE
 target_compile_definitions(mapping_benchmark PRIVATE
   ZONALSDV_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
 )
+add_dependencies(mapping_path_compare mapping_benchmark_source_revision)
+target_sources(mapping_path_compare PRIVATE
+  "${ZONALSDV_SOURCE_REVISION_HEADER}"
+)
+target_include_directories(mapping_path_compare PRIVATE
+  "${CMAKE_CURRENT_BINARY_DIR}/generated"
+)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  foreach(target cp02_workload workload_tests workload_contract_tests workload_runner clock_calibration realtime_baseline ee_mapping_validator mapping_validator_tests mapping_evaluator_tests mapping_baseline_tests mapping_search_budget_tests mapping_canonical_path_tests mapping_benchmark mapping_benchmark_tests)
+  foreach(target cp02_workload workload_tests workload_contract_tests workload_runner clock_calibration realtime_baseline ee_mapping_validator mapping_validator_tests mapping_evaluator_tests mapping_baseline_tests mapping_search_budget_tests mapping_canonical_path_tests mapping_path_comparison mapping_path_comparison_tests mapping_path_compare mapping_benchmark mapping_benchmark_tests)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -pedantic)
   endforeach()
 endif()
