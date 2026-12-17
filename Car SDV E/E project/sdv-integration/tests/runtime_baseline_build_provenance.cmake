@@ -144,11 +144,13 @@ file(COPY "${SDV_SOURCE_ROOT}/sdv-integration" DESTINATION "${unknown_project_ro
 file(COPY "${SDV_SOURCE_ROOT}/common-platform" DESTINATION "${unknown_project_root}")
 run_checked(
   "unknown fixture configure"
+  "${CMAKE_COMMAND}" -E env "GIT_CEILING_DIRECTORIES=${sandbox}"
   "${CMAKE_COMMAND}" -S "${unknown_project_root}/sdv-integration"
   -B "${unknown_build_root}" -G "${OUTER_GENERATOR}"
 )
 run_checked(
   "unknown fixture build"
+  "${CMAKE_COMMAND}" -E env "GIT_CEILING_DIRECTORIES=${sandbox}"
   "${CMAKE_COMMAND}" --build "${unknown_build_root}" --target runtime_baseline
 )
 set(unknown_bundle "${sandbox}/unknown-bundle")
