@@ -1,0 +1,2122 @@
+{
+  "analysis_version": "sw03-conflict-policy-v1",
+  "conditions": [
+    {
+      "actual_response_ns": {
+        "max_observed": 6275660,
+        "p50": 3551755,
+        "p95": 6192362,
+        "p99": 6202506
+      },
+      "deadline_miss_count": 151,
+      "handler_wall_ns": {
+        "max_observed": 2155898,
+        "p50": 2057497,
+        "p95": 2074873,
+        "p99": 2080217,
+        "sum": 791110052
+      },
+      "policy": "fifo",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 6379797,
+        "p50": 3669251,
+        "p95": 6300035,
+        "p99": 6316268
+      },
+      "rows": 450,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 299,
+        "LATE": 151
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2084448,
+        "p50": 2059488,
+        "p95": 2066784,
+        "p99": 2075360,
+        "sum": 790041536
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6423981,
+        "p50": 4034640,
+        "p95": 6189674,
+        "p99": 6198858
+      },
+      "deadline_miss_count": 150,
+      "handler_wall_ns": {
+        "max_observed": 2090809,
+        "p50": 2057497,
+        "p95": 2070265,
+        "p99": 2078265,
+        "sum": 832106003
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 6481748,
+        "p50": 4114465,
+        "p95": 6293042,
+        "p99": 6303170
+      },
+      "rows": 450,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 300,
+        "LATE": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2078976,
+        "p50": 2059520,
+        "p95": 2066080,
+        "p99": 2072544,
+        "sum": 831625056
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6248139,
+        "p50": 3839566,
+        "p95": 6213642,
+        "p99": 6230123
+      },
+      "deadline_miss_count": 250,
+      "handler_wall_ns": {
+        "max_observed": 2097721,
+        "p50": 2057433,
+        "p95": 2070969,
+        "p99": 2079993,
+        "sum": 821251227
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 6374716,
+        "p50": 3949718,
+        "p95": 6294579,
+        "p99": 6311124
+      },
+      "rows": 450,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 200,
+        "LATE": 250
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2081184,
+        "p50": 2059456,
+        "p95": 2066432,
+        "p99": 2076192,
+        "sum": 820429856
+      }
+    }
+  ],
+  "decision_comparison": [
+    {
+      "actual_matches_edf": 0,
+      "actual_matches_fifo": 158,
+      "actual_matches_static_priority": 149,
+      "actual_non_fifo_dequeues": 0,
+      "backlogged_dequeues": 158,
+      "policy": "fifo",
+      "three_distinct_examples": [
+        {
+          "candidates": [
+            {
+              "deadline_ns": 924621444673943,
+              "enqueue_event_sequence": 84,
+              "enqueue_order": 21,
+              "job_id": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:A:7",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 924621441673943,
+              "enqueue_event_sequence": 85,
+              "enqueue_order": 22,
+              "job_id": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:B:7",
+              "priority": 9
+            },
+            {
+              "deadline_ns": 924621438673943,
+              "enqueue_event_sequence": 86,
+              "enqueue_order": 23,
+              "job_id": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:C:7",
+              "priority": 3
+            }
+          ],
+          "chosen_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:A:7",
+          "dequeue_event_sequence": 87,
+          "edf_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:C:7",
+          "fifo_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:A:7",
+          "static_priority_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:B:7"
+        },
+        {
+          "candidates": [
+            {
+              "deadline_ns": 924621454673943,
+              "enqueue_event_sequence": 96,
+              "enqueue_order": 24,
+              "job_id": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:A:8",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 924621451673943,
+              "enqueue_event_sequence": 97,
+              "enqueue_order": 25,
+              "job_id": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:B:8",
+              "priority": 9
+            },
+            {
+              "deadline_ns": 924621448673943,
+              "enqueue_event_sequence": 98,
+              "enqueue_order": 26,
+              "job_id": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:C:8",
+              "priority": 3
+            }
+          ],
+          "chosen_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:A:8",
+          "dequeue_event_sequence": 99,
+          "edf_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:C:8",
+          "fifo_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:A:8",
+          "static_priority_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:B:8"
+        }
+      ],
+      "three_distinct_observed_edf": 0,
+      "three_distinct_observed_fifo": 2,
+      "three_distinct_observed_other": 0,
+      "three_distinct_observed_static_priority": 0,
+      "three_distinct_prediction_cases": 2,
+      "three_or_more_candidate_dequeues": 2,
+      "total_dequeues": 450,
+      "two_candidate_dequeues": 156
+    },
+    {
+      "actual_matches_edf": 57,
+      "actual_matches_fifo": 119,
+      "actual_matches_static_priority": 181,
+      "actual_non_fifo_dequeues": 62,
+      "backlogged_dequeues": 181,
+      "policy": "static-priority",
+      "three_distinct_examples": [
+        {
+          "candidates": [
+            {
+              "deadline_ns": 924621803197787,
+              "enqueue_event_sequence": 120,
+              "enqueue_order": 30,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:10",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 924621800197787,
+              "enqueue_event_sequence": 121,
+              "enqueue_order": 31,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:10",
+              "priority": 9
+            },
+            {
+              "deadline_ns": 924621797197787,
+              "enqueue_event_sequence": 122,
+              "enqueue_order": 32,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:10",
+              "priority": 3
+            }
+          ],
+          "chosen_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:10",
+          "dequeue_event_sequence": 123,
+          "edf_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:10",
+          "fifo_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:10",
+          "static_priority_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:10"
+        },
+        {
+          "candidates": [
+            {
+              "deadline_ns": 924621823197787,
+              "enqueue_event_sequence": 144,
+              "enqueue_order": 36,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:12",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 924621820197787,
+              "enqueue_event_sequence": 145,
+              "enqueue_order": 37,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:12",
+              "priority": 9
+            },
+            {
+              "deadline_ns": 924621817197787,
+              "enqueue_event_sequence": 146,
+              "enqueue_order": 38,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:12",
+              "priority": 3
+            }
+          ],
+          "chosen_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:12",
+          "dequeue_event_sequence": 147,
+          "edf_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:12",
+          "fifo_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:12",
+          "static_priority_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:12"
+        },
+        {
+          "candidates": [
+            {
+              "deadline_ns": 924621833197787,
+              "enqueue_event_sequence": 156,
+              "enqueue_order": 39,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:13",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 924621830197787,
+              "enqueue_event_sequence": 157,
+              "enqueue_order": 40,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:13",
+              "priority": 9
+            },
+            {
+              "deadline_ns": 924621827197787,
+              "enqueue_event_sequence": 158,
+              "enqueue_order": 41,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:13",
+              "priority": 3
+            }
+          ],
+          "chosen_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:13",
+          "dequeue_event_sequence": 159,
+          "edf_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:13",
+          "fifo_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:13",
+          "static_priority_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:13"
+        },
+        {
+          "candidates": [
+            {
+              "deadline_ns": 924621843197787,
+              "enqueue_event_sequence": 168,
+              "enqueue_order": 42,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:14",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 924621840197787,
+              "enqueue_event_sequence": 169,
+              "enqueue_order": 43,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:14",
+              "priority": 9
+            },
+            {
+              "deadline_ns": 924621837197787,
+              "enqueue_event_sequence": 170,
+              "enqueue_order": 44,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:14",
+              "priority": 3
+            }
+          ],
+          "chosen_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:14",
+          "dequeue_event_sequence": 171,
+          "edf_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:14",
+          "fifo_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:14",
+          "static_priority_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:14"
+        },
+        {
+          "candidates": [
+            {
+              "deadline_ns": 924625294609766,
+              "enqueue_event_sequence": 0,
+              "enqueue_order": 0,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R5-20261218-r1:A:0",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 924625291609766,
+              "enqueue_event_sequence": 1,
+              "enqueue_order": 1,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R5-20261218-r1:B:0",
+              "priority": 9
+            },
+            {
+              "deadline_ns": 924625288609766,
+              "enqueue_event_sequence": 2,
+              "enqueue_order": 2,
+              "job_id": "SW03-CONFLICT-static-priority-W1-R5-20261218-r1:C:0",
+              "priority": 3
+            }
+          ],
+          "chosen_job": "SW03-CONFLICT-static-priority-W1-R5-20261218-r1:B:0",
+          "dequeue_event_sequence": 3,
+          "edf_job": "SW03-CONFLICT-static-priority-W1-R5-20261218-r1:C:0",
+          "fifo_job": "SW03-CONFLICT-static-priority-W1-R5-20261218-r1:A:0",
+          "static_priority_job": "SW03-CONFLICT-static-priority-W1-R5-20261218-r1:B:0"
+        }
+      ],
+      "three_distinct_observed_edf": 0,
+      "three_distinct_observed_fifo": 0,
+      "three_distinct_observed_other": 0,
+      "three_distinct_observed_static_priority": 5,
+      "three_distinct_prediction_cases": 5,
+      "three_or_more_candidate_dequeues": 5,
+      "total_dequeues": 450,
+      "two_candidate_dequeues": 176
+    },
+    {
+      "actual_matches_edf": 172,
+      "actual_matches_fifo": 0,
+      "actual_matches_static_priority": 38,
+      "actual_non_fifo_dequeues": 172,
+      "backlogged_dequeues": 172,
+      "policy": "edf",
+      "three_distinct_examples": [
+        {
+          "candidates": [
+            {
+              "deadline_ns": 924622051127704,
+              "enqueue_event_sequence": 24,
+              "enqueue_order": 6,
+              "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:A:2",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 924622048127704,
+              "enqueue_event_sequence": 25,
+              "enqueue_order": 7,
+              "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:B:2",
+              "priority": 9
+            },
+            {
+              "deadline_ns": 924622045127704,
+              "enqueue_event_sequence": 26,
+              "enqueue_order": 8,
+              "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:2",
+              "priority": 3
+            }
+          ],
+          "chosen_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:2",
+          "dequeue_event_sequence": 27,
+          "edf_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:2",
+          "fifo_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:A:2",
+          "static_priority_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:B:2"
+        },
+        {
+          "candidates": [
+            {
+              "deadline_ns": 924622071127704,
+              "enqueue_event_sequence": 48,
+              "enqueue_order": 12,
+              "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:A:4",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 924622068127704,
+              "enqueue_event_sequence": 49,
+              "enqueue_order": 13,
+              "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:B:4",
+              "priority": 9
+            },
+            {
+              "deadline_ns": 924622065127704,
+              "enqueue_event_sequence": 50,
+              "enqueue_order": 14,
+              "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:4",
+              "priority": 3
+            }
+          ],
+          "chosen_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:4",
+          "dequeue_event_sequence": 51,
+          "edf_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:4",
+          "fifo_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:A:4",
+          "static_priority_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:B:4"
+        },
+        {
+          "candidates": [
+            {
+              "deadline_ns": 924622121127704,
+              "enqueue_event_sequence": 108,
+              "enqueue_order": 27,
+              "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:A:9",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 924622118127704,
+              "enqueue_event_sequence": 109,
+              "enqueue_order": 28,
+              "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:B:9",
+              "priority": 9
+            },
+            {
+              "deadline_ns": 924622115127704,
+              "enqueue_event_sequence": 110,
+              "enqueue_order": 29,
+              "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:9",
+              "priority": 3
+            }
+          ],
+          "chosen_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:9",
+          "dequeue_event_sequence": 111,
+          "edf_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:9",
+          "fifo_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:A:9",
+          "static_priority_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:B:9"
+        },
+        {
+          "candidates": [
+            {
+              "deadline_ns": 924623384802573,
+              "enqueue_event_sequence": 60,
+              "enqueue_order": 15,
+              "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:A:5",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 924623381802573,
+              "enqueue_event_sequence": 61,
+              "enqueue_order": 16,
+              "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:B:5",
+              "priority": 9
+            },
+            {
+              "deadline_ns": 924623378802573,
+              "enqueue_event_sequence": 62,
+              "enqueue_order": 17,
+              "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:5",
+              "priority": 3
+            }
+          ],
+          "chosen_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:5",
+          "dequeue_event_sequence": 63,
+          "edf_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:5",
+          "fifo_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:A:5",
+          "static_priority_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:B:5"
+        },
+        {
+          "candidates": [
+            {
+              "deadline_ns": 924623424802573,
+              "enqueue_event_sequence": 108,
+              "enqueue_order": 27,
+              "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:A:9",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 924623421802573,
+              "enqueue_event_sequence": 109,
+              "enqueue_order": 28,
+              "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:B:9",
+              "priority": 9
+            },
+            {
+              "deadline_ns": 924623418802573,
+              "enqueue_event_sequence": 110,
+              "enqueue_order": 29,
+              "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:9",
+              "priority": 3
+            }
+          ],
+          "chosen_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:9",
+          "dequeue_event_sequence": 111,
+          "edf_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:9",
+          "fifo_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:A:9",
+          "static_priority_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:B:9"
+        }
+      ],
+      "three_distinct_observed_edf": 6,
+      "three_distinct_observed_fifo": 0,
+      "three_distinct_observed_other": 0,
+      "three_distinct_observed_static_priority": 0,
+      "three_distinct_prediction_cases": 6,
+      "three_or_more_candidate_dequeues": 6,
+      "total_dequeues": 450,
+      "two_candidate_dequeues": 166
+    }
+  ],
+  "per_run": [
+    {
+      "actual_response_ns": {
+        "max_observed": 6188938,
+        "p50": 2379356,
+        "p95": 6176010,
+        "p99": 6188458
+      },
+      "deadline_miss_count": 31,
+      "decision_comparison": {
+        "actual_matches_edf": 0,
+        "actual_matches_fifo": 31,
+        "actual_matches_static_priority": 29,
+        "actual_non_fifo_dequeues": 0,
+        "backlogged_dequeues": 31,
+        "three_distinct_examples": [
+          {
+            "candidates": [
+              {
+                "deadline_ns": 924621444673943,
+                "enqueue_event_sequence": 84,
+                "enqueue_order": 21,
+                "job_id": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:A:7",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 924621441673943,
+                "enqueue_event_sequence": 85,
+                "enqueue_order": 22,
+                "job_id": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:B:7",
+                "priority": 9
+              },
+              {
+                "deadline_ns": 924621438673943,
+                "enqueue_event_sequence": 86,
+                "enqueue_order": 23,
+                "job_id": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:C:7",
+                "priority": 3
+              }
+            ],
+            "chosen_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:A:7",
+            "dequeue_event_sequence": 87,
+            "edf_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:C:7",
+            "fifo_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:A:7",
+            "static_priority_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:B:7"
+          },
+          {
+            "candidates": [
+              {
+                "deadline_ns": 924621454673943,
+                "enqueue_event_sequence": 96,
+                "enqueue_order": 24,
+                "job_id": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:A:8",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 924621451673943,
+                "enqueue_event_sequence": 97,
+                "enqueue_order": 25,
+                "job_id": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:B:8",
+                "priority": 9
+              },
+              {
+                "deadline_ns": 924621448673943,
+                "enqueue_event_sequence": 98,
+                "enqueue_order": 26,
+                "job_id": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:C:8",
+                "priority": 3
+              }
+            ],
+            "chosen_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:A:8",
+            "dequeue_event_sequence": 99,
+            "edf_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:C:8",
+            "fifo_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:A:8",
+            "static_priority_job": "SW03-CONFLICT-fifo-W1-R1-20261218-r1:B:8"
+          }
+        ],
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 2,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 2,
+        "three_or_more_candidate_dequeues": 2,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 29
+      },
+      "handler_wall_ns": {
+        "max_observed": 2079161,
+        "p50": 1297231,
+        "p95": 2071064,
+        "p99": 2075897,
+        "sum": 139468004
+      },
+      "policy": "fifo",
+      "queue_high_water": 3,
+      "repetition": 1,
+      "response_ns": {
+        "max_observed": 6328812,
+        "p50": 3175286,
+        "p95": 6305602,
+        "p99": 6316066
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-fifo-W1-R1-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 59,
+        "LATE": 31
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2069760,
+        "p50": 1277984,
+        "p95": 2063776,
+        "p99": 2067136,
+        "sum": 139255456
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6275660,
+        "p50": 3019172,
+        "p95": 6193162,
+        "p99": 6205866
+      },
+      "deadline_miss_count": 30,
+      "decision_comparison": {
+        "actual_matches_edf": 0,
+        "actual_matches_fifo": 31,
+        "actual_matches_static_priority": 30,
+        "actual_non_fifo_dequeues": 0,
+        "backlogged_dequeues": 31,
+        "three_distinct_examples": [],
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 0,
+        "three_or_more_candidate_dequeues": 0,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 31
+      },
+      "handler_wall_ns": {
+        "max_observed": 2155898,
+        "p50": 2057400,
+        "p95": 2076569,
+        "p99": 2101753,
+        "sum": 149128476
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 2,
+      "response_ns": {
+        "max_observed": 6379797,
+        "p50": 3100909,
+        "p95": 6295683,
+        "p99": 6316268
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-fifo-W1-R2-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 60,
+        "LATE": 30
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2084448,
+        "p50": 2059456,
+        "p95": 2066720,
+        "p99": 2077472,
+        "sum": 148963200
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6210635,
+        "p50": 4116178,
+        "p95": 6192362,
+        "p99": 6202155
+      },
+      "deadline_miss_count": 30,
+      "decision_comparison": {
+        "actual_matches_edf": 0,
+        "actual_matches_fifo": 31,
+        "actual_matches_static_priority": 30,
+        "actual_non_fifo_dequeues": 0,
+        "backlogged_dequeues": 31,
+        "three_distinct_examples": [],
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 0,
+        "three_or_more_candidate_dequeues": 0,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 31
+      },
+      "handler_wall_ns": {
+        "max_observed": 2087097,
+        "p50": 2057625,
+        "p95": 2073593,
+        "p99": 2080825,
+        "sum": 168972107
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 3,
+      "response_ns": {
+        "max_observed": 6329578,
+        "p50": 4193514,
+        "p95": 6300035,
+        "p99": 6317666
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-fifo-W1-R3-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 60,
+        "LATE": 30
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2070400,
+        "p50": 2059680,
+        "p95": 2066048,
+        "p99": 2069472,
+        "sum": 168682784
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6202506,
+        "p50": 3846286,
+        "p95": 6192074,
+        "p99": 6202154
+      },
+      "deadline_miss_count": 30,
+      "decision_comparison": {
+        "actual_matches_edf": 0,
+        "actual_matches_fifo": 33,
+        "actual_matches_static_priority": 30,
+        "actual_non_fifo_dequeues": 0,
+        "backlogged_dequeues": 33,
+        "three_distinct_examples": [],
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 0,
+        "three_or_more_candidate_dequeues": 0,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 33
+      },
+      "handler_wall_ns": {
+        "max_observed": 2080217,
+        "p50": 2057560,
+        "p95": 2074873,
+        "p99": 2078616,
+        "sum": 167350446
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 4,
+      "response_ns": {
+        "max_observed": 6306643,
+        "p50": 3929015,
+        "p95": 6295971,
+        "p99": 6304931
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-fifo-W1-R4-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 60,
+        "LATE": 30
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2072832,
+        "p50": 2059520,
+        "p95": 2067264,
+        "p99": 2072640,
+        "sum": 167115488
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6242699,
+        "p50": 4009616,
+        "p95": 6192330,
+        "p99": 6197194
+      },
+      "deadline_miss_count": 30,
+      "decision_comparison": {
+        "actual_matches_edf": 0,
+        "actual_matches_fifo": 32,
+        "actual_matches_static_priority": 30,
+        "actual_non_fifo_dequeues": 0,
+        "backlogged_dequeues": 32,
+        "three_distinct_examples": [],
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 0,
+        "three_or_more_candidate_dequeues": 0,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 32
+      },
+      "handler_wall_ns": {
+        "max_observed": 2115258,
+        "p50": 2057657,
+        "p95": 2070265,
+        "p99": 2075320,
+        "sum": 166191019
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 5,
+      "response_ns": {
+        "max_observed": 6333621,
+        "p50": 4095849,
+        "p95": 6298236,
+        "p99": 6308652
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-fifo-W1-R5-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 60,
+        "LATE": 30
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2082208,
+        "p50": 2059744,
+        "p95": 2065888,
+        "p99": 2079648,
+        "sum": 166024608
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6423981,
+        "p50": 3973360,
+        "p95": 6188650,
+        "p99": 6223627
+      },
+      "deadline_miss_count": 30,
+      "decision_comparison": {
+        "actual_matches_edf": 20,
+        "actual_matches_fifo": 18,
+        "actual_matches_static_priority": 42,
+        "actual_non_fifo_dequeues": 24,
+        "backlogged_dequeues": 42,
+        "three_distinct_examples": [
+          {
+            "candidates": [
+              {
+                "deadline_ns": 924621803197787,
+                "enqueue_event_sequence": 120,
+                "enqueue_order": 30,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:10",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 924621800197787,
+                "enqueue_event_sequence": 121,
+                "enqueue_order": 31,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:10",
+                "priority": 9
+              },
+              {
+                "deadline_ns": 924621797197787,
+                "enqueue_event_sequence": 122,
+                "enqueue_order": 32,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:10",
+                "priority": 3
+              }
+            ],
+            "chosen_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:10",
+            "dequeue_event_sequence": 123,
+            "edf_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:10",
+            "fifo_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:10",
+            "static_priority_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:10"
+          },
+          {
+            "candidates": [
+              {
+                "deadline_ns": 924621823197787,
+                "enqueue_event_sequence": 144,
+                "enqueue_order": 36,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:12",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 924621820197787,
+                "enqueue_event_sequence": 145,
+                "enqueue_order": 37,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:12",
+                "priority": 9
+              },
+              {
+                "deadline_ns": 924621817197787,
+                "enqueue_event_sequence": 146,
+                "enqueue_order": 38,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:12",
+                "priority": 3
+              }
+            ],
+            "chosen_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:12",
+            "dequeue_event_sequence": 147,
+            "edf_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:12",
+            "fifo_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:12",
+            "static_priority_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:12"
+          },
+          {
+            "candidates": [
+              {
+                "deadline_ns": 924621833197787,
+                "enqueue_event_sequence": 156,
+                "enqueue_order": 39,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:13",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 924621830197787,
+                "enqueue_event_sequence": 157,
+                "enqueue_order": 40,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:13",
+                "priority": 9
+              },
+              {
+                "deadline_ns": 924621827197787,
+                "enqueue_event_sequence": 158,
+                "enqueue_order": 41,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:13",
+                "priority": 3
+              }
+            ],
+            "chosen_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:13",
+            "dequeue_event_sequence": 159,
+            "edf_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:13",
+            "fifo_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:13",
+            "static_priority_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:13"
+          },
+          {
+            "candidates": [
+              {
+                "deadline_ns": 924621843197787,
+                "enqueue_event_sequence": 168,
+                "enqueue_order": 42,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:14",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 924621840197787,
+                "enqueue_event_sequence": 169,
+                "enqueue_order": 43,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:14",
+                "priority": 9
+              },
+              {
+                "deadline_ns": 924621837197787,
+                "enqueue_event_sequence": 170,
+                "enqueue_order": 44,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:14",
+                "priority": 3
+              }
+            ],
+            "chosen_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:14",
+            "dequeue_event_sequence": 171,
+            "edf_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:C:14",
+            "fifo_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:A:14",
+            "static_priority_job": "SW03-CONFLICT-static-priority-W1-R1-20261218-r1:B:14"
+          }
+        ],
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 4,
+        "three_distinct_prediction_cases": 4,
+        "three_or_more_candidate_dequeues": 4,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 38
+      },
+      "handler_wall_ns": {
+        "max_observed": 2084985,
+        "p50": 2057433,
+        "p95": 2070265,
+        "p99": 2081497,
+        "sum": 164968383
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "repetition": 1,
+      "response_ns": {
+        "max_observed": 6481748,
+        "p50": 4060976,
+        "p95": 6292993,
+        "p99": 6306642
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-static-priority-W1-R1-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 60,
+        "LATE": 30
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2075360,
+        "p50": 2059424,
+        "p95": 2065760,
+        "p99": 2074912,
+        "sum": 164787744
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6197322,
+        "p50": 4035376,
+        "p95": 6188522,
+        "p99": 6194283
+      },
+      "deadline_miss_count": 30,
+      "decision_comparison": {
+        "actual_matches_edf": 10,
+        "actual_matches_fifo": 25,
+        "actual_matches_static_priority": 35,
+        "actual_non_fifo_dequeues": 10,
+        "backlogged_dequeues": 35,
+        "three_distinct_examples": [],
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 0,
+        "three_or_more_candidate_dequeues": 0,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 35
+      },
+      "handler_wall_ns": {
+        "max_observed": 2078777,
+        "p50": 2057592,
+        "p95": 2069689,
+        "p99": 2076473,
+        "sum": 166410033
+      },
+      "policy": "static-priority",
+      "queue_high_water": 2,
+      "repetition": 2,
+      "response_ns": {
+        "max_observed": 6303170,
+        "p50": 4130097,
+        "p95": 6288186,
+        "p99": 6297010
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-static-priority-W1-R2-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 60,
+        "LATE": 30
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2078976,
+        "p50": 2059584,
+        "p95": 2065600,
+        "p99": 2067328,
+        "sum": 166340064
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6194602,
+        "p50": 4027120,
+        "p95": 6187306,
+        "p99": 6194059
+      },
+      "deadline_miss_count": 30,
+      "decision_comparison": {
+        "actual_matches_edf": 4,
+        "actual_matches_fifo": 28,
+        "actual_matches_static_priority": 32,
+        "actual_non_fifo_dequeues": 4,
+        "backlogged_dequeues": 32,
+        "three_distinct_examples": [],
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 0,
+        "three_or_more_candidate_dequeues": 0,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 32
+      },
+      "handler_wall_ns": {
+        "max_observed": 2074905,
+        "p50": 2057528,
+        "p95": 2068953,
+        "p99": 2071385,
+        "sum": 167879860
+      },
+      "policy": "static-priority",
+      "queue_high_water": 2,
+      "repetition": 3,
+      "response_ns": {
+        "max_observed": 6294843,
+        "p50": 4103593,
+        "p95": 6286595,
+        "p99": 6294716
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-static-priority-W1-R3-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 60,
+        "LATE": 30
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2070240,
+        "p50": 2059520,
+        "p95": 2064928,
+        "p99": 2068864,
+        "sum": 167817632
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6264235,
+        "p50": 4072593,
+        "p95": 6188298,
+        "p99": 6261899
+      },
+      "deadline_miss_count": 30,
+      "decision_comparison": {
+        "actual_matches_edf": 20,
+        "actual_matches_fifo": 20,
+        "actual_matches_static_priority": 40,
+        "actual_non_fifo_dequeues": 20,
+        "backlogged_dequeues": 40,
+        "three_distinct_examples": [],
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 0,
+        "three_or_more_candidate_dequeues": 0,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 40
+      },
+      "handler_wall_ns": {
+        "max_observed": 2090809,
+        "p50": 2057433,
+        "p95": 2068857,
+        "p99": 2082521,
+        "sum": 166699542
+      },
+      "policy": "static-priority",
+      "queue_high_water": 2,
+      "repetition": 4,
+      "response_ns": {
+        "max_observed": 6322755,
+        "p50": 4150737,
+        "p95": 6291667,
+        "p99": 6318635
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-static-priority-W1-R4-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 60,
+        "LATE": 30
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2077696,
+        "p50": 2059520,
+        "p95": 2067360,
+        "p99": 2074816,
+        "sum": 166662272
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6198986,
+        "p50": 4034640,
+        "p95": 6190378,
+        "p99": 6198858
+      },
+      "deadline_miss_count": 30,
+      "decision_comparison": {
+        "actual_matches_edf": 3,
+        "actual_matches_fifo": 28,
+        "actual_matches_static_priority": 32,
+        "actual_non_fifo_dequeues": 4,
+        "backlogged_dequeues": 32,
+        "three_distinct_examples": [
+          {
+            "candidates": [
+              {
+                "deadline_ns": 924625294609766,
+                "enqueue_event_sequence": 0,
+                "enqueue_order": 0,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R5-20261218-r1:A:0",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 924625291609766,
+                "enqueue_event_sequence": 1,
+                "enqueue_order": 1,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R5-20261218-r1:B:0",
+                "priority": 9
+              },
+              {
+                "deadline_ns": 924625288609766,
+                "enqueue_event_sequence": 2,
+                "enqueue_order": 2,
+                "job_id": "SW03-CONFLICT-static-priority-W1-R5-20261218-r1:C:0",
+                "priority": 3
+              }
+            ],
+            "chosen_job": "SW03-CONFLICT-static-priority-W1-R5-20261218-r1:B:0",
+            "dequeue_event_sequence": 3,
+            "edf_job": "SW03-CONFLICT-static-priority-W1-R5-20261218-r1:C:0",
+            "fifo_job": "SW03-CONFLICT-static-priority-W1-R5-20261218-r1:A:0",
+            "static_priority_job": "SW03-CONFLICT-static-priority-W1-R5-20261218-r1:B:0"
+          }
+        ],
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 1,
+        "three_distinct_prediction_cases": 1,
+        "three_or_more_candidate_dequeues": 1,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 31
+      },
+      "handler_wall_ns": {
+        "max_observed": 2074201,
+        "p50": 2057496,
+        "p95": 2070585,
+        "p99": 2074072,
+        "sum": 166148185
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "repetition": 5,
+      "response_ns": {
+        "max_observed": 6313188,
+        "p50": 4114465,
+        "p95": 6295123,
+        "p99": 6301523
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-static-priority-W1-R5-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 60,
+        "LATE": 30
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2068544,
+        "p50": 2059488,
+        "p95": 2065792,
+        "p99": 2068064,
+        "sum": 166017344
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6223371,
+        "p50": 3991024,
+        "p95": 6212074,
+        "p99": 6216587
+      },
+      "deadline_miss_count": 48,
+      "decision_comparison": {
+        "actual_matches_edf": 37,
+        "actual_matches_fifo": 0,
+        "actual_matches_static_priority": 11,
+        "actual_non_fifo_dequeues": 37,
+        "backlogged_dequeues": 37,
+        "three_distinct_examples": [
+          {
+            "candidates": [
+              {
+                "deadline_ns": 924622051127704,
+                "enqueue_event_sequence": 24,
+                "enqueue_order": 6,
+                "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:A:2",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 924622048127704,
+                "enqueue_event_sequence": 25,
+                "enqueue_order": 7,
+                "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:B:2",
+                "priority": 9
+              },
+              {
+                "deadline_ns": 924622045127704,
+                "enqueue_event_sequence": 26,
+                "enqueue_order": 8,
+                "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:2",
+                "priority": 3
+              }
+            ],
+            "chosen_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:2",
+            "dequeue_event_sequence": 27,
+            "edf_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:2",
+            "fifo_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:A:2",
+            "static_priority_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:B:2"
+          },
+          {
+            "candidates": [
+              {
+                "deadline_ns": 924622071127704,
+                "enqueue_event_sequence": 48,
+                "enqueue_order": 12,
+                "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:A:4",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 924622068127704,
+                "enqueue_event_sequence": 49,
+                "enqueue_order": 13,
+                "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:B:4",
+                "priority": 9
+              },
+              {
+                "deadline_ns": 924622065127704,
+                "enqueue_event_sequence": 50,
+                "enqueue_order": 14,
+                "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:4",
+                "priority": 3
+              }
+            ],
+            "chosen_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:4",
+            "dequeue_event_sequence": 51,
+            "edf_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:4",
+            "fifo_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:A:4",
+            "static_priority_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:B:4"
+          },
+          {
+            "candidates": [
+              {
+                "deadline_ns": 924622121127704,
+                "enqueue_event_sequence": 108,
+                "enqueue_order": 27,
+                "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:A:9",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 924622118127704,
+                "enqueue_event_sequence": 109,
+                "enqueue_order": 28,
+                "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:B:9",
+                "priority": 9
+              },
+              {
+                "deadline_ns": 924622115127704,
+                "enqueue_event_sequence": 110,
+                "enqueue_order": 29,
+                "job_id": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:9",
+                "priority": 3
+              }
+            ],
+            "chosen_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:9",
+            "dequeue_event_sequence": 111,
+            "edf_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:C:9",
+            "fifo_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:A:9",
+            "static_priority_job": "SW03-CONFLICT-edf-W1-R1-20261218-r1:B:9"
+          }
+        ],
+        "three_distinct_observed_edf": 3,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 3,
+        "three_or_more_candidate_dequeues": 3,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 34
+      },
+      "handler_wall_ns": {
+        "max_observed": 2088153,
+        "p50": 2057497,
+        "p95": 2068921,
+        "p99": 2071993,
+        "sum": 164302966
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "repetition": 1,
+      "response_ns": {
+        "max_observed": 6300138,
+        "p50": 4061000,
+        "p95": 6287450,
+        "p99": 6296210
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-edf-W1-R1-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 42,
+        "LATE": 48
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2073696,
+        "p50": 2059456,
+        "p95": 2065312,
+        "p99": 2068576,
+        "sum": 164016224
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6228011,
+        "p50": 3752685,
+        "p95": 6207883,
+        "p99": 6222570
+      },
+      "deadline_miss_count": 50,
+      "decision_comparison": {
+        "actual_matches_edf": 33,
+        "actual_matches_fifo": 0,
+        "actual_matches_static_priority": 6,
+        "actual_non_fifo_dequeues": 33,
+        "backlogged_dequeues": 33,
+        "three_distinct_examples": [],
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 0,
+        "three_or_more_candidate_dequeues": 0,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 33
+      },
+      "handler_wall_ns": {
+        "max_observed": 2083033,
+        "p50": 2045465,
+        "p95": 2069113,
+        "p99": 2076633,
+        "sum": 160670311
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "repetition": 2,
+      "response_ns": {
+        "max_observed": 6307306,
+        "p50": 3843525,
+        "p95": 6288650,
+        "p99": 6306330
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-edf-W1-R2-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 40,
+        "LATE": 50
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2076192,
+        "p50": 2044064,
+        "p95": 2065088,
+        "p99": 2074144,
+        "sum": 160607648
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6230987,
+        "p50": 3969104,
+        "p95": 6213483,
+        "p99": 6229162
+      },
+      "deadline_miss_count": 46,
+      "decision_comparison": {
+        "actual_matches_edf": 40,
+        "actual_matches_fifo": 0,
+        "actual_matches_static_priority": 17,
+        "actual_non_fifo_dequeues": 40,
+        "backlogged_dequeues": 40,
+        "three_distinct_examples": [
+          {
+            "candidates": [
+              {
+                "deadline_ns": 924623384802573,
+                "enqueue_event_sequence": 60,
+                "enqueue_order": 15,
+                "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:A:5",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 924623381802573,
+                "enqueue_event_sequence": 61,
+                "enqueue_order": 16,
+                "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:B:5",
+                "priority": 9
+              },
+              {
+                "deadline_ns": 924623378802573,
+                "enqueue_event_sequence": 62,
+                "enqueue_order": 17,
+                "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:5",
+                "priority": 3
+              }
+            ],
+            "chosen_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:5",
+            "dequeue_event_sequence": 63,
+            "edf_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:5",
+            "fifo_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:A:5",
+            "static_priority_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:B:5"
+          },
+          {
+            "candidates": [
+              {
+                "deadline_ns": 924623424802573,
+                "enqueue_event_sequence": 108,
+                "enqueue_order": 27,
+                "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:A:9",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 924623421802573,
+                "enqueue_event_sequence": 109,
+                "enqueue_order": 28,
+                "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:B:9",
+                "priority": 9
+              },
+              {
+                "deadline_ns": 924623418802573,
+                "enqueue_event_sequence": 110,
+                "enqueue_order": 29,
+                "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:9",
+                "priority": 3
+              }
+            ],
+            "chosen_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:9",
+            "dequeue_event_sequence": 111,
+            "edf_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:9",
+            "fifo_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:A:9",
+            "static_priority_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:B:9"
+          },
+          {
+            "candidates": [
+              {
+                "deadline_ns": 924623434802573,
+                "enqueue_event_sequence": 120,
+                "enqueue_order": 30,
+                "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:A:10",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 924623431802573,
+                "enqueue_event_sequence": 121,
+                "enqueue_order": 31,
+                "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:B:10",
+                "priority": 9
+              },
+              {
+                "deadline_ns": 924623428802573,
+                "enqueue_event_sequence": 122,
+                "enqueue_order": 32,
+                "job_id": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:10",
+                "priority": 3
+              }
+            ],
+            "chosen_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:10",
+            "dequeue_event_sequence": 123,
+            "edf_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:C:10",
+            "fifo_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:A:10",
+            "static_priority_job": "SW03-CONFLICT-edf-W1-R3-20261218-r1:B:10"
+          }
+        ],
+        "three_distinct_observed_edf": 3,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 3,
+        "three_or_more_candidate_dequeues": 3,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 37
+      },
+      "handler_wall_ns": {
+        "max_observed": 2085465,
+        "p50": 2057593,
+        "p95": 2068505,
+        "p99": 2074713,
+        "sum": 165666181
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "repetition": 3,
+      "response_ns": {
+        "max_observed": 6305234,
+        "p50": 4049656,
+        "p95": 6291746,
+        "p99": 6299235
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-edf-W1-R3-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 44,
+        "LATE": 46
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2069376,
+        "p50": 2059648,
+        "p95": 2066560,
+        "p99": 2068000,
+        "sum": 165606112
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6248139,
+        "p50": 4088850,
+        "p95": 6219978,
+        "p99": 6247787
+      },
+      "deadline_miss_count": 54,
+      "decision_comparison": {
+        "actual_matches_edf": 31,
+        "actual_matches_fifo": 0,
+        "actual_matches_static_priority": 2,
+        "actual_non_fifo_dequeues": 31,
+        "backlogged_dequeues": 31,
+        "three_distinct_examples": [],
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 0,
+        "three_or_more_candidate_dequeues": 0,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 31
+      },
+      "handler_wall_ns": {
+        "max_observed": 2097721,
+        "p50": 2057497,
+        "p95": 2074873,
+        "p99": 2089146,
+        "sum": 169256618
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "repetition": 4,
+      "response_ns": {
+        "max_observed": 6374716,
+        "p50": 4196090,
+        "p95": 6298556,
+        "p99": 6327756
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-edf-W1-R4-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 36,
+        "LATE": 54
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2081184,
+        "p50": 2059488,
+        "p95": 2066656,
+        "p99": 2079648,
+        "sum": 169082912
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6230123,
+        "p50": 3725069,
+        "p95": 6203050,
+        "p99": 6229163
+      },
+      "deadline_miss_count": 52,
+      "decision_comparison": {
+        "actual_matches_edf": 31,
+        "actual_matches_fifo": 0,
+        "actual_matches_static_priority": 2,
+        "actual_non_fifo_dequeues": 31,
+        "backlogged_dequeues": 31,
+        "three_distinct_examples": [],
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 0,
+        "three_or_more_candidate_dequeues": 0,
+        "total_dequeues": 90,
+        "two_candidate_dequeues": 31
+      },
+      "handler_wall_ns": {
+        "max_observed": 2079993,
+        "p50": 1869270,
+        "p95": 2071353,
+        "p99": 2075961,
+        "sum": 161355151
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "repetition": 5,
+      "response_ns": {
+        "max_observed": 6338604,
+        "p50": 3849878,
+        "p95": 6290523,
+        "p99": 6335028
+      },
+      "rows": 90,
+      "source_run": "SW03-CONFLICT-edf-W1-R5-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 38,
+        "LATE": 52
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2080960,
+        "p50": 1865696,
+        "p95": 2064192,
+        "p99": 2077504,
+        "sum": 161116960
+      }
+    }
+  ],
+  "percentile_rule": "sort ascending; index=floor((n-1)*p/100)",
+  "selection_definition": "Per run, candidates are not-yet-dequeued rows whose enqueue event precedes the actual dequeue. All three policies predict on that identical set; priority/deadline ties use minimum enqueue_order.",
+  "tasks": [
+    {
+      "actual_response_ns": {
+        "max_observed": 2170266,
+        "p50": 2081433,
+        "p95": 2102809,
+        "p99": 2109114
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 2101753,
+        "p50": 2057913,
+        "p95": 2071353,
+        "p99": 2076217,
+        "sum": 266840794
+      },
+      "policy": "fifo",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 4303731,
+        "p50": 2141425,
+        "p95": 2166880,
+        "p99": 2179353
+      },
+      "rows": 150,
+      "task_id": "A",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2084448,
+        "p50": 2061568,
+        "p95": 2070752,
+        "p99": 2079392,
+        "sum": 266871072
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 4223763,
+        "p50": 4120305,
+        "p95": 4150897,
+        "p99": 4160657
+      },
+      "deadline_miss_count": 1,
+      "handler_wall_ns": {
+        "max_observed": 2155898,
+        "p50": 2057497,
+        "p95": 2075481,
+        "p99": 2080825,
+        "sum": 264587486
+      },
+      "policy": "fifo",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 5318655,
+        "p50": 4212521,
+        "p95": 4236082,
+        "p99": 4267996
+      },
+      "rows": 150,
+      "task_id": "B",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 149,
+        "LATE": 1
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2082208,
+        "p50": 2059488,
+        "p95": 2066080,
+        "p99": 2067264,
+        "sum": 263986912
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6275660,
+        "p50": 6108969,
+        "p95": 6199498,
+        "p99": 6210635
+      },
+      "deadline_miss_count": 150,
+      "handler_wall_ns": {
+        "max_observed": 2087097,
+        "p50": 2057337,
+        "p95": 2075640,
+        "p99": 2079801,
+        "sum": 259681772
+      },
+      "policy": "fifo",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 6379797,
+        "p50": 6274116,
+        "p95": 6311435,
+        "p99": 6329578
+      },
+      "rows": 150,
+      "task_id": "C",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "LATE": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2069248,
+        "p50": 2059392,
+        "p95": 2061920,
+        "p99": 2062464,
+        "sum": 259183552
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6423981,
+        "p50": 2084633,
+        "p95": 5657604,
+        "p99": 6261899
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 2074905,
+        "p50": 2057817,
+        "p95": 2069561,
+        "p99": 2071353,
+        "sum": 278629027
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 6481748,
+        "p50": 2145088,
+        "p95": 5716092,
+        "p99": 6318635
+      },
+      "rows": 150,
+      "task_id": "A",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2078976,
+        "p50": 2061376,
+        "p95": 2066272,
+        "p99": 2075360,
+        "sum": 278802688
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 4152722,
+        "p50": 4133842,
+        "p95": 4146258,
+        "p99": 4150386
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 2090809,
+        "p50": 2057528,
+        "p95": 2074297,
+        "p99": 2082521,
+        "sum": 279329064
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 4240459,
+        "p50": 4210241,
+        "p95": 4224321,
+        "p99": 4232697
+      },
+      "rows": 150,
+      "task_id": "B",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2074912,
+        "p50": 2059456,
+        "p95": 2067328,
+        "p99": 2072544,
+        "sum": 278980992
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6198986,
+        "p50": 6174986,
+        "p95": 6194059,
+        "p99": 6197322
+      },
+      "deadline_miss_count": 150,
+      "handler_wall_ns": {
+        "max_observed": 2077656,
+        "p50": 2057400,
+        "p95": 2068665,
+        "p99": 2070585,
+        "sum": 274147912
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 6313188,
+        "p50": 6273945,
+        "p95": 6296251,
+        "p99": 6303170
+      },
+      "rows": 150,
+      "task_id": "C",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "LATE": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2067520,
+        "p50": 2059424,
+        "p95": 2061984,
+        "p99": 2066784,
+        "sum": 273841376
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6247787,
+        "p50": 2083929,
+        "p95": 5189886,
+        "p99": 5913351
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 2097721,
+        "p50": 2057752,
+        "p95": 2071449,
+        "p99": 2083033,
+        "sum": 277685078
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 6311124,
+        "p50": 2144546,
+        "p95": 5249390,
+        "p99": 5973199
+      },
+      "rows": 150,
+      "task_id": "A",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2081184,
+        "p50": 2061248,
+        "p95": 2069696,
+        "p99": 2079648,
+        "sum": 277764576
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 6248139,
+        "p50": 5912487,
+        "p95": 6223371,
+        "p99": 6232843
+      },
+      "deadline_miss_count": 103,
+      "handler_wall_ns": {
+        "max_observed": 2085465,
+        "p50": 1903670,
+        "p95": 2070488,
+        "p99": 2076633,
+        "sum": 269077489
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 6374716,
+        "p50": 6009224,
+        "p95": 6306330,
+        "p99": 6335028
+      },
+      "rows": 150,
+      "task_id": "B",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 47,
+        "LATE": 103
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2068576,
+        "p50": 1885792,
+        "p95": 2062560,
+        "p99": 2067264,
+        "sum": 268410272
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 4144082,
+        "p50": 4094065,
+        "p95": 4126610,
+        "p99": 4135281
+      },
+      "deadline_miss_count": 147,
+      "handler_wall_ns": {
+        "max_observed": 2088153,
+        "p50": 2057400,
+        "p95": 2070233,
+        "p99": 2071993,
+        "sum": 274488660
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 4292611,
+        "p50": 4200025,
+        "p95": 4235345,
+        "p99": 4252883
+      },
+      "rows": 150,
+      "task_id": "C",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 3,
+        "LATE": 147
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 2073696,
+        "p50": 2059424,
+        "p95": 2065152,
+        "p99": 2067360,
+        "sum": 274255008
+      }
+    }
+  ],
+  "trace_loss_count_all_15_runs": 0
+}
