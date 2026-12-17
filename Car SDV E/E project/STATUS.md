@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-18 00:05 KST | M0 / IN_PROGRESS
+Updated: 2026-12-18 01:08 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -12,7 +12,7 @@ Updated: 2026-12-18 00:05 KST | M0 / IN_PROGRESS
 | Clock diagnostic | Initial AGX CLOCK_MONOTONIC run recorded | 1 ns reported resolution; observed samples only, uncertainty remains UNKNOWN |
 | CPU-only baseline | Initial single-thread baseline plus four-arm synthetic runtime diagnostic recorded | Initial baseline: 220/220 on time. Follow-up diagnostic: 200/200 late at a 1 ms deadline; worker count and other settings incomplete; no calibrated application claim |
 | E/E optimizer | PLANNED | no implementation yet |
-| SDV runtime and integration | Bounded worker/service runtime plus local uncommitted provenance and contention experiment surface under review; PR #5 remains unmerged at its prior remote head | Workspace-local strict build and CTest 16/16 pass. Schema v2 uses one explicit monotonic API, preserves canonical terminal time separately from trace stages, and durably exposes retained queue/event/active-worker fields plus high-water completeness. Configure/build provenance covers contributing source and both CMakeLists, clean/dirty/unknown and unchanged no-op behavior. Short correctness fixtures only; no benchmark. Existing RUNNING/PASS/FAIL, hash and SIGKILL behavior remains covered. Old AGX diagnostic remains unchanged at 200/200 late. See [evidence-integrity session](agent-records/sessions/20261217-235000-KST-SISYPHUS-SW-03-EVIDENCE-INTEGRITY.md) |
+| SDV runtime and integration | REVIEW: source commit `46c96fa` adds task graphs, provenance and contention instrumentation; PR #5 is unmerged | Local CTest 16/16; temporary combined E/E + runtime overlay CTest 26/26. New mixed and reverse-order synthetic AGX runs retain raw evidence; reverse-order static/EDF show non-FIFO selection, but priority and deadline rankings align. No general scheduler ranking or causal performance claim. Old 200/200-late diagnostic preserved. See [reverse run](agent-records/experiments/2026-12-18/RUN-20261218-SW03-REVERSE-POLICY-W1-RPT5/summary.md) |
 | Physical CAN / MCU / SIL/HIL | PLANNED | no verified runs yet |
 | Safety analysis | Draft plan | no completed HARA/FMEA/FTA |
 | Portfolio | PLANNED | no measured claims |
@@ -24,7 +24,7 @@ Updated: 2026-12-18 00:05 KST | M0 / IN_PROGRESS
 4. CP-02 is merged to `main` through PR #2. PR #3 remains OPEN against `main`; consult its live ref for current head and checks. R-01 implementation source commit is `bffb567` (normal merge `43c4f13`). CSV hash correction `7bdb939` and summary hash correction `451acaf` are pushed. Final context audit at immutable head `7ae4f35` verified all seven artifact hashes and found no current stale local/pending claims; no CSV or measured value changed. At that audit head, Prettier failed and Deploy passed; C++ tests are not in CI. Targeted goal/core/CLI QA and context retries passed; security review remains inconclusive because team mode is unavailable, and no independent GitHub approval exists. This entry distinguishes the immutable audit head from the live PR reference. No history rewrite/force-push or merge occurred.
 5. Initial clock diagnostics and a five-repeat CPU-only baseline are recorded under `agent-records/experiments/2026-12-13/`. Clock uncertainty remains unknown; the baseline uses an uncalibrated synthetic loop and is not an integrated SDV runtime baseline. Numeric workload values remain configurable/unmeasured.
 6. Do not start performance optimization before a matched application-level baseline and observed bottleneck; the current CPU-only synthetic loop is a tool microbaseline, not the runtime baseline.
-7. `sdv/SW-03-runtime` is a separate branch stacked on the open C++ CI branch. PR #5 is OPEN at its prior published head; new provenance/contention/evidence-integrity changes are local/NOT_SYNCED pending lead review. Fresh local strict build/CTest 16/16 and CLI complete/disabled/loss paths pass. Build provenance refreshes for contributing source and CMake configuration, remains a no-op for an unchanged tree, and records unavailable Git observations as null. The old measured synthetic run remains 200/200 late with incomplete invocation metadata and was not reproduced. Run controlled AGX comparisons only after code/schema review.
+7. `sdv/SW-03-runtime` is stacked on the open C++ CI branch. PR #5 is OPEN; source `46c96fa` and the new measured bundles are local at this entry, pending normal push. Local strict CTest 16/16 and integrated overlay CTest 26/26 pass. The new reverse-order run demonstrates FIFO versus non-FIFO selection but cannot distinguish static priority from EDF. The old 200/200-late run remains unchanged.
 8. EE-02 v0.1 typed mapping validator is under `common-platform/` on `sdv/EE-02-mapping-validator`; PR #6 is OPEN against PR #4 and the C++ matrix checks pass. Its model is explicitly AI-proposed; no optimizer or performance claim is included.
 
 ## Open decisions
