@@ -192,3 +192,16 @@ The last command prints usage only. `rtmlir_cuda_correctness --gpu` launches ker
 8. `reports/ai_handoff_2026-12-06.md` for a detailed continuation snapshot and open decisions.
 
 When handing work off, identify exactly which source/test was changed, which command was run, whether it executed on host or GPU, and what remains unverified. Continue in Korean unless the user asks otherwise.
+
+## Follow-up research projects — planned after RT-MLIR (2026-12-17 KST)
+
+The four directories below contain detailed standalone project plans, not implemented code. They are inactive until the parent RT-MLIR M0–M7 exit evidence is reviewed and the user authorizes follow-up work. Keep the existing milestone order and all host/GPU safety rules. The plans use civilian automotive convenience and non-actuating industrial monitoring/inspection fixtures only; they are general software-engineering portfolio work, not simulations or development of weapons or military operations.
+
+| ID | Plan | Scope and differentiator |
+|---|---|---|
+| E1 | [Real-Time Embedded Middleware](01_real_time_embedded_middleware/README.md) | Display-only industrial telemetry; C++ bounded state store, data-quality accounting, DDS QoS comparison |
+| E2 | [System Integration & Verification](02_system_integration_verification/README.md) | Offline industrial equipment fixtures; ICD/SRS/SDD/STD, change impact graph, boundary test generator, evidence validator |
+| E3 | [Mixed-Criticality SDV Platform](03_mixed_criticality_sdv_platform/README.md) | Non-safety automotive convenience software; resource interference characterization and bounded profile selection, read-only service contract |
+| E4 | [Resource-Constrained Edge AI Compiler](04_resource_constrained_edge_ai_compiler/README.md) | Offline manufacturing surface inspection; memory planning, layout cost model, precision validation |
+
+Recommended order E1 → E2 → E3 → E4; review and activate only one at a time. E1 supplies optional versioned sample contracts for E2; E3 can reference validated parent/E1/E2 interfaces and the separate Car SDV/E/E project without duplicating its mapping/scheduling modules; E4 reuses validated RT-MLIR compiler infrastructure without redeveloping DATS. Each project has its own future build and artifact paths. Do not add these projects to the parent CMake or start implementation automatically. Each plan includes explicit research hypotheses, proposed direct development, baselines, acceptance gates, documentation and source references. Novelty, actual improvement and hardware feasibility are unproven. Job requirements should be checked against official postings at application time; no company-specific internal defect or production requirements are asserted.
