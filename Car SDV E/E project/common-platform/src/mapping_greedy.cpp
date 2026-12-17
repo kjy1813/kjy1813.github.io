@@ -1,7 +1,8 @@
-#include "mapping_baseline_internal.hpp"
 #include "mapping_cost_internal.hpp"
+#include "mapping_greedy_internal.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <limits>
 #include <optional>
 #include <tuple>
@@ -85,7 +86,9 @@ TrafficScore incremental_traffic(
     const MappingProblem& problem,
     const std::vector<std::optional<std::size_t>>& assigned,
     const detail::CandidatePlacement placement,
-    detail::PathExplorationBudget& path_budget) {
+    detail::PathExplorationBudget& path_budget,
+    const detail::GreedyRouteLookup route_lookup,
+    detail::GreedyMappingExecution* execution) {
   std::uint64_t total = 0;
   for (const auto& edge : problem.edges) {
     const auto source =
@@ -103,18 +106,18 @@ TrafficScore incremental_traffic(
       continue;
     }
     if (source_node == destination_node) continue;
-    bool limit_reached = false;
-    const auto path = detail::first_canonical_path(
-        problem, source_node, destination_node, path_budget, limit_reached);
-    if (limit_reached) return {0, true};
-    if (!path.has_value()) {
+    const auto route = detail::timed_greedy_route_lookup(
+        problem, source_node, destination_node, path_budget, route_lookup,
+        execution);
+    if (route.limit_reached) return {0, true};
+    if (!route.selected_path.has_value()) {
       return {std::numeric_limits<std::uint64_t>::max(), false};
     }
     for (const auto& rate : edge.rates) {
       const auto traffic = detail::ceil_divide(
           edge.payload_bytes * rate.messages_numerator,
           rate.messages_denominator);
-      for (std::size_t hop = 0; hop < path->size(); ++hop) {
+      for (std::size_t hop = 0; hop < route.selected_path->size(); ++hop) {
         detail::saturating_add(total, traffic);
       }
     }
@@ -124,7 +127,9 @@ TrafficScore incremental_traffic(
 
 MappingCandidateResult greedy_mapping(const MappingProblem& problem,
                                        const bool communication_aware,
-                                       const GreedySearchLimits limits) {
+                                       const GreedySearchLimits limits,
+                                       const detail::GreedyRouteLookup route_lookup,
+                                       detail::GreedyMappingExecution* execution) {
   if (auto invalid = detail::validate_problem(problem); invalid.has_value()) {
     return detail::invalid_problem_result(std::move(*invalid));
   }
@@ -191,7 +196,8 @@ MappingCandidateResult greedy_mapping(const MappingProblem& problem,
       }
       const auto traffic = communication_aware
                                ? incremental_traffic(problem, assigned, placement,
-                                                     path_budget)
+                                                     path_budget, route_lookup,
+                                                     execution)
                                : TrafficScore{0, false};
       if (traffic.path_limit_reached) {
         MappingCandidateResult result;
@@ -225,8 +231,8 @@ MappingCandidateResult greedy_mapping(const MappingProblem& problem,
   std::vector<std::size_t> nodes;
   for (const auto node : assigned) nodes.push_back(*node);
   auto mapping = detail::mapping_from_nodes(problem, nodes);
-  const auto route_status =
-      detail::add_canonical_routes(problem, nodes, path_budget, mapping);
+  const auto route_status = detail::add_canonical_routes(
+      problem, nodes, path_budget, route_lookup, execution, mapping);
   if (route_status != detail::CanonicalRouteStatus::Complete) {
     MappingCandidateResult result;
     result.status = route_status == detail::CanonicalRouteStatus::LimitReached
@@ -236,7 +242,17 @@ MappingCandidateResult greedy_mapping(const MappingProblem& problem,
         route_status == detail::CanonicalRouteStatus::LimitReached;
     return finish(std::move(result));
   }
+  const auto before_evaluation = std::chrono::steady_clock::now();
   auto evaluation = evaluate_mapping_cost(problem, mapping);
+  if (execution != nullptr) {
+    const auto after_evaluation = std::chrono::steady_clock::now();
+    execution->validation_evaluation_elapsed_ns =
+        static_cast<std::uint64_t>(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(
+                after_evaluation - before_evaluation)
+                .count());
+    execution->metrics = std::move(evaluation.metrics);
+  }
   if (!evaluation.validation.feasible()) {
     MappingCandidateResult result;
     result.status = MappingCandidateStatus::HeuristicNoCandidateFound;
@@ -255,12 +271,39 @@ MappingCandidateResult greedy_mapping(const MappingProblem& problem,
 
 MappingCandidateResult capacity_aware_greedy_mapping(
     const MappingProblem& problem, const GreedySearchLimits limits) {
-  return greedy_mapping(problem, false, limits);
+  return greedy_mapping(problem, false, limits, detail::bounded_bfs_route_lookup,
+                        nullptr);
 }
 
 MappingCandidateResult communication_aware_greedy_mapping(
     const MappingProblem& problem, const GreedySearchLimits limits) {
-  return greedy_mapping(problem, true, limits);
+  return greedy_mapping(problem, true, limits, detail::bounded_bfs_route_lookup,
+                        nullptr);
+}
+
+}
+
+namespace zonalsdv::ee::detail {
+
+GreedyRouteLookupResult bounded_bfs_route_lookup(
+    const MappingProblem& problem, const std::size_t source_node,
+    const std::size_t destination_node, PathExplorationBudget& budget) {
+  bool limit_reached = false;
+  auto path = first_canonical_path(problem, source_node, destination_node, budget,
+                                   limit_reached);
+  const auto materialized_path_count =
+      path.has_value() && !limit_reached ? 1U : 0U;
+  return {std::move(path), limit_reached,
+          materialized_path_count};
+}
+
+GreedyMappingExecution communication_aware_greedy_mapping_with_lookup(
+    const MappingProblem& problem, const GreedySearchLimits limits,
+    const GreedyRouteLookup route_lookup) {
+  GreedyMappingExecution execution;
+  execution.candidate =
+      greedy_mapping(problem, true, limits, route_lookup, &execution);
+  return execution;
 }
 
 }

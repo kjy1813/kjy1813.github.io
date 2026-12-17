@@ -1,6 +1,8 @@
 #include "mapping_baseline_internal.hpp"
+#include "mapping_cost_internal.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <deque>
 #include <limits>
 #include <utility>
@@ -147,6 +149,27 @@ std::optional<LinkPath> first_canonical_path(
   return std::nullopt;
 }
 
+GreedyRouteLookupResult timed_greedy_route_lookup(
+    const MappingProblem& problem, const std::size_t source_node,
+    const std::size_t destination_node, PathExplorationBudget& budget,
+    const GreedyRouteLookup route_lookup, GreedyMappingExecution* execution) {
+  if (execution == nullptr) {
+    return route_lookup(problem, source_node, destination_node, budget);
+  }
+  const auto before = std::chrono::steady_clock::now();
+  auto result = route_lookup(problem, source_node, destination_node, budget);
+  const auto after = std::chrono::steady_clock::now();
+  saturating_add(
+      execution->routing_elapsed_ns,
+      static_cast<std::uint64_t>(
+          std::chrono::duration_cast<std::chrono::nanoseconds>(after - before)
+              .count()));
+  ++execution->route_lookup_calls;
+  saturating_add(execution->materialized_completed_path_count,
+                 result.materialized_completed_path_count);
+  return result;
+}
+
 FunctionMapping mapping_from_nodes(const MappingProblem& problem,
                                    const std::vector<std::size_t>& nodes) {
   FunctionMapping mapping;
@@ -159,20 +182,22 @@ FunctionMapping mapping_from_nodes(const MappingProblem& problem,
 
 CanonicalRouteStatus add_canonical_routes(
     const MappingProblem& problem, const std::vector<std::size_t>& nodes,
-    PathExplorationBudget& budget, FunctionMapping& mapping) {
+    PathExplorationBudget& budget, const GreedyRouteLookup route_lookup,
+    GreedyMappingExecution* execution, FunctionMapping& mapping) {
   for (const auto& edge : problem.edges) {
     const auto source_function =
         find_id_index(problem.functions, edge.source_function_id);
     const auto destination_function =
         find_id_index(problem.functions, edge.destination_function_id);
-    bool limit_reached = false;
-    const auto path = first_canonical_path(
+    const auto lookup_result = timed_greedy_route_lookup(
         problem, nodes[source_function], nodes[destination_function], budget,
-        limit_reached);
-    if (limit_reached) return CanonicalRouteStatus::LimitReached;
-    if (!path.has_value()) return CanonicalRouteStatus::NoPath;
+        route_lookup, execution);
+    if (lookup_result.limit_reached) return CanonicalRouteStatus::LimitReached;
+    if (!lookup_result.selected_path.has_value()) {
+      return CanonicalRouteStatus::NoPath;
+    }
     EdgeRoute route{edge.id, {}};
-    for (const auto link_index : *path) {
+    for (const auto link_index : *lookup_result.selected_path) {
       route.link_ids.push_back(problem.links[link_index].id);
     }
     mapping.routes.push_back(std::move(route));

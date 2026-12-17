@@ -1,4 +1,5 @@
 #include "mapping_path_comparison.hpp"
+#include "mapping_path_reference.hpp"
 
 #include "mapping_baseline_internal.hpp"
 
@@ -98,15 +99,16 @@ GuardResult guard_reference(const MappingProblem& problem,
 MethodResult run_original(const MappingProblem& problem) {
   MethodResult result;
   const auto before = Clock::now();
-  auto paths = detail::reference_0d66168::canonical_paths(
+  auto lookup = unsafe_historical_first_path_after_complete_preflight(
       problem, 0, problem.nodes.size() - 1);
   result.elapsed_ns = elapsed_ns(before);
-  result.materialized_completed_path_count = paths.size();
-  if (paths.empty()) {
+  result.materialized_completed_path_count =
+      lookup.materialized_completed_path_count;
+  if (!lookup.selected_path.has_value()) {
     result.status = SearchStatus::NoPath;
   } else {
     result.status = SearchStatus::PathFound;
-    result.selected_path = std::move(paths.front());
+    result.selected_path = std::move(lookup.selected_path);
   }
   return result;
 }
@@ -149,6 +151,18 @@ std::optional<bool> compare_routes(const MethodResult& reference,
   return false;
 }
 
+}
+
+HistoricalPathLookupResult
+unsafe_historical_first_path_after_complete_preflight(
+    const MappingProblem& problem, const std::size_t source_node,
+    const std::size_t destination_node) {
+  auto paths = detail::reference_0d66168::canonical_paths(
+      problem, source_node, destination_node);
+  HistoricalPathLookupResult result;
+  result.materialized_completed_path_count = paths.size();
+  if (!paths.empty()) result.selected_path = std::move(paths.front());
+  return result;
 }
 
 ComparisonResult run(const Config& config) {
