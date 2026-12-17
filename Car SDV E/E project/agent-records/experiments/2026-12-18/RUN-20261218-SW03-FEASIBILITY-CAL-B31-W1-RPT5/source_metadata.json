@@ -1,0 +1,2850 @@
+{
+  "hash_semantics": "Source config/result hashes are checked against source manifests. Source manifest and runtime binary hashes are independently computed metadata because source manifests have no self-hash or binary-hash field.",
+  "raw_result_total_bytes": 691420,
+  "redaction_policy": "Only executable and bundle-output absolute paths are replaced; all other argv and normalized config values are retained.",
+  "run_count": 18,
+  "runtime_binary_unique_computed_sha256": [
+    "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+  ],
+  "schema_version": 1,
+  "source_runs": [
+    {
+      "archived_result_path": "raw/SW03-CAL-120000-B31-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "4faca1cccb8e84ecc3e5002bcbfcad030c83950c2570330c76f65025c029c48b",
+        "source_manifest_sha256": "ca92069e0a064d41b9df1ba88b4f7fb2b5c62936fae7bfe7309b7f103efb1c28",
+        "source_result_sha256": "5c2d842ad6a6869c75784c893ca9adb58addb8003aed183071a6001e03ab254a"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:36:35Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:36:34Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d43414c2d3132303030302d4233312d3230323631323138",
+          "33",
+          "3530",
+          "313230303030",
+          "31",
+          "313238",
+          "6669666f",
+          "6f6e",
+          "3130303030303030",
+          "3130303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "323530",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-CAL-120000-B31-20261218",
+          "3",
+          "50",
+          "120000",
+          "1",
+          "128",
+          "fifo",
+          "on",
+          "10000000",
+          "10000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "250",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "calibration",
+      "raw_result_bytes": 57703,
+      "recorded_checksums": {
+        "config_sha256": "4faca1cccb8e84ecc3e5002bcbfcad030c83950c2570330c76f65025c029c48b",
+        "normalized_config_sha256": "4faca1cccb8e84ecc3e5002bcbfcad030c83950c2570330c76f65025c029c48b",
+        "result_sha256": "5c2d842ad6a6869c75784c893ca9adb58addb8003aed183071a6001e03ab254a"
+      },
+      "run_id": "SW03-CAL-120000-B31-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 50,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "fifo",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 10000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 3,
+        "run_id": "SW03-CAL-120000-B31-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 50,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 0,
+            "relative_deadline_ns": 10000000,
+            "task_id": "synthetic-cpu",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "positional single-task compatibility",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 250,
+        "tracing_enabled": true,
+        "work_iterations": 120000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 250,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 600,
+        "loss_count": 0,
+        "queue_high_water": 1,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-CAL-210000-B31-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "6aaa238de8abd588f8f5a9aab41bb0dcd49dd9fb5218eb9de913f8501dcc1ea5",
+        "source_manifest_sha256": "24cba497ffd67f4207d124af1a3419a72d530d8a9219873516aedf1c47ce50a6",
+        "source_result_sha256": "9b39eb258e57ac1cf52ac88d05aef7f8d15077947505d28d1203dd07a04b318c"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:36:34Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:36:32Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d43414c2d3231303030302d4233312d3230323631323138",
+          "33",
+          "3530",
+          "323130303030",
+          "31",
+          "313238",
+          "6669666f",
+          "6f6e",
+          "3130303030303030",
+          "3130303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "323530",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-CAL-210000-B31-20261218",
+          "3",
+          "50",
+          "210000",
+          "1",
+          "128",
+          "fifo",
+          "on",
+          "10000000",
+          "10000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "250",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "calibration",
+      "raw_result_bytes": 58234,
+      "recorded_checksums": {
+        "config_sha256": "6aaa238de8abd588f8f5a9aab41bb0dcd49dd9fb5218eb9de913f8501dcc1ea5",
+        "normalized_config_sha256": "6aaa238de8abd588f8f5a9aab41bb0dcd49dd9fb5218eb9de913f8501dcc1ea5",
+        "result_sha256": "9b39eb258e57ac1cf52ac88d05aef7f8d15077947505d28d1203dd07a04b318c"
+      },
+      "run_id": "SW03-CAL-210000-B31-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 50,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "fifo",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 10000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 3,
+        "run_id": "SW03-CAL-210000-B31-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 50,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 0,
+            "relative_deadline_ns": 10000000,
+            "task_id": "synthetic-cpu",
+            "work_iterations": 210000
+          }
+        ],
+        "task_graph_mode": "positional single-task compatibility",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 250,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 250,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 600,
+        "loss_count": 0,
+        "queue_high_water": 1,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-CAL-90000-B31-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "00d5f83a1429ee5a9c698df1e48bf4d16545339b68dccb1c394a1cd3bea7401f",
+        "source_manifest_sha256": "f84ffbb41348d689a220a033325932563ea95cfc0fadf6632305322f8cc0a1ac",
+        "source_result_sha256": "4e4cf541dc420463e64638d1d388aba81b90d52e5b1f0f4814d8c7576567d398"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:36:32Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:36:31Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d43414c2d39303030302d4233312d3230323631323138",
+          "33",
+          "3530",
+          "3930303030",
+          "31",
+          "313238",
+          "6669666f",
+          "6f6e",
+          "3130303030303030",
+          "3130303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "323530",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-CAL-90000-B31-20261218",
+          "3",
+          "50",
+          "90000",
+          "1",
+          "128",
+          "fifo",
+          "on",
+          "10000000",
+          "10000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "250",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "calibration",
+      "raw_result_bytes": 57251,
+      "recorded_checksums": {
+        "config_sha256": "00d5f83a1429ee5a9c698df1e48bf4d16545339b68dccb1c394a1cd3bea7401f",
+        "normalized_config_sha256": "00d5f83a1429ee5a9c698df1e48bf4d16545339b68dccb1c394a1cd3bea7401f",
+        "result_sha256": "4e4cf541dc420463e64638d1d388aba81b90d52e5b1f0f4814d8c7576567d398"
+      },
+      "run_id": "SW03-CAL-90000-B31-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 50,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "fifo",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 10000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 3,
+        "run_id": "SW03-CAL-90000-B31-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 50,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 0,
+            "relative_deadline_ns": 10000000,
+            "task_id": "synthetic-cpu",
+            "work_iterations": 90000
+          }
+        ],
+        "task_graph_mode": "positional single-task compatibility",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 250,
+        "tracing_enabled": true,
+        "work_iterations": 90000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 250,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 600,
+        "loss_count": 0,
+        "queue_high_water": 1,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-edf-W1-R1-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "3b47c6a92410e09ced96e8d3bd891185f48bf7de323f7da51fd6f7804536d286",
+        "source_manifest_sha256": "e338425efbd810525495a4acb98c38d2b77d343cb88ccf60c8ad1ce2bc8f2417",
+        "source_result_sha256": "5239a6f6f7a79346f240674f944dc5fea5c19e93b8311fa5ca8252f1e90cce08"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:19Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:19Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d6564662d57312d52312d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "656466",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-edf-W1-R1-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "edf",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 34350,
+      "recorded_checksums": {
+        "config_sha256": "3b47c6a92410e09ced96e8d3bd891185f48bf7de323f7da51fd6f7804536d286",
+        "normalized_config_sha256": "3b47c6a92410e09ced96e8d3bd891185f48bf7de323f7da51fd6f7804536d286",
+        "result_sha256": "5239a6f6f7a79346f240674f944dc5fea5c19e93b8311fa5ca8252f1e90cce08"
+      },
+      "run_id": "SW03-FEASIBLE-edf-W1-R1-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "edf",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-edf-W1-R1-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 3,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-edf-W1-R2-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "088373532c327699bb15c2cc0f07be3ab04ed4072759958290310a389bc50c9e",
+        "source_manifest_sha256": "da96f283c6b6c943c60ebe7282f2774663e23e40707b32fe8f452a02fbb1e8cb",
+        "source_result_sha256": "29843409ed60920d4343ed8d4feea6b6edb0d1a6d05b1d37cdb7e718f3f42d3e"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:20Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:19Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d6564662d57312d52322d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "656466",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-edf-W1-R2-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "edf",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 34355,
+      "recorded_checksums": {
+        "config_sha256": "088373532c327699bb15c2cc0f07be3ab04ed4072759958290310a389bc50c9e",
+        "normalized_config_sha256": "088373532c327699bb15c2cc0f07be3ab04ed4072759958290310a389bc50c9e",
+        "result_sha256": "29843409ed60920d4343ed8d4feea6b6edb0d1a6d05b1d37cdb7e718f3f42d3e"
+      },
+      "run_id": "SW03-FEASIBLE-edf-W1-R2-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "edf",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-edf-W1-R2-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 3,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-edf-W1-R3-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "5a66a6a906ef412cf45947c808e6e2e28fe1d26247a119826325ead46f834ff8",
+        "source_manifest_sha256": "28c9c49da3237e992c8e64c02bf68321db4638e261bd71902c6aca7e0cf38156",
+        "source_result_sha256": "d6bca3be171d3114cd90f1ac12047867e343660b3967d2530aa4d8a9beb6cc83"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:20Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:20Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d6564662d57312d52332d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "656466",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-edf-W1-R3-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "edf",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 34365,
+      "recorded_checksums": {
+        "config_sha256": "5a66a6a906ef412cf45947c808e6e2e28fe1d26247a119826325ead46f834ff8",
+        "normalized_config_sha256": "5a66a6a906ef412cf45947c808e6e2e28fe1d26247a119826325ead46f834ff8",
+        "result_sha256": "d6bca3be171d3114cd90f1ac12047867e343660b3967d2530aa4d8a9beb6cc83"
+      },
+      "run_id": "SW03-FEASIBLE-edf-W1-R3-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "edf",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-edf-W1-R3-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 2,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-edf-W1-R4-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "e65b2f3caefdfca08c656edc91a1b0894d7844f00045a75beee0df76fdafc24d",
+        "source_manifest_sha256": "f5ed8f14e1a134ceae311809c2cc9a77157cc9d2e363f868f240486bb0657375",
+        "source_result_sha256": "c3bd01b7bcd4827429bf7f530f9c9897eceb6fb34419d0e4f22807e3e16795da"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:22Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:22Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d6564662d57312d52342d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "656466",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-edf-W1-R4-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "edf",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 34348,
+      "recorded_checksums": {
+        "config_sha256": "e65b2f3caefdfca08c656edc91a1b0894d7844f00045a75beee0df76fdafc24d",
+        "normalized_config_sha256": "e65b2f3caefdfca08c656edc91a1b0894d7844f00045a75beee0df76fdafc24d",
+        "result_sha256": "c3bd01b7bcd4827429bf7f530f9c9897eceb6fb34419d0e4f22807e3e16795da"
+      },
+      "run_id": "SW03-FEASIBLE-edf-W1-R4-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "edf",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-edf-W1-R4-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 2,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-edf-W1-R5-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "939386478928f8a41f2239b8a38814e2fdd9566da1efc155c0add9240da2600d",
+        "source_manifest_sha256": "cc33887b1d898e4de053a62bda91ec755dab53318c02a14bf0b4eddbcf9a7895",
+        "source_result_sha256": "609bf7bfd6f8dd28495c00385269317a2fca279c0d1b6b7d4d04cc746f693c92"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:23Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:22Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d6564662d57312d52352d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "656466",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-edf-W1-R5-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "edf",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 34347,
+      "recorded_checksums": {
+        "config_sha256": "939386478928f8a41f2239b8a38814e2fdd9566da1efc155c0add9240da2600d",
+        "normalized_config_sha256": "939386478928f8a41f2239b8a38814e2fdd9566da1efc155c0add9240da2600d",
+        "result_sha256": "609bf7bfd6f8dd28495c00385269317a2fca279c0d1b6b7d4d04cc746f693c92"
+      },
+      "run_id": "SW03-FEASIBLE-edf-W1-R5-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "edf",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-edf-W1-R5-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 3,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-fifo-W1-R1-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "d9bf31307b3cf09a627df04d4e0ee1bc14d7b1d0465190cb3aba77637ba26c03",
+        "source_manifest_sha256": "a294611b92f7b77b143814baef9adc38a97135ae0864ccb8420dd8588d84e7a4",
+        "source_result_sha256": "bc79bb0286033a597e131a4d79a4c7d9e49596a08d523facaba7791c7177ed91"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:18Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:18Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d6669666f2d57312d52312d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "6669666f",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-fifo-W1-R1-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "fifo",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 34287,
+      "recorded_checksums": {
+        "config_sha256": "d9bf31307b3cf09a627df04d4e0ee1bc14d7b1d0465190cb3aba77637ba26c03",
+        "normalized_config_sha256": "d9bf31307b3cf09a627df04d4e0ee1bc14d7b1d0465190cb3aba77637ba26c03",
+        "result_sha256": "bc79bb0286033a597e131a4d79a4c7d9e49596a08d523facaba7791c7177ed91"
+      },
+      "run_id": "SW03-FEASIBLE-fifo-W1-R1-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "fifo",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-fifo-W1-R1-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 3,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-fifo-W1-R2-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "855bf65e9afc6ff9219c2acd66fe7d2bb448bffde9486791717db4c2bce5e32c",
+        "source_manifest_sha256": "f6dba96d2e36f99b8abc99bfa1a7a016905524a2f7a5492701895ac02189f184",
+        "source_result_sha256": "a4b188ef023cd997c100b40d54e91a1e164f9835a659ba0178447a7abf333e24"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:20Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:20Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d6669666f2d57312d52322d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "6669666f",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-fifo-W1-R2-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "fifo",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 34181,
+      "recorded_checksums": {
+        "config_sha256": "855bf65e9afc6ff9219c2acd66fe7d2bb448bffde9486791717db4c2bce5e32c",
+        "normalized_config_sha256": "855bf65e9afc6ff9219c2acd66fe7d2bb448bffde9486791717db4c2bce5e32c",
+        "result_sha256": "a4b188ef023cd997c100b40d54e91a1e164f9835a659ba0178447a7abf333e24"
+      },
+      "run_id": "SW03-FEASIBLE-fifo-W1-R2-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "fifo",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-fifo-W1-R2-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 3,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-fifo-W1-R3-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "1d91ea880b6802a02f8315db5452b48fa4eb403803752e08d3cf7b7a6da52352",
+        "source_manifest_sha256": "0298aaca96aa3d59ab01f2d74e4c33bbf12c846be364677322d1e0c691fbdc6c",
+        "source_result_sha256": "cf4b87ed589befa8a3171e39c44b39ed636720c5e4ab0505affcc0e3c0e4bf90"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:21Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:20Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d6669666f2d57312d52332d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "6669666f",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-fifo-W1-R3-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "fifo",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 34134,
+      "recorded_checksums": {
+        "config_sha256": "1d91ea880b6802a02f8315db5452b48fa4eb403803752e08d3cf7b7a6da52352",
+        "normalized_config_sha256": "1d91ea880b6802a02f8315db5452b48fa4eb403803752e08d3cf7b7a6da52352",
+        "result_sha256": "cf4b87ed589befa8a3171e39c44b39ed636720c5e4ab0505affcc0e3c0e4bf90"
+      },
+      "run_id": "SW03-FEASIBLE-fifo-W1-R3-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "fifo",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-fifo-W1-R3-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 2,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-fifo-W1-R4-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "1cc012f7c75d452e979ec43b6ab06ca154c2afba950ed57d7a4b74da3b80ffac",
+        "source_manifest_sha256": "19dd8e917b3399972834db9835e98d5cc4b6de9a3b88cae32161f708cb8d152a",
+        "source_result_sha256": "0f1aa9c5134551e7f4db14124d45cef3aa903fe14d189d34b45c0595ab40515c"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:21Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:21Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d6669666f2d57312d52342d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "6669666f",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-fifo-W1-R4-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "fifo",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 34111,
+      "recorded_checksums": {
+        "config_sha256": "1cc012f7c75d452e979ec43b6ab06ca154c2afba950ed57d7a4b74da3b80ffac",
+        "normalized_config_sha256": "1cc012f7c75d452e979ec43b6ab06ca154c2afba950ed57d7a4b74da3b80ffac",
+        "result_sha256": "0f1aa9c5134551e7f4db14124d45cef3aa903fe14d189d34b45c0595ab40515c"
+      },
+      "run_id": "SW03-FEASIBLE-fifo-W1-R4-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "fifo",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-fifo-W1-R4-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 3,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-fifo-W1-R5-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "bfdcaec68e554d5c3656278b95185d3227587e95b8457987445f1e835f1a84dc",
+        "source_manifest_sha256": "6dddc5ef5b8eb7d237b70ea8ce9abab4309e8fe78fc4dd580f3e671ab070b9b1",
+        "source_result_sha256": "9d5775694f6ab3a735f8db4b58a3aa257e36c6b8f8ebf3b044f9a6db27020f02"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:23Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:23Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d6669666f2d57312d52352d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "6669666f",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-fifo-W1-R5-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "fifo",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 34115,
+      "recorded_checksums": {
+        "config_sha256": "bfdcaec68e554d5c3656278b95185d3227587e95b8457987445f1e835f1a84dc",
+        "normalized_config_sha256": "bfdcaec68e554d5c3656278b95185d3227587e95b8457987445f1e835f1a84dc",
+        "result_sha256": "9d5775694f6ab3a735f8db4b58a3aa257e36c6b8f8ebf3b044f9a6db27020f02"
+      },
+      "run_id": "SW03-FEASIBLE-fifo-W1-R5-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "fifo",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-fifo-W1-R5-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 2,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-static-priority-W1-R1-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "6a160412f78d1c3e7ad5cdc6aa417513bcdd2125b49a00e9e489864fd42f40a0",
+        "source_manifest_sha256": "b81900c7bc010544283795ba31613504dcd92e33c7795dd8c1d35dc46606492b",
+        "source_result_sha256": "f891acece9b12abec48b69f2cb9c10d3afb49fa4d2c6a1e20e44968a5dda024b"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:19Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:18Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d7374617469632d7072696f726974792d57312d52312d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "7374617469632d7072696f72697479",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-static-priority-W1-R1-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "static-priority",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 35115,
+      "recorded_checksums": {
+        "config_sha256": "6a160412f78d1c3e7ad5cdc6aa417513bcdd2125b49a00e9e489864fd42f40a0",
+        "normalized_config_sha256": "6a160412f78d1c3e7ad5cdc6aa417513bcdd2125b49a00e9e489864fd42f40a0",
+        "result_sha256": "f891acece9b12abec48b69f2cb9c10d3afb49fa4d2c6a1e20e44968a5dda024b"
+      },
+      "run_id": "SW03-FEASIBLE-static-priority-W1-R1-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "static-priority",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-static-priority-W1-R1-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 3,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-static-priority-W1-R2-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "bcb980b312bf4b15a33c1ee5b6dd073240aa74f457c31666d3c6231ec7b5d80c",
+        "source_manifest_sha256": "8ee812e96785a52b9619f9350b788c9ee5860d090748a0ae61d3308371f4db78",
+        "source_result_sha256": "e697b4912905b8286f713a745420f44ffff2032c3b2330a209cc62838b600a21"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:19Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:19Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d7374617469632d7072696f726974792d57312d52322d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "7374617469632d7072696f72697479",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-static-priority-W1-R2-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "static-priority",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 35181,
+      "recorded_checksums": {
+        "config_sha256": "bcb980b312bf4b15a33c1ee5b6dd073240aa74f457c31666d3c6231ec7b5d80c",
+        "normalized_config_sha256": "bcb980b312bf4b15a33c1ee5b6dd073240aa74f457c31666d3c6231ec7b5d80c",
+        "result_sha256": "e697b4912905b8286f713a745420f44ffff2032c3b2330a209cc62838b600a21"
+      },
+      "run_id": "SW03-FEASIBLE-static-priority-W1-R2-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "static-priority",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-static-priority-W1-R2-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 2,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-static-priority-W1-R3-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "18ca4184df5f73e36d3001589d4388fdd5a1b845ee3487ebc0b12812422f0753",
+        "source_manifest_sha256": "45bf3c4a39f9cd8ddea2674b755acf53a74d0bfb5df33ec7bfcdb23ea26114cd",
+        "source_result_sha256": "52d78a479ed0c8a3ab77779d4a6320f5ac36202ebe359056daea9971a6623e75"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:21Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:21Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d7374617469632d7072696f726974792d57312d52332d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "7374617469632d7072696f72697479",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-static-priority-W1-R3-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "static-priority",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 35124,
+      "recorded_checksums": {
+        "config_sha256": "18ca4184df5f73e36d3001589d4388fdd5a1b845ee3487ebc0b12812422f0753",
+        "normalized_config_sha256": "18ca4184df5f73e36d3001589d4388fdd5a1b845ee3487ebc0b12812422f0753",
+        "result_sha256": "52d78a479ed0c8a3ab77779d4a6320f5ac36202ebe359056daea9971a6623e75"
+      },
+      "run_id": "SW03-FEASIBLE-static-priority-W1-R3-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "static-priority",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-static-priority-W1-R3-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 2,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-static-priority-W1-R4-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "393315fb1e91ed94c01cb1f009d30f087d342a609896456b31c3b047ba308396",
+        "source_manifest_sha256": "bfb96764b400d6734050c8b4b1f1133660b024331158a04f107a086dfc2d315e",
+        "source_result_sha256": "f0d9e266988e797c973356c4a022d719453f27887a0b008fdb78e311821f2590"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:22Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:21Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d7374617469632d7072696f726974792d57312d52342d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "7374617469632d7072696f72697479",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-static-priority-W1-R4-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "static-priority",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 35107,
+      "recorded_checksums": {
+        "config_sha256": "393315fb1e91ed94c01cb1f009d30f087d342a609896456b31c3b047ba308396",
+        "normalized_config_sha256": "393315fb1e91ed94c01cb1f009d30f087d342a609896456b31c3b047ba308396",
+        "result_sha256": "f0d9e266988e797c973356c4a022d719453f27887a0b008fdb78e311821f2590"
+      },
+      "run_id": "SW03-FEASIBLE-static-priority-W1-R4-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "static-priority",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-static-priority-W1-R4-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 2,
+        "telemetry_status": "COMPLETE"
+      }
+    },
+    {
+      "archived_result_path": "raw/SW03-FEASIBLE-static-priority-W1-R5-20261218.csv",
+      "clock": {
+        "resolution_ns": 1,
+        "source": "CLOCK_MONOTONIC",
+        "uncertainty_ns": null,
+        "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+      },
+      "computed_metadata_hashes": {
+        "source_config_sha256": "8c71f030a949e996b15d6456d3df2ff40ddde4db65fc213d2ce561295975e272",
+        "source_manifest_sha256": "e1f49120d7273bf6272c74a188714da5fe85be2515b45acd4a1284c961aacf07",
+        "source_result_sha256": "4612b99aa7d15ea9991afc7c18629b46b303530fa29b2f3308bf9aacb3707f32"
+      },
+      "environment": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "build": "C++17; Ninja; Release",
+        "kernel": "6.8.12-1021-tegra",
+        "observed_cpu_list": "8-11",
+        "os": "Ubuntu 24.04.4 LTS",
+        "power_mode_manifest_value": "UNKNOWN",
+        "thermal_summary": "UNKNOWN",
+        "toolchain": "GNU 13.3.0"
+      },
+      "execution": {
+        "end_time_utc": "2026-12-17T19:37:22Z",
+        "exit_code": 0,
+        "start_time_utc": "2026-12-17T19:37:22Z",
+        "status": "PASS"
+      },
+      "invocation": {
+        "argv_hex_sanitized": [
+          "5b52454441435445445f45584543555441424c455d",
+          "535730332d4645415349424c452d7374617469632d7072696f726974792d57312d52352d3230323631323138",
+          "31",
+          "3930",
+          "323130303030",
+          "31",
+          "313238",
+          "7374617469632d7072696f72697479",
+          "6f6e",
+          "3130303030303030",
+          "38303030303030",
+          "2d2d73656564",
+          "3432",
+          "2d2d74726163652d6361706163697479",
+          "353030",
+          "2d2d7461736b",
+          "412c33302c31303030303030302c383030303030302c302c312c312c3930303030",
+          "2d2d7461736b",
+          "422c33302c31303030303030302c353030303030302c302c392c312c323130303030",
+          "2d2d7461736b",
+          "432c33302c31303030303030302c323030303030302c302c332c312c313230303030",
+          "2d2d62756e646c652d6f7574707574",
+          "5b52454441435445445f42554e444c455f4f55545055545d"
+        ],
+        "argv_sanitized": [
+          "[REDACTED_EXECUTABLE]",
+          "SW03-FEASIBLE-static-priority-W1-R5-20261218",
+          "1",
+          "90",
+          "210000",
+          "1",
+          "128",
+          "static-priority",
+          "on",
+          "10000000",
+          "8000000",
+          "--seed",
+          "42",
+          "--trace-capacity",
+          "500",
+          "--task",
+          "A,30,10000000,8000000,0,1,1,90000",
+          "--task",
+          "B,30,10000000,5000000,0,9,1,210000",
+          "--task",
+          "C,30,10000000,2000000,0,3,1,120000",
+          "--bundle-output",
+          "[REDACTED_BUNDLE_OUTPUT]"
+        ]
+      },
+      "kind": "feasibility",
+      "raw_result_bytes": 35112,
+      "recorded_checksums": {
+        "config_sha256": "8c71f030a949e996b15d6456d3df2ff40ddde4db65fc213d2ce561295975e272",
+        "normalized_config_sha256": "8c71f030a949e996b15d6456d3df2ff40ddde4db65fc213d2ce561295975e272",
+        "result_sha256": "4612b99aa7d15ea9991afc7c18629b46b303530fa29b2f3308bf9aacb3707f32"
+      },
+      "run_id": "SW03-FEASIBLE-static-priority-W1-R5-20261218",
+      "sanitized_normalized_config": {
+        "affinity_mode": "inherited; not changed by runtime_baseline",
+        "bundle_output_path": "[REDACTED_BUNDLE_OUTPUT]",
+        "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+        "csv_output_path": null,
+        "jobs": 90,
+        "observed_cpu_list": "8-11",
+        "period_ns": 10000000,
+        "policy": "static-priority",
+        "queue_capacity": 128,
+        "relative_deadline_ns": 8000000,
+        "release_model": "burst groups at phase + group_index * period",
+        "repetitions": 1,
+        "run_id": "SW03-FEASIBLE-static-priority-W1-R5-20261218",
+        "seed": 42,
+        "seed_rule": "base seed + merged release-plan index + repetition + 1",
+        "task_graph": [
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 1,
+            "relative_deadline_ns": 8000000,
+            "task_id": "A",
+            "work_iterations": 90000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 9,
+            "relative_deadline_ns": 5000000,
+            "task_id": "B",
+            "work_iterations": 210000
+          },
+          {
+            "burst_size": 1,
+            "jobs": 30,
+            "period_ns": 10000000,
+            "phase_ns": 0,
+            "priority": 3,
+            "relative_deadline_ns": 2000000,
+            "task_id": "C",
+            "work_iterations": 120000
+          }
+        ],
+        "task_graph_mode": "explicit --task graph",
+        "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+        "trace_capacity": 500,
+        "tracing_enabled": true,
+        "work_iterations": 210000,
+        "workers": 1,
+        "workload": "deterministic synthetic CPU loop"
+      },
+      "source": {
+        "capture_method": "CMake configure/build-time git observation; not a runtime-tree observation",
+        "capture_time_utc": "2026-12-17T19:35:05Z",
+        "commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+        "dirty": false,
+        "runtime_binary_sha256_computed": "690217a5ff51b41cadb49355ca387a621fc7f9c661a3532d9d00e76c4b187a6f"
+      },
+      "source_manifest_self_hash_status": "NOT_AVAILABLE",
+      "trace": {
+        "capacity": 500,
+        "collection_status": "COMPLETE",
+        "enabled": true,
+        "event_count": 360,
+        "loss_count": 0,
+        "queue_high_water": 3,
+        "telemetry_status": "COMPLETE"
+      }
+    }
+  ]
+}
