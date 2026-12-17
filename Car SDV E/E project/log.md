@@ -115,6 +115,20 @@ Decision / next steps:
 - Commands/results: `GIT_MASTER=1 git status --short --branch` showed a clean worktree; remote branch `sdv/CP-02-contract-proposal` matched `da0a51c`; `gh pr view 2 --json state,url,headRefName,headRefOid,baseRefName,isDraft` confirmed PR #2 OPEN with matching head and base `sdv/AGX-01-inventory`; PR #1 remained OPEN over `main`.
 - State: proposal and session records are synced for owner review. CP-02 stays IN_PROGRESS/PROPOSED; owner decisions and implementation tests remain outstanding.
 
+## 2026-12-12 00:36 KST — R-01 parameterized release/accounting prototype
+- Actor / task: Hephaestus (OpenCode), session `20261212-003618-KST-HEPHAESTUS-R01-WORKLOAD`; base `4b0e3f3`; branch `sdv/R-01-workload-core`, stacked on CP-02 PR #2.
+- Scope: implemented caller-parameterized C++17 periodic release generation, deadline classification, exact-once terminal outcome accounting and focused standalone tests under `common-platform/`. No proposal workload values or clock source are frozen.
+- TDD evidence: first compile attempt before adding the API header failed as expected (`cp02/workload.hpp` missing). After implementation, strict-warning G++ build and the test driver passed 26 checks. The documented `common-platform/` command was rerun successfully; its temporary binary was removed.
+- Commands: `g++ -std=c++17 -Wall -Wextra -Werror -pedantic -I include src/workload.cpp tests/workload_tests.cpp -o workload_tests`; `./workload_tests`; `rm workload_tests` (all from `common-platform/`).
+- Limits: CMake remains unavailable and was not installed. clangd is unavailable; LSP diagnostics could not run. No JSON parsing, runtime/service integration, clock capture/calibration, physical CAN or benchmark is included. This is standalone host correctness only.
+- State/next: R-01 prototype is AI-directed and parameterized under the owner's general request to continue; CP-02 fields remain PROPOSED and require review. Update records and submit stacked PR #3 for review.
+
+## 2026-12-12 01:00 KST — R-01 prototype opened for review
+- Actor / task: Hephaestus (OpenCode), session `20261212-003618-KST-HEPHAESTUS-R01-WORKLOAD`, branch `sdv/R-01-workload-core`.
+- Sync: PR #3 was created OPEN with head `a460cac`, base `sdv/CP-02-contract-proposal`; remote branch and PR head matched at verification. PR #2 remains OPEN. Review order is #1 → #2 → #3.
+- Evidence: strict-warning G++ build and 26 passing standalone checks; source/test docs and session records are in the stacked PR. No CMake, runtime integration, clock measurement or benchmark run.
+- Next: review prototype scope and CP-02 owner decisions; keep task IN_PROGRESS until approved schema integration and corresponding tests are complete.
+
 ## 2026-12-12 02:05–02:54 KST — CP-02 owner-approved documentation continuation
 - Actor / task: Hephaestus (OpenCode), CP-02 / R-01 continuation on `sdv/CP-02-contract-proposal`, local source head `4b0e3f354baee2157393958fee7dd028d8ddf38d`.
 - Context verified: `gh pr view` showed PR #1 MERGED and PR #2 OPEN against `main`, at the recorded source head. Owner-approved CP-02 directions had been provided; prior local documents still contained stale “owner review pending” wording and conflated late completions with terminal drops/expiry.
@@ -125,3 +139,128 @@ Decision / next steps:
 - Sync: documentation edits remain local/uncommitted and NOT_SYNCED; no push or PR update was attempted. PR #2 remote still points to `4b0e3f3`.
 - Evidence: [session report](agent-records/sessions/20261212-020500-KST-HEPHAESTUS-CP-02-CONT.md); [CP-02 contract](common-platform/CP-02-CONTRACT-PROPOSAL.md); current pointer [handoff](agent-records/handoff/LATEST.md).
 - Next: continue R-01 implementation and tests under the approved contract; retain no-measurement status until empirical work is performed. Empirical AGX clock calibration precedes interpreting timing results.
+
+## 2026-12-13 12:56 KST — R-01 contract core, tools and initial AGX evidence
+- Actor / task: Hephaestus (OpenCode), CP-02 / R-01 / CP-03 prep / R-02, branch `sdv/R-01-workload-core`; merged base `6a1664f563a038faf21fcf67a3e5ac97df54d4c4`.
+- Sync: PR #2 was confirmed MERGED. Latest `main` was merged normally into R-01 at `43c4f13`, conflicts were resolved by retaining CP-02 owner-approved docs and R-01 history, and PR #3 was retargeted to `main`. No force-push. PR #3 is OPEN, MERGEABLE, head `02117a09eca6c79ec1682c9ff64af251b4cc1aa9`.
+- Changes: extended R-01 with run-scoped job IDs, phase offsets, `0<D<=T`, optional TTL expiry overflow checks, five typed terminal categories/reasons/timestamps, conservation and unique-job deadline-miss counts; retained the original test driver and added contract-negative tests. Added CMake/CTest, a deterministic modelled Virtual ECU/workload runner, a read-only clock diagnostic and a timed single-thread CPU baseline tool. Refactored the baseline CLI out of the measurement source to keep each C++ module below 250 pure LOC.
+- Verification: workspace-local CMake 3.28.3/Ninja 1.11.1 configured/built with GCC 13.3.0 and strict warnings; CTest passed 2/2. Existing 26 regression checks and the new contract test driver pass. CLI help, invalid arguments, all three modeled scenarios and a valid real-time run were manually exercised. `git diff --check` passed before evidence recording.
+- Clock evidence: initial AGX `CLOCK_MONOTONIC` resolution 1 ns. No-dedicated-workload read interval p50/p95/p99 128/192/224 ns and max observed 84,353 ns; local marker RTT p50/p95 8,096/8,608 ns; midpoint discrepancy max 253,028 ns. Under concurrent CPU baseline, read interval p50/p95/p99 96/128/160 ns and marker RTT p50/p95 8,064/14,720 ns. These discrepancies include IPC/scheduler asymmetry; clock uncertainty remains UNKNOWN, not a bound.
+- CPU baseline: five sequential 200 ms runs, seed 7, 1,000 synthetic loop iterations/job, 44 jobs/run. All 220 jobs completed on time with no terminal loss or deadline miss. Pooled response p50/p95/p99/max 85,721/136,910/159,183/185,967 ns; pooled release-lateness p50/p95/p99/max 73,283/125,710/148,072/174,799 ns; median rate 219.932 jobs/s. A concurrent 500 ms, 100,000-iteration/job synthetic run also completed 107/107 on time; max observed response 4.512 ms. This is a CPU-only microbaseline, not calibrated application cost, multi-worker runtime, or an optimization result.
+- Failures/limitations: initial CMake launch lacked the extracted `librhash.so.0` path; fixed with command-scoped workspace-local `LD_LIBRARY_PATH`, no package/system changes. Initial aggregate initializers triggered strict `-Wmissing-field-initializers`; tests were corrected. A TTL overflow fixture first reached deadline overflow and was corrected to isolate TTL validation. Markdown/CMake/clangd LSP servers are unavailable. Review agents: Oracle lanes hit usage limits; the security lane requires unavailable team mode; QA/context tasks timed out. Manual QA and CTest evidence are recorded, but independent PR #3 review remains pending.
+- Evidence: [session](agent-records/sessions/20261213-024518-KST-HEPHAESTUS-R01-CONT.md); [clock bundle](agent-records/experiments/2026-12-13/RUN-20261213-AGX-CLOCK-CAL-01/manifest.json); [five-run baseline bundle](agent-records/experiments/2026-12-13/RUN-20261213-R01-CPU-BASELINE-RPT5/manifest.json).
+- Next: obtain independent PR #3 review, then build the minimal multi-worker/service Virtual ECU runtime, repeat clock/instrumentation calibration with tracing-on/off, and establish matched application-level baseline before P1 optimizer/adaptive P2 work. Board revision, exact JetPack version and physical CAN readiness remain unknown.
+
+## 2026-12-13 13:14 KST — R-01 evidence bundle and PR #3 handoff update
+- Actor / task: Hephaestus (OpenCode), continuation session `20261213-024518-KST-HEPHAESTUS-R01-CONT`, branch `sdv/R-01-workload-core`, source head `02117a09eca6c79ec1682c9ff64af251b4cc1aa9`.
+- Changes: published two compact run bundles with manifests, checksums, five raw 44-row baseline traces and clock diagnostic artifacts; updated experiment/session indices, status, backlog and handoff. Five-repeat CPU results are recorded as CPU-only synthetic-loop measurements, separate from modelled Virtual ECU traces.
+- Validation: both run manifests and config JSON parse; artifact SHA-256 values match their manifest entries; `git diff --check` and CTest 2/2 pass. Markdown LSP is unavailable.
+- GitHub: PR #3 is OPEN against `main`, MERGEABLE, at the recorded source head. No CI checks were reported at verification. PR #3 is not merged.
+- Review status: earlier review agents were inconclusive due tool usage/timeouts/team-mode availability; focused replacements are pending. Do not claim independent approval or merge until review is complete.
+- Next: collect focused PR #3 reviews, push evidence/status commits normally, then proceed to multi-worker Virtual ECU/service runtime and an application-level baseline. Clock uncertainty acceptance, tracing-on/off observer cost, board revision, JetPack and physical CAN readiness remain unresolved.
+
+## 2026-12-13 14:02 KST — PR #3 review findings fixed and pushed
+- Actor / task: Hephaestus (OpenCode), R-01 review follow-up on `sdv/R-01-workload-core`.
+- Findings/fixes: a terminal success/late outcome now rejects delivery at or after `ttl_expiry_ns`; shared run-ID validation caps IDs at 128 ASCII bytes and requires an alphanumeric first byte, preventing CSV formula-leading IDs; `clock_calibration` explicitly requires C++17. Added TTL-boundary and ID-boundary negative tests. Review fixes are commits `d9802a8`, `cb5a10c`, `09ccbdc`.
+- Verification: CMake/CTest 2/2 passes; `clock_calibration` builds even with project `CMAKE_CXX_STANDARD=14`; `workload_runner` rejects `-formula` and 129-byte IDs; the real-time baseline still accepts a valid run ID and completes a short smoke run.
+- GitHub: PR #3 is OPEN, base `main`, MERGEABLE at `09ccbdc1e079bb79fd4267e3a4c484943cd923b4`. Refreshed Deploy passes. The repository-wide Prettier job fails across 72 files; the same failure was present on merged PR #1, and main has no branch-protection required checks. No unrelated files were reformatted.
+- Review status: first pass discovered these issues; focused independent re-review is in progress. Do not merge PR #3 or claim approval until review completes.
+- Next: publish the current handoff/session update, finish focused review, then continue with multi-worker Virtual ECU/service queues and an application-level matched baseline. Full clock-uncertainty calibration and P1 optimizer/P2 adaptive runtime remain open.
+
+## 2026-12-13 14:21 KST — TTL/run-ID/CMake fixes pushed to PR #3
+- Actor / task: Hephaestus (OpenCode), R-01 review follow-up, branch `sdv/R-01-workload-core`.
+- Findings/fixes: the accounting validator no longer accepts COMPLETED/LATE deliveries at or after the exclusive TTL boundary; tests cover exact-boundary expiry. Shared run-ID validation now caps at 128 ASCII bytes, requires an alphanumeric prefix, and is used by both CLIs, preventing oversized per-job copies and CSV formula-leading IDs. The standalone clock tool target explicitly requires C++17, verified with a CMake project defaulting to C++14.
+- Verification: workspace-local CMake build and CTest pass 2/2; CLI rejects `-formula` and a 129-byte ID, accepts valid IDs, and the measured baseline smoke completes. Source-size check: `workload.cpp` 231 pure LOC, `workload_runner.cpp` 250, `realtime_baseline.cpp` 235, `clock_calibration.cpp` 192.
+- Sync/CI: commits `d9802a8`, `cb5a10c`, `09ccbdc`, `bffb567` are pushed normally. PR #3 is OPEN/MERGEABLE at `bffb567`; refreshed Deploy passes, Prettier fails repo-wide as before on PR #1, and `main` has no required check protection. PR #3 remains unmerged.
+- Review: focused independent reviewers are still running; initial issues are fixed, but no independent approval is claimed until those lanes finish.
+- Next: finish focused review and move to multi-worker Virtual ECU/service queues plus an application-level baseline. P1 optimizer/adaptive runtime work stays gated on that baseline and observed bottleneck evidence.
+
+## 2026-12-13 14:25 KST — Final input-boundary and build-standard fixes verified
+- Actor / task: Hephaestus (OpenCode), R-01 PR #3 follow-up.
+- Fixes: TTL-expired deliveries cannot be classified as Completed/Late; run-ID validation is shared by the core and both CLIs, capped at 128 ASCII bytes, and rejects non-alphanumeric first bytes; `clock_calibration` has an explicit C++17 target feature. The shared validator was moved inline to keep `workload.cpp` at 231 pure LOC.
+- Verification: workspace-local CMake build and CTest 2/2 passed after all fixes; a separate build with project default C++14 successfully built the clock target as C++17. CLI rejects formula-leading and 129-byte IDs, help works, and valid modeled/measured smoke runs pass. `workload_runner.cpp` is 250 pure LOC; realtime baseline 235.
+- GitHub: normal push updated PR #3 to `bffb56701c19c90b62343c8af3fa308e326e7828`, base `main`, MERGEABLE. Deploy passed; Prettier failed repo-wide across 72 files as on merged PR #1. Main has no required checks; no unrelated formatting changes.
+- Review: initial findings were fixed; focused independent re-review of the new head remains pending. No approval/merge claimed.
+- Next: obtain independent review, then proceed to multi-worker runtime and a matched application-level baseline. Full clock uncertainty, trace observer overhead, P1 optimizer and adaptive P2 remain open.
+
+## 2026-12-13 20:55 KST — PR #3 independent evidence audit and checksum correction
+- Actor / task: Hephaestus (OpenCode), R-01 / PR #3 review continuation; audited isolated worktree at PR head `0ae73d20611a3ba13545fcb3af0a360aa014e779`, base `6a1664f563a038faf21fcf67a3e5ac97df54d4c4`.
+- Review outcome: INCONCLUSIVE; PR #3 remained OPEN/MERGEABLE with no GitHub reviews. Goal, code-quality, security lanes returned no substantive verdict; delegated QA/context parent tasks timed out. Independent evidence subtasks found no current core accounting defect, documented deferred signal/freshness/runtime requirements, and detected a baseline manifest checksum mismatch.
+- Finding/correction: `sha256sum` found manifest hashes for baseline CSVs 02–05 did not match committed file bytes. Corrected only the four hashes in the run manifest, preserving prior incorrect values in `integrity_audit`; the CSVs and measured values were not regenerated or altered. Verified config, summary and CSV 01 hashes already matched.
+- Host verification: strict direct C++17 builds and both regression/contract drivers passed; `workload_runner`, `realtime_baseline` and `clock_calibration` CLI smoke ran. A 100 ms modeled Steady run reported 23/23 on-time; short host CPU smoke reported 6/6 and zero misses. `git diff --check` passed in the isolated review worktree. CMake/CTest was not rerun there because CMake/Ninja and the documented workspace-local tool directory were unavailable.
+- CI/evidence gap: at audited PR head, Deploy passed and repository-wide Prettier failed on 78 files. Existing CI has no C++ build/test job. Baseline artifacts cite source commit `02117a0`; no integrated runtime or improvement claim is supported.
+- Changes: corrected CPU baseline `manifest.json`; updated its `summary.md`, review report/index, session report/index, `STATUS.md`, `BACKLOG.md`, `agent-records/README.md`, `handoff/LATEST.md`, and this log. No source C++ changes, no history rewrite, and no merge.
+- Evidence: [review report](agent-records/reviews/REV-20261213-204824-HEPHAESTUS-R01-PR-REVIEW.md), [session report](agent-records/sessions/20261213-204824-KST-HEPHAESTUS-R01-PR-REVIEW.md), [baseline manifest](agent-records/experiments/2026-12-13/RUN-20261213-R01-CPU-BASELINE-RPT5/manifest.json).
+- Next: commit/push scoped records normally, verify refreshed live CI state, obtain an actual independent GitHub review, and add/execute C++ tests in CI before considering merge.
+
+## 2026-12-13 21:09 KST — Focused review retries and corrected evidence recheck
+- Actor / task: Hephaestus (OpenCode), continuation of R-01 PR #3 review.
+- Review retries: scoped goal, core code-quality, and CLI QA reviewers returned PASS for the implemented release/accounting prototype and exercised CLI paths. Security remains INCONCLUSIVE because its required team-mode capability is unavailable. Context parent task timed out; its completed evidence subtasks identified requirements as deferred scope and found the checksum issue. Overall review remains INCONCLUSIVE and is not an approval.
+- Recheck after manifest correction: `jq -e` parsed manifest/config; every `baseline-*.csv` SHA-256 now matches its manifest entry; `wc -l` shows 45 lines per CSV. The CSV data remains unchanged.
+- Records: updated the review/session reports and indexes plus STATUS, BACKLOG and LATEST handoff to distinguish passed targeted lanes from inconclusive lanes. No C++ source changed.
+- Next: finish scoped documentation commits/push normally; verify the live PR head/checks; do not merge until independent GitHub review is received and security/context gaps are addressed or explicitly accepted by the owner.
+
+## 2026-12-13 21:29 KST — Context retry confirms pre-correction evidence blocker
+- Actor / task: Hephaestus (OpenCode), R-01 / PR #3 review continuation.
+- Context result: a focused context retry returned FAIL for the then-remote PR head `0ae73d2`: baseline manifest hashes for repetitions 02–05 did not match the committed CSVs. The scope audit found no overlooked requirement to implement the deferred signal/config, freshness, bounded-queue or service-runtime layers in this release/accounting-core PR.
+- Correction/sync state: manifest-only hash correction is local commit `7bdb939`; CSVs were not changed, all five current CSV hashes match locally, and old values are preserved in `integrity_audit`. This correction and follow-up review/status commits are not yet pushed at this log entry; recheck the new remote head before closing the context finding.
+- Review state: goal/core/CLI QA retries pass for their scoped checks; security remains INCONCLUSIVE because team-mode capability is unavailable; no GitHub approval exists. Overall review remains INCONCLUSIVE and PR #3 must stay open.
+- Next: complete the remaining scoped log commit, push normally, verify the corrected manifest is present at the live PR head, rerun the context audit against that head, and refresh CI state. Do not merge.
+
+## 2026-12-13 21:48 KST — Summary artifact hash corrected after pushed context review
+- Actor / task: Hephaestus (OpenCode), R-01 / PR #3 review continuation.
+- Live state checked: PR #3 OPEN, base `6a1664f`, head `6a1916e`, mergeable with CI state UNSTABLE; no reviews. Deploy passed; Prettier failed repository-wide on 79 files. No C++ build/test CI job exists.
+- Context recheck: the five CSV hashes corrected in `7bdb939` matched at head `6a1916e`, but the `summary.md` checksum was stale because the correction note modified that summary. The manifest now records the final summary hash `036ff74a9e77ac4c8e4e41d25d2772e67ab842c99a2db456f693d47dcfd51ad8`; the originally recorded and intermediate summary hashes are preserved under `integrity_audit`.
+- Verification: `jq` parsed manifest/config; a loop recomputed every listed artifact SHA-256 and all seven values matched. All five CSVs remain 45 lines; no CSV or measured value changed. `git diff --check` passed.
+- Records: updated status/backlog/handoff, review report/index, session report/index and experiment summary/manifest. No C++ source changed.
+- Next: commit and push this follow-up normally, then verify the latest remote head and all seven artifact hashes in a fresh context review; leave PR open and unmerged. Security lane still lacks a verdict because team mode is unavailable.
+
+## 2026-12-13 21:57 KST — Seven-artifact manifest revalidated locally
+- Actor / task: Hephaestus (OpenCode), R-01 / PR #3 review continuation.
+- Follow-up: updated the summary's integrity note, refreshed its manifest SHA-256, and preserved the manifest's initially recorded `summary.md` hash plus the intermediate pushed hash in `integrity_audit`.
+- Verification: manifest/config JSON parse; recomputed all seven artifact hashes (config, five CSVs, summary) and all match. The five CSVs remain unchanged at 45 lines each. `git diff --check` passed.
+- Sync: this correction and status/review/session/log updates are local/unpushed; latest remote PR head remains `6a1916e`. Context re-review is pending after a normal push. PR remains open/unmerged, with no independent GitHub review; security verdict remains unavailable.
+- Next: push scoped documentation commits normally, verify the live PR head and checks, and have a focused context audit confirm all seven remote artifact hashes; do not merge.
+
+## 2026-12-13 22:10 KST — Final context audit passes artifacts, finds stale status text
+- Actor / task: Hephaestus (OpenCode), R-01 / PR #3 review continuation.
+- Live audit: exact PR head `fb64402cad7dbd22dc51f7acdc5a5e8b92cd03a7` was OPEN/UNSTABLE with no reviews. All seven baseline artifact hashes matched. The five CSV blobs were unchanged by `451acaf`. Prettier failed on 79 repository-wide files; Deploy was still in progress at this observation.
+- Finding: context reviewer returned FAIL only for project tracking text: STATUS/BACKLOG/LATEST at `fb64402` still said already-pushed hash fixes were local/pending. Follow-up records now distinguish immutable audit head `fb64402` from the live PR ref and state both artifact corrections are pushed. No code or evidence artifacts changed in this follow-up.
+- Review status: context artifact-verification finding is resolved and stale tracking wording has been corrected. Security remains INCONCLUSIVE due unavailable team-mode capability; no independent GitHub approval exists. Overall PR review remains INCONCLUSIVE and merge is not authorized.
+- Next: confirm the pushed status/handoff wording at the current live PR head and refresh CI state; obtain independent security/GitHub review. Leave PR open.
+
+## 2026-12-13 22:20 KST — Tracking text aligned to pushed evidence commits
+- Actor / task: Hephaestus (OpenCode), R-01 / PR #3 review continuation.
+- Context: audit at `fb64402` passed all seven manifest-artifact hashes, then flagged STATUS/BACKLOG/LATEST as still describing fixes already pushed in `7bdb939` and `451acaf` as local/pending.
+- Correction: project status now distinguishes immutable audit head `fb64402` from the live PR reference; backlog/handoff state both artifact corrections are pushed and link mutable PR status/checks. Review/session records preserve the stale-wording finding and the INCONCLUSIVE overall review (security lane unavailable; no GitHub approval).
+- No source code, raw CSV, or measured value changed. Manifest and summary corrections are present in pushed `451acaf`; all seven artifacts matched at `fb64402`.
+- Next step recorded at that time: push these scoped tracking-only records normally, verify the live PR head/checks, and confirm no stale local/pending claims remain. Follow-up entry below records the eventual sync; do not merge PR #3.
+
+## 2026-12-13 22:39 KST — Final context wording qualified by observation time
+- Actor / task: Hephaestus (OpenCode), R-01 / PR #3 review continuation.
+- A context check at pushed head `6a36e48` passed the seven-artifact manifest audit and confirmed STATUS/BACKLOG/LATEST no longer claim fixes are pending. It found two historical “next push” phrases in this review report and log; they have been made time-qualified rather than presented as current state.
+- The overall review remains INCONCLUSIVE: goal/core/CLI QA and artifact-integrity checks pass, but the security lane remains unavailable and GitHub has no independent approval. PR #3 remains unmerged.
+- Local follow-up commits now cover status (`15f72ab`), handoff (`4fab741`), report/index (`c5cc1ef`), and session index (`3647660`); this append-only entry records the continuation. These are documentation-only; no source, CSV, or measurement changed.
+- Next step recorded at this observation: push the remaining tracking-only docs normally, then check the exact live head for PR state/checks and stale current-state wording. Follow-up entry below records the outcome. Do not merge.
+
+## 2026-12-13 22:52 KST — Final pushed-head context audit passes
+- Actor / task: Hephaestus (OpenCode), R-01 / PR #3 review continuation.
+- Live head: `9584787285dbdc4c2f9bd66831d48f8b84fe5a0c`, PR #3 OPEN/MERGEABLE/UNSTABLE, no submitted reviews. Prettier failed and Deploy passed on this exact head.
+- Evidence: independent context audit recomputed all seven baseline artifact hashes; all match the committed manifest. It found no current non-historical claim that pushed hash corrections remain local or pending. No raw CSV or measurement changed.
+- Review: scoped goal, core-quality, CLI QA, and context integrity/tracking checks pass. Security remains INCONCLUSIVE because required team mode is unavailable; no GitHub reviewer approval exists, so the overall review remains INCONCLUSIVE and PR #3 stays open.
+- Follow-up: this final handoff-timestamp/log update is documentation-only. Push it normally and check refreshed live PR status/CI; do not merge.
+
+## 2026-12-13 23:12 KST — Final current-state context check passes
+- Actor / task: Hephaestus (OpenCode), R-01 / PR #3 review continuation.
+- Live PR audit at `7ae4f351616a3994600d94edd454330d7d32c224`: OPEN, MERGEABLE, UNSTABLE, unmerged, no reviews. Prettier failed; Deploy passed.
+- The isolated context reviewer confirmed the GitHub head matched the worktree, all seven manifest artifact hashes matched, CSV data was unchanged, and no current status/review/session/handoff/log claim says pushed fixes are local or pending. Dated historical next-step entries are marked as such.
+- Review disposition remains INCONCLUSIVE: scoped goal/code/QA/context checks pass, but a security review could not run because team mode is unavailable and there is no independent GitHub approval. Do not merge.
+- Next: archive this exact-head review observation, push the documentation-only record normally, and confirm updated PR checks/head. Preserve the repository-wide Prettier failure as existing quality debt; do not reformat unrelated projects.
+
+## 2026-12-14 00:22 KST — AGX release allocation preflight and test evidence
+- Actor / task: Hephaestus (OpenCode), R-01 allocation-boundary correction / COMMON on `sdv/R-01-workload-core`.
+- Implementation: added `max_generated_releases = 1'000'000`, checked last periodic release/deadline/TTL range before vector reserve, and added contract-negative tests for over-cap count and large timestamp overflow. Commits `cb5d635`, `8891e8e`, `35fcdd2` are local at this entry.
+- AGX platform confirmed: NVIDIA Jetson AGX Orin Developer Kit, aarch64, Ubuntu 24.04.4, L4T R39.2.1, kernel 6.8.12-tegra; GCC 13.3.0; workspace-local CMake/CTest 3.28.3 and Ninja 1.11.1.
+- Verification: fresh `/tmp/zonal-sdv-r01-build-final` configure/build succeeded; CTest 2/2; contract tests pass under 64 MiB virtual-memory limit; ASan/UBSan and GCC `-fanalyzer` emit no diagnostics. The previously populated `/tmp/zonal-sdv-r01-build` referred to an old review worktree and was left intact.
+- Review limitation: team-mode tools unavailable; manual source-path review, static analysis and sanitizer/bounded-memory tests were used instead. This is not security review or human approval. No performance experiment or hardware-setting change was performed.
+- Parallel work: project-scoped C++ workflow commit `a5d4955` is on separate local branch `sdv/SW-CI-CMake`; workflow syntax/hosted run not yet verified. Runtime and E/E branches remain to be implemented. Next: push core fix, verify PR checks, publish separate CI PR, then start dependent runtime and independent E/E vertical slices without merging PR #3.

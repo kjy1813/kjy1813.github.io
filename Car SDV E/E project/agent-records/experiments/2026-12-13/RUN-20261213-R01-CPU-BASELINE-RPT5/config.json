@@ -1,0 +1,27 @@
+{
+  "experiment": "R-01 CPU-only single-thread baseline",
+  "source_commit": "02117a09eca6c79ec1682c9ff64af251b4cc1aa9",
+  "scenario": "Steady",
+  "duration_ms": 200,
+  "seed": 7,
+  "rng_algorithm": "std::mt19937_64",
+  "rng_adapter_version": "bounded-range-v1",
+  "work_iterations_per_job": 1000,
+  "task_schedule": [
+    {"task_id": "simulated-control", "period_ns": 10000000, "relative_deadline_ns": 10000000, "phase_ns": 0},
+    {"task_id": "health", "period_ns": 20000000, "relative_deadline_ns": 20000000, "phase_ns": 0},
+    {"task_id": "synthetic-ai-adas", "period_ns": 33000000, "relative_deadline_ns": 33000000, "phase_ns": 0},
+    {"task_id": "body", "period_ns": 50000000, "relative_deadline_ns": 50000000, "phase_ns": 0},
+    {"task_id": "telemetry", "period_ns": 100000000, "relative_deadline_ns": 100000000, "phase_ns": 0},
+    {"task_id": "logging", "period_ns": 500000000, "relative_deadline_ns": 500000000, "phase_ns": 0}
+  ],
+  "repetitions": [
+    "baseline-final-20261213-01",
+    "baseline-final-20261213-02",
+    "baseline-final-20261213-03",
+    "baseline-final-20261213-04",
+    "baseline-final-20261213-05"
+  ],
+  "evidence_class": "MEASURED_CPU_ONLY_SINGLE_THREAD",
+  "cost_model": "deterministic synthetic CPU loop; not calibrated application work"
+}

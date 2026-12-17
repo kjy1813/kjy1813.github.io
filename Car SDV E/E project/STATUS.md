@@ -1,13 +1,16 @@
 # Project status
 
-Updated: 2026-12-12 03:36 KST | M0 / IN_PROGRESS
+Updated: 2026-12-14 00:22 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
 | Project scope and two-track split | Draft documented | README, ADR-0001 |
 | Hardware inventory | IN_PROGRESS: initial AGX snapshot captured; follow-up checks remain | [ENV-20261211-224804-AGX-ORIN](agent-records/environment/ENV-20261211-224804-AGX-ORIN.md), [AGX-01 session](agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md) |
-| Requirements / topology / interface | CP-02 directions owner-approved; PR #2 review corrections in progress; R-01 core prototype is on PR #3 | [Contract](common-platform/CP-02-CONTRACT-PROPOSAL.md), [requirements](docs/requirements.md), [PR #3](https://github.com/kjy1813/kjy1813.github.io/pull/3) |
-| Virtual ECU and baseline | PLANNED | no code or measurement yet |
+| Requirements / topology / interface | CP-02 directions owner-approved and contract merged in PR #2 | [Contract](common-platform/CP-02-CONTRACT-PROPOSAL.md), [requirements](docs/requirements.md) |
+| R-01 release/accounting core | Implemented under PR #3; existing code reused | Existing 26 checks preserved; CMake/CTest 2/2 and contract-negative driver pass |
+| Virtual ECU/workload generator | Deterministic modelled tool under PR #3 | Steady/PerceptionBurst/LoggingBurst CSVs; explicitly MODELED, not runtime measurements |
+| Clock diagnostic | Initial AGX CLOCK_MONOTONIC run recorded | 1 ns reported resolution; observed samples only, uncertainty remains UNKNOWN |
+| CPU-only baseline | Initial five-repeat single-thread AGX baseline recorded | 220 releases, 0 terminal losses/misses; no calibrated task costs or full runtime claim |
 | E/E optimizer | PLANNED | no implementation yet |
 | SDV runtime and integration | R-01 release/accounting core prototype under review; integrated runtime PLANNED | PR #3; no runtime integration or benchmark yet |
 | Physical CAN / MCU / SIL/HIL | PLANNED | no verified runs yet |
@@ -17,9 +20,10 @@ Updated: 2026-12-12 03:36 KST | M0 / IN_PROGRESS
 ## Active work / next actions
 1. AGX-01 / CP-01 work is recorded on `sdv/AGX-01-inventory`; [PR #1](https://github.com/kjy1813/kjy1813.github.io/pull/1) is MERGED. Board revision/JetPack and physical CAN readiness remain unknown; see BACKLOG and the environment records.
 2. Verified: NVRM release build `r595_00`; GPU control/GPU device nodes accessible read/write; CAN interfaces use `mttcan` and are DOWN/CAN STOPPED; the checked device-tree board-ID properties are unavailable; `nvidia-jetpack` meta-package is absent. Exact board revision/JetPack release and physical CAN transceiver readiness remain unknown.
-3. CMake 3.28.3, CTest 3.28.3 and Ninja 1.11.1 are available as workspace-local copies under `$CAR_PROJECT/.tools/root/usr`; no system packages or persistent settings were changed. CUDA/NVCC 13.2 is installed and its command-scoped PATH workaround is in TS-CP-001.
-4. CP-02 owner-approved directions and review corrections are in [PR #2](https://github.com/kjy1813/kjy1813.github.io/pull/2), OPEN against `main`; internal re-review is pending and the repository-wide Prettier check remains an existing gate. R-01 implementation is in [PR #3](https://github.com/kjy1813/kjy1813.github.io/pull/3), OPEN and stacked on PR #2; 26 standalone checks have been recorded and locally reproduced. CMake/CTest, clock calibration and integrated workload baseline remain pending. Synthetic numeric inputs remain configurable/unmeasured.
-5. Do not start performance optimization before a measured baseline and observed bottleneck.
+3. Workspace-local CMake 3.28.3, CTest 3.28.3 and Ninja 1.11.1 build PR #3 without system installation or persistent settings. CTest passes 2/2, and `clock_calibration` builds under a project-wide C++14 setting because its target requires C++17; the original 26 checks remain preserved.
+4. CP-02 is merged to `main` through PR #2. PR #3 remains OPEN against `main`; consult its live ref for current head and checks. R-01 code now bounds `generate_releases()` to 1,000,000 requests per call and checks final release/deadline/TTL arithmetic before `reserve()`; negative tests cover over-limit and large timestamp-overflow inputs. On the verified AGX Orin, workspace-local CMake 3.28.3/Ninja 1.11.1 with GCC 13.3.0 built and CTest passed 2/2; the contract driver also passed under a 64 MiB address-space limit and ASan/UBSan, while GCC `-fanalyzer` reported no diagnostics. Source commits `cb5d635`/`8891e8e` and README note `35fcdd2` are on the branch; scoped CI workflow draft is on separate local branch `sdv/SW-CI-CMake`, with hosted validation pending. PR #3 remains unmerged; no GitHub approval exists. No performance experiment or improvement claim was made in this code-fix session.
+5. Initial clock diagnostics and a five-repeat CPU-only baseline are recorded under `agent-records/experiments/2026-12-13/`. Clock uncertainty remains unknown; the baseline uses an uncalibrated synthetic loop and is not an integrated SDV runtime baseline. Numeric workload values remain configurable/unmeasured.
+6. Do not start performance optimization before a matched application-level baseline and observed bottleneck; the current CPU-only synthetic loop is a tool microbaseline, not the runtime baseline.
 
 ## Open decisions
 - Exact MCU board, CAN FD transceivers, Ethernet adapter/switch and budget.
@@ -29,18 +33,18 @@ Updated: 2026-12-12 03:36 KST | M0 / IN_PROGRESS
 - Implementation source location is approved inside this project, initially under `common-platform/`; future moves require an explicit decision/ADR.
 
 ## Performance / troubleshooting status
-- Performance-first policy and candidate KPI: DRAFT, see docs/performance-plan.md. Baselines not measured, final thresholds not frozen.
-- Troubleshooting register contains TS-CP-001 (NVCC installed but missing from PATH); cause confirmed and one-command workaround verified. No project build failure observed.
+- Performance-first policy and candidate KPI: DRAFT, see docs/performance-plan.md. A narrow CPU-only single-thread microbaseline is measured; P1/P2 application-level baselines and final thresholds remain unmeasured/unfrozen.
+- Troubleshooting register contains TS-CP-001 (NVCC installed but missing from PATH); cause confirmed and one-command workaround verified. Workspace-local CMake initially required a command-scoped `LD_LIBRARY_PATH` for extracted `librhash`; no package or system setting was changed.
 - Achievement register initialized; no verified improvement claims yet.
 
 ## Hardware decision (2026-12-11)
 - **DECIDED:** AGX Orin is the primary and sufficient initial target for both P1 and P2. See [ADR-0002](docs/adr/0002-agx-orin-first.md).
 - Orin Nano, MCU and PC are OPTIONAL extensions gated on verified AGX-only baseline and a justified need for physical distributed networking, RTOS or HIL evidence. Availability of owned Nano is not a prerequisite.
-- Immediate next action: finish R-01 contract synchronization and CMake/CTest integration, then run a CPU-only clock calibration and a clearly scoped generator/accounting baseline. No physical CAN or HIL measurements are claimed.
+- Immediate next action: obtain independent PR #3 review, then integrate the modelled workload with a multi-worker Virtual ECU/service runtime and repeat clock/instrumentation measurements with tracing on/off. No physical CAN or HIL measurements are claimed.
 
 ## Detailed research plan v0.2
 - P1: proposed scenario-aware robust mapping (nominal vs robust objectives and strong matched baselines). P2: proposed slack/interference-aware AI admission and bounded runtime. Research hypotheses remain PROPOSED; R-01 release/accounting core is an implementation prototype, not a measured result.
-- Next implementation: complete the approved R-01 contract core and CMake/CTest integration, then establish a reproducible local workload baseline. Do not implement adaptive optimization before a baseline and observed bottleneck evidence.
+- Next implementation: move from the initial single-thread CPU baseline to a reproducible multi-worker service/runtime baseline, then gather bottleneck evidence. Do not implement adaptive optimization before that application-level baseline.
 - Open choices requiring owner review/evidence: resource budgets, nominal/robust trade-off, application freshness requirements, acceptable AI Goodput loss, solver availability on ARM64, and exact kernel capabilities. Record in research-charter.md/ADR.
 - Literature screening based on public abstracts and technical documentation; no comprehensive prior-art or reproducibility claim.
 
@@ -58,4 +62,4 @@ Updated: 2026-12-12 03:36 KST | M0 / IN_PROGRESS
 - README now distinguishes the recorded AGX environment inventory from still-unperformed project implementation and performance benchmarking.
 
 ## Agent execution archive
-Initialized 2026-12-11 KST: agent-records/ with environment, session, experiment, results, review and handoff templates. First actual AGX read-only session and TS-CP-001 tool lookup diagnosis are recorded under AGX-01/CP-01; no project build or benchmark has been recorded. Inventory remains IN_PROGRESS. See agent-records/handoff/LATEST.md and the timestamped environment/session and troubleshooting records.
+Initialized 2026-12-11 KST: agent-records/ with environment, session, experiment, results, review and handoff templates. AGX inventory, TS-CP-001, CP-02 and R-01 records are indexed. R-01 now has CMake/CTest unit and contract-negative checks, a modelled workload generator, initial clock diagnostics and a narrowly scoped measured CPU-only baseline; full service/runtime and application-cost calibration remain unverified. See agent-records/handoff/LATEST.md and timestamped records.

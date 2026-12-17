@@ -62,5 +62,38 @@ Use the versioned [CP-02 Signal Catalogue](CP-02-CONTRACT-PROPOSAL.md): explicit
 
 Initial D=T and zero phase offset are owner-approved starting settings. The contract also supports 0<D<T and configurable per-task phase offset; those values remain explicit scenario variables. Initial scenario profiles are Steady, Perception Burst and Logging Burst; Parking-like, Service Failure and Idle are later extensions. Record partition, RNG algorithm/version (`std::mt19937_64`) and uint64 seed per run. Payload and virtual ECU capacity are synthetic experiment variables; CPU/GPU execution costs are calibrated on AGX after baseline. Bench labels are not OEM requirements or ASIL assignments. No real actuator is connected.
 
+## R-01 release/accounting core — prototype
+
+The R-01 core in `include/cp02/workload.hpp` and `src/workload.cpp` generates run-scoped phase-offset releases, validates `0 < relative_deadline <= period` and TTL overflow, checks reason/timestamp consistency for all five terminal outcomes, and computes unique-job deadline misses separately from conserved outcome counts. The two test drivers cover the preserved behavior and negative contract cases.
+
+`generate_releases` accepts at most `max_generated_releases` (1,000,000) per call. It checks the final scheduled release, deadline, and optional TTL for `uint64_t` overflow before reserving the output vector; oversized or out-of-range requests return a `ContractError` without materializing the schedule.
+
+Local CLI run IDs are limited to 128 ASCII bytes, must begin with an alphanumeric character, and may then contain alphanumerics, `-` or `_`; this keeps CSV rows literal and bounds per-release copies.
+
+With the working directory set to `common-platform/`, the standalone check remains available:
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror -pedantic -I include src/workload.cpp tests/workload_tests.cpp -o workload_tests
+./workload_tests
+rm workload_tests
+```
+
+The workspace-local CMake/CTest path builds both test drivers without a system install:
+
+```sh
+TOOLS_ROOT="$(realpath ../../../..)/.tools/root/usr"
+PATH="$TOOLS_ROOT/bin:$PATH" LD_LIBRARY_PATH="$TOOLS_ROOT/lib/aarch64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" cmake -S . -B /tmp/zonal-sdv-r01-build -G Ninja
+PATH="$TOOLS_ROOT/bin:$PATH" LD_LIBRARY_PATH="$TOOLS_ROOT/lib/aarch64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" cmake --build /tmp/zonal-sdv-r01-build
+PATH="$TOOLS_ROOT/bin:$PATH" LD_LIBRARY_PATH="$TOOLS_ROOT/lib/aarch64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ctest --test-dir /tmp/zonal-sdv-r01-build --output-on-failure
+```
+
+The environment prefixes apply only to each command; they do not change persistent PATH or system packages.
+
+These are host correctness tests, not an integrated Virtual ECU or AGX performance run. Contract-approved directions are implemented incrementally; workload values and measured timing uncertainty remain experiment inputs or unmeasured.
+
+The read-only `clock_calibration` utility reports `CLOCK_MONOTONIC` resolution, back-to-back read intervals and local cross-process marker round-trip/midpoint discrepancy. The midpoint discrepancy includes IPC and scheduler asymmetry; it is an observed diagnostic, not a clock-error bound. It does not configure clocks or power modes. `realtime_baseline RUN_ID DURATION_MS WORK_ITERATIONS SEED` runs the six periodic task classes on one thread with an explicitly synthetic CPU loop and reports measured release lateness/response times; it is not a complete SDV runtime or calibrated task-cost baseline.
+
+`workload_runner --run-id ID --scenario steady|perception-burst|logging-burst` emits deterministic CSV traces and applies synthetic control inputs to a bounded virtual plant. Its timestamps and fixed work-cost input are virtual/modelled values, not execution-time measurements.
+
 ## Measurement rules
 On AGX-only stage, use CLOCK_MONOTONIC absolute release/event times in ns and record clock domain, resolution, observer overhead and measured uncertainty. Report p50/p95/p99; the unique-job deadline-miss count/rate (no valid result delivered by deadline) separately from exactly-once terminal counts; AI Goodput and result freshness; offered/achieved load; CPU/GPU throughput; power/thermal/clocks; and same-device baseline/proposed results. A job contributes at most once to the deadline-miss metric and once to exactly one terminal category; do not add these separate metrics together. Deadline, freshness and TTL are distinct dimensions. Modelled inter-node latency/traffic must be labelled modelled; emulated network behavior must be labelled emulated. One-way physical inter-node latency requires verified clock synchronization and uncertainty. HIL is not claimed for local virtual ECU testing.
