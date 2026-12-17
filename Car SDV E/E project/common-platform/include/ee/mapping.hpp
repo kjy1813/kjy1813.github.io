@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ee/mapping_metrics.hpp"
+
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -9,6 +11,7 @@ namespace zonalsdv::ee {
 
 inline constexpr std::uint64_t cpu_capacity_scale_microcores = 1'000'000;
 inline constexpr std::uint64_t maximum_model_time_ns = 3'600'000'000'000ULL;
+inline constexpr std::uint64_t mapping_cost_scale_ppm = 1'000'000;
 
 struct ScenarioSpec {
   std::string id;
@@ -168,7 +171,63 @@ struct MappingValidationReport {
   }
 };
 
+struct MappingCost {
+  std::uint64_t worst_cpu_utilization_ppm{};
+  std::uint64_t worst_memory_utilization_ppm{};
+  std::uint64_t worst_link_utilization_ppm{};
+  std::uint64_t aggregate_routed_traffic_utilization_ppm{};
+};
+
+struct MappingEvaluation {
+  MappingValidationReport validation;
+  std::optional<MappingCost> cost;
+  std::optional<MappingMetrics> metrics;
+};
+
+enum class MappingCandidateStatus {
+  CandidateFound,
+  InvalidProblem,
+  InvalidManualCandidate,
+  HeuristicNoCandidateFound,
+  SearchLimitReached,
+  ExhaustiveNoFeasibleMapping,
+};
+
+struct MappingCandidateResult {
+  MappingCandidateStatus status{MappingCandidateStatus::InvalidProblem};
+  std::optional<FunctionMapping> mapping;
+  std::optional<MappingCost> cost;
+  std::optional<MappingValidationReport> validation;
+  std::uint64_t assignment_combinations_evaluated{};
+  std::uint64_t route_combinations_evaluated{};
+  bool assignment_space_complete{};
+  bool routing_space_complete{};
+};
+
+struct ExhaustiveSearchLimits {
+  std::uint64_t maximum_assignment_combinations;
+  std::uint64_t maximum_route_combinations;
+};
+
 [[nodiscard]] MappingValidationReport validate_mapping(
     const MappingProblem& problem, const FunctionMapping& mapping);
+
+[[nodiscard]] MappingEvaluation evaluate_mapping_cost(
+    const MappingProblem& problem, const FunctionMapping& mapping);
+
+[[nodiscard]] bool mapping_cost_less(const MappingCost& left,
+                                     const MappingCost& right) noexcept;
+
+[[nodiscard]] MappingCandidateResult manual_mapping_candidate(
+    const MappingProblem& problem, const FunctionMapping& mapping);
+
+[[nodiscard]] MappingCandidateResult capacity_aware_greedy_mapping(
+    const MappingProblem& problem);
+
+[[nodiscard]] MappingCandidateResult communication_aware_greedy_mapping(
+    const MappingProblem& problem);
+
+[[nodiscard]] MappingCandidateResult exhaustive_mapping_oracle(
+    const MappingProblem& problem, ExhaustiveSearchLimits limits);
 
 }
