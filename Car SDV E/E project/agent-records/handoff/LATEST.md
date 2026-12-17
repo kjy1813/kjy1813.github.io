@@ -1,6 +1,6 @@
 # Latest handoff — ZonalSDV
 
-Updated: 2026-12-18 01:08 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROGRESS.
+Updated: 2026-12-18 02:18 KST. Author: Sisyphus-Junior (OpenCode). Stage M0 / IN_PROGRESS.
 - Primary target: Jetson AGX Orin. Optional Nano/MCU/PC later.
 - PR #1 and PR #2 are MERGED to `main`; PR #2 merge commit is `6a1664f563a038faf21fcf67a3e5ac97df54d4c4`. Owner-approved CP-02 directions remain distinct from configurable/unmeasured synthetic values and timing uncertainty.
 - PR #3 (`sdv/R-01-workload-core`) is OPEN against `main`, head `d2aef50fc620437c21309c04863107fd1ce1d1c1`, UNSTABLE: Prettier fails and Deploy passes; no review decision. Do not merge without independent review.
@@ -11,6 +11,7 @@ Updated: 2026-12-18 01:08 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROG
 - EE-02 v0.1 candidate-mapping validator is pushed on `sdv/EE-02-mapping-validator`; PR #6 is OPEN against PR #4, with the three hosted C++ matrix checks passing. Its API and numeric semantics remain AI-proposed; it validates only a supplied mapping and is not an optimizer.
 - Short functional QA used 2 tasks, 6 simultaneous releases, 2 workers, queue 2, EDF and seed 23; it observed 4 late + 2 queue-full drops, config hash `be35dc78...bf29c`, result hash `4fa055de...dbc3`, 18 retained trace events and zero trace loss. This is correctness evidence only. Original AGX run files remain unchanged.
 - New [mixed workload](../experiments/2026-12-18/RUN-20261218-SW03-MIXED-POLICY-W12-RPT5/summary.md) has 2,700 jobs across FIFO/static/EDF, one/two workers, five rotated runs; queue contention occurred, but all 725 backlogged choices were FIFO-compatible. New [reverse-order workload](../experiments/2026-12-18/RUN-20261218-SW03-REVERSE-POLICY-W1-RPT5/summary.md) has 1,125 conserved jobs; static and EDF selected non-FIFO in 155/155 and 154/154 backlogged decisions respectively. Their priority/deadline ordering aligns, so they cannot be distinguished from each other. Both are synthetic, trace-on, fixed cyclic rotation, not causal or ranking evidence.
-- Next: push the scoped branch and evidence, then obtain independent review. Design conflicting priority/deadline workloads, counterbalanced repetitions and trace overhead/thermal evidence before scheduler comparisons; no physical CAN/HIL, safety, optimizer benefit or owner conclusion is claimed.
+- The existing scheduler fixture now deterministically blocks one worker, observes all three conflicting jobs pending, and uses one monotonic origin to require FIFO A (priority 1, +8 ms), static-priority B (priority 9, +5 ms), and EDF C (priority 3, +2 ms). It passed direct execution and CTest 16/16; this host-only semantic check has no benchmark or scheduler-ranking claim. See [session](../sessions/20261218-021452-KST-SISYPHUS-SW-03-SCHEDULER-CONFLICT.md).
+- Next: lead inspects and commits the scoped test/record delta, then runs the separately planned controlled AGX workload with counterbalanced repetitions and trace overhead/thermal evidence. No physical CAN/HIL, safety, optimizer benefit or owner conclusion is claimed.
 
 After each session, update this pointer; session files preserve history. Use TEMPLATE.md. If multiple agents are working, list each active task/branch and unresolved conflict; do not overwrite another agent's progress.

@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-18 01:08 KST | M0 / IN_PROGRESS
+Updated: 2026-12-18 02:18 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -12,7 +12,7 @@ Updated: 2026-12-18 01:08 KST | M0 / IN_PROGRESS
 | Clock diagnostic | Initial AGX CLOCK_MONOTONIC run recorded | 1 ns reported resolution; observed samples only, uncertainty remains UNKNOWN |
 | CPU-only baseline | Initial single-thread baseline plus four-arm synthetic runtime diagnostic recorded | Initial baseline: 220/220 on time. Follow-up diagnostic: 200/200 late at a 1 ms deadline; worker count and other settings incomplete; no calibrated application claim |
 | E/E optimizer | PLANNED | no implementation yet |
-| SDV runtime and integration | REVIEW: source commit `46c96fa` adds task graphs, provenance and contention instrumentation; PR #5 is unmerged | Local CTest 16/16; temporary combined E/E + runtime overlay CTest 26/26. New mixed and reverse-order synthetic AGX runs retain raw evidence; reverse-order static/EDF show non-FIFO selection, but priority and deadline rankings align. No general scheduler ranking or causal performance claim. Old 200/200-late diagnostic preserved. See [reverse run](agent-records/experiments/2026-12-18/RUN-20261218-SW03-REVERSE-POLICY-W1-RPT5/summary.md) |
+| SDV runtime and integration | REVIEW: source commit `46c96fa` adds task graphs, provenance and contention instrumentation; PR #5 is unmerged | Local CTest 16/16. The scheduler test now has a one-worker monotonic conflict fixture that observes all three pending jobs before release and requires FIFO A/static-priority B/EDF C; this is host functional coverage, not scheduler ranking or timing evidence. Temporary combined E/E + runtime overlay CTest 26/26. New mixed and reverse-order synthetic AGX runs retain raw evidence; reverse-order static/EDF show non-FIFO selection, but priority and deadline rankings align. No general scheduler ranking or causal performance claim. Old 200/200-late diagnostic preserved. See [scheduler session](agent-records/sessions/20261218-021452-KST-SISYPHUS-SW-03-SCHEDULER-CONFLICT.md) and [reverse run](agent-records/experiments/2026-12-18/RUN-20261218-SW03-REVERSE-POLICY-W1-RPT5/summary.md) |
 | Physical CAN / MCU / SIL/HIL | PLANNED | no verified runs yet |
 | Safety analysis | Draft plan | no completed HARA/FMEA/FTA |
 | Portfolio | PLANNED | no measured claims |
