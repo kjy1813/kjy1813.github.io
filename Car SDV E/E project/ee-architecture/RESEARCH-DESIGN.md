@@ -24,6 +24,8 @@ This slice is B0/B1/B2 plus a small correctness oracle, not B3/B4. Greedy uses o
 
 Nominal objective: mean normalized traffic plus mean peak utilization (predeclare weights). Robust objective: weighted mean traffic plus worst-scenario peak normalized utilization across nodes and scenario set, with optional worst-link utilization term. Use reference fixed scales independent of solution; publish weights and Pareto sensitivity. Hard capacity rules are identical in objective-isolation comparisons: train-scenario constraints for all robust-vs-nominal algorithms, plus separate comparison to nominal-only feasibility labelled separately. Candidate margin = 1 - max_{n,s} u[n,s]; report absolute/percentage-point changes. If no feasible mapping, report failure, not silently relax constraints. For holdout, evaluate same frozen maps, no refitting.
 
+The runnable [R-03 objective-isolation fixture](OBJECTIVE-ISOLATION-FIXTURE.md) deliberately narrows this proposal to an equal-weight CPU-only counterexample: complete C++ enumeration and an optional SciPy MILP choose opposite fixed mappings under mean peak versus worst peak. It is correctness evidence for separating objectives, not implementation of the full traffic/topology formulation above.
+
 ## Baseline and contribution separation
 - B0 reproducible manual/static allocation, defined by rules before seeing holdout.
 - B1 capacity-aware greedy with stable tie-breaks.
