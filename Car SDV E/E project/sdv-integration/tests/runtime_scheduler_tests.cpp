@@ -45,7 +45,12 @@ RuntimeRequest request(const std::uint64_t sequence, const std::int32_t priority
           100, priority};
 }
 
-std::vector<std::uint64_t> scheduled_order(const SchedulingPolicy policy) {
+struct ScheduledOrder {
+  std::vector<std::uint64_t> order;
+  bool all_three_pending{false};
+};
+
+ScheduledOrder scheduled_order(const SchedulingPolicy policy) {
   RuntimeOptions options;
   options.worker_count = 1;
   options.queue_capacity = 4;
@@ -69,7 +74,17 @@ std::vector<std::uint64_t> scheduled_order(const SchedulingPolicy policy) {
     order.push_back(item.release.id.sequence);
   };
   if (!runtime.register_service("control", handler) || !runtime.start()) return {};
-  if (runtime.dispatch("control", request(0, 0, 10'000)) != DispatchResult::Accepted) {
+  const auto origin_ns = monotonic_now_ns();
+  const auto request_from_origin =
+      [&](const std::uint64_t sequence, const std::int32_t priority,
+          const std::uint64_t deadline_offset_ns) {
+        return RuntimeRequest{
+            JobRelease{JobId{"control", sequence, "run-1"}, origin_ns,
+                       origin_ns + deadline_offset_ns, std::nullopt},
+            origin_ns, priority};
+      };
+  if (runtime.dispatch("control", request_from_origin(0, 0, 1'000'000'000)) !=
+      DispatchResult::Accepted) {
     runtime.stop();
     return {};
   }
@@ -85,9 +100,13 @@ std::vector<std::uint64_t> scheduled_order(const SchedulingPolicy policy) {
     }
   }
   const auto accepted =
-      runtime.dispatch("control", request(1, 1, 400)) == DispatchResult::Accepted &&
-      runtime.dispatch("control", request(2, 3, 300)) == DispatchResult::Accepted &&
-      runtime.dispatch("control", request(3, 2, 200)) == DispatchResult::Accepted;
+      runtime.dispatch("control", request_from_origin(1, 1, 8'000'000)) ==
+          DispatchResult::Accepted &&
+      runtime.dispatch("control", request_from_origin(2, 9, 5'000'000)) ==
+          DispatchResult::Accepted &&
+      runtime.dispatch("control", request_from_origin(3, 3, 2'000'000)) ==
+          DispatchResult::Accepted;
+  const auto all_three_pending = runtime.queue_depth() == 3;
   {
     std::lock_guard lock(gate_mutex);
     release_first = true;
@@ -96,19 +115,24 @@ std::vector<std::uint64_t> scheduled_order(const SchedulingPolicy policy) {
   const auto drained = runtime.wait_idle(std::chrono::seconds(2));
   runtime.stop();
   if (!accepted || !drained) return {};
-  return order;
+  return {std::move(order), all_three_pending};
 }
 
 void test_fifo_priority_and_edf_baselines() {
   const std::vector<std::uint64_t> fifo_expected{1, 2, 3};
   const std::vector<std::uint64_t> priority_expected{2, 3, 1};
   const std::vector<std::uint64_t> edf_expected{3, 2, 1};
-  check(scheduled_order(SchedulingPolicy::Fifo) == fifo_expected,
-        "FIFO baseline preserves queue order");
-  check(scheduled_order(SchedulingPolicy::StaticPriority) == priority_expected,
-        "static-priority baseline schedules higher priority first");
-  check(scheduled_order(SchedulingPolicy::EarliestDeadlineFirst) == edf_expected,
-        "EDF baseline schedules earliest absolute deadline first");
+  const auto fifo = scheduled_order(SchedulingPolicy::Fifo);
+  const auto priority = scheduled_order(SchedulingPolicy::StaticPriority);
+  const auto edf = scheduled_order(SchedulingPolicy::EarliestDeadlineFirst);
+  check(fifo.all_three_pending && priority.all_three_pending && edf.all_three_pending,
+        "scheduler conflict fixture observes all three jobs pending before release");
+  check(fifo.order == fifo_expected,
+        "FIFO chooses A first from the priority/deadline conflict");
+  check(priority.order == priority_expected,
+        "static-priority chooses B first from the priority/deadline conflict");
+  check(edf.order == edf_expected,
+        "EDF chooses C first from the priority/deadline conflict");
 }
 
 std::vector<std::uint64_t> tied_order(const SchedulingPolicy policy) {
