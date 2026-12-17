@@ -76,10 +76,16 @@ bool relation_allows(const MappingProblem& problem,
   return true;
 }
 
-std::uint64_t incremental_traffic(
+struct TrafficScore {
+  std::uint64_t value;
+  bool path_limit_reached;
+};
+
+TrafficScore incremental_traffic(
     const MappingProblem& problem,
     const std::vector<std::optional<std::size_t>>& assigned,
-    const detail::CandidatePlacement placement) {
+    const detail::CandidatePlacement placement,
+    detail::PathExplorationBudget& path_budget) {
   std::uint64_t total = 0;
   for (const auto& edge : problem.edges) {
     const auto source =
@@ -97,23 +103,28 @@ std::uint64_t incremental_traffic(
       continue;
     }
     if (source_node == destination_node) continue;
-    const auto paths =
-        detail::canonical_paths(problem, source_node, destination_node);
-    if (paths.empty()) return std::numeric_limits<std::uint64_t>::max();
+    bool limit_reached = false;
+    const auto path = detail::first_canonical_path(
+        problem, source_node, destination_node, path_budget, limit_reached);
+    if (limit_reached) return {0, true};
+    if (!path.has_value()) {
+      return {std::numeric_limits<std::uint64_t>::max(), false};
+    }
     for (const auto& rate : edge.rates) {
       const auto traffic = detail::ceil_divide(
           edge.payload_bytes * rate.messages_numerator,
           rate.messages_denominator);
-      for (std::size_t hop = 0; hop < paths.front().size(); ++hop) {
+      for (std::size_t hop = 0; hop < path->size(); ++hop) {
         detail::saturating_add(total, traffic);
       }
     }
   }
-  return total;
+  return {total, false};
 }
 
 MappingCandidateResult greedy_mapping(const MappingProblem& problem,
-                                      const bool communication_aware) {
+                                       const bool communication_aware,
+                                       const GreedySearchLimits limits) {
   if (auto invalid = detail::validate_problem(problem); invalid.has_value()) {
     return detail::invalid_problem_result(std::move(*invalid));
   }
@@ -122,6 +133,13 @@ MappingCandidateResult greedy_mapping(const MappingProblem& problem,
   std::vector<std::vector<std::uint64_t>> cpu_load(
       problem.scenarios.size(),
       std::vector<std::uint64_t>(problem.nodes.size(), 0));
+  detail::PathExplorationBudget path_budget{
+      limits.maximum_path_exploration_steps};
+
+  const auto finish = [&](MappingCandidateResult result) {
+    result.path_exploration_steps = path_budget.steps;
+    return result;
+  };
 
   for (std::size_t function_index = 0;
        function_index < problem.functions.size(); ++function_index) {
@@ -172,10 +190,17 @@ MappingCandidateResult greedy_mapping(const MappingProblem& problem,
                 load, problem.nodes[existing_node].memory_capacity_bytes));
       }
       const auto traffic = communication_aware
-                               ? incremental_traffic(problem, assigned, placement)
-                               : 0;
+                               ? incremental_traffic(problem, assigned, placement,
+                                                     path_budget)
+                               : TrafficScore{0, false};
+      if (traffic.path_limit_reached) {
+        MappingCandidateResult result;
+        result.status = MappingCandidateStatus::SearchLimitReached;
+        result.path_exploration_limit_reached = true;
+        return finish(std::move(result));
+      }
       const auto score =
-          std::make_tuple(traffic, worst_cpu, worst_memory, node_index);
+          std::make_tuple(traffic.value, worst_cpu, worst_memory, node_index);
       if (!best_node.has_value() || score < best_score) {
         best_node = node_index;
         best_score = score;
@@ -184,7 +209,7 @@ MappingCandidateResult greedy_mapping(const MappingProblem& problem,
     if (!best_node.has_value()) {
       MappingCandidateResult result;
       result.status = MappingCandidateStatus::HeuristicNoCandidateFound;
-      return result;
+      return finish(std::move(result));
     }
     assigned[function_index] = *best_node;
     detail::saturating_add(memory_load[*best_node], function.memory_bytes);
@@ -200,36 +225,42 @@ MappingCandidateResult greedy_mapping(const MappingProblem& problem,
   std::vector<std::size_t> nodes;
   for (const auto node : assigned) nodes.push_back(*node);
   auto mapping = detail::mapping_from_nodes(problem, nodes);
-  if (!detail::add_canonical_routes(problem, nodes, mapping)) {
+  const auto route_status =
+      detail::add_canonical_routes(problem, nodes, path_budget, mapping);
+  if (route_status != detail::CanonicalRouteStatus::Complete) {
     MappingCandidateResult result;
-    result.status = MappingCandidateStatus::HeuristicNoCandidateFound;
-    return result;
+    result.status = route_status == detail::CanonicalRouteStatus::LimitReached
+                        ? MappingCandidateStatus::SearchLimitReached
+                        : MappingCandidateStatus::HeuristicNoCandidateFound;
+    result.path_exploration_limit_reached =
+        route_status == detail::CanonicalRouteStatus::LimitReached;
+    return finish(std::move(result));
   }
   auto evaluation = evaluate_mapping_cost(problem, mapping);
   if (!evaluation.validation.feasible()) {
     MappingCandidateResult result;
     result.status = MappingCandidateStatus::HeuristicNoCandidateFound;
     result.validation = std::move(evaluation.validation);
-    return result;
+    return finish(std::move(result));
   }
   MappingCandidateResult result;
   result.status = MappingCandidateStatus::CandidateFound;
   result.mapping = std::move(mapping);
   result.cost = evaluation.cost;
   result.validation = std::move(evaluation.validation);
-  return result;
+  return finish(std::move(result));
 }
 
 }
 
 MappingCandidateResult capacity_aware_greedy_mapping(
-    const MappingProblem& problem) {
-  return greedy_mapping(problem, false);
+    const MappingProblem& problem, const GreedySearchLimits limits) {
+  return greedy_mapping(problem, false, limits);
 }
 
 MappingCandidateResult communication_aware_greedy_mapping(
-    const MappingProblem& problem) {
-  return greedy_mapping(problem, true);
+    const MappingProblem& problem, const GreedySearchLimits limits) {
+  return greedy_mapping(problem, true, limits);
 }
 
 }

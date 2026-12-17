@@ -39,9 +39,9 @@ void test_manual_candidate_preserves_validator_authority() {
 void test_greedy_candidates_are_deterministic_and_distinct() {
   const auto problem = mapping_test::make_greedy_problem();
   const auto capacity_first =
-      zonalsdv::ee::capacity_aware_greedy_mapping(problem);
+      zonalsdv::ee::capacity_aware_greedy_mapping(problem, {10'000});
   const auto capacity_second =
-      zonalsdv::ee::capacity_aware_greedy_mapping(problem);
+      zonalsdv::ee::capacity_aware_greedy_mapping(problem, {10'000});
   check(capacity_first.status ==
                 zonalsdv::ee::MappingCandidateStatus::CandidateFound &&
             capacity_first.mapping.has_value() &&
@@ -58,9 +58,9 @@ void test_greedy_candidates_are_deterministic_and_distinct() {
   }
 
   const auto communication_first =
-      zonalsdv::ee::communication_aware_greedy_mapping(problem);
+      zonalsdv::ee::communication_aware_greedy_mapping(problem, {10'000});
   const auto communication_second =
-      zonalsdv::ee::communication_aware_greedy_mapping(problem);
+      zonalsdv::ee::communication_aware_greedy_mapping(problem, {10'000});
   check(communication_first.status ==
                 zonalsdv::ee::MappingCandidateStatus::CandidateFound &&
             communication_first.mapping.has_value() &&
@@ -84,7 +84,8 @@ void test_greedy_failure_is_not_global_infeasibility() {
   problem.functions[1].cpu_costs = {{"nominal", "node-a", 200'000}};
   problem.relations = {{zonalsdv::ee::FunctionRelationKind::SeparateNode,
                         {"producer", "consumer"}}};
-  const auto result = zonalsdv::ee::capacity_aware_greedy_mapping(problem);
+  const auto result =
+      zonalsdv::ee::capacity_aware_greedy_mapping(problem, {10'000});
   check(result.status ==
                 zonalsdv::ee::MappingCandidateStatus::HeuristicNoCandidateFound &&
             !result.mapping.has_value() && !result.assignment_space_complete,
@@ -93,7 +94,8 @@ void test_greedy_failure_is_not_global_infeasibility() {
 
 void test_exhaustive_oracle_reports_enumeration_scope_and_caps() {
   const auto problem = mapping_test::make_greedy_problem();
-  const auto complete = zonalsdv::ee::exhaustive_mapping_oracle(problem, {4, 4});
+  const auto complete =
+      zonalsdv::ee::exhaustive_mapping_oracle(problem, {4, 4, 10'000});
   check(complete.status == zonalsdv::ee::MappingCandidateStatus::CandidateFound &&
             complete.mapping.has_value() && complete.cost.has_value() &&
             complete.assignment_combinations_evaluated == 4 &&
@@ -101,7 +103,8 @@ void test_exhaustive_oracle_reports_enumeration_scope_and_caps() {
             complete.assignment_space_complete && complete.routing_space_complete,
         "tiny oracle enumerates all allowed assignments and simple routes");
 
-  const auto capped = zonalsdv::ee::exhaustive_mapping_oracle(problem, {2, 10});
+  const auto capped =
+      zonalsdv::ee::exhaustive_mapping_oracle(problem, {2, 10, 10'000});
   check(capped.status ==
                 zonalsdv::ee::MappingCandidateStatus::SearchLimitReached &&
             capped.assignment_combinations_evaluated == 2 &&
@@ -111,7 +114,7 @@ void test_exhaustive_oracle_reports_enumeration_scope_and_caps() {
 
 void test_route_cap_preserves_completed_assignment_scope() {
   const auto result = zonalsdv::ee::exhaustive_mapping_oracle(
-      mapping_test::make_alternate_route_problem(), {1, 1});
+      mapping_test::make_alternate_route_problem(), {1, 1, 10'000});
   check(result.status ==
                 zonalsdv::ee::MappingCandidateStatus::SearchLimitReached &&
             result.assignment_combinations_evaluated == 1 &&
@@ -122,8 +125,10 @@ void test_route_cap_preserves_completed_assignment_scope() {
 
 void test_exhaustive_oracle_enumerates_alternate_simple_routes() {
   const auto problem = mapping_test::make_alternate_route_problem();
-  const auto greedy = zonalsdv::ee::capacity_aware_greedy_mapping(problem);
-  const auto exhaustive = zonalsdv::ee::exhaustive_mapping_oracle(problem, {1, 2});
+  const auto greedy =
+      zonalsdv::ee::capacity_aware_greedy_mapping(problem, {10'000});
+  const auto exhaustive =
+      zonalsdv::ee::exhaustive_mapping_oracle(problem, {1, 2, 10'000});
   check(greedy.status ==
                 zonalsdv::ee::MappingCandidateStatus::HeuristicNoCandidateFound &&
             exhaustive.status ==
@@ -148,7 +153,8 @@ void test_exhaustive_oracle_proves_only_complete_infeasibility() {
   problem.functions[1].cpu_costs = {{"nominal", "node-a", 200'000}};
   problem.relations = {{zonalsdv::ee::FunctionRelationKind::SeparateNode,
                         {"producer", "consumer"}}};
-  const auto proof = zonalsdv::ee::exhaustive_mapping_oracle(problem, {1, 1});
+  const auto proof =
+      zonalsdv::ee::exhaustive_mapping_oracle(problem, {1, 1, 10'000});
   check(proof.status ==
                 zonalsdv::ee::MappingCandidateStatus::ExhaustiveNoFeasibleMapping &&
             proof.assignment_combinations_evaluated == 1 &&
@@ -164,9 +170,10 @@ void test_shared_eight_function_architecture_fixtures() {
       mapping_test::make_shared_eight_function_problem("zonal", 4, true),
   };
   for (const auto& problem : architectures) {
-    const auto capacity = zonalsdv::ee::capacity_aware_greedy_mapping(problem);
+    const auto capacity =
+        zonalsdv::ee::capacity_aware_greedy_mapping(problem, {100'000});
     const auto communication =
-        zonalsdv::ee::communication_aware_greedy_mapping(problem);
+        zonalsdv::ee::communication_aware_greedy_mapping(problem, {100'000});
     check(problem.functions.size() == 8 && problem.edges.size() == 7 &&
               capacity.mapping.has_value() && communication.mapping.has_value() &&
               zonalsdv::ee::validate_mapping(problem, *capacity.mapping).feasible() &&

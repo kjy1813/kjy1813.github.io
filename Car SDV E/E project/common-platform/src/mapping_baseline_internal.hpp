@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <vector>
 
@@ -16,6 +17,23 @@ struct CandidatePlacement {
   std::size_t node_index;
 };
 
+struct PathExplorationBudget {
+  std::uint64_t maximum_steps;
+  std::uint64_t steps{};
+};
+
+enum class PathExplorationStatus {
+  Complete,
+  VisitorStopped,
+  LimitReached,
+};
+
+enum class CanonicalRouteStatus {
+  Complete,
+  NoPath,
+  LimitReached,
+};
+
 MappingCandidateResult invalid_problem_result(
     MappingValidationReport validation);
 
@@ -25,15 +43,21 @@ std::optional<MappingValidationReport> validate_problem(
 std::optional<std::uint64_t> assignment_combination_count(
     const MappingProblem& problem);
 
-std::vector<LinkPath> canonical_paths(const MappingProblem& problem,
-                                      std::size_t source_node,
-                                      std::size_t destination_node);
+PathExplorationStatus visit_canonical_paths(
+    const MappingProblem& problem, std::size_t source_node,
+    std::size_t destination_node, PathExplorationBudget& budget,
+    const std::function<bool(const LinkPath&)>& visitor);
+
+std::optional<LinkPath> first_canonical_path(
+    const MappingProblem& problem, std::size_t source_node,
+    std::size_t destination_node, PathExplorationBudget& budget,
+    bool& limit_reached);
 
 FunctionMapping mapping_from_nodes(const MappingProblem& problem,
                                    const std::vector<std::size_t>& nodes);
 
-bool add_canonical_routes(const MappingProblem& problem,
-                          const std::vector<std::size_t>& nodes,
-                          FunctionMapping& mapping);
+CanonicalRouteStatus add_canonical_routes(
+    const MappingProblem& problem, const std::vector<std::size_t>& nodes,
+    PathExplorationBudget& budget, FunctionMapping& mapping);
 
 }

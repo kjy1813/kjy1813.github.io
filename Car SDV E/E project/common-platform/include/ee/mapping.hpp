@@ -200,13 +200,20 @@ struct MappingCandidateResult {
   std::optional<MappingValidationReport> validation;
   std::uint64_t assignment_combinations_evaluated{};
   std::uint64_t route_combinations_evaluated{};
+  std::uint64_t path_exploration_steps{};
+  bool path_exploration_limit_reached{};
   bool assignment_space_complete{};
   bool routing_space_complete{};
+};
+
+struct GreedySearchLimits {
+  std::uint64_t maximum_path_exploration_steps;
 };
 
 struct ExhaustiveSearchLimits {
   std::uint64_t maximum_assignment_combinations;
   std::uint64_t maximum_route_combinations;
+  std::uint64_t maximum_path_exploration_steps;
 };
 
 [[nodiscard]] MappingValidationReport validate_mapping(
@@ -222,10 +229,10 @@ struct ExhaustiveSearchLimits {
     const MappingProblem& problem, const FunctionMapping& mapping);
 
 [[nodiscard]] MappingCandidateResult capacity_aware_greedy_mapping(
-    const MappingProblem& problem);
+    const MappingProblem& problem, GreedySearchLimits limits);
 
 [[nodiscard]] MappingCandidateResult communication_aware_greedy_mapping(
-    const MappingProblem& problem);
+    const MappingProblem& problem, GreedySearchLimits limits);
 
 [[nodiscard]] MappingCandidateResult exhaustive_mapping_oracle(
     const MappingProblem& problem, ExhaustiveSearchLimits limits);
