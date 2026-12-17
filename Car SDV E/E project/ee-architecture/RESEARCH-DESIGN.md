@@ -26,6 +26,8 @@ Nominal objective: mean normalized traffic plus mean peak utilization (predeclar
 
 The runnable [R-03 objective-isolation fixture](OBJECTIVE-ISOLATION-FIXTURE.md) deliberately narrows this proposal to an equal-weight CPU-only counterexample: complete C++ enumeration and an optional SciPy MILP choose opposite fixed mappings under mean peak versus worst peak. It is correctness evidence for separating objectives, not implementation of the full traffic/topology formulation above.
 
+The later [R-04 finite-route MILP adapter](GENERAL-MAPPING-MILP.md) supports arbitrary small typed `MappingProblem` inputs, all currently implemented validator hard constraints, directed endpoint-specific route candidates, weighted mean routed traffic and either weighted mean or worst-scenario CPU peak. It reports status/bound/gap/incumbent separately and revalidates every incumbent in C++. Its proof scope is deliberately restricted to caller-supplied finite route candidates; it does not establish infeasibility or optimality over omitted paths and remains host-correctness baseline work rather than a scalable or measured optimizer result.
+
 ## Baseline and contribution separation
 - B0 reproducible manual/static allocation, defined by rules before seeing holdout.
 - B1 capacity-aware greedy with stable tie-breaks.

@@ -1,6 +1,6 @@
 # R-03 nominal/robust objective-isolation fixture
 
-Status: synthetic host-correctness fixture for review. It is not a general solver, calibrated workload, topology study, performance benchmark, or architecture conclusion.
+Status: synthetic host-correctness fixture for review. It remains a fixed regression independent of the later [general finite-route adapter](GENERAL-MAPPING-MILP.md); it is not itself a general solver, calibrated workload, topology study, performance benchmark, or architecture conclusion.
 
 ## Fixed model
 

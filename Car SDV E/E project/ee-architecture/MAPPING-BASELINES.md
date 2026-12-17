@@ -2,7 +2,7 @@
 
 Status: AI-proposed host-correctness baseline slice for review. This is not an owner-frozen objective, a solver result, a performance benchmark, or physical network evidence.
 
-The separate fixed nominal/robust CPU objective fixture and optional SciPy cross-check are specified in [OBJECTIVE-ISOLATION-FIXTURE.md](OBJECTIVE-ISOLATION-FIXTURE.md). They do not alter the APIs or lexicographic objective documented below.
+The separate fixed nominal/robust CPU objective fixture is specified in [OBJECTIVE-ISOLATION-FIXTURE.md](OBJECTIVE-ISOLATION-FIXTURE.md). The later [general finite-route MILP adapter](GENERAL-MAPPING-MILP.md) adds explicit weighted/scaled nominal and robust objectives without altering the APIs or lexicographic objective documented below.
 
 ## Public API and feasibility authority
 

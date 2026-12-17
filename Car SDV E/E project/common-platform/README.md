@@ -68,6 +68,8 @@ The R-01 core in `include/cp02/workload.hpp` and `src/workload.cpp` generates ru
 
 The EE-02 v0.1 candidate-mapping validator in `include/ee/mapping.hpp` and `src/mapping_*.cpp` checks a supplied mapping for model validity, exact assignments, affinity, CPU/RAM capacity, relation constraints, explicit directed edge routes and scenario bandwidth. EE-03 adds a public ppm cost evaluator, per-node/scenario CPU, per-node RAM, per-link/scenario traffic, per-edge logical/inter-node/routed traffic, per-scenario headroom, a manual wrapper, two deterministic greedy candidates and a caller-capped tiny exhaustive oracle without solver dependencies. Greedy and exhaustive APIs require an explicit global canonical-path exploration bound; results report inspected-link steps and whether that bound truncated the search. All generated candidates use the validator as authority. Greedy failure and any capped search are not global infeasibility. Exact units, overflow/UNKNOWN behavior, objective/routing/search semantics and synthetic fixtures are in [the mapping baseline contract](../ee-architecture/MAPPING-BASELINES.md).
 
+R-04 adds a separate optional [finite-route general MILP adapter](../ee-architecture/GENERAL-MAPPING-MILP.md). Typed C++ callers supply arbitrary small `MappingProblem` values, explicit endpoint-specific route candidates, scenario weights, objective weights and fixed scales. The SciPy model covers assignment, affinity, deadline, scenario CPU, RAM, relation, directed routing and link-capacity constraints; every incumbent is reconstructed and accepted only by the actual C++ validator. Solver status, configured limit/gap, lower bound, MIP gap and feasible incumbent are separate fields. Exact candidate-route optimality additionally requires zero reported gap and exact agreement between the reduced SciPy objective and C++ rational numerator; positive-gap, unproven and inconsistent solver states remain distinct. Hard coefficients and C++ objective intermediates are range-checked independently of zero objective weights. Optimality or infeasibility applies only to the supplied finite candidate routes and is never a full routing-space claim. The original four-part lexicographic objective remains unchanged.
+
 `generate_releases` accepts at most `max_generated_releases` (1,000,000) per call. It checks the final scheduled release, deadline, and optional TTL for `uint64_t` overflow before reserving the output vector; oversized or out-of-range requests return a `ContractError` without materializing the schedule.
 
 Local CLI run IDs are limited to 128 ASCII bytes, must begin with an alphanumeric character, and may then contain alphanumerics, `-` or `_`; this keeps CSV rows literal and bounds per-release copies.
@@ -80,7 +82,7 @@ g++ -std=c++17 -Wall -Wextra -Werror -pedantic -I include src/workload.cpp tests
 rm workload_tests
 ```
 
-The workspace-local CMake/CTest path builds the R-01 and E/E libraries, eight test drivers and the mapping benchmark CLI smoke test without a system install:
+The workspace-local CMake/CTest path builds the R-01 and E/E libraries, test drivers and mapping CLIs without a system install:
 
 ```sh
 TOOLS_ROOT="$(realpath ../../../..)/.tools/root/usr"
