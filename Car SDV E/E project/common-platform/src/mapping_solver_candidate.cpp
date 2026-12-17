@@ -1,0 +1,73 @@
+#include "mapping_solver_internal.hpp"
+#include "mapping_validator_internal.hpp"
+
+namespace zonalsdv::ee {
+
+SolverCandidateResult mapping_from_solver_indices(
+    const MappingSolverInput& input,
+    const std::vector<std::size_t>& assignment_node_indices,
+    const std::vector<std::size_t>& route_candidate_indices) {
+  const auto input_check = validate_mapping_solver_input(input);
+  if (input_check.status != MappingSolverInputStatus::Ready) {
+    return {input_check.status ==
+                    MappingSolverInputStatus::UnsupportedNumericRange
+                ? SolverCandidateStatus::UnsupportedNumericRange
+                : SolverCandidateStatus::InvalidInput,
+            std::nullopt, std::nullopt, std::nullopt};
+  }
+  if (assignment_node_indices.size() != input.problem.functions.size() ||
+      route_candidate_indices.size() != input.problem.edges.size()) {
+    return {SolverCandidateStatus::InvalidIndices, std::nullopt, std::nullopt,
+            std::nullopt};
+  }
+
+  FunctionMapping mapping;
+  for (std::size_t function_index = 0;
+       function_index < input.problem.functions.size(); ++function_index) {
+    const auto node_index = assignment_node_indices[function_index];
+    if (node_index >= input.problem.nodes.size()) {
+      return {SolverCandidateStatus::InvalidIndices, std::nullopt, std::nullopt,
+              std::nullopt};
+    }
+    mapping.assignments.push_back({input.problem.functions[function_index].id,
+                                   input.problem.nodes[node_index].id});
+  }
+  for (std::size_t edge_index = 0; edge_index < input.problem.edges.size();
+       ++edge_index) {
+    const auto candidate_index = route_candidate_indices[edge_index];
+    const auto& candidates = input.route_candidates[edge_index].candidates;
+    if (candidate_index >= candidates.size()) {
+      return {SolverCandidateStatus::InvalidIndices, std::nullopt, std::nullopt,
+              std::nullopt};
+    }
+    const auto& edge = input.problem.edges[edge_index];
+    const auto source_function = detail::find_id_index(
+        input.problem.functions, edge.source_function_id);
+    const auto destination_function = detail::find_id_index(
+        input.problem.functions, edge.destination_function_id);
+    const auto& candidate = candidates[candidate_index];
+    if (assignment_node_indices[source_function] !=
+            candidate.source_node_index ||
+        assignment_node_indices[destination_function] !=
+            candidate.destination_node_index) {
+      return {SolverCandidateStatus::InvalidIndices, std::nullopt, std::nullopt,
+              std::nullopt};
+    }
+    mapping.routes.push_back({edge.id, candidate.link_ids});
+  }
+
+  auto validation = validate_mapping(input.problem, mapping);
+  if (!validation.feasible()) {
+    return {SolverCandidateStatus::Infeasible, std::move(mapping),
+            std::move(validation), std::nullopt};
+  }
+  auto objective = detail::evaluate_solver_objective(input, mapping);
+  if (!objective.has_value()) {
+    return {SolverCandidateStatus::UnsupportedNumericRange, std::move(mapping),
+            std::move(validation), std::nullopt};
+  }
+  return {SolverCandidateStatus::Feasible, std::move(mapping),
+          std::move(validation), std::move(objective)};
+}
+
+}

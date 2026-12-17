@@ -36,6 +36,13 @@ add_library(ee_mapping_validator
   src/mapping_model.cpp
   src/mapping_objective_fixture.cpp
   src/mapping_routing.cpp
+  src/mapping_solver_bridge.cpp
+  src/mapping_solver_candidate.cpp
+  src/mapping_solver_input.cpp
+  src/mapping_solver_json_model.cpp
+  src/mapping_solver_numeric.cpp
+  src/mapping_solver_objective.cpp
+  src/mapping_solver_oracle.cpp
   src/mapping_validator.cpp
 )
 target_include_directories(ee_mapping_validator PUBLIC include PRIVATE src)
@@ -164,11 +171,36 @@ set_tests_properties(mapping_objective_fixture_robust_cli PROPERTIES
     "\"x_node\":\"ecu-1\".*\"worst_scenario_peak_ppm\":700000"
 )
 
+add_executable(mapping_solver_tests tests/mapping_solver_tests.cpp)
+target_include_directories(mapping_solver_tests PRIVATE tests)
+target_link_libraries(mapping_solver_tests PRIVATE ee_mapping_validator)
+add_test(NAME mapping_solver_tests COMMAND mapping_solver_tests)
+
+add_library(mapping_solver_fixture tools/mapping_solver_fixture.cpp)
+target_include_directories(mapping_solver_fixture PUBLIC tools)
+target_link_libraries(mapping_solver_fixture PUBLIC ee_mapping_validator)
+target_compile_features(mapping_solver_fixture PUBLIC cxx_std_17)
+
+add_executable(mapping_solver_bridge tools/mapping_solver_bridge.cpp)
+target_link_libraries(mapping_solver_bridge PRIVATE mapping_solver_fixture)
+add_test(NAME mapping_solver_bridge_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective robust --oracle
+)
+set_tests_properties(mapping_solver_bridge_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"status\":\"optimal_within_candidates\".*\"objective_numerator\":2112000000"
+)
+
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
   add_test(NAME mapping_objective_milp_status_tests
     COMMAND "${Python3_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_objective_milp.py"
+  )
+  add_test(NAME mapping_milp_status_tests
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_milp.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
   )
 endif()
 
@@ -188,6 +220,11 @@ if(Python3_Interpreter_FOUND AND ZONALSDV_ENABLE_SCIPY_MILP_TESTS)
       SKIP_RETURN_CODE 77
     )
   endforeach()
+  add_test(NAME mapping_milp_integration
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_milp_integration.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
 endif()
 add_test(NAME mapping_benchmark_cli COMMAND mapping_benchmark)
 set_tests_properties(mapping_benchmark_cli PROPERTIES
@@ -248,7 +285,7 @@ target_include_directories(mapping_greedy_compare PRIVATE
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  foreach(target cp02_workload workload_tests workload_contract_tests workload_runner clock_calibration realtime_baseline ee_mapping_validator mapping_validator_tests mapping_evaluator_tests mapping_baseline_tests mapping_search_budget_tests mapping_canonical_path_tests mapping_path_comparison mapping_path_comparison_tests mapping_path_compare mapping_greedy_comparison mapping_greedy_comparison_tests mapping_greedy_compare mapping_benchmark mapping_benchmark_tests mapping_objective_fixture_tests mapping_objective_fixture)
+  foreach(target cp02_workload workload_tests workload_contract_tests workload_runner clock_calibration realtime_baseline ee_mapping_validator mapping_validator_tests mapping_evaluator_tests mapping_baseline_tests mapping_search_budget_tests mapping_canonical_path_tests mapping_path_comparison mapping_path_comparison_tests mapping_path_compare mapping_greedy_comparison mapping_greedy_comparison_tests mapping_greedy_compare mapping_benchmark mapping_benchmark_tests mapping_objective_fixture_tests mapping_objective_fixture mapping_solver_tests mapping_solver_fixture mapping_solver_bridge)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -pedantic)
   endforeach()
 endif()
