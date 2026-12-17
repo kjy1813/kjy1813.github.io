@@ -19,6 +19,7 @@ namespace {
 
 using zonalsdv::common::is_valid_run_id;
 using zonalsdv::sdv::SchedulingPolicy;
+using zonalsdv::sdv::baseline::AdmissionMode;
 using zonalsdv::sdv::baseline::Options;
 using zonalsdv::sdv::baseline::TaskConfig;
 using zonalsdv::sdv::baseline::ExecutionResult;
@@ -46,6 +47,19 @@ bool parse_policy(const std::string_view text, SchedulingPolicy& policy) {
   }
   if (text == "edf") {
     policy = SchedulingPolicy::EarliestDeadlineFirst;
+    return true;
+  }
+  return false;
+}
+
+bool parse_admission_mode(const std::string_view text,
+                          AdmissionMode& admission_mode) {
+  if (text == "per-job") {
+    admission_mode = AdmissionMode::PerJob;
+    return true;
+  }
+  if (text == "same-release-batch") {
+    admission_mode = AdmissionMode::SameReleaseBatch;
     return true;
   }
   return false;
@@ -98,8 +112,9 @@ void print_usage() {
   std::cerr << "Usage: runtime_baseline RUN_ID REPEATS JOBS WORK_ITERATIONS WORKERS "
                "QUEUE_CAPACITY fifo|static-priority|edf on|off PERIOD_NS "
                "RELATIVE_DEADLINE_NS [--csv-output PATH] [--bundle-output PATH] "
-                "[--seed N] [--trace-capacity N] "
-                "[--task ID,JOBS,PERIOD_NS,DEADLINE_NS,PHASE_NS,PRIORITY,"
+                 "[--seed N] [--trace-capacity N] "
+                 "[--admission-mode per-job|same-release-batch] "
+                 "[--task ID,JOBS,PERIOD_NS,DEADLINE_NS,PHASE_NS,PRIORITY,"
                 "BURST_SIZE,WORK_ITERATIONS]...\n";
 }
 
@@ -131,6 +146,7 @@ bool parse_options(const int argc, char** argv, Options& options) {
   bool bundle_seen = false;
   bool seed_seen = false;
   bool trace_capacity_seen = false;
+  bool admission_mode_seen = false;
   for (int index = 11; index < argc; index += 2) {
     const std::string_view flag{argv[index]};
     const std::string_view value{argv[index + 1]};
@@ -147,6 +163,9 @@ bool parse_options(const int argc, char** argv, Options& options) {
     } else if (flag == "--trace-capacity" && !trace_capacity_seen) {
       if (!parse_unsigned(value, options.trace_capacity)) return false;
       trace_capacity_seen = true;
+    } else if (flag == "--admission-mode" && !admission_mode_seen) {
+      if (!parse_admission_mode(value, options.admission_mode)) return false;
+      admission_mode_seen = true;
     } else if (flag == "--task") {
       TaskConfig task;
       if (!parse_task(value, task)) return false;

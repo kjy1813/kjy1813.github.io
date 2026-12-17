@@ -62,6 +62,11 @@ struct RuntimeRequest {
   std::int32_t priority;
 };
 
+struct BatchDispatchItem {
+  std::string service_id;
+  RuntimeRequest request;
+};
+
 struct RuntimeOptions {
   std::size_t worker_count{1};
   std::size_t queue_capacity{1};
@@ -112,6 +117,8 @@ class VehicleServiceFramework {
   [[nodiscard]] bool start();
   [[nodiscard]] DispatchResult dispatch(std::string_view service_id,
                                         RuntimeRequest request);
+  [[nodiscard]] std::vector<DispatchResult> dispatch_same_release_batch(
+      std::vector<BatchDispatchItem> items);
   [[nodiscard]] bool wait_idle(std::chrono::milliseconds timeout);
   void stop();
 
@@ -131,6 +138,8 @@ class VehicleServiceFramework {
   [[nodiscard]] bool precedes(const QueuedRequest& left,
                               const QueuedRequest& right) const;
   [[nodiscard]] std::vector<QueuedRequest>::iterator next_request();
+  [[nodiscard]] DispatchResult dispatch_locked(std::string_view service_id,
+                                               RuntimeRequest request);
   void record_trace(const zonalsdv::common::JobId& id, TraceStage stage,
                     std::optional<std::uint64_t> enqueue_order = std::nullopt,
                     std::optional<std::size_t> worker_index = std::nullopt);

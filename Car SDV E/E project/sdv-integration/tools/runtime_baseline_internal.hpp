@@ -14,6 +14,11 @@ namespace zonalsdv::sdv::baseline {
 
 inline constexpr zonalsdv::common::Nanoseconds scheduled_start_lead_ns = 10'000'000;
 
+enum class AdmissionMode {
+  PerJob,
+  SameReleaseBatch,
+};
+
 struct TaskConfig {
   std::string task_id;
   std::uint64_t jobs{};
@@ -35,6 +40,7 @@ struct Options {
   std::uint64_t period_ns{};
   std::uint64_t relative_deadline_ns{};
   SchedulingPolicy policy{SchedulingPolicy::Fifo};
+  AdmissionMode admission_mode{AdmissionMode::PerJob};
   bool tracing_enabled{false};
   std::uint64_t trace_capacity{};
   std::uint64_t seed{};

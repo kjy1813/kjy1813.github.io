@@ -73,6 +73,43 @@ DispatchResult VehicleServiceFramework::dispatch(
   if (!valid_request(request)) return DispatchResult::InvalidRequest;
 
   std::lock_guard lock(mutex_);
+  const auto result = dispatch_locked(service_id, std::move(request));
+  if (result == DispatchResult::Accepted) queue_changed_.notify_one();
+  return result;
+}
+
+std::vector<DispatchResult>
+VehicleServiceFramework::dispatch_same_release_batch(
+    std::vector<BatchDispatchItem> items) {
+  if (items.empty()) return {};
+  const auto scheduled_release_ns = items.front().request.release.release_ns;
+  if (std::any_of(items.begin(), items.end(), [&](const auto& item) {
+        return item.request.release.release_ns != scheduled_release_ns;
+      })) {
+    return std::vector<DispatchResult>(items.size(),
+                                       DispatchResult::InvalidRequest);
+  }
+
+  std::vector<DispatchResult> results;
+  results.reserve(items.size());
+  bool accepted = false;
+  std::lock_guard lock(mutex_);
+  for (auto& item : items) {
+    if (!valid_request(item.request)) {
+      results.push_back(DispatchResult::InvalidRequest);
+      continue;
+    }
+    const auto result =
+        dispatch_locked(item.service_id, std::move(item.request));
+    results.push_back(result);
+    accepted = accepted || result == DispatchResult::Accepted;
+  }
+  if (accepted) queue_changed_.notify_all();
+  return results;
+}
+
+DispatchResult VehicleServiceFramework::dispatch_locked(
+    const std::string_view service_id, RuntimeRequest request) {
   if (!started_ || stopping_) return DispatchResult::NotRunning;
   const auto service = services_.find(std::string(service_id));
   if (service == services_.end()) return DispatchResult::UnknownService;
@@ -118,7 +155,6 @@ DispatchResult VehicleServiceFramework::dispatch(
       QueuedRequest{std::move(request), service->second, enqueue_order});
   record_trace(queue_.back().request.release.id, TraceStage::Enqueued,
                enqueue_order);
-  queue_changed_.notify_one();
   return DispatchResult::Accepted;
 }
 

@@ -70,6 +70,10 @@ add_executable(runtime_scheduler_tests tests/runtime_scheduler_tests.cpp)
 target_link_libraries(runtime_scheduler_tests PRIVATE sdv_runtime)
 add_test(NAME runtime_scheduler_tests COMMAND runtime_scheduler_tests)
 
+add_executable(runtime_batch_tests tests/runtime_batch_tests.cpp)
+target_link_libraries(runtime_batch_tests PRIVATE sdv_runtime)
+add_test(NAME runtime_batch_tests COMMAND runtime_batch_tests)
+
 add_executable(runtime_lifecycle_tests tests/runtime_lifecycle_tests.cpp)
 target_link_libraries(runtime_lifecycle_tests PRIVATE sdv_runtime)
 add_test(NAME runtime_lifecycle_tests COMMAND runtime_lifecycle_tests)
@@ -126,6 +130,12 @@ add_test(NAME runtime_baseline_bundle_failure
           -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
           -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_bundle_failure.cmake"
 )
+add_test(NAME runtime_baseline_admission_mode
+  COMMAND "${CMAKE_COMMAND}"
+          -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>
+          -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_admission_mode.cmake"
+)
 add_test(NAME runtime_baseline_contention
   COMMAND "${CMAKE_COMMAND}"
           -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>
@@ -162,7 +172,7 @@ add_test(NAME runtime_baseline_interruption_tests
 set_tests_properties(runtime_baseline_interruption_tests PROPERTIES TIMEOUT 10)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  foreach(target sdv_runtime runtime_scheduler_tests runtime_lifecycle_tests runtime_start_failure_tests signal_tests runtime_baseline_provenance runtime_baseline runtime_baseline_provenance_tests runtime_baseline_interruption_tests)
+  foreach(target sdv_runtime runtime_scheduler_tests runtime_batch_tests runtime_lifecycle_tests runtime_start_failure_tests signal_tests runtime_baseline_provenance runtime_baseline runtime_baseline_provenance_tests runtime_baseline_interruption_tests)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -pedantic)
   endforeach()
 endif()

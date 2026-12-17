@@ -24,6 +24,7 @@ namespace {
 using zonalsdv::common::JobRelease;
 using zonalsdv::common::Nanoseconds;
 using zonalsdv::sdv::DispatchResult;
+using zonalsdv::sdv::BatchDispatchItem;
 using zonalsdv::sdv::RuntimeOptions;
 using zonalsdv::sdv::RuntimeRequest;
 using zonalsdv::sdv::ServiceHandler;
@@ -183,19 +184,12 @@ std::optional<RunSummary> run_repetition(const Options& options,
     return std::nullopt;
   }
 
-  for (std::size_t plan_index = 0; plan_index < plan->size(); ++plan_index) {
+  const auto prepare_request = [&](const std::size_t plan_index)
+      -> std::optional<RuntimeRequest> {
     const auto& planned = (*plan)[plan_index];
     const auto& release = planned.release;
-    if (!sleep_until(release.release_ns)) {
-      runtime.stop();
-      return std::nullopt;
-    }
     const auto actual_release_ns = zonalsdv::sdv::monotonic_now_ns();
-    if (actual_release_ns == 0) {
-      runtime.stop();
-      return std::nullopt;
-    }
-    const auto index = plan_index;
+    if (actual_release_ns == 0) return std::nullopt;
     {
       std::lock_guard lock(records_mutex);
       CompletionRecord record;
@@ -203,14 +197,61 @@ std::optional<RunSummary> run_repetition(const Options& options,
       record.actual_release_ns = actual_release_ns;
       record.priority = planned.priority;
       record.work_iterations = planned.work_iterations;
-      records[index] = std::move(record);
+      records[plan_index] = std::move(record);
     }
-    const auto dispatch_result = runtime.dispatch(
-        "cpu", RuntimeRequest{release, actual_release_ns, planned.priority});
-    if (dispatch_result == DispatchResult::Accepted) continue;
-    if (dispatch_result != DispatchResult::QueueFull) {
-      runtime.stop();
-      return std::nullopt;
+    return RuntimeRequest{release, actual_release_ns, planned.priority};
+  };
+
+  if (options.admission_mode == AdmissionMode::PerJob) {
+    for (std::size_t plan_index = 0; plan_index < plan->size(); ++plan_index) {
+      const auto& release = (*plan)[plan_index].release;
+      if (!sleep_until(release.release_ns)) {
+        runtime.stop();
+        return std::nullopt;
+      }
+      auto request = prepare_request(plan_index);
+      if (!request) {
+        runtime.stop();
+        return std::nullopt;
+      }
+      const auto dispatch_result = runtime.dispatch("cpu", std::move(*request));
+      if (dispatch_result == DispatchResult::Accepted) continue;
+      if (dispatch_result != DispatchResult::QueueFull) {
+        runtime.stop();
+        return std::nullopt;
+      }
+    }
+  } else {
+    for (std::size_t group_begin = 0; group_begin < plan->size();) {
+      const auto scheduled_release_ns = (*plan)[group_begin].release.release_ns;
+      if (!sleep_until(scheduled_release_ns)) {
+        runtime.stop();
+        return std::nullopt;
+      }
+      auto group_end = group_begin;
+      std::vector<BatchDispatchItem> batch;
+      while (group_end < plan->size() &&
+             (*plan)[group_end].release.release_ns == scheduled_release_ns) {
+        auto request = prepare_request(group_end);
+        if (!request) {
+          runtime.stop();
+          return std::nullopt;
+        }
+        batch.push_back(BatchDispatchItem{"cpu", std::move(*request)});
+        ++group_end;
+      }
+      const auto dispatch_results =
+          runtime.dispatch_same_release_batch(std::move(batch));
+      if (dispatch_results.size() != group_end - group_begin ||
+          std::any_of(dispatch_results.begin(), dispatch_results.end(),
+                      [](const auto result) {
+                        return result != DispatchResult::Accepted &&
+                               result != DispatchResult::QueueFull;
+                      })) {
+        runtime.stop();
+        return std::nullopt;
+      }
+      group_begin = group_end;
     }
   }
 

@@ -42,6 +42,14 @@ std::string policy_name(const SchedulingPolicy policy) {
   return "UNKNOWN";
 }
 
+std::string admission_mode_name(const AdmissionMode admission_mode) {
+  switch (admission_mode) {
+    case AdmissionMode::PerJob: return "per-job";
+    case AdmissionMode::SameReleaseBatch: return "same-release-batch";
+  }
+  return "UNKNOWN";
+}
+
 std::string render_argv(const std::vector<std::string>& argv) {
   std::ostringstream output;
   for (std::size_t index = 0; index < argv.size(); ++index) {
@@ -111,6 +119,8 @@ std::string render_normalized_config(const RunBundle& bundle) {
          << "  \"workers\": " << options.workers << ",\n"
          << "  \"queue_capacity\": " << options.queue_capacity << ",\n"
          << "  \"policy\": " << json_string(policy_name(options.policy)) << ",\n"
+         << "  \"admission_mode\": "
+         << json_string(admission_mode_name(options.admission_mode)) << ",\n"
          << "  \"seed\": " << options.seed << ",\n"
          << "  \"seed_rule\": \"base seed + merged release-plan index + repetition + 1\",\n"
          << "  \"workload\": \"deterministic synthetic CPU loop\",\n"
@@ -144,6 +154,8 @@ std::string render_manifest(const RunBundle& bundle,
          << "  \"schema_version\": 2,\n"
          << "  \"template\": false,\n"
          << "  \"run_id\": " << json_string(options.run_id) << ",\n"
+         << "  \"admission_mode\": "
+         << json_string(admission_mode_name(options.admission_mode)) << ",\n"
          << "  \"status\": " << json_string(completion.status) << ",\n"
          << "  \"exit_code\": ";
   if (completion.exit_code.has_value()) output << *completion.exit_code;
