@@ -25,7 +25,9 @@ struct Options {
   std::uint64_t relative_deadline_ns{};
   SchedulingPolicy policy{SchedulingPolicy::Fifo};
   bool tracing_enabled{false};
+  std::uint64_t seed{};
   std::string csv_output_path;
+  std::string bundle_output_path;
 };
 
 struct CompletionRecord {
@@ -49,7 +51,22 @@ struct RunSummary {
   std::uint64_t checksum;
 };
 
-int run(const Options& options, std::ostream& csv_output);
+enum class TraceCollectionStatus {
+  NotStarted,
+  Partial,
+  Complete,
+};
+
+struct ExecutionResult {
+  int exit_code{};
+  std::string failure;
+  std::uint64_t trace_event_count{};
+  std::uint64_t trace_loss_count{};
+  std::uint64_t completed_repetitions{};
+  TraceCollectionStatus trace_collection_status{TraceCollectionStatus::NotStarted};
+};
+
+ExecutionResult run(const Options& options, std::ostream& csv_output);
 bool write_csv_records(const RunSummary& summary, std::ostream& csv_output);
 void print_summary(const RunSummary& summary, bool tracing_enabled);
 

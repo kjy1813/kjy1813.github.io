@@ -1,0 +1,13 @@
+#pragma once
+
+namespace zonalsdv::sdv::baseline::build_provenance {
+
+inline constexpr const char* source_commit = "@RUNTIME_SOURCE_COMMIT_ESCAPED@";
+inline constexpr const char* source_dirty_json = "@RUNTIME_SOURCE_DIRTY_JSON@";
+inline constexpr const char* source_capture_time_utc = "@RUNTIME_SOURCE_CAPTURE_TIME_ESCAPED@";
+inline constexpr const char* cmake_generator = "@RUNTIME_CMAKE_GENERATOR_ESCAPED@";
+inline constexpr const char* build_type = "@RUNTIME_BUILD_TYPE_ESCAPED@";
+inline constexpr const char* compiler_id = "@RUNTIME_COMPILER_ID_ESCAPED@";
+inline constexpr const char* compiler_version = "@RUNTIME_COMPILER_VERSION_ESCAPED@";
+
+}
