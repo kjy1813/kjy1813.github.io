@@ -285,3 +285,11 @@ Decision / next steps:
 ## 2026-12-14 08:12 KST — Final published heads and checks confirmed
 - PR #5 head is `79f8547692d7a936333760787ef6d157b623c4b5`; PR #6 head is `dc3c7567e98c9c7699715a70a193d4f9d5b007e8`. Both remain OPEN/CLEAN against PR #4 and all three hosted C++ checks pass on each current head.
 - The latest commits after each feature commit are tracking-only synchronization updates. Independent review remains outstanding; neither PR was merged.
+
+## 2026-12-17 21:56 KST — SW-03 durable runtime provenance completed locally
+- Actor / task: Sisyphus-Junior (OpenCode), session `20261214-204700-KST-SISYPHUS-SW-03-PROVENANCE`, branch `sdv/SW-03-runtime`, base `e03d332c96f5a7e5e5d5ee20e6506b79190d00ce`.
+- Changes: valid CLI runs create a private non-overwriting bundle and atomically publish fsynced `config.json` plus a RUNNING manifest before output/work launch. Normal paths fsync results and finalize PASS/FAIL with exit code, normalized-config/result SHA-256, exact argv text/hex, build/source capture timing, runtime environment/clock/affinity, trace events/loss and explicit UNKNOWN power/thermal/clock uncertainty.
+- Failure/interruption: output-open failure retains a FAIL manifest and checksums. A real child-process `SIGKILL` test leaves RUNNING with null exit/end and pending trace state. Existing directories and symlink outputs are rejected without modifying prior artifacts.
+- Verification: workspace-local CMake/Ninja strict build passed; focused provenance tests 5/5 and full CTest 14/14 passed. Minimal one-job tracing smoke recorded config hash `c637e176...b69f1`, result hash `18ad9088...8551`, 3 trace events and 0 trace loss. JSON parse, independent SHA-256 and 0700/0600 mode checks passed. This was functional QA, not a performance benchmark.
+- Integrity: the prior AGX negative run remains unchanged; `git diff --quiet` passed for its directory and all seven current file hashes were re-read without editing. It was not reproduced, and its incomplete historical metadata remains explicit.
+- Limits/sync: `clangd`/CMake LSP unavailable; diagnostics were attempted and strict compilation is the available static gate. No package/global setting/device change, AGX performance benchmark, commit, push or merge occurred. Local work is NOT_SYNCED pending lead inspection.

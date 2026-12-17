@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-14 08:16 KST | M0 / IN_PROGRESS
+Updated: 2026-12-17 21:56 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -12,7 +12,7 @@ Updated: 2026-12-14 08:16 KST | M0 / IN_PROGRESS
 | Clock diagnostic | Initial AGX CLOCK_MONOTONIC run recorded | 1 ns reported resolution; observed samples only, uncertainty remains UNKNOWN |
 | CPU-only baseline | Initial single-thread baseline plus four-arm synthetic runtime diagnostic recorded | Initial baseline: 220/220 on time. Follow-up diagnostic: 200/200 late at a 1 ms deadline; worker count and other settings incomplete; no calibrated application claim |
 | E/E optimizer | PLANNED | no implementation yet |
-| SDV runtime and integration | Bounded worker/service runtime, restart, duplicate-ID accounting, per-job outcomes, and signal source/frame/validity validation in PR #5; not merged | Fresh workspace-local CMake build and CTest 9/9; direct CLI help, invalid-argument, and CSV-output paths exercised. Earlier ASan/UBSan and GCC `-fanalyzer` CTest 9/9 are recorded. Review fixes and handoff are pushed; hosted C++ matrix checks pass. AGX synthetic scheduler diagnostic remains 200/200 late with worker count unknown. See [run](agent-records/experiments/2026-12-14/RUN-20261214-AGX-SW-SCHED-TRACE-RPT5/summary.md) |
+| SDV runtime and integration | Bounded worker/service runtime plus local uncommitted provenance-bundle implementation under review; PR #5 remains unmerged at its prior remote head | Workspace-local strict build and CTest 14/14 pass. CLI creates private non-overwriting RUNNING bundles before work, then PASS/FAIL with exit code, normalized-config/result SHA-256 and aggregate trace loss; actual SIGKILL leaves RUNNING. Help, invalid, minimal success, normal failure, symlink rejection, JSON and checksum paths passed. AGX synthetic scheduler diagnostic remains unchanged at 200/200 late with incomplete old metadata. See [session](agent-records/sessions/20261214-204700-KST-SISYPHUS-SW-03-PROVENANCE.md) |
 | Physical CAN / MCU / SIL/HIL | PLANNED | no verified runs yet |
 | Safety analysis | Draft plan | no completed HARA/FMEA/FTA |
 | Portfolio | PLANNED | no measured claims |
@@ -24,7 +24,7 @@ Updated: 2026-12-14 08:16 KST | M0 / IN_PROGRESS
 4. CP-02 is merged to `main` through PR #2. PR #3 remains OPEN against `main`; consult its live ref for current head and checks. R-01 implementation source commit is `bffb567` (normal merge `43c4f13`). CSV hash correction `7bdb939` and summary hash correction `451acaf` are pushed. Final context audit at immutable head `7ae4f35` verified all seven artifact hashes and found no current stale local/pending claims; no CSV or measured value changed. At that audit head, Prettier failed and Deploy passed; C++ tests are not in CI. Targeted goal/core/CLI QA and context retries passed; security review remains inconclusive because team mode is unavailable, and no independent GitHub approval exists. This entry distinguishes the immutable audit head from the live PR reference. No history rewrite/force-push or merge occurred.
 5. Initial clock diagnostics and a five-repeat CPU-only baseline are recorded under `agent-records/experiments/2026-12-13/`. Clock uncertainty remains unknown; the baseline uses an uncalibrated synthetic loop and is not an integrated SDV runtime baseline. Numeric workload values remain configurable/unmeasured.
 6. Do not start performance optimization before a matched application-level baseline and observed bottleneck; the current CPU-only synthetic loop is a tool microbaseline, not the runtime baseline.
-7. `sdv/SW-03-runtime` is a separate branch stacked on the open C++ CI branch. PR #5 is OPEN; fresh local build/CTest 9/9 and CLI happy/error/CSV paths passed, and hosted C++ matrix checks are green. The measured synthetic run failed the 1 ms deadline in every arm and has incomplete invocation metadata. Re-run with exact settings before making scheduler claims.
+7. `sdv/SW-03-runtime` is a separate branch stacked on the open C++ CI branch. PR #5 is OPEN at its prior published head; new provenance changes are local/NOT_SYNCED pending lead review. Fresh local strict build/CTest 14/14 and CLI success/failure/interruption/checksum paths pass. The old measured synthetic run remains 200/200 late with incomplete invocation metadata and was not reproduced. Run a controlled experiment only after provenance review.
 8. EE-02 v0.1 typed mapping validator is under `common-platform/` on `sdv/EE-02-mapping-validator`; PR #6 is OPEN against PR #4 and the C++ matrix checks pass. Its model is explicitly AI-proposed; no optimizer or performance claim is included.
 
 ## Open decisions

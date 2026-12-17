@@ -25,11 +25,13 @@ Stretch: sandbox OTA with version compatibility, atomic activation and rollback.
 
 ```sh
 runtime_baseline RUN_ID REPEATS JOBS WORK_ITERATIONS WORKERS QUEUE_CAPACITY \
-  fifo|static-priority|edf on|off PERIOD_NS RELATIVE_DEADLINE_NS [--csv-output PATH]
+  fifo|static-priority|edf on|off PERIOD_NS RELATIVE_DEADLINE_NS \
+  [--csv-output PATH] [--bundle-output PATH] [--seed N]
 ```
 
-- `sdv-integration` builds with CMake and registers runtime, lifecycle/accounting, startup-failure, CLI-surface, signal and common-platform contract tests (CTest 9/9 on the current branch). CPU loop cost is synthetic and uncalibrated, so this is a measured software microbaseline, not application performance evidence or a hard-real-time claim.
-- CSV rows go to stdout by default; `--csv-output PATH` writes the raw per-job trace to the chosen file while summaries remain on stderr.
+- `sdv-integration` builds with CMake and registers runtime, lifecycle/accounting, startup-failure, CLI-surface, signal, provenance lifecycle, interruption, symlink-rejection and common-platform contract tests (CTest 14 tests on the current worktree). CPU loop cost is synthetic and uncalibrated, so this is a measured software microbaseline, not application performance evidence or a hard-real-time claim.
+- Every valid invocation creates a private, non-overwriting run bundle before opening outputs or launching work. `--bundle-output PATH` selects the exact new directory; otherwise a unique directory is created below the system temporary directory. The bundle starts with atomically published and synced `config.json` and `manifest.json`; the manifest is in `RUNNING` state and already contains the normalized-config SHA-256. Normal completion fsyncs output files, atomically changes the state to `PASS` or `FAIL`, records the exit code and aggregate trace-event/loss counts, and records SHA-256 through `/usr/bin/sha256sum` invoked directly without a shell. If that read-only utility or an artifact is unavailable, the digest remains null with an explicit reason. Interruption leaves the initial `RUNNING` manifest and any partial result for recovery; an existing bundle directory is never reused.
+- The manifest records exact JSON-escaped argv, normalized worker/queue/policy/base-seed/work/period/deadline/affinity/trace settings, UTC start/end, runtime OS/kernel, inherited CPU affinity, `CLOCK_MONOTONIC` resolution, and output paths. Commit and dirty state are captured at CMake configure time and explicitly are not represented as a runtime-tree observation. Power mode, thermal summary, and clock uncertainty remain `UNKNOWN` unless a later platform-specific collector can observe them safely. CSV rows still go to stdout by default; `--csv-output PATH` mirrors them to the chosen file while summaries remain on stderr. The bundle always retains its own `result.csv`.
 
 ## Deliverables
 Service API/interface doc, C++ framework/runtime code, deterministic test scripts, baseline/proposed measurements, ablation analysis, CI/CT result records, regression report, demo, P2-specific portfolio.

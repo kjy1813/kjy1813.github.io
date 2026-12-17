@@ -1,4 +1,5 @@
 {
+  "schema_version": 1,
   "template": true,
   "run_id": null,
   "experiment_id": null,
@@ -6,6 +7,28 @@
   "test_id": null,
   "track": null,
   "actor": null,
+  "invocation": {
+    "argv": [],
+    "argv_hex": []
+  },
+  "normalized_config": {
+    "repetitions": null,
+    "jobs": null,
+    "work_iterations": null,
+    "workers": null,
+    "queue_capacity": null,
+    "policy": null,
+    "seed": null,
+    "seed_rule": null,
+    "period_ns": null,
+    "relative_deadline_ns": null,
+    "affinity_mode": null,
+    "observed_cpu_list": null,
+    "tracing_enabled": null
+  },
+  "normalized_config_path": null,
+  "normalized_config_sha256": null,
+  "normalized_config_checksum_status": null,
   "start_kst": null,
   "end_kst": null,
   "platform": null,
@@ -23,6 +46,8 @@
   "source_repository": null,
   "source_commit": null,
   "source_dirty": null,
+  "source_capture_time_utc": null,
+  "source_capture_method": null,
   "source_diff_reference": null,
   "variant": null,
   "baseline_run_ids": [],
@@ -94,7 +119,10 @@
     "p99": null,
     "max_observed": null
   },
+  "trace_event_count": null,
   "trace_loss": null,
+  "trace_loss_count": null,
+  "trace_collection_status": null,
   "analysis_version": null,
   "result_summary": null,
   "metrics": {},
@@ -104,7 +132,8 @@
   "artifacts": [
     {
       "path": null,
-      "sha256": null
+      "sha256": null,
+      "checksum_status": null
     }
   ],
   "limitations": [],
