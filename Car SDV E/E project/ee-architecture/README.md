@@ -1,6 +1,6 @@
 # P1 — Zonal E/E Architecture Design & Optimization
 
-Status: IN_PROGRESS. The EE-02 v0.1 independent mapping feasibility validator is implemented on `sdv/EE-02-mapping-validator`; the optimizer remains PLANNED. The initial C++ API/model is AI-proposed and not an owner-frozen vehicle contract. Independent contribution: architecture/function allocation, not runtime scheduling.
+Status: IN_PROGRESS. The EE-02 v0.1 independent mapping feasibility validator and an EE-03 host-only evaluator/manual/greedy/tiny-exhaustive baseline slice are implemented locally on `sdv/EE-02-mapping-validator`; solver work remains PLANNED. The C++ API, objective and synthetic values are AI-proposed and not an owner-frozen vehicle contract. Independent contribution: architecture/function allocation, not runtime scheduling.
 
 ## Problem
 Compare Distributed (functional ECUs), Domain (functional consolidation), and Zonal (physical I/O grouping + central compute). Under a fixed synthetic vehicle workload, how can placement and topology reduce network cost/peak compute load while satisfying hardware affinity, capacity, deadlines and fault containment constraints?
@@ -22,6 +22,8 @@ Compare Distributed (functional ECUs), Domain (functional consolidation), and Zo
 Binary x[f,n] = function f mapped to node n; one mapping per function. Hard constraints: node capacity, required hardware affinity, modeled deadline bounds, link capacity, explicit separation/colocation rules. Handle infeasible inputs explicitly. Minimize weighted normalized end-to-end latency estimate + network bytes + peak CPU load + optional modeled resource cost. Do not mix quantities with incompatible units without normalization; publish weights and sensitivity.
 Compare manual baseline, greedy (capacity + communication-aware), MILP/CP-SAT (solver version, time limit, bound/gap), then a proposed heuristic if evidence identifies a weakness. Separate model-predicted latency from measured latency; empirical maxima are not proven WCET.
 
+The implemented baseline contract, exact ppm objective order, deterministic routing, exhaustive caps, status interpretation and synthetic fixtures are specified in [MAPPING-BASELINES.md](MAPPING-BASELINES.md). A greedy no-candidate result is not global infeasibility. Only the tiny oracle may report no feasible mapping, and only after its reported allowed-assignment and simple-route spaces are both complete.
+
 ## Experiments
 1. Hold workload and resources comparable; vary architecture and logical ECU count.
 2. Compare mapping algorithms on identical instances and constraints; report infeasible instances, solve time, objective and gap.
@@ -31,7 +33,7 @@ Metrics: link utilization, bytes/s, CPU/RAM utilization, P50/P95/P99 end-to-end 
 
 ## Deliverables
 Topology diagrams, system/function allocation spec, machine-readable topology/function graph, optimizer code, constraint tests, model-vs-measurement report, safety/failure-domain analysis, demo and P1-specific portfolio.
-Current validator files are in `../common-platform/include/ee/`, `../common-platform/src/`, and `../common-platform/tests/`. Planned topology diagrams, gateway integration, benchmarks, and optimizer modules remain unimplemented. Shared workload and the initial validator both live in common-platform.
+Current validator/evaluator/baseline files are in `../common-platform/include/ee/`, `../common-platform/src/`, and `../common-platform/tests/`. Planned external topology fixtures/loader, topology diagrams, gateway integration, benchmarks, and solver-backed optimizer modules remain unimplemented. Shared workload and the E/E host-correctness code live in common-platform.
 
 ## Performance-first target
 Primary candidate: inter-node bytes/s reduction and feasible allocation versus communication-aware greedy on identical function graphs and hardware constraints; secondary: observed P99 latency, peak CPU utilization, solver time/gap and fault impact. Compare manual, greedy and solver baseline; do not claim optimality unless proven, or claim model-predicted gain as physical measurement. Select a specific measured bottleneck and proposed algorithm after profiling. Target ranges and evidence rules: [performance plan](../docs/performance-plan.md). Record actual issues and failed approaches in [troubleshooting](../troubleshooting/README.md).

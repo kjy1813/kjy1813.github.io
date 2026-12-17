@@ -1,6 +1,6 @@
 # Latest handoff — ZonalSDV
 
-Updated: 2026-12-14 08:16 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROGRESS.
+Updated: 2026-12-17 22:07 KST. Authors: Hephaestus and Sisyphus-Junior (OpenCode). Stage M0 / IN_PROGRESS.
 - Primary target: Jetson AGX Orin. Optional Nano/MCU/PC later.
 - PR #1 (`sdv/AGX-01-inventory`) and PR #2 (`sdv/CP-02-contract-proposal`) are MERGED to `main`; PR #2 merge commit is `6a1664f563a038faf21fcf67a3e5ac97df54d4c4`.
 - CP-02 owner-approved design directions are now documented: initial periods/deadlines and phase semantics, SI-typed synthetic signals, initial scenarios/partitions, AGX-calibrated compute costs, bounded queues, independent deadline/freshness/TTL, newest-valid-first queued AI semantics shared with baselines, CLOCK_MONOTONIC and the synthetic 30+20=50 ms fallback budget. Numeric fixture/workload/queue/freshness/TTL inputs and acceptable timing uncertainty remain configurable or unmeasured.
@@ -12,7 +12,8 @@ Updated: 2026-12-14 08:16 KST. Author: Hephaestus (OpenCode). Stage M0 / IN_PROG
 - PR #4 (`sdv/SW-CI-CMake`) is OPEN/CLEAN against PR #3 at `13995ab`; the six reported common-platform/runtime/E-E CI matrix checks passed. It remains unmerged.
 - PR #5 (`sdv/SW-03-runtime`) is OPEN against PR #4; review fixes were pushed normally and all three hosted C++ matrix checks pass. Local CMake/CTest 9/9 and CLI help/invalid/CSV checks passed. No independent review approval exists.
 - EE-02 validator v0.1 is pushed on `sdv/EE-02-mapping-validator`; PR #6 is OPEN against PR #4, and all three hosted C++ matrix checks pass. It is AI-proposed, validates only the supplied mapping, has no optimizer/JSON parser, and is not an owner-frozen or measured model. Local CMake/CTest 3/3 and 17 direct API checks passed.
+- EE-03 evaluator/baseline changes are local and NOT_SYNCED on the same branch, based on `b6f6c12`. They add the aggregate ppm objective; raw/normalized per-node CPU/RAM, per-link traffic, edge logical/inter-node/routed traffic and scenario headroom; deterministic manual/capacity-aware/communication-aware candidates; and a caller-capped tiny exhaustive oracle. A clean GNU 13.3.0/Ninja build passed CTest 5/5 and direct drivers passed 17/17/17 checks. Exact units, UNKNOWN/overflow, objective/routing/cap semantics are in `ee-architecture/MAPPING-BASELINES.md`. No solver or performance benchmark was run.
 - No independent GitHub reviewer approval exists for PR #3, #4, #5 or #6. Preserve all measured limits; no runtime optimization, WCET, hard-real-time, safety, physical CAN or HIL claim.
-- Next: request independent review on PRs #5 and #6; do not merge either. Repeat the runtime diagnostic with fully recorded, randomized matched configuration before making scheduler or performance claims.
+- Next: independently inspect the local EE-03 diff and decide commit/publication; do not confuse greedy failure or `SearchLimitReached` with global infeasibility. Continue independent review on PRs #5/#6 and repeat runtime diagnostics before performance claims.
 
 After each session, update this pointer; session files preserve history. Use TEMPLATE.md. If multiple agents are working, list each active task/branch and unresolved conflict; do not overwrite another agent's progress.
