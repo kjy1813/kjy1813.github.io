@@ -101,6 +101,14 @@ The JSONL records contain metadata, matched topology resources, candidate status
 
 These are host correctness tests and modeled placement records, not an integrated Virtual ECU or controlled performance run. The CLI timing fields are single-call observations, not timing comparisons. The EE-03 bounded path-search regression is a functional work-limit check. No AGX performance comparison was run. Contract-approved directions are implemented incrementally; workload values and measured timing uncertainty remain experiment inputs or unmeasured.
 
+The standalone `mapping_path_compare` correctness/performance-data driver compares the current bounded greedy BFS with an explicitly labeled, verbatim copy of `canonical_paths` from immutable source commit `0d66168d8acc9e0388e8987b454da70905ad1b87`. It supports seeded sparse, dense equal-hop-tie and unreachable fixtures, configurable fixture size, explicit reference path/guard-step/BFS-step limits and either method order:
+
+```sh
+/tmp/zonal-sdv-r01-build/mapping_path_compare --fixture all --middle-nodes 4 --seed 7 --order reference-first
+```
+
+Before invoking the recursive historical copy, a separate bounded visitor preflight must completely count the fixture's simple paths. A path or step guard result leaves the historical method `NotRun`, reports `routes_equivalent: null` and sets `search_truncated: true`; a partial reference result is never compared as complete. JSONL metadata identifies both current and historical source versions, graph configuration, seed, limits, order, raw guard/reference/BFS elapsed nanoseconds, route equivalence and truncation. The memory proxy `materialized_completed_path_count` is the number of completed `LinkPath` vectors retained by each selected-route method; it excludes vector capacity, allocator overhead, guard traversal and all other working storage, so it is not process RSS or allocated bytes. Raw one-shot fields are inputs for a later controlled paired experiment, not a performance-gain claim.
+
 The read-only `clock_calibration` utility reports `CLOCK_MONOTONIC` resolution, back-to-back read intervals and local cross-process marker round-trip/midpoint discrepancy. The midpoint discrepancy includes IPC and scheduler asymmetry; it is an observed diagnostic, not a clock-error bound. It does not configure clocks or power modes. `realtime_baseline RUN_ID DURATION_MS WORK_ITERATIONS SEED` runs the six periodic task classes on one thread with an explicitly synthetic CPU loop and reports measured release lateness/response times; it is not a complete SDV runtime or calibrated task-cost baseline.
 
 `workload_runner --run-id ID --scenario steady|perception-burst|logging-burst` emits deterministic CSV traces and applies synthetic control inputs to a bounded virtual plant. Its timestamps and fixed work-cost input are virtual/modelled values, not execution-time measurements.
