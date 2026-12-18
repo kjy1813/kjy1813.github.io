@@ -1,11 +1,11 @@
 # Project status
 
-Updated: 2026-12-18 06:21 KST | M0 / IN_PROGRESS
+Updated: 2026-12-18 08:26 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
 | Project scope and two-track split | Draft documented | README, ADR-0001 |
-| Hardware inventory | IN_PROGRESS: initial AGX snapshot captured; follow-up checks remain | [ENV-20261211-224804-AGX-ORIN](agent-records/environment/ENV-20261211-224804-AGX-ORIN.md), [AGX-01 session](agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md) |
+| Hardware inventory | IN_PROGRESS: initial AGX snapshot and minimal CUDA runtime correctness captured; board/JetPack and other follow-ups remain | [ENV-20261211-224804-AGX-ORIN](agent-records/environment/ENV-20261211-224804-AGX-ORIN.md), [CUDA smoke](agent-records/experiments/2026-12-18/RUN-20261218-075822-AGX-CUDA-RUNTIME-SMOKE/summary.md) |
 | Requirements / topology / interface | CP-02 directions owner-approved and contract merged in PR #2 | [Contract](common-platform/CP-02-CONTRACT-PROPOSAL.md), [requirements](docs/requirements.md) |
 | R-01 release/accounting core | Implemented under PR #3; existing code reused | Existing 26 checks preserved; CMake/CTest 2/2 and contract-negative driver pass |
 | Virtual ECU/workload generator | Deterministic modelled tool under PR #3 | Steady/PerceptionBurst/LoggingBurst CSVs; explicitly MODELED, not runtime measurements |
@@ -26,6 +26,7 @@ Updated: 2026-12-18 06:21 KST | M0 / IN_PROGRESS
 6. Do not start performance optimization before a matched application-level baseline and observed bottleneck; the current CPU-only synthetic loop is a tool microbaseline, not the runtime baseline.
 7. `sdv/SW-03-runtime` is stacked on the open C++ CI branch. PR #5 is OPEN. The exact-release batch delta is local and uncommitted at base `6ad25b5`; local strict CTest passes 18/18. Lead inspection and source commit precede any paired AGX run. The new reverse-order run demonstrates FIFO versus non-FIFO selection but cannot distinguish static priority from EDF. The old 200/200-late run remains unchanged.
 8. EE-02 v0.1 typed mapping validator is under `common-platform/` on `sdv/EE-02-mapping-validator`; PR #6 is OPEN against PR #4 and the C++ matrix checks pass. Its model is explicitly AI-proposed; no optimizer or performance claim is included.
+9. AGX-01 CUDA functional smoke evidence revision 2 at base `71fa73c` compiled with CUDA 13.2 NVCC V13.2.86 for `sm_87`: both original and post-review actual kernel runs returned 256/256 host-reference matches with unchanged sums/checksum. Review fixes require exact `cudaErrorInvalidValue`, propagate allocation cleanup failure, and make `sha256sums.txt` portable without either local-only binary; the post-fix kernel/error/CLI paths and six-entry checksum audit pass. This is functional correctness only, not a benchmark. TensorRT 10.16.2 native runtime libraries are installed, but native headers/development packages and `trtexec` were not found; no TensorRT inference was attempted. Records are local and NOT_SYNCED pending lead inspection.
 
 ## Open decisions
 - Exact MCU board, CAN FD transceivers, Ethernet adapter/switch and budget.
