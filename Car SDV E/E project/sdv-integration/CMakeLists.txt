@@ -170,12 +170,13 @@ add_test(NAME runtime_baseline_interruption_tests
   COMMAND runtime_baseline_interruption_tests $<TARGET_FILE:runtime_baseline>
 )
 set_tests_properties(runtime_baseline_interruption_tests PROPERTIES TIMEOUT 10)
+find_package(Python3 3.12 REQUIRED COMPONENTS Interpreter)
 add_test(NAME runtime_contention_analysis_tests
-  COMMAND uv run --offline
+  COMMAND "${Python3_EXECUTABLE}"
           "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_contention_analysis_test.py"
 )
 add_test(NAME runtime_contention_campaign_tests
-  COMMAND uv run --offline
+  COMMAND "${Python3_EXECUTABLE}"
           "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_contention_campaign_test.py"
 )
 
