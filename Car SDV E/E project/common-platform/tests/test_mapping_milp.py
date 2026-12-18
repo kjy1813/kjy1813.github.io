@@ -12,6 +12,7 @@ TOOLS = Path(__file__).parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
 import mapping_milp  # noqa: E402
+from mapping_milp_cli import CliInputError, parse  # noqa: E402
 from mapping_milp_model import JsonValue, parse_model  # noqa: E402
 from mapping_milp_solver import (  # noqa: E402
     RawSolveResult,
@@ -41,6 +42,14 @@ def provider_model(provider: Path) -> tuple[str, dict[str, JsonValue]]:
     decoded: JsonValue = json.loads(completed.stdout)
     assert isinstance(decoded, dict)
     return completed.stdout, decoded
+
+
+def rejects_duplicate(arguments: list[str]) -> bool:
+    try:
+        parse(arguments)
+    except CliInputError as error:
+        return "duplicate option" in str(error)
+    return False
 
 
 def main() -> int:
@@ -122,6 +131,22 @@ def main() -> int:
     contradictory_classification = mapping_milp._classify_result(
         contradictory_infeasible, True, False)
     mismatch_classification = mapping_milp._classify_result(exact, True, False)
+    common = [
+        "--provider", str(provider), "--fixture", "tradeoff",
+        "--objective", "nominal",
+    ]
+    sized = [
+        "--provider", str(provider), "--fixture", "sized",
+        "--objective", "nominal", "--functions", "4",
+        "--partition", "train", "--seed", "101",
+        "--scenario-weight", "1", "--cpu-weight", "10",
+        "--traffic-weight", "1", "--cpu-scale-ppm", "1000000",
+        "--traffic-scale-bytes-per-second", "1000000",
+    ]
+    no_incumbent_freeze = mapping_milp._freeze_record(
+        Path("unused.json"), None, False)
+    rejected_source_freeze = mapping_milp._freeze_record(
+        Path("unused.json"), limited.incumbent, False)
 
     checks = [
         check(raw["input_status"] == "ready" and
@@ -165,6 +190,21 @@ def main() -> int:
         check(mismatch_classification.result_status == "feasible_unproven" and
               not mismatch_classification.exact_optimality_proven,
               "objective mismatch leaves a status-zero incumbent unproven"),
+        check(rejects_duplicate([
+            *common, "--provider", str(provider),
+        ]) and rejects_duplicate([
+            *common, "--compare-oracle", "--compare-oracle",
+        ]) and rejects_duplicate([
+            *sized, "--partition", "validation",
+        ]) and rejects_duplicate([
+            *sized, "--freeze-candidate", "one.json",
+            "--freeze-candidate", "two.json",
+        ]), "Python CLI rejects duplicate singleton options"),
+        check(no_incumbent_freeze == {
+            "status": "not_run", "reason": "no_incumbent",
+        } and rejected_source_freeze == {
+            "status": "not_run", "reason": "source_candidate_rejected",
+        }, "freeze is not run without a C++-validated source candidate"),
     ]
     return 1 if any(checks) else 0
 

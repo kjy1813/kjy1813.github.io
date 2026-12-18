@@ -21,8 +21,11 @@ import subprocess
 import sys
 from typing import TypeAlias
 
+from mapping_frozen_candidate import ArtifactError, create_artifact, write_artifact
+from mapping_milp_cli import CliInputError, Options, parse, usage
 from mapping_milp_model import JsonValue, ModelParseError, parse_model
 from mapping_milp_solver import (
+    DecodedIncumbent,
     SolveSettings,
     SolverUnavailableError,
     build_milp,
@@ -35,88 +38,11 @@ ProviderRecord: TypeAlias = dict[str, JsonValue]
 
 
 @dataclass(frozen=True, slots=True)
-class CliInputError(Exception):
-    detail: str
-
-    def __str__(self) -> str:
-        return self.detail
-
-
-@dataclass(frozen=True, slots=True)
 class ProviderError(Exception):
     detail: str
 
     def __str__(self) -> str:
         return self.detail
-
-
-@dataclass(frozen=True, slots=True)
-class Options:
-    provider: Path
-    fixture: str
-    objective: str
-    time_limit_seconds: float | None
-    relative_gap: float | None
-    compare_oracle: bool
-
-
-def usage() -> str:
-    return (
-        "mapping_milp.py --provider PATH --fixture NAME "
-        "--objective nominal|robust [--time-limit SECONDS] "
-        "[--mip-rel-gap FRACTION] [--compare-oracle]"
-    )
-
-
-def _number(text: str, option: str, *, allow_zero: bool) -> float:
-    try:
-        value = float(text)
-    except ValueError as error:
-        raise CliInputError(detail=f"{option} requires a number") from error
-    if not isfinite(value) or value < 0 or (not allow_zero and value == 0):
-        raise CliInputError(detail=f"{option} is outside its supported range")
-    return value
-
-
-def parse(argv: list[str]) -> Options:
-    provider: Path | None = None
-    fixture: str | None = None
-    objective: str | None = None
-    time_limit: float | None = None
-    relative_gap: float | None = None
-    compare_oracle = False
-    index = 0
-    while index < len(argv):
-        option = argv[index]
-        if option == "--compare-oracle":
-            compare_oracle = True
-            index += 1
-            continue
-        if option == "--help":
-            print(usage())
-            raise SystemExit(0)
-        if index + 1 >= len(argv):
-            raise CliInputError(detail=f"{option} requires a value")
-        value = argv[index + 1]
-        if option == "--provider":
-            provider = Path(value)
-        elif option == "--fixture":
-            fixture = value
-        elif option == "--objective" and value in {"nominal", "robust"}:
-            objective = value
-        elif option == "--objective":
-            raise CliInputError(detail="unknown objective")
-        elif option == "--time-limit":
-            time_limit = _number(value, option, allow_zero=True)
-        elif option == "--mip-rel-gap":
-            relative_gap = _number(value, option, allow_zero=True)
-        else:
-            raise CliInputError(detail=f"unknown option: {option}")
-        index += 2
-    if provider is None or fixture is None or objective is None:
-        raise CliInputError(detail="provider, fixture, and objective are required")
-    return Options(provider, fixture, objective, time_limit, relative_gap,
-                   compare_oracle)
 
 
 def _provider_record(command: list[str], *, successful: bool) -> ProviderRecord:
@@ -139,7 +65,7 @@ def _provider_record(command: list[str], *, successful: bool) -> ProviderRecord:
 
 def _base_command(options: Options) -> list[str]:
     return [str(options.provider), "--fixture", options.fixture,
-            "--objective", options.objective]
+            "--objective", options.objective, *options.fixture_arguments]
 
 
 def _integer_field(record: ProviderRecord, field: str) -> int | None:
@@ -195,6 +121,17 @@ def _unavailable_record(options: Options, error: SolverUnavailableError) -> None
     }, separators=(",", ":")))
 
 
+def _freeze_record(path: Path | None, incumbent: DecodedIncumbent | None,
+                   source_valid: bool) -> ProviderRecord | None:
+    if path is None:
+        return None
+    if incumbent is None:
+        return {"status": "not_run", "reason": "no_incumbent"}
+    if not source_valid:
+        return {"status": "not_run", "reason": "source_candidate_rejected"}
+    return {"status": "ready"}
+
+
 def run(options: Options) -> int:
     model_record = _provider_record([*_base_command(options), "--emit-model"],
                                     successful=True)
@@ -240,6 +177,22 @@ def run(options: Options) -> int:
         if feasible_incumbent and oracle.get("status") == "optimal_within_candidates":
             oracle_match = _objective_match(validation, oracle)
 
+    frozen_candidate = _freeze_record(
+        options.freeze_candidate, outcome.incumbent, feasible_incumbent)
+    if (options.freeze_candidate is not None and outcome.incumbent is not None
+            and feasible_incumbent and validation is not None):
+        artifact = create_artifact(
+            model_record, validation,
+            outcome.incumbent.assignment_node_indices,
+            outcome.incumbent.route_candidate_indices,
+        )
+        write_artifact(options.freeze_candidate, artifact)
+        frozen_candidate = {
+            "status": "written",
+            "candidate_sha256": artifact.hashes.candidate_sha256,
+            "source_model_sha256": artifact.hashes.source_model_sha256,
+        }
+
     record: ProviderRecord = {
         "schema_version": 1,
         "result_status": classification.result_status,
@@ -267,6 +220,7 @@ def run(options: Options) -> int:
         "cpp_candidate": validation,
         "oracle": oracle,
         "oracle_objective_match": oracle_match,
+        "frozen_candidate": frozen_candidate,
         "rounding": "integer ceil CPU microcores, payload bytes/s, and peak ppm",
     }
     print(json.dumps(record, separators=(",", ":")))
@@ -278,6 +232,11 @@ def main() -> int:
         return run(parse(sys.argv[1:]))
     except CliInputError as error:
         print(f"mapping_milp: {error}\n{usage()}", file=sys.stderr)
+        return 2
+    except ArtifactError as error:
+        print(json.dumps({"schema_version": 1,
+                          "result_status": "artifact_error",
+                          "detail": str(error)}, separators=(",", ":")))
         return 2
     except (ProviderError, ModelParseError) as error:
         print(json.dumps({"schema_version": 1,
