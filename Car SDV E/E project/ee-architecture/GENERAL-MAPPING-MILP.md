@@ -10,6 +10,16 @@ Status: AI-proposed host-correctness solver baseline for review. It is not an ow
 
 The bridge does not add a C++ JSON parser or a general external model loader. A C++ caller owns the typed `MappingProblem`; the included fixture provider is only a runnable example of the generic API.
 
+## Deterministic size-controlled provider
+
+The additive `sized-v1` provider generates exactly 4, 8, 16, 32 or 64 functions over four logical nodes. Every function has two ordered allowed nodes. The function chain has `F-1` dependency edges, the complete directed four-node topology has 12 links, and every edge has four ordered endpoint candidates, for `4*(F-1)` total candidates. Each assignment has exactly one compatible direct or colocated candidate per edge. The complete finite oracle therefore visits `2^F` assignment/route combinations; only the 4- and 8-function cases are designated small-oracle checks. Larger cases are generation/model-validation boundaries and are never sent to exhaustive search by the fixture tests.
+
+Each provider invocation accepts one caller-supplied `uint64` seed for its selected partition. `std::mt19937_64` with the versioned `bounded-range-v1` rejection adapter changes scenario CPU costs and rates only. Scenario IDs, periods, capacities, function/edge IDs, allowed nodes, payloads, links and ordered route candidates remain fixed across partitions. Repeating the complete config is byte-deterministic. Nominal and robust inputs differ only in `SolverObjectiveKind`; the workload, hard constraints, scenario/objective weights and fixed scales remain identical. All generated execution costs are at most 480,000 ns/job, below `maximum_model_time_ns`; the existing checked `execution_ns_per_job * 1,000,000` product is at most 480,000,000,000, below both `uint64_t` and the exact-double coefficient gate. The generic cap and arithmetic code were not changed.
+
+The runnable protocol has two explicit phases. `mapping_milp.py --freeze-candidate PATH` solves train or validation and writes an artifact only after the actual C++ validator accepts the source incumbent. The artifact includes exact assignment/route index vectors, the source validation record and canonical SHA-256 identities for source model, topology, objective, partition-invariant fixture configuration, source configuration, candidate and source validation. `mapping_holdout.py` requires that artifact plus an explicitly supplied holdout seed. It regenerates and verifies the source, revalidates the source candidate, checks holdout topology/objective/fixture identity, and only then evaluates the unchanged vectors on holdout. Tampering or source rejection fails closed before holdout validation.
+
+The CLI rejects holdout as a source solve and the provider rejects holdout oracle requests. These guards implement the supported workflow; they do not make seeds secret, authenticate artifacts against a malicious editor, prove statistical independence, or prevent direct local provider use. No-tuning and one-time holdout use remain experiment policy that execution records must enforce and disclose.
+
 ## Hard constraints
 
 The MILP represents the same supported hard rules as the validator:
@@ -73,5 +83,23 @@ python3 tools/mapping_milp.py \
   --provider /tmp/zonal-sdv-r04-build/mapping_solver_bridge \
   --fixture tradeoff --objective nominal --compare-oracle
 ```
+
+Size-controlled 4-function solve, complete oracle comparison and candidate freeze:
+
+```sh
+python3 tools/mapping_milp.py \
+  --provider /tmp/zonal-sdv-r04-build/mapping_solver_bridge \
+  --fixture sized --functions 4 --partition train \
+  --seed 101 \
+  --scenario-weight 1 --cpu-weight 10 --traffic-weight 1 \
+  --cpu-scale-ppm 1000000 --traffic-scale-bytes-per-second 1000000 \
+  --objective nominal --compare-oracle \
+  --freeze-candidate /tmp/frozen-mapping.json
+python3 tools/mapping_holdout.py \
+  --provider /tmp/zonal-sdv-r04-build/mapping_solver_bridge \
+  --artifact /tmp/frozen-mapping.json --holdout-seed 303
+```
+
+Replay rejects a holdout seed equal to the frozen source seed before provider evaluation. Provider validation distinguishes completed feasible and infeasible holdout evaluations, both of which exit zero, from invalid/unsupported validation states and operational provider failures, which exit nonzero. Distinct seeds prevent identical replay in `sized-v1`; they are not a statistical-independence claim.
 
 The runnable fixtures cover opposite nominal/robust choices on a three-node directed topology, fractional rates and alternate routes; a separate interface/I/O, CPU/RAM, colocation/separation/failure-domain fixture; a hard-infeasible fixture; finite-oracle caps; solver unavailability; synthetic status-1 incumbent preservation; status/gap/incumbent inconsistencies; objective mismatch; disabled-weight overflow; denominator overflow; and hard coefficients above `2^53`. These are correctness cases, not a solver performance benchmark.

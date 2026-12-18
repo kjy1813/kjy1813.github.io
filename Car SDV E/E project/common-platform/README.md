@@ -119,6 +119,32 @@ Before invoking the recursive historical copy, a separate bounded visitor prefli
 
 Before any recursive historical call, a bounded preflight completely visits every ordered node pair. If its global path or link-inspection bound is reached, the historical full mapping is `NotRun`, all equivalence fields are `null`, `comparison_complete` is false and `search_truncated` is true. BFS truncation has the same no-proof interpretation. Each completed method reports one full mapping wall observation, accumulated route-lookup time, and combined final validator/evaluator time. Both methods use the same callback and evaluation timing boundaries; the guard is explicitly excluded from mapping wall time. Output also includes assignments, routes, candidate/validation status, the four objective components, detailed-metric availability and exact equivalence booleans. Historical path inspections are `null` because the immutable implementation has no such instrumentation. These are individual host observations for a downstream controlled experiment, not an AGX measurement or performance claim.
 
+The finite-route solver bridge also exposes a deterministic `sized-v1` provider for 4/8/16/32/64 functions. Each invocation accepts only its selected partition and seed plus objective weights/scales; a training invocation therefore neither requires nor emits a future holdout seed. The four-node/12-link/ordered candidate topology remains fixed while scenario CPU/rate data changes with the supplied seed. The 64-function generation boundary has 63 edges and 252 route candidates; exhaustive oracle tests stop at 8 functions.
+
+Phase 1 solves train or validation, requires successful C++ source validation, and writes an explicit frozen artifact:
+
+```sh
+python3 tools/mapping_milp.py \
+  --provider /tmp/zonal-sdv-r01-build/mapping_solver_bridge \
+  --fixture sized --functions 4 --partition train --seed 101 \
+  --scenario-weight 1 --cpu-weight 10 --traffic-weight 1 \
+  --cpu-scale-ppm 1000000 --traffic-scale-bytes-per-second 1000000 \
+  --objective nominal --compare-oracle \
+  --freeze-candidate /tmp/frozen-mapping.json
+```
+
+The artifact contains the exact assignment-node and route-candidate vectors, source C++ validation record, and SHA-256 identities for the complete source model, topology projection, objective configuration, partition-invariant fixture configuration, source configuration, candidate vectors and source validation. Hash inputs use UTF-8-compatible ASCII JSON with sorted keys and compact separators. The topology projection omits only per-partition `cpu_execution_ns` and edge `rates`; the fixture identity omits only `partition` and `seed`.
+
+Phase 2 is a separate evaluator. It requires the artifact and a holdout seed different from the frozen source seed, regenerates and hash-checks the source model, revalidates the frozen source candidate, verifies holdout topology/objective/fixture compatibility, and only then validates the same vectors on holdout:
+
+```sh
+python3 tools/mapping_holdout.py \
+  --provider /tmp/zonal-sdv-r01-build/mapping_solver_bridge \
+  --artifact /tmp/frozen-mapping.json --holdout-seed 303
+```
+
+Duplicate singleton options, source/holdout seed reuse, direct holdout optimization in `mapping_milp.py`, and holdout oracle requests are rejected. A completed feasible or infeasible candidate validation is an evaluated holdout and exits zero; invalid/unsupported validation states and provider failures are operational errors and exit nonzero. Distinct seed values prevent identical replay through this generator, but do not establish statistical independence. This is an auditable workflow and experimental policy, not seed secrecy, cryptographic authentication, or prevention of a user invoking the local provider outside the workflow. All generated values are synthetic model inputs, not AGX calibration or performance evidence.
+
 The read-only `clock_calibration` utility reports `CLOCK_MONOTONIC` resolution, back-to-back read intervals and local cross-process marker round-trip/midpoint discrepancy. The midpoint discrepancy includes IPC and scheduler asymmetry; it is an observed diagnostic, not a clock-error bound. It does not configure clocks or power modes. `realtime_baseline RUN_ID DURATION_MS WORK_ITERATIONS SEED` runs the six periodic task classes on one thread with an explicitly synthetic CPU loop and reports measured release lateness/response times; it is not a complete SDV runtime or calibrated task-cost baseline.
 
 `workload_runner --run-id ID --scenario steady|perception-burst|logging-burst` emits deterministic CSV traces and applies synthetic control inputs to a bounded virtual plant. Its timestamps and fixed work-cost input are virtual/modelled values, not execution-time measurements.
