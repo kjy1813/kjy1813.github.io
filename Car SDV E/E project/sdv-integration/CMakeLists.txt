@@ -170,6 +170,14 @@ add_test(NAME runtime_baseline_interruption_tests
   COMMAND runtime_baseline_interruption_tests $<TARGET_FILE:runtime_baseline>
 )
 set_tests_properties(runtime_baseline_interruption_tests PROPERTIES TIMEOUT 10)
+add_test(NAME runtime_contention_analysis_tests
+  COMMAND uv run --offline
+          "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_contention_analysis_test.py"
+)
+add_test(NAME runtime_contention_campaign_tests
+  COMMAND uv run --offline
+          "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_contention_campaign_test.py"
+)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   foreach(target sdv_runtime runtime_scheduler_tests runtime_batch_tests runtime_lifecycle_tests runtime_start_failure_tests signal_tests runtime_baseline_provenance runtime_baseline runtime_baseline_provenance_tests runtime_baseline_interruption_tests)
