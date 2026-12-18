@@ -1,0 +1,73 @@
+{
+  "campaign_id": "RUN-20261218-115127-R07-CONTROLLED-REPEATED",
+  "created_kst": "2026-12-18T11:51:27+09:00",
+  "status": "PREREGISTERED_BEFORE_EXECUTION",
+  "condition_orders": [
+    ["cpu-only", "host-control", "gpu-compute", "gpu-memory"],
+    ["host-control", "gpu-compute", "gpu-memory", "cpu-only"],
+    ["gpu-compute", "gpu-memory", "cpu-only", "host-control"],
+    ["gpu-memory", "cpu-only", "host-control", "gpu-compute"],
+    ["gpu-memory", "gpu-compute", "host-control", "cpu-only"],
+    ["gpu-compute", "host-control", "cpu-only", "gpu-memory"],
+    ["host-control", "cpu-only", "gpu-memory", "gpu-compute"],
+    ["cpu-only", "gpu-memory", "gpu-compute", "host-control"]
+  ],
+  "cooldown_seconds_between_runs": 1,
+  "cpu": {
+    "admission_mode": "same-release-batch",
+    "jobs": 90,
+    "policy": "edf",
+    "queue_capacity": 128,
+    "seed": 42,
+    "task_graph": [
+      "A,30,10000000,8000000,0,1,1,90000",
+      "B,30,10000000,5000000,0,9,1,210000",
+      "C,30,10000000,2000000,0,3,1,120000"
+    ],
+    "trace_capacity": 500,
+    "workers": 1
+  },
+  "gpu": {
+    "common_target_hz": 250,
+    "data_mib": 16,
+    "in_flight": 2,
+    "operations": 160,
+    "period_us": 4000,
+    "work_parameters": {
+      "gpu-compute": 2048,
+      "gpu-memory": 16,
+      "host-control": 1
+    }
+  },
+  "validity_gates": {
+    "achieved_rate_relative_tolerance": 0.01,
+    "cpu_identity_status_config_exact": true,
+    "gpu_identity_status_config_exact": true,
+    "gpu_release_overrun_count_max": 0,
+    "minimum_cpu_window_telemetry_samples": 3,
+    "telemetry_max_gap_ns": 100000000,
+    "telemetry_timestamp_semantics": "CLOCK_MONOTONIC at host receipt of each tegrastats line"
+  },
+  "device_overlap": {
+    "claim_allowed": false,
+    "required_status": "UNVERIFIABLE_INSTALLED_PROFILER_INCOMPATIBLE",
+    "reason": "Installed Nsight Systems 2025.6.3 is preserved as rejecting CUDA Toolkit 13.2; compatible 2026.3.1 exists only as a non-installed extracted artifact and will not be used"
+  },
+  "execution_rules": {
+    "continue_after_invalid_run": true,
+    "no_early_stop": true,
+    "no_post_result_parameter_change": true,
+    "no_replacement_runs": true,
+    "serial_only": true
+  },
+  "primary_endpoint": "Per-run CPU result_delivery_ns minus scheduled release_ns p99; paired block summaries are descriptive because device overlap is unverifiable",
+  "source": {
+    "base_commit": "2ed72b2bfa0b49329b5065e95d243b8597234865",
+    "source_dirty": true,
+    "runtime_binary_sha256": "53ff012044062678f9db0cc30a92125fa2c5d018e665232cf8037f51382ac8f3",
+    "gpu_binary_sha256": "f31d7e288faf41e5089169189ead4c0d43d0eff55e460de4de4da3e342fb237c",
+    "installed_nsys_sha256": "2d53d710fead2076f4e13617b6c6f8b7976965508e82901bc2db5b42f4c30dc4",
+    "installed_nsys_version": "2025.6.3.541-256337736014v0",
+    "cuda_toolkit": "13.2 V13.2.86"
+  }
+}
