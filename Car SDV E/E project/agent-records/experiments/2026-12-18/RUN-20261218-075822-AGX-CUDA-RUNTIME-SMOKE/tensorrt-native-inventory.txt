@@ -1,0 +1,29 @@
+TensorRT native inventory, 2026-12-18 KST
+Read-only checks; no package, environment, or system change.
+
+$ dpkg-query -W -f='${binary:Package}\t${Version}\t${Status}\n' libnvinfer10 libnvinfer-plugin10 libnvinfer-lean10 libnvinfer-dispatch10 tensorrt-libs
+libnvinfer-dispatch10  10.16.2.10-1+cuda13.2  install ok installed
+libnvinfer-lean10      10.16.2.10-1+cuda13.2  install ok installed
+libnvinfer-plugin10    10.16.2.10-1+cuda13.2  install ok installed
+libnvinfer10           10.16.2.10-1+cuda13.2  install ok installed
+tensorrt-libs          10.16.2.10-1+cuda13.2  install ok installed
+exit=0
+
+$ readlink -f /usr/lib/aarch64-linux-gnu/libnvinfer.so.10 /usr/lib/aarch64-linux-gnu/libnvinfer_plugin.so.10 /usr/lib/aarch64-linux-gnu/libnvinfer_lean.so.10 /usr/lib/aarch64-linux-gnu/libnvinfer_dispatch.so.10
+/usr/lib/aarch64-linux-gnu/libnvinfer.so.10.16.2
+/usr/lib/aarch64-linux-gnu/libnvinfer_plugin.so.10.16.2
+/usr/lib/aarch64-linux-gnu/libnvinfer_lean.so.10.16.2
+/usr/lib/aarch64-linux-gnu/libnvinfer_dispatch.so.10.16.2
+exit=0
+
+$ dpkg-query -W libnvinfer-dev tensorrt-dev tensorrt
+No matching packages.
+exit=1
+
+Native header search: NvInfer*.h under /usr/include, /usr/local, /usr/src, and /opt
+matches=0
+
+trtexec command lookup plus filename search under /usr/src and /opt
+matches=0; command lookup exit=1
+
+Runtime shared objects are present, but the searched native development headers and trtexec executable are unavailable. No TensorRT program was compiled or run. This record does not infer C++ build readiness from a Python module and does not claim TensorRT inference.
