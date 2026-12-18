@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "correction_id": "COR-RUN-20261218-122021-R07-GPU-CONTENTION-BASELINE-REV-001",
+  "correction_revision": 1,
+  "created_kst": "2026-12-18T12:54:28+09:00",
+  "record_type": "APPEND_ONLY_CORRECTION",
+  "target_run_id": "RUN-20261218-122021-R07-GPU-CONTENTION-BASELINE",
+  "analysis_classification": "POST_HOC_REANALYSIS_NOT_PREREGISTERED",
+  "rerun_performed": false,
+  "raw_artifacts_changed": false,
+  "superseded_records": {
+    "summary.md": "6ac1b5fae69a369da4b277b85a0dfa91a0b5a9aa64e0d39b88c4e33a83d9c1d4",
+    "analyze_overlap.py": "f3bfdcb2cd50c69068754fe0c0525b72b25dcba6337f565dca8c7238828f7bf3",
+    "overlap-analysis.json": "ca403be8fbe9c9023a27f32687c1fcc27bab634522e8b51a64e0cea38210486d"
+  },
+  "withdrawn_claims": [
+    "GPU-memory actual CPU/GPU execution overlap proven in 8/8 repetitions",
+    "GPU-compute actual CPU/GPU execution overlap proven in 2/8 repetitions",
+    "worker wall interval minus terminal-sampled thread CPU time is a valid non-running upper bound for the work-completion interval"
+  ],
+  "corrected_disposition": {
+    "control_and_cadence_gates": "PASS",
+    "original_preregistered_scheduler_overlap_gate": "NOT_PASSED_SCHEDULER_RECORDS_ABSENT",
+    "actual_cpu_gpu_execution_overlap": "UNPROVEN",
+    "post_hoc_device_envelope": "AVAILABLE_WITH_EXPLICIT_ASSUMPTIONS",
+    "contention_gate": "FAIL_BOTH_ARMS",
+    "adaptive_prerequisite": "NOT_MET",
+    "adaptive_run_executed": false
+  },
+  "cpu_alignment_audit": {
+    "row_count": 2880,
+    "thread_cpu_exceeds_work_wall_rows": 2151,
+    "thread_cpu_exceeds_trace_wall_rows": 1167,
+    "aligned_execution_bound_rows": 0
+  },
+  "percentile_definition": {
+    "endpoint": "result_delivery_ns - scheduled_release_ns",
+    "population_per_run": 90,
+    "sort_order": "ascending",
+    "percent": 99,
+    "index_rule": "floor((n - 1) * 99 / 100)",
+    "index_zero_based": 88,
+    "interpolation": "none",
+    "exclusions": "none"
+  },
+  "frozen_effect_gates": {
+    "minimum_positive_paired_blocks": 7,
+    "minimum_median_relative_p99_increase": 0.05,
+    "gpu_compute": {"positive_blocks": 5, "median_relative_p99_increase": 0.01227028294202218, "result": "FAIL"},
+    "gpu_memory": {"positive_blocks": 5, "median_relative_p99_increase": 0.0016182467936918172, "result": "FAIL"}
+  },
+  "derived_artifacts": [
+    "corrected-analysis.json",
+    "per-launch-bounds.csv",
+    "analyze_correction.py",
+    "corrected_overlap.py",
+    "test_corrected_overlap.py",
+    "sha256sums.txt"
+  ],
+  "review_status": "PENDING_LEAD_REVIEW_NOT_SYNCED"
+}
