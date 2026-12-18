@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-18 08:26 KST | M0 / IN_PROGRESS
+Updated: 2026-12-18 12:54 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -11,6 +11,7 @@ Updated: 2026-12-18 08:26 KST | M0 / IN_PROGRESS
 | Virtual ECU/workload generator | Deterministic modelled tool under PR #3 | Steady/PerceptionBurst/LoggingBurst CSVs; explicitly MODELED, not runtime measurements |
 | Clock diagnostic | Initial AGX CLOCK_MONOTONIC run recorded | 1 ns reported resolution; observed samples only, uncertainty remains UNKNOWN |
 | CPU-only baseline | Initial single-thread baseline plus four-arm synthetic runtime diagnostic recorded | Initial baseline: 220/220 on time. Follow-up diagnostic: 200/200 late at a 1 ms deadline; worker count and other settings incomplete; no calibrated application claim |
+| CPU/GPU contention characterization | BLOCKED: controls/cadence pass, actual CPU/GPU execution overlap is unproven after correction, and both frozen timing-effect gates fail | The 50 Hz campaign preserved 2,880 CPU and 3,840 GPU rows with zero overruns. Revision 1 supersedes the original 8/8 memory and 2/8 compute overlap counts: no scheduler records were retained, and terminal thread-CPU samples are not enclosed by the work or trace wall intervals. A post-hoc 2,560-launch device envelope is auditable but does not pass the preregistered scheduler-overlap gate. GPU-memory vs host-control is +0.16%, positive 5/8; compute is +1.23%, positive 5/8. Neither meets the 7/8-positive and 5% effect gate, so adaptive remains blocked independently. See [correction](agent-records/experiments/2026-12-18/RUN-20261218-122021-R07-GPU-CONTENTION-BASELINE/LATEST-CORRECTION.md). |
 | E/E optimizer | PLANNED | no implementation yet |
 | SDV runtime and integration | REVIEW: source commit `46c96fa` plus uncommitted exact-release batch delta at base `6ad25b5`; PR #5 is unmerged | Opt-in one-lock exact-scheduled-release admission preserves per-item results/accounting and records `per-job` or `same-release-batch` in hashed config/manifest. Expected compile/CLI RED reproduced; strict build and CTest 18/18 plus CLI functional QA pass. This waits only for the current known group release, not unrelated future arrivals, and is host queue correctness rather than production safety or performance evidence. Previous scheduler/AGX evidence is unchanged. See [batch session](agent-records/sessions/20261218-061008-KST-SISYPHUS-SW-03-BATCH-ADMISSION.md) and [reverse run](agent-records/experiments/2026-12-18/RUN-20261218-SW03-REVERSE-POLICY-W1-RPT5/summary.md) |
 | Physical CAN / MCU / SIL/HIL | PLANNED | no verified runs yet |
