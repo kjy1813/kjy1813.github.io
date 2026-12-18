@@ -1,0 +1,30 @@
+{
+  "run_id": "contention-host-control",
+  "repetitions": 1,
+  "jobs": 90,
+  "work_iterations": 120000,
+  "workers": 1,
+  "queue_capacity": 128,
+  "policy": "edf",
+  "admission_mode": "same-release-batch",
+  "seed": 42,
+  "seed_rule": "base seed + merged release-plan index + repetition + 1",
+  "workload": "deterministic synthetic CPU loop",
+  "task_graph_mode": "explicit --task graph",
+  "release_model": "burst groups at phase + group_index * period",
+  "task_graph": [
+    {"task_id": "A", "jobs": 30, "period_ns": 10000000, "relative_deadline_ns": 8000000, "phase_ns": 0, "priority": 1, "burst_size": 1, "work_iterations": 90000},
+    {"task_id": "B", "jobs": 30, "period_ns": 10000000, "relative_deadline_ns": 5000000, "phase_ns": 0, "priority": 9, "burst_size": 1, "work_iterations": 210000},
+    {"task_id": "C", "jobs": 30, "period_ns": 10000000, "relative_deadline_ns": 2000000, "phase_ns": 0, "priority": 3, "burst_size": 1, "work_iterations": 120000}
+  ],
+  "period_ns": 10000000,
+  "relative_deadline_ns": 8000000,
+  "affinity_mode": "inherited; not changed by runtime_baseline",
+  "observed_cpu_list": "0-11",
+  "tracing_enabled": true,
+  "trace_capacity": 500,
+  "timestamp_instrumentation_mode": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included",
+  "clock_source_api": "clock_gettime(CLOCK_MONOTONIC)",
+  "csv_output_path": "$RUNTIME_TREE/Car SDV E/E project/agent-records/experiments/2026-12-18/RUN-20261218-105442-R07-AGX-CPU-GPU-CONTENTION-PILOT/host-control/cpu.csv",
+  "bundle_output_path": "$RUNTIME_TREE/Car SDV E/E project/agent-records/experiments/2026-12-18/RUN-20261218-105442-R07-AGX-CPU-GPU-CONTENTION-PILOT/host-control/cpu-bundle"
+}

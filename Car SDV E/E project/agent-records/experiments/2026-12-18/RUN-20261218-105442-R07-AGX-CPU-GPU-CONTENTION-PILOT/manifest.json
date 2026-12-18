@@ -1,0 +1,117 @@
+{
+  "analysis_regenerated_utc": "2026-12-18T01:56:58+00:00",
+  "analysis_revision": "Validity correction revision 1: strict identities/status/config, achieved cadence/lateness, device overlap UNPROVEN, telemetry comparison unavailable; no workload rerun",
+  "correction_revision": 1,
+  "correction_status": "ORIGINAL_ACCEPTANCE_GATE_INVALID_EXPLORATORY_RAW_RETAINED",
+  "original_manifest_sha256": "89cdfd3f64bdd3995ee60d9bea4556913b00912648e9c5cabaa59c0ea0fde3ed",
+  "raw_artifacts_changed": false,
+  "superseded_analysis_revision": "GR3D utilization parsed independently of optional frequency suffix; no workload rerun",
+  "artifacts_sha256": {
+    "analysis.json": "97a500ae1ce4062985b805bef9a60c18093aa1f1801f43f89864bcfde9879db1",
+    "config.json": "3d949b33cecd8f4f36694ebdb881135c540b27b1d4b4eaa5e41bce2c512bfedf",
+    "corrections/rev-001/README.md": "4f158b889f8f056cd34ca9f4475d343b5ee7088a4448283ce68ea3b2d5f0b22b",
+    "corrections/rev-001/correction.json": "fe5e9d0ecee734a574583894ac0f55ff2324f68d190df9dfa3e1143aa473b7c6",
+    "corrections/rev-001/raw-sha256.json": "c33bc3c814506be68a3f003c2cb326e16bfcb6d92ea93eec4078bc910e05eea9",
+    "cpu-only/analysis.json": "e31a841f97eaa64ea88753287f8a2b7ef4201befb8675f977f4963c9a8855e93",
+    "cpu-only/commands.json": "aba31052fc8c8942045308aea5160e7ca20298eb82df65b6e70037a2a3c44faa",
+    "cpu-only/cpu-bundle/config.json": "e73942b4d13e2785577920f8ec6e6428a533f1ac22884c3f8b4f277b3e118d81",
+    "cpu-only/cpu-bundle/manifest.json": "04dc03fdce47b725207f57f72f22f8c70ca2f48fa9724db0dbb4e7e88ba8b8b2",
+    "cpu-only/cpu-bundle/result.csv": "99be07e639461f4a2d84e999ba919fbf34aca94c01f0de8440cdcba6525d62eb",
+    "cpu-only/cpu.csv": "99be07e639461f4a2d84e999ba919fbf34aca94c01f0de8440cdcba6525d62eb",
+    "cpu-only/cpu.stderr.log": "6993cdffe3d61b7c16dc62022eca8b883ba58f8b36957c16fb3dab84e889248c",
+    "cpu-only/cpu.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cpu-only/tegrastats.log": "b852d9a654c5bca6f7bddeeaefc9ed49bb938c5746cd2889af08af9c6f023901",
+    "gpu-compute/analysis.json": "ce96fa17bec1de2706af5697ce3da11d0ac7fac9369a2fa1c867ae5d7c4f52cf",
+    "gpu-compute/commands.json": "aa380dbe5d283da286e8b565298ebb2845e3510272b123fa9dc3ef54261a41d5",
+    "gpu-compute/cpu-bundle/config.json": "9f35e761bcbef9b08b01e29e4011f414ccb3f25718cc421c732dd57061760328",
+    "gpu-compute/cpu-bundle/manifest.json": "56116defe3c787989b6da8f55b5d93e50a52962a8829d7ff2741cdf0556e7035",
+    "gpu-compute/cpu-bundle/result.csv": "dd5e5721465f4a78a888e95a76271601012cc41577c4c35e7a0e6cfc306eabe2",
+    "gpu-compute/cpu.csv": "dd5e5721465f4a78a888e95a76271601012cc41577c4c35e7a0e6cfc306eabe2",
+    "gpu-compute/cpu.stderr.log": "64843602dcc9e79a6f97ae231e0dfb26922a3ee6c3249e57c0dfe2aadddf9ff6",
+    "gpu-compute/cpu.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gpu-compute/gpu.csv": "c44d8174d7a8185b5818d4e2b993f1b3064e63145171ad521b6ff03cb9d476c2",
+    "gpu-compute/gpu.stderr.log": "7ce07a64d61b6bbc99568d6f20577936c5f1136b9ba34f282f9019fda96329b2",
+    "gpu-compute/tegrastats.log": "51be4c5630db3807c48cd55f3ae44f1c2145a39d444985d27d6308593cb98283",
+    "gpu-memory/analysis.json": "f28ac7f5a60c23391fe0f6311a1e055c5ba3f6b9dfc6980be270aacea2b4408c",
+    "gpu-memory/commands.json": "e5924456a70726c1ab3d4d91d1277c2b54b9abc35a5e5f9a5fc1dba58b8a8966",
+    "gpu-memory/cpu-bundle/config.json": "264315d85939ec1b96c3f9b0f1f1e8b1625c3e68313c083a8bf20ce717840ca3",
+    "gpu-memory/cpu-bundle/manifest.json": "2af70dd5ee2dd610d675fc14eacbdf31150f71276f0329f70ca4e33efbcd8859",
+    "gpu-memory/cpu-bundle/result.csv": "629d66e5d0080d1a9ca941e5f5526f9b0e413f958f18d63e5664c6ae93547b89",
+    "gpu-memory/cpu.csv": "629d66e5d0080d1a9ca941e5f5526f9b0e413f958f18d63e5664c6ae93547b89",
+    "gpu-memory/cpu.stderr.log": "d1f319aba37356471672def660167d1429c59d65d8705f3557a0c4430cfae768",
+    "gpu-memory/cpu.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gpu-memory/gpu.csv": "ce59ca37a93a87b678378095717756dcb575bf74352d03a5f046b2efede186c3",
+    "gpu-memory/gpu.stderr.log": "4ec9fa2ee773c3d18a9a12657b1e4ad97a8e992bab5b5aedf95bcbcac871fdf6",
+    "gpu-memory/tegrastats.log": "501f0eb2f8eb81e81e45b3e15e357f52737843ead79f872eb32de20ea18ed562",
+    "host-control/analysis.json": "67a5f81d1b8707c57eff15a0f696d3248af621076be6eefe55fdb4bc9dfcc862",
+    "host-control/commands.json": "709a76381f4afe095648d699eb553742695c897ad22cfaa2a5ba091daf1a2557",
+    "host-control/cpu-bundle/config.json": "2a9d7401f3706c0c9ecb8cd9e5c9d9e7a55172841e0fd75a95e404c1366da601",
+    "host-control/cpu-bundle/manifest.json": "8773ce8550ac437b9f5f9cec91bc834fa0aab9947c3b50808fa1bc77faf59767",
+    "host-control/cpu-bundle/result.csv": "2e0d575d6c5b3616dea66b3c8272509aa9abb55a3a6ea7a1e41b00d21bee157a",
+    "host-control/cpu.csv": "2e0d575d6c5b3616dea66b3c8272509aa9abb55a3a6ea7a1e41b00d21bee157a",
+    "host-control/cpu.stderr.log": "e3fb1a65817c8df30b9da5c3ecfb74a7b28116f9ab7dfbbad40b22ee2f057939",
+    "host-control/cpu.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "host-control/gpu.csv": "6dcea69c6211496de886553146eaa1048c87d9e6c7758680eb238f2fa6025c1e",
+    "host-control/gpu.stderr.log": "19acf279e710c4564c793dc2bfd7bb380b47c18bad9e5a57cdb3093d0e4881a8",
+    "host-control/tegrastats.log": "d03d37d70ab87a589ed15fbce126bd23e16c40277b34a5caabf78c45f242ff37",
+    "summary.md": "117b4900c05327dbb59bf33f2fc017e040af9deae6185eb862e30210df4ffa48"
+  },
+  "condition_results": {
+    "cpu-only": {
+      "cpu_exit_code": 0,
+      "gpu_exit_code": null,
+      "telemetry_exit_code": -15
+    },
+    "gpu-compute": {
+      "cpu_exit_code": 0,
+      "gpu_exit_code": 0,
+      "telemetry_exit_code": -15
+    },
+    "gpu-memory": {
+      "cpu_exit_code": 0,
+      "gpu_exit_code": 0,
+      "telemetry_exit_code": -15
+    },
+    "host-control": {
+      "cpu_exit_code": 0,
+      "gpu_exit_code": 0,
+      "telemetry_exit_code": -15
+    }
+  },
+  "end_time_utc": "2026-12-18T01:54:54+00:00",
+  "evidence_class": "MEASURED_SYNTHETIC_CPU_GPU_CONTENTION",
+  "limitations": [
+    "One serial pilot per condition; descriptive only and not a causal or ranking result",
+    "tegrastats is sampled external telemetry; it does not attribute utilization to a process",
+    "CUDA event durations and CLOCK_MONOTONIC host timestamps are separate clock domains",
+    "TensorRT headers and trtexec are unavailable, so synthetic CUDA kernels are used",
+    "Power and clock settings are observed but not changed or fixed by this harness",
+    "Host submit-to-slot-sync intersections are host bookkeeping and do not prove device execution overlap",
+    "tegrastats lacks monotonic workload-window alignment and is not condition-comparable",
+    "GPU-memory achieved 298.740 Hz rather than the configured 400 Hz target and had 158 period overruns"
+  ],
+  "nvpmodel_post": {
+    "exit_code": 0,
+    "output": "NV Power Mode: MODE_50W\n3\n"
+  },
+  "nvpmodel_pre": {
+    "exit_code": 0,
+    "output": "NV Power Mode: MODE_50W\n3\n"
+  },
+  "run_id": "RUN-20261218-105442-R07-AGX-CPU-GPU-CONTENTION-PILOT",
+  "schema_version": 2,
+  "source_commit": "2ed72b2bfa0b49329b5065e95d243b8597234865",
+  "source_dirty": true,
+  "start_time_utc": "2026-12-18T01:54:52+00:00",
+  "status": "INVALID",
+  "tool_provenance": {
+    "analysis_source_sha256": "791500e52a7e529994c9547bc7a940319284a069c7405d78a6a6b010389a1ee2",
+    "contract_source_sha256": "07599e0c7307f546628595565d9bab257b5ca1af63198bd02eaf00539cb00d7f",
+    "cuda_binary_sha256": "f31d7e288faf41e5089169189ead4c0d43d0eff55e460de4de4da3e342fb237c",
+    "cuda_source_sha256": "157f5531bbe95e3d386570decf58b1df69fbb9006e4e07644400cfca9068e57b",
+    "cuda_toolchain": "CUDA 13.2 NVCC V13.2.86; C++17; sm_87; O2",
+    "pilot_source_sha256": "3e535a212f0c9707ca5fb6c8813d20f733022e332cbe8e51fe7963d58bb5bb36",
+    "runtime_binary_sha256": "53ff012044062678f9db0cc30a92125fa2c5d018e665232cf8037f51382ac8f3",
+    "test_source_sha256": "6a6d37af98f5cbc6011639a3b14d3d43a06c63e1c81ab5fe96d38d60167f1248"
+  }
+}
