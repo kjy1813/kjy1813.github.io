@@ -1,107 +1,19 @@
-#include "mapping_solver_fixture.hpp"
+#include "mapping_solver_bridge_options.hpp"
 
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
-#include <limits>
 #include <optional>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <vector>
 
 namespace {
 
 using namespace zonalsdv::ee;
-
-enum class Mode { EmitModel, ValidateCandidate, Oracle };
-
-struct Options {
-  std::optional<std::string> fixture;
-  std::optional<SolverObjectiveKind> objective;
-  std::optional<Mode> mode;
-  std::vector<std::size_t> assignment_nodes;
-  std::vector<std::size_t> route_candidates;
-  std::uint64_t maximum_assignments{1'000'000};
-  std::uint64_t maximum_routes{1'000'000};
-};
-
-void usage(std::ostream& output) {
-  output << "Usage: mapping_solver_bridge --fixture "
-            "tradeoff|constraints|infeasible --objective nominal|robust "
-            "(--emit-model | --oracle | --validate-candidate "
-            "[--assignment-node INDEX ...] [--route-candidate INDEX ...]) "
-            "[--max-assignments N] [--max-routes N]\n";
-}
-
-std::uint64_t parse_unsigned(const std::string& text) {
-  std::size_t parsed = 0;
-  const auto value = std::stoull(text, &parsed);
-  if (parsed != text.size()) throw std::invalid_argument("invalid integer");
-  return value;
-}
-
-SolverObjectiveKind parse_objective(const std::string_view value) {
-  if (value == "nominal") return SolverObjectiveKind::NominalWeightedMean;
-  if (value == "robust") return SolverObjectiveKind::RobustWorst;
-  throw std::invalid_argument("unknown objective");
-}
-
-void set_mode(Options& options, const Mode mode) {
-  if (options.mode.has_value()) {
-    throw std::invalid_argument("exactly one mode is required");
-  }
-  options.mode = mode;
-}
-
-Options parse(const int argc, char** argv) {
-  Options options;
-  for (int index = 1; index < argc; ++index) {
-    const std::string_view option{argv[index]};
-    if (option == "--help") {
-      usage(std::cout);
-      throw std::invalid_argument("");
-    }
-    if (option == "--emit-model") {
-      set_mode(options, Mode::EmitModel);
-      continue;
-    }
-    if (option == "--validate-candidate") {
-      set_mode(options, Mode::ValidateCandidate);
-      continue;
-    }
-    if (option == "--oracle") {
-      set_mode(options, Mode::Oracle);
-      continue;
-    }
-    if (index + 1 == argc) {
-      throw std::invalid_argument(std::string(option) + " requires a value");
-    }
-    const std::string value{argv[++index]};
-    if (option == "--fixture") {
-      options.fixture = value;
-    } else if (option == "--objective") {
-      options.objective = parse_objective(value);
-    } else if (option == "--assignment-node") {
-      options.assignment_nodes.push_back(
-          static_cast<std::size_t>(parse_unsigned(value)));
-    } else if (option == "--route-candidate") {
-      options.route_candidates.push_back(
-          static_cast<std::size_t>(parse_unsigned(value)));
-    } else if (option == "--max-assignments") {
-      options.maximum_assignments = parse_unsigned(value);
-    } else if (option == "--max-routes") {
-      options.maximum_routes = parse_unsigned(value);
-    } else {
-      throw std::invalid_argument("unknown option: " + std::string(option));
-    }
-  }
-  if (!options.fixture.has_value() || !options.objective.has_value() ||
-      !options.mode.has_value()) {
-    throw std::invalid_argument("fixture, objective, and one mode are required");
-  }
-  return options;
-}
+using zonalsdv::ee::solver_bridge::Mode;
+using zonalsdv::ee::solver_bridge::Options;
 
 const char* candidate_name(const SolverCandidateStatus status) {
   switch (status) {
@@ -184,6 +96,7 @@ int print_candidate(const MappingSolverInput& input, const Options& options) {
   }
   std::cout << ',';
   print_objective(result.objective);
+  zonalsdv::ee::solver_bridge::write_fixture_context(options, input, std::cout);
   std::cout << "}\n";
   return result.status == SolverCandidateStatus::Feasible ? 0 : 1;
 }
@@ -199,26 +112,43 @@ int print_oracle(const MappingSolverInput& input, const Options& options) {
             << ",\"assignment_combinations_evaluated\":"
             << result.assignment_combinations_evaluated
             << ",\"route_combinations_evaluated\":"
-            << result.route_combinations_evaluated << ',';
+            << result.route_combinations_evaluated
+            << ",\"limits\":{\"maximum_assignments\":"
+            << options.maximum_assignments << ",\"maximum_routes\":"
+            << options.maximum_routes << "},";
   print_objective(result.objective);
+  zonalsdv::ee::solver_bridge::write_fixture_context(options, input, std::cout);
   std::cout << "}\n";
   return result.status == FiniteRouteOracleStatus::OptimalWithinCandidates ? 0
                                                                            : 1;
+}
+
+int print_model(const MappingSolverInput& input, const Options& options) {
+  std::ostringstream output;
+  const auto validation = write_mapping_solver_json(input, output);
+  auto text = output.str();
+  if (validation.status != MappingSolverInputStatus::Ready ||
+      !options.size_controlled.has_value()) {
+    std::cout << text;
+    return validation.status == MappingSolverInputStatus::Ready ? 0 : 1;
+  }
+  text.resize(text.size() - 2);
+  std::cout << text;
+  zonalsdv::ee::solver_bridge::write_fixture_context(options, input, std::cout);
+  std::cout << "}\n";
+  return 0;
 }
 
 }
 
 int main(const int argc, char** argv) {
   try {
-    const auto options = parse(argc, argv);
-    const auto input = zonalsdv::ee::solver_fixture::make_input(
-        *options.fixture, *options.objective);
-    switch (*options.mode) {
+    const auto options =
+        zonalsdv::ee::solver_bridge::parse_options(argc, argv);
+    const auto input = zonalsdv::ee::solver_bridge::make_input(options);
+    switch (options.mode) {
       case Mode::EmitModel:
-        return write_mapping_solver_json(input, std::cout).status ==
-                       MappingSolverInputStatus::Ready
-                   ? 0
-                   : 1;
+        return print_model(input, options);
       case Mode::ValidateCandidate:
         return print_candidate(input, options);
       case Mode::Oracle:
@@ -227,7 +157,7 @@ int main(const int argc, char** argv) {
   } catch (const std::invalid_argument& error) {
     if (std::string_view{error.what()}.empty()) return 0;
     std::cerr << "mapping_solver_bridge: " << error.what() << '\n';
-    usage(std::cerr);
+    zonalsdv::ee::solver_bridge::usage(std::cerr);
     return 2;
   } catch (const std::out_of_range&) {
     std::cerr << "mapping_solver_bridge: integer is out of range\n";
