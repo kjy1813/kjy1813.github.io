@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "run_id": "RUN-20261219-033649-EE-R05-SOLVER-HEURISTIC",
+  "source_partition": "train",
+  "source_seed": 101,
+  "function_counts": [8, 16, 32, 64],
+  "objectives": ["nominal", "robust"],
+  "algorithms": ["scipy_milp", "scenario_aware_constructive_move_swap"],
+  "scenario_weight": 1,
+  "cpu_weight": 10,
+  "traffic_weight": 1,
+  "cpu_scale_ppm": 1000000,
+  "traffic_scale_bytes_per_second": 1000000,
+  "internal_wall_limit_seconds": 30,
+  "scipy_requested_mip_relative_gap": 0.0,
+  "heuristic_maximum_candidate_evaluations": 1000000000,
+  "heuristic_maximum_local_search_iterations": 1000000,
+  "small_oracle_function_count": 8,
+  "cpu_affinity": "8-11",
+  "holdout_seed_state": "not_selected_until_candidate_commit",
+  "repetitions": 1,
+  "serial_execution": true
+}

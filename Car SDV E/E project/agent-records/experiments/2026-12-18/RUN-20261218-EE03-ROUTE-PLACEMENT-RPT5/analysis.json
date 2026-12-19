@@ -1,0 +1,1754 @@
+{
+  "analysis_version": "ee03-agx-routing-placement-v1",
+  "claim_limits": {
+    "confidence_claim": "none; five samples per condition",
+    "excluded_claims": [
+      "no total mapping algorithm before/after claim",
+      "no bytes or RSS claim from completed-path counts",
+      "no calibrated AGX resource, schedulability, physical-network, architecture-superiority, or hard-real-time claim",
+      "no causal speedup claim from single-call elapsed samples"
+    ],
+    "placement_claim": "all emitted candidates were feasible; only exhaustive-oracle searches were complete",
+    "reference_timing_boundary": "safety preflight excluded from the timed original reference call",
+    "routing_claim": "selected routes matched in 30 complete, untruncated comparisons"
+  },
+  "metric_classes": {
+    "algorithmic_counts_not_memory_bytes": [
+      "routing materialized_completed_path_count",
+      "path exploration steps",
+      "placement combinations evaluated"
+    ],
+    "generated_modeled": [
+      "placement objective ppm",
+      "placement CPU and memory utilization",
+      "placement traffic",
+      "placement headroom"
+    ],
+    "measured": [
+      "routing original_reference.elapsed_ns",
+      "routing bounded_bfs.elapsed_ns",
+      "routing reference_guard.elapsed_ns",
+      "placement result.elapsed_ns"
+    ]
+  },
+  "placement": {
+    "all_exhaustive_searches_complete": true,
+    "all_results_feasible": true,
+    "conditions": [
+      {
+        "assignment": {
+          "camera-capture": "dist-ecu-0",
+          "event-logger": "dist-ecu-3",
+          "motion-control": "dist-ecu-2",
+          "object-fusion": "dist-ecu-1"
+        },
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 66500,
+          "worst_cpu_utilization_ppm": 550000,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 320000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 39200,
+            "minimum_cpu_headroom_ppm": 812500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 680000,
+            "routed_link_bytes_per_second": 45600,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 132000,
+            "minimum_cpu_headroom_ppm": 450000,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 450000,
+            "routed_link_bytes_per_second": 138400,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 84000,
+            "minimum_cpu_headroom_ppm": 550000,
+            "minimum_link_headroom_ppm": 680000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 550000,
+            "routed_link_bytes_per_second": 135200,
+            "scenario": "logging-burst"
+          }
+        ],
+        "observed_host_elapsed_ns": {
+          "maximum": 231236,
+          "median": 151683,
+          "minimum": 115458,
+          "samples_in_repetition_order": [
+            122914,
+            231236,
+            151683,
+            163363,
+            115458
+          ]
+        },
+        "routes": {
+          "capture-to-fusion": [
+            "dist-ecu-0-to-dist-ecu-1"
+          ],
+          "fusion-to-control": [
+            "dist-ecu-1-to-dist-ecu-2"
+          ],
+          "fusion-to-logger": [
+            "dist-ecu-1-to-dist-ecu-2",
+            "dist-ecu-2-to-dist-ecu-3"
+          ]
+        },
+        "search": {
+          "assignment_combinations_evaluated": 0,
+          "assignment_space_complete": false,
+          "path_exploration_limit_reached": false,
+          "path_exploration_steps": 0,
+          "route_combinations_evaluated": 0,
+          "routing_space_complete": false
+        },
+        "status": "CandidateFound",
+        "strategy": "manual",
+        "topology": "distributed",
+        "validation_status": "Feasible"
+      },
+      {
+        "assignment": {
+          "camera-capture": "dist-ecu-0",
+          "event-logger": "dist-ecu-3",
+          "motion-control": "dist-ecu-2",
+          "object-fusion": "dist-ecu-1"
+        },
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 66500,
+          "worst_cpu_utilization_ppm": 550000,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 320000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 39200,
+            "minimum_cpu_headroom_ppm": 812500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 680000,
+            "routed_link_bytes_per_second": 45600,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 132000,
+            "minimum_cpu_headroom_ppm": 450000,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 450000,
+            "routed_link_bytes_per_second": 138400,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 84000,
+            "minimum_cpu_headroom_ppm": 550000,
+            "minimum_link_headroom_ppm": 680000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 550000,
+            "routed_link_bytes_per_second": 135200,
+            "scenario": "logging-burst"
+          }
+        ],
+        "observed_host_elapsed_ns": {
+          "maximum": 290438,
+          "median": 201828,
+          "minimum": 127298,
+          "samples_in_repetition_order": [
+            133026,
+            238788,
+            290438,
+            201828,
+            127298
+          ]
+        },
+        "routes": {
+          "capture-to-fusion": [
+            "dist-ecu-0-to-dist-ecu-1"
+          ],
+          "fusion-to-control": [
+            "dist-ecu-1-to-dist-ecu-2"
+          ],
+          "fusion-to-logger": [
+            "dist-ecu-1-to-dist-ecu-2",
+            "dist-ecu-2-to-dist-ecu-3"
+          ]
+        },
+        "search": {
+          "assignment_combinations_evaluated": 0,
+          "assignment_space_complete": false,
+          "path_exploration_limit_reached": false,
+          "path_exploration_steps": 25,
+          "route_combinations_evaluated": 0,
+          "routing_space_complete": false
+        },
+        "status": "CandidateFound",
+        "strategy": "capacity-aware",
+        "topology": "distributed",
+        "validation_status": "Feasible"
+      },
+      {
+        "assignment": {
+          "camera-capture": "dist-ecu-0",
+          "event-logger": "dist-ecu-3",
+          "motion-control": "dist-ecu-2",
+          "object-fusion": "dist-ecu-1"
+        },
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 66500,
+          "worst_cpu_utilization_ppm": 550000,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 320000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 39200,
+            "minimum_cpu_headroom_ppm": 812500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 680000,
+            "routed_link_bytes_per_second": 45600,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 132000,
+            "minimum_cpu_headroom_ppm": 450000,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 450000,
+            "routed_link_bytes_per_second": 138400,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 84000,
+            "minimum_cpu_headroom_ppm": 550000,
+            "minimum_link_headroom_ppm": 680000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 550000,
+            "routed_link_bytes_per_second": 135200,
+            "scenario": "logging-burst"
+          }
+        ],
+        "observed_host_elapsed_ns": {
+          "maximum": 225348,
+          "median": 162371,
+          "minimum": 118658,
+          "samples_in_repetition_order": [
+            125571,
+            225348,
+            162371,
+            188228,
+            118658
+          ]
+        },
+        "routes": {
+          "capture-to-fusion": [
+            "dist-ecu-0-to-dist-ecu-1"
+          ],
+          "fusion-to-control": [
+            "dist-ecu-1-to-dist-ecu-2"
+          ],
+          "fusion-to-logger": [
+            "dist-ecu-1-to-dist-ecu-2",
+            "dist-ecu-2-to-dist-ecu-3"
+          ]
+        },
+        "search": {
+          "assignment_combinations_evaluated": 0,
+          "assignment_space_complete": false,
+          "path_exploration_limit_reached": false,
+          "path_exploration_steps": 113,
+          "route_combinations_evaluated": 0,
+          "routing_space_complete": false
+        },
+        "status": "CandidateFound",
+        "strategy": "communication-aware",
+        "topology": "distributed",
+        "validation_status": "Feasible"
+      },
+      {
+        "assignment": {
+          "camera-capture": "dist-ecu-0",
+          "event-logger": "dist-ecu-3",
+          "motion-control": "dist-ecu-2",
+          "object-fusion": "dist-ecu-1"
+        },
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 66500,
+          "worst_cpu_utilization_ppm": 550000,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 320000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 39200,
+            "minimum_cpu_headroom_ppm": 812500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 680000,
+            "routed_link_bytes_per_second": 45600,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 132000,
+            "minimum_cpu_headroom_ppm": 450000,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 450000,
+            "routed_link_bytes_per_second": 138400,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 84000,
+            "minimum_cpu_headroom_ppm": 550000,
+            "minimum_link_headroom_ppm": 680000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 550000,
+            "routed_link_bytes_per_second": 135200,
+            "scenario": "logging-burst"
+          }
+        ],
+        "observed_host_elapsed_ns": {
+          "maximum": 1596413,
+          "median": 1257526,
+          "minimum": 950801,
+          "samples_in_repetition_order": [
+            967761,
+            1596413,
+            1257526,
+            1458043,
+            950801
+          ]
+        },
+        "routes": {
+          "capture-to-fusion": [
+            "dist-ecu-0-to-dist-ecu-1"
+          ],
+          "fusion-to-control": [
+            "dist-ecu-1-to-dist-ecu-2"
+          ],
+          "fusion-to-logger": [
+            "dist-ecu-1-to-dist-ecu-2",
+            "dist-ecu-2-to-dist-ecu-3"
+          ]
+        },
+        "search": {
+          "assignment_combinations_evaluated": 16,
+          "assignment_space_complete": true,
+          "path_exploration_limit_reached": false,
+          "path_exploration_steps": 2784,
+          "route_combinations_evaluated": 16,
+          "routing_space_complete": true
+        },
+        "status": "CandidateFound",
+        "strategy": "exhaustive-oracle",
+        "topology": "distributed",
+        "validation_status": "Feasible"
+      },
+      {
+        "assignment": {
+          "camera-capture": "sensor-domain",
+          "event-logger": "body-domain",
+          "motion-control": "control-domain",
+          "object-fusion": "adas-domain"
+        },
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 106334,
+          "worst_cpu_utilization_ppm": 550000,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 320000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 39200,
+            "minimum_cpu_headroom_ppm": 812500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 680000,
+            "routed_link_bytes_per_second": 78400,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 132000,
+            "minimum_cpu_headroom_ppm": 450000,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 450000,
+            "routed_link_bytes_per_second": 264000,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 84000,
+            "minimum_cpu_headroom_ppm": 550000,
+            "minimum_link_headroom_ppm": 680000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 550000,
+            "routed_link_bytes_per_second": 168000,
+            "scenario": "logging-burst"
+          }
+        ],
+        "observed_host_elapsed_ns": {
+          "maximum": 103649,
+          "median": 80577,
+          "minimum": 56897,
+          "samples_in_repetition_order": [
+            62849,
+            103649,
+            80577,
+            90690,
+            56897
+          ]
+        },
+        "routes": {
+          "capture-to-fusion": [
+            "sensor-domain-to-domain-hub",
+            "domain-hub-to-adas-domain"
+          ],
+          "fusion-to-control": [
+            "adas-domain-to-domain-hub",
+            "domain-hub-to-control-domain"
+          ],
+          "fusion-to-logger": [
+            "adas-domain-to-domain-hub",
+            "domain-hub-to-body-domain"
+          ]
+        },
+        "search": {
+          "assignment_combinations_evaluated": 0,
+          "assignment_space_complete": false,
+          "path_exploration_limit_reached": false,
+          "path_exploration_steps": 0,
+          "route_combinations_evaluated": 0,
+          "routing_space_complete": false
+        },
+        "status": "CandidateFound",
+        "strategy": "manual",
+        "topology": "domain",
+        "validation_status": "Feasible"
+      },
+      {
+        "assignment": {
+          "camera-capture": "sensor-domain",
+          "event-logger": "body-domain",
+          "motion-control": "control-domain",
+          "object-fusion": "adas-domain"
+        },
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 106334,
+          "worst_cpu_utilization_ppm": 550000,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 320000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 39200,
+            "minimum_cpu_headroom_ppm": 812500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 680000,
+            "routed_link_bytes_per_second": 78400,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 132000,
+            "minimum_cpu_headroom_ppm": 450000,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 450000,
+            "routed_link_bytes_per_second": 264000,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 84000,
+            "minimum_cpu_headroom_ppm": 550000,
+            "minimum_link_headroom_ppm": 680000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 550000,
+            "routed_link_bytes_per_second": 168000,
+            "scenario": "logging-burst"
+          }
+        ],
+        "observed_host_elapsed_ns": {
+          "maximum": 178180,
+          "median": 152162,
+          "minimum": 109538,
+          "samples_in_repetition_order": [
+            122691,
+            178180,
+            152162,
+            165123,
+            109538
+          ]
+        },
+        "routes": {
+          "capture-to-fusion": [
+            "sensor-domain-to-domain-hub",
+            "domain-hub-to-adas-domain"
+          ],
+          "fusion-to-control": [
+            "adas-domain-to-domain-hub",
+            "domain-hub-to-control-domain"
+          ],
+          "fusion-to-logger": [
+            "adas-domain-to-domain-hub",
+            "domain-hub-to-body-domain"
+          ]
+        },
+        "search": {
+          "assignment_combinations_evaluated": 0,
+          "assignment_space_complete": false,
+          "path_exploration_limit_reached": false,
+          "path_exploration_steps": 42,
+          "route_combinations_evaluated": 0,
+          "routing_space_complete": false
+        },
+        "status": "CandidateFound",
+        "strategy": "capacity-aware",
+        "topology": "domain",
+        "validation_status": "Feasible"
+      },
+      {
+        "assignment": {
+          "camera-capture": "sensor-domain",
+          "event-logger": "domain-hub",
+          "motion-control": "domain-hub",
+          "object-fusion": "domain-hub"
+        },
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 29167,
+          "worst_cpu_utilization_ppm": 762500,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 960000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 20000,
+            "minimum_cpu_headroom_ppm": 625000,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 40000,
+            "minimum_resource_headroom_ppm": 40000,
+            "routed_link_bytes_per_second": 20000,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 100000,
+            "minimum_cpu_headroom_ppm": 268750,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 40000,
+            "minimum_resource_headroom_ppm": 40000,
+            "routed_link_bytes_per_second": 100000,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 20000,
+            "minimum_cpu_headroom_ppm": 237500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 40000,
+            "minimum_resource_headroom_ppm": 40000,
+            "routed_link_bytes_per_second": 20000,
+            "scenario": "logging-burst"
+          }
+        ],
+        "observed_host_elapsed_ns": {
+          "maximum": 172099,
+          "median": 145698,
+          "minimum": 106594,
+          "samples_in_repetition_order": [
+            116354,
+            172099,
+            145698,
+            155939,
+            106594
+          ]
+        },
+        "routes": {
+          "capture-to-fusion": [
+            "sensor-domain-to-domain-hub"
+          ],
+          "fusion-to-control": [],
+          "fusion-to-logger": []
+        },
+        "search": {
+          "assignment_combinations_evaluated": 0,
+          "assignment_space_complete": false,
+          "path_exploration_limit_reached": false,
+          "path_exploration_steps": 28,
+          "route_combinations_evaluated": 0,
+          "routing_space_complete": false
+        },
+        "status": "CandidateFound",
+        "strategy": "communication-aware",
+        "topology": "domain",
+        "validation_status": "Feasible"
+      },
+      {
+        "assignment": {
+          "camera-capture": "sensor-domain",
+          "event-logger": "body-domain",
+          "motion-control": "control-domain",
+          "object-fusion": "domain-hub"
+        },
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 53167,
+          "worst_cpu_utilization_ppm": 550000,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 320000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 39200,
+            "minimum_cpu_headroom_ppm": 812500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 680000,
+            "routed_link_bytes_per_second": 39200,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 132000,
+            "minimum_cpu_headroom_ppm": 450000,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 450000,
+            "routed_link_bytes_per_second": 132000,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 84000,
+            "minimum_cpu_headroom_ppm": 550000,
+            "minimum_link_headroom_ppm": 744000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 550000,
+            "routed_link_bytes_per_second": 84000,
+            "scenario": "logging-burst"
+          }
+        ],
+        "observed_host_elapsed_ns": {
+          "maximum": 1355001,
+          "median": 1118196,
+          "minimum": 811823,
+          "samples_in_repetition_order": [
+            876175,
+            1355001,
+            1118196,
+            1229751,
+            811823
+          ]
+        },
+        "routes": {
+          "capture-to-fusion": [
+            "sensor-domain-to-domain-hub"
+          ],
+          "fusion-to-control": [
+            "domain-hub-to-control-domain"
+          ],
+          "fusion-to-logger": [
+            "domain-hub-to-body-domain"
+          ]
+        },
+        "search": {
+          "assignment_combinations_evaluated": 16,
+          "assignment_space_complete": true,
+          "path_exploration_limit_reached": false,
+          "path_exploration_steps": 2688,
+          "route_combinations_evaluated": 16,
+          "routing_space_complete": true
+        },
+        "status": "CandidateFound",
+        "strategy": "exhaustive-oracle",
+        "topology": "domain",
+        "validation_status": "Feasible"
+      },
+      {
+        "assignment": {
+          "camera-capture": "front-zone",
+          "event-logger": "cabin-zone",
+          "motion-control": "rear-zone",
+          "object-fusion": "central-primary"
+        },
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 66500,
+          "worst_cpu_utilization_ppm": 550000,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 320000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 39200,
+            "minimum_cpu_headroom_ppm": 812500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 680000,
+            "routed_link_bytes_per_second": 45600,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 132000,
+            "minimum_cpu_headroom_ppm": 450000,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 450000,
+            "routed_link_bytes_per_second": 138400,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 84000,
+            "minimum_cpu_headroom_ppm": 550000,
+            "minimum_link_headroom_ppm": 744000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 550000,
+            "routed_link_bytes_per_second": 135200,
+            "scenario": "logging-burst"
+          }
+        ],
+        "observed_host_elapsed_ns": {
+          "maximum": 95778,
+          "median": 77442,
+          "minimum": 58881,
+          "samples_in_repetition_order": [
+            61250,
+            95778,
+            77442,
+            86626,
+            58881
+          ]
+        },
+        "routes": {
+          "capture-to-fusion": [
+            "front-zone-to-central-primary"
+          ],
+          "fusion-to-control": [
+            "central-primary-to-rear-zone"
+          ],
+          "fusion-to-logger": [
+            "central-primary-to-central-secondary",
+            "central-secondary-to-cabin-zone"
+          ]
+        },
+        "search": {
+          "assignment_combinations_evaluated": 0,
+          "assignment_space_complete": false,
+          "path_exploration_limit_reached": false,
+          "path_exploration_steps": 0,
+          "route_combinations_evaluated": 0,
+          "routing_space_complete": false
+        },
+        "status": "CandidateFound",
+        "strategy": "manual",
+        "topology": "zonal",
+        "validation_status": "Feasible"
+      },
+      {
+        "assignment": {
+          "camera-capture": "front-zone",
+          "event-logger": "cabin-zone",
+          "motion-control": "rear-zone",
+          "object-fusion": "central-primary"
+        },
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 66500,
+          "worst_cpu_utilization_ppm": 550000,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 320000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 39200,
+            "minimum_cpu_headroom_ppm": 812500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 680000,
+            "routed_link_bytes_per_second": 45600,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 132000,
+            "minimum_cpu_headroom_ppm": 450000,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 450000,
+            "routed_link_bytes_per_second": 138400,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 84000,
+            "minimum_cpu_headroom_ppm": 550000,
+            "minimum_link_headroom_ppm": 744000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 550000,
+            "routed_link_bytes_per_second": 135200,
+            "scenario": "logging-burst"
+          }
+        ],
+        "observed_host_elapsed_ns": {
+          "maximum": 191203,
+          "median": 146978,
+          "minimum": 109762,
+          "samples_in_repetition_order": [
+            116514,
+            184067,
+            146978,
+            191203,
+            109762
+          ]
+        },
+        "routes": {
+          "capture-to-fusion": [
+            "front-zone-to-central-primary"
+          ],
+          "fusion-to-control": [
+            "central-primary-to-rear-zone"
+          ],
+          "fusion-to-logger": [
+            "central-primary-to-central-secondary",
+            "central-secondary-to-cabin-zone"
+          ]
+        },
+        "search": {
+          "assignment_combinations_evaluated": 0,
+          "assignment_space_complete": false,
+          "path_exploration_limit_reached": false,
+          "path_exploration_steps": 24,
+          "route_combinations_evaluated": 0,
+          "routing_space_complete": false
+        },
+        "status": "CandidateFound",
+        "strategy": "capacity-aware",
+        "topology": "zonal",
+        "validation_status": "Feasible"
+      },
+      {
+        "assignment": {
+          "camera-capture": "front-zone",
+          "event-logger": "central-secondary",
+          "motion-control": "central-primary",
+          "object-fusion": "central-primary"
+        },
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 42500,
+          "worst_cpu_utilization_ppm": 700000,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 640000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 26400,
+            "minimum_cpu_headroom_ppm": 687500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 360000,
+            "minimum_resource_headroom_ppm": 360000,
+            "routed_link_bytes_per_second": 26400,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 106400,
+            "minimum_cpu_headroom_ppm": 300000,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 360000,
+            "minimum_resource_headroom_ppm": 300000,
+            "routed_link_bytes_per_second": 106400,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 71200,
+            "minimum_cpu_headroom_ppm": 550000,
+            "minimum_link_headroom_ppm": 744000,
+            "minimum_memory_headroom_ppm": 360000,
+            "minimum_resource_headroom_ppm": 360000,
+            "routed_link_bytes_per_second": 71200,
+            "scenario": "logging-burst"
+          }
+        ],
+        "observed_host_elapsed_ns": {
+          "maximum": 168579,
+          "median": 142275,
+          "minimum": 107426,
+          "samples_in_repetition_order": [
+            110658,
+            168579,
+            142275,
+            153731,
+            107426
+          ]
+        },
+        "routes": {
+          "capture-to-fusion": [
+            "front-zone-to-central-primary"
+          ],
+          "fusion-to-control": [],
+          "fusion-to-logger": [
+            "central-primary-to-central-secondary"
+          ]
+        },
+        "search": {
+          "assignment_combinations_evaluated": 0,
+          "assignment_space_complete": false,
+          "path_exploration_limit_reached": false,
+          "path_exploration_steps": 39,
+          "route_combinations_evaluated": 0,
+          "routing_space_complete": false
+        },
+        "status": "CandidateFound",
+        "strategy": "communication-aware",
+        "topology": "zonal",
+        "validation_status": "Feasible"
+      },
+      {
+        "assignment": {
+          "camera-capture": "front-zone",
+          "event-logger": "central-secondary",
+          "motion-control": "rear-zone",
+          "object-fusion": "central-primary"
+        },
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 53167,
+          "worst_cpu_utilization_ppm": 550000,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 320000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 39200,
+            "minimum_cpu_headroom_ppm": 812500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 680000,
+            "routed_link_bytes_per_second": 39200,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 132000,
+            "minimum_cpu_headroom_ppm": 450000,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 450000,
+            "routed_link_bytes_per_second": 132000,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 84000,
+            "minimum_cpu_headroom_ppm": 550000,
+            "minimum_link_headroom_ppm": 744000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 550000,
+            "routed_link_bytes_per_second": 84000,
+            "scenario": "logging-burst"
+          }
+        ],
+        "observed_host_elapsed_ns": {
+          "maximum": 1342552,
+          "median": 1163893,
+          "minimum": 890768,
+          "samples_in_repetition_order": [
+            915216,
+            1342552,
+            1163893,
+            1234679,
+            890768
+          ]
+        },
+        "routes": {
+          "capture-to-fusion": [
+            "front-zone-to-central-primary"
+          ],
+          "fusion-to-control": [
+            "central-primary-to-rear-zone"
+          ],
+          "fusion-to-logger": [
+            "central-primary-to-central-secondary"
+          ]
+        },
+        "search": {
+          "assignment_combinations_evaluated": 16,
+          "assignment_space_complete": true,
+          "path_exploration_limit_reached": false,
+          "path_exploration_steps": 2816,
+          "route_combinations_evaluated": 16,
+          "routing_space_complete": true
+        },
+        "status": "CandidateFound",
+        "strategy": "exhaustive-oracle",
+        "topology": "zonal",
+        "validation_status": "Feasible"
+      }
+    ],
+    "exhaustive_oracle_topology_comparison": [
+      {
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 66500,
+          "worst_cpu_utilization_ppm": 550000,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 320000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 39200,
+            "minimum_cpu_headroom_ppm": 812500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 680000,
+            "routed_link_bytes_per_second": 45600,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 132000,
+            "minimum_cpu_headroom_ppm": 450000,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 450000,
+            "routed_link_bytes_per_second": 138400,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 84000,
+            "minimum_cpu_headroom_ppm": 550000,
+            "minimum_link_headroom_ppm": 680000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 550000,
+            "routed_link_bytes_per_second": 135200,
+            "scenario": "logging-burst"
+          }
+        ],
+        "topology": "distributed"
+      },
+      {
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 53167,
+          "worst_cpu_utilization_ppm": 550000,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 320000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 39200,
+            "minimum_cpu_headroom_ppm": 812500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 680000,
+            "routed_link_bytes_per_second": 39200,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 132000,
+            "minimum_cpu_headroom_ppm": 450000,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 450000,
+            "routed_link_bytes_per_second": 132000,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 84000,
+            "minimum_cpu_headroom_ppm": 550000,
+            "minimum_link_headroom_ppm": 744000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 550000,
+            "routed_link_bytes_per_second": 84000,
+            "scenario": "logging-burst"
+          }
+        ],
+        "topology": "domain"
+      },
+      {
+        "modeled_objective_components_ppm": {
+          "aggregate_routed_traffic_utilization_ppm": 53167,
+          "worst_cpu_utilization_ppm": 550000,
+          "worst_link_utilization_ppm": 500000,
+          "worst_memory_utilization_ppm": 320000
+        },
+        "modeled_scenario_cpu_traffic_headroom": [
+          {
+            "inter_node_bytes_per_second": 39200,
+            "minimum_cpu_headroom_ppm": 812500,
+            "minimum_link_headroom_ppm": 900000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 680000,
+            "routed_link_bytes_per_second": 39200,
+            "scenario": "steady"
+          },
+          {
+            "inter_node_bytes_per_second": 132000,
+            "minimum_cpu_headroom_ppm": 450000,
+            "minimum_link_headroom_ppm": 500000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 450000,
+            "routed_link_bytes_per_second": 132000,
+            "scenario": "perception-burst"
+          },
+          {
+            "inter_node_bytes_per_second": 84000,
+            "minimum_cpu_headroom_ppm": 550000,
+            "minimum_link_headroom_ppm": 744000,
+            "minimum_memory_headroom_ppm": 680000,
+            "minimum_resource_headroom_ppm": 550000,
+            "routed_link_bytes_per_second": 84000,
+            "scenario": "logging-burst"
+          }
+        ],
+        "topology": "zonal"
+      }
+    ],
+    "modeled_outputs_invariant_across_repetitions": true,
+    "record_count_per_file": 772,
+    "result_condition_count": 12,
+    "source_file_count": 5,
+    "topologies": [
+      {
+        "description": "five peer ECUs on a bidirectional chain",
+        "directed_link_count": 8,
+        "edge_count": 3,
+        "function_count": 4,
+        "node_count": 5,
+        "record_type": "topology",
+        "scenario_count": 3,
+        "topology": "distributed",
+        "total_cpu_capacity_microcores": 4000000,
+        "total_directed_link_capacity_bytes_per_second": 1600000,
+        "total_memory_capacity_bytes": 1000
+      },
+      {
+        "description": "four domain leaves around one shared hub",
+        "directed_link_count": 8,
+        "edge_count": 3,
+        "function_count": 4,
+        "node_count": 5,
+        "record_type": "topology",
+        "scenario_count": 3,
+        "topology": "domain",
+        "total_cpu_capacity_microcores": 4000000,
+        "total_directed_link_capacity_bytes_per_second": 1600000,
+        "total_memory_capacity_bytes": 1000
+      },
+      {
+        "description": "three zone leaves on a dual-central tree",
+        "directed_link_count": 8,
+        "edge_count": 3,
+        "function_count": 4,
+        "node_count": 5,
+        "record_type": "topology",
+        "scenario_count": 3,
+        "topology": "zonal",
+        "total_cpu_capacity_microcores": 4000000,
+        "total_directed_link_capacity_bytes_per_second": 1600000,
+        "total_memory_capacity_bytes": 1000
+      }
+    ],
+    "topology_resources_equal": true
+  },
+  "routing": {
+    "conditions": [
+      {
+        "bounded_bfs_path_exploration_steps": [
+          18,
+          18,
+          18,
+          18,
+          18
+        ],
+        "fixture": "sparse",
+        "materialized_completed_path_count": {
+          "bounded_bfs": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "reference": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "middle_nodes": 2,
+        "observed_wall_elapsed_ns": {
+          "bounded_bfs": {
+            "maximum": 2368,
+            "median": 2336,
+            "minimum": 2208,
+            "samples_in_repetition_order": [
+              2368,
+              2336,
+              2208,
+              2336,
+              2240
+            ]
+          },
+          "original_reference": {
+            "maximum": 4481,
+            "median": 4096,
+            "minimum": 3584,
+            "samples_in_repetition_order": [
+              4448,
+              4481,
+              4096,
+              3936,
+              3584
+            ]
+          }
+        },
+        "orders": [
+          "reference-first",
+          "bfs-first",
+          "reference-first",
+          "bfs-first",
+          "reference-first"
+        ],
+        "reference_guard": {
+          "completed_paths": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "elapsed_ns": [
+            5760,
+            5312,
+            5312,
+            5472,
+            5312
+          ],
+          "path_exploration_steps": [
+            60,
+            60,
+            60,
+            60,
+            60
+          ]
+        },
+        "routes_equivalent": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "bounded_bfs_path_exploration_steps": [
+          40,
+          40,
+          40,
+          40,
+          40
+        ],
+        "fixture": "sparse",
+        "materialized_completed_path_count": {
+          "bounded_bfs": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "reference": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "middle_nodes": 4,
+        "observed_wall_elapsed_ns": {
+          "bounded_bfs": {
+            "maximum": 2880,
+            "median": 2688,
+            "minimum": 2528,
+            "samples_in_repetition_order": [
+              2880,
+              2528,
+              2656,
+              2848,
+              2688
+            ]
+          },
+          "original_reference": {
+            "maximum": 4832,
+            "median": 4608,
+            "minimum": 4256,
+            "samples_in_repetition_order": [
+              4256,
+              4832,
+              4608,
+              4480,
+              4673
+            ]
+          }
+        },
+        "orders": [
+          "reference-first",
+          "bfs-first",
+          "reference-first",
+          "bfs-first",
+          "reference-first"
+        ],
+        "reference_guard": {
+          "completed_paths": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "elapsed_ns": [
+            8064,
+            8352,
+            7329,
+            8224,
+            7680
+          ],
+          "path_exploration_steps": [
+            175,
+            175,
+            175,
+            175,
+            175
+          ]
+        },
+        "routes_equivalent": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "bounded_bfs_path_exploration_steps": [
+          70,
+          70,
+          70,
+          70,
+          70
+        ],
+        "fixture": "sparse",
+        "materialized_completed_path_count": {
+          "bounded_bfs": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "reference": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "middle_nodes": 6,
+        "observed_wall_elapsed_ns": {
+          "bounded_bfs": {
+            "maximum": 3200,
+            "median": 3168,
+            "minimum": 3072,
+            "samples_in_repetition_order": [
+              3168,
+              3200,
+              3104,
+              3168,
+              3072
+            ]
+          },
+          "original_reference": {
+            "maximum": 5568,
+            "median": 5504,
+            "minimum": 4992,
+            "samples_in_repetition_order": [
+              5504,
+              5184,
+              5504,
+              5568,
+              4992
+            ]
+          }
+        },
+        "orders": [
+          "reference-first",
+          "bfs-first",
+          "reference-first",
+          "bfs-first",
+          "reference-first"
+        ],
+        "reference_guard": {
+          "completed_paths": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "elapsed_ns": [
+            11680,
+            12065,
+            11680,
+            11648,
+            11136
+          ],
+          "path_exploration_steps": [
+            378,
+            378,
+            378,
+            378,
+            378
+          ]
+        },
+        "routes_equivalent": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "bounded_bfs_path_exploration_steps": [
+          11,
+          11,
+          11,
+          11,
+          11
+        ],
+        "fixture": "dense",
+        "materialized_completed_path_count": {
+          "bounded_bfs": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "reference": [
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        "middle_nodes": 2,
+        "observed_wall_elapsed_ns": {
+          "bounded_bfs": {
+            "maximum": 3968,
+            "median": 1952,
+            "minimum": 1792,
+            "samples_in_repetition_order": [
+              1952,
+              3840,
+              1824,
+              3968,
+              1792
+            ]
+          },
+          "original_reference": {
+            "maximum": 7872,
+            "median": 7040,
+            "minimum": 4896,
+            "samples_in_repetition_order": [
+              7872,
+              4896,
+              7072,
+              4960,
+              7040
+            ]
+          }
+        },
+        "orders": [
+          "reference-first",
+          "bfs-first",
+          "reference-first",
+          "bfs-first",
+          "reference-first"
+        ],
+        "reference_guard": {
+          "completed_paths": [
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "elapsed_ns": [
+            5248,
+            4608,
+            5184,
+            4960,
+            4960
+          ],
+          "path_exploration_steps": [
+            54,
+            54,
+            54,
+            54,
+            54
+          ]
+        },
+        "routes_equivalent": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "bounded_bfs_path_exploration_steps": [
+          37,
+          37,
+          37,
+          37,
+          37
+        ],
+        "fixture": "dense",
+        "materialized_completed_path_count": {
+          "bounded_bfs": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "reference": [
+            64,
+            64,
+            64,
+            64,
+            64
+          ]
+        },
+        "middle_nodes": 4,
+        "observed_wall_elapsed_ns": {
+          "bounded_bfs": {
+            "maximum": 2464,
+            "median": 2336,
+            "minimum": 1952,
+            "samples_in_repetition_order": [
+              2336,
+              1952,
+              2464,
+              2144,
+              2368
+            ]
+          },
+          "original_reference": {
+            "maximum": 38049,
+            "median": 37249,
+            "minimum": 36481,
+            "samples_in_repetition_order": [
+              37057,
+              37249,
+              38049,
+              37473,
+              36481
+            ]
+          }
+        },
+        "orders": [
+          "reference-first",
+          "bfs-first",
+          "reference-first",
+          "bfs-first",
+          "reference-first"
+        ],
+        "reference_guard": {
+          "completed_paths": [
+            64,
+            64,
+            64,
+            64,
+            64
+          ],
+          "elapsed_ns": [
+            51009,
+            50625,
+            51393,
+            52001,
+            49473
+          ],
+          "path_exploration_steps": [
+            2580,
+            2580,
+            2580,
+            2580,
+            2580
+          ]
+        },
+        "routes_equivalent": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "bounded_bfs_path_exploration_steps": [
+          79,
+          79,
+          79,
+          79,
+          79
+        ],
+        "fixture": "dense",
+        "materialized_completed_path_count": {
+          "bounded_bfs": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "reference": [
+            1956,
+            1956,
+            1956,
+            1956,
+            1956
+          ]
+        },
+        "middle_nodes": 6,
+        "observed_wall_elapsed_ns": {
+          "bounded_bfs": {
+            "maximum": 3680,
+            "median": 3392,
+            "minimum": 2592,
+            "samples_in_repetition_order": [
+              3584,
+              2592,
+              3680,
+              3136,
+              3392
+            ]
+          },
+          "original_reference": {
+            "maximum": 1489275,
+            "median": 1354521,
+            "minimum": 1308888,
+            "samples_in_repetition_order": [
+              1354521,
+              1489275,
+              1362904,
+              1308888,
+              1327832
+            ]
+          }
+        },
+        "orders": [
+          "reference-first",
+          "bfs-first",
+          "reference-first",
+          "bfs-first",
+          "reference-first"
+        ],
+        "reference_guard": {
+          "completed_paths": [
+            1956,
+            1956,
+            1956,
+            1956,
+            1956
+          ],
+          "elapsed_ns": [
+            2387755,
+            2495214,
+            2387692,
+            2431244,
+            2408108
+          ],
+          "path_exploration_steps": [
+            164346,
+            164346,
+            164346,
+            164346,
+            164346
+          ]
+        },
+        "routes_equivalent": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "correctness": {
+      "comparison_complete_count": 30,
+      "full_search_count": 30,
+      "routes_equivalent_count": 30,
+      "search_truncated_count": 0
+    },
+    "full_search_definition": "The reference safety preflight completed and the comparison was not truncated; bounded BFS selected an equivalent route but did not enumerate the full route space.",
+    "metadata": {
+      "clock": "std::chrono::steady_clock",
+      "current_source_revision": "8fd490b326cb912368848fe1048f8ccdc31af181",
+      "hard_maximum_exploration_steps": 50000000,
+      "hard_maximum_reference_paths": 1000000,
+      "maximum_middle_nodes": 8,
+      "memory_metric": "materialized_completed_path_count",
+      "memory_metric_definition": "completed LinkPath vectors retained by each selected-route method; excludes vector capacity, allocator overhead, guard traversal, and other working storage",
+      "record_type": "metadata",
+      "reference_algorithm": "canonical_paths",
+      "reference_copy": "verbatim immutable source copy; safety preflight is outside timed reference call",
+      "reference_source_commit": "0d66168d8acc9e0388e8987b454da70905ad1b87",
+      "reference_source_path": "common-platform/src/mapping_routing.cpp",
+      "schema_version": 1,
+      "timing_note": "raw single-call elapsed nanoseconds; no performance gain claim"
+    },
+    "source_file_count": 30
+  }
+}
