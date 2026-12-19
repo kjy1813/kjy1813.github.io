@@ -102,4 +102,8 @@ python3 tools/mapping_holdout.py \
 
 Replay rejects a holdout seed equal to the frozen source seed before provider evaluation. Provider validation distinguishes completed feasible and infeasible holdout evaluations, both of which exit zero, from invalid/unsupported validation states and operational provider failures, which exit nonzero. Distinct seeds prevent identical replay in `sized-v1`; they are not a statistical-independence claim.
 
+Seed 303 in this example is already published and previously used. It is suitable for deterministic validation/reproduction, not a fresh untouched holdout for any subsequent study.
+
+The scenario-aware C++ search uses `tools/mapping_local_search.py` to enter this same artifact/replay workflow. Its assignment and route vectors are independently revalidated before freeze; a validated incumbent may be frozen on count/iteration/wall limits without converting that limit to infeasibility. The artifact format and holdout evaluator are shared with SciPy, so same-source comparisons preserve candidate identity and outcome semantics.
+
 The runnable fixtures cover opposite nominal/robust choices on a three-node directed topology, fractional rates and alternate routes; a separate interface/I/O, CPU/RAM, colocation/separation/failure-domain fixture; a hard-infeasible fixture; finite-oracle caps; solver unavailability; synthetic status-1 incumbent preservation; status/gap/incumbent inconsistencies; objective mismatch; disabled-weight overflow; denominator overflow; and hard coefficients above `2^53`. These are correctness cases, not a solver performance benchmark.

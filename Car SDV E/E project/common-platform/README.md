@@ -121,6 +121,33 @@ Before any recursive historical call, a bounded preflight completely visits ever
 
 The finite-route solver bridge also exposes a deterministic `sized-v1` provider for 4/8/16/32/64 functions. Each invocation accepts only its selected partition and seed plus objective weights/scales; a training invocation therefore neither requires nor emits a future holdout seed. The four-node/12-link/ordered candidate topology remains fixed while scenario CPU/rate data changes with the supplied seed. The 64-function generation boundary has 63 edges and 252 route candidates; exhaustive oracle tests stop at 8 functions.
 
+The same bridge exposes the deterministic scenario-aware constructive and best-improvement move/swap search over those finite endpoint-route candidates. The constructive pass scans functions and each function's allowed nodes in input order. For each node it scans suffix assignments in ordered Cartesian order until the first fully validated feasible rollout, allowing coordinated relation/route repair instead of pinning every suffix to its first node. It compares those rollouts with the exact configured solver objective, then exhaustively scans each move/swap neighborhood before applying its strict best improvement. Every route combination considered is reconstructed through the C++ validator; no incremental objective is used. Candidate-evaluation, local-iteration and monotonic wall-time budgets are explicit, and count truncation, timeout, validator infeasibility, and missing compatible route candidates remain distinct outcomes.
+
+```sh
+/tmp/zonal-sdv-r01-build/mapping_solver_bridge \
+  --fixture sized --functions 8 --partition train --seed 101 \
+  --scenario-weight 1 --cpu-weight 10 --traffic-weight 1 \
+  --cpu-scale-ppm 1000000 --traffic-scale-bytes-per-second 1000000 \
+  --objective robust --local-search \
+  --max-candidate-evaluations 10000 --max-local-search-iterations 100 \
+  --max-wall-time-ms 30000
+```
+
+The result is only a local optimum within the supplied finite route candidates, never a global routing or performance claim. Candidate-count, iteration and monotonic wall-time limits are separate outcomes. Wall time is checked between atomic full validator/objective evaluations, so one evaluation can cross the bound; the completed validated incumbent is retained and the result reports `wall_time_limit_reached`. The bridge rejects local-search optimization on the holdout partition, which remains evaluation-only.
+
+`mapping_local_search.py` adapts that result to the same frozen artifact used by SciPy. It revalidates the exact index vectors and objective through the provider before writing, retains a valid incumbent on search/time limits, and reports no artifact for a missing or rejected incumbent. The resulting artifact is evaluated only through the unchanged `mapping_holdout.py` path.
+
+```sh
+python3 tools/mapping_local_search.py \
+  --provider /tmp/zonal-sdv-r01-build/mapping_solver_bridge \
+  --fixture sized --functions 8 --partition train --seed 101 \
+  --scenario-weight 1 --cpu-weight 10 --traffic-weight 1 \
+  --cpu-scale-ppm 1000000 --traffic-scale-bytes-per-second 1000000 \
+  --objective robust --max-candidate-evaluations 1000000 \
+  --max-local-search-iterations 1000 --max-wall-time-ms 30000 \
+  --freeze-candidate /tmp/frozen-local-search.json
+```
+
 Phase 1 solves train or validation, requires successful C++ source validation, and writes an explicit frozen artifact:
 
 ```sh
@@ -142,6 +169,8 @@ python3 tools/mapping_holdout.py \
   --provider /tmp/zonal-sdv-r01-build/mapping_solver_bridge \
   --artifact /tmp/frozen-mapping.json --holdout-seed 303
 ```
+
+Seed 303 is a published, previously used validation example and must not be described as a fresh or untouched holdout in a later study. A future holdout study requires a separately preregistered seed that has not already been exposed or used during development; no such new holdout is created here.
 
 Duplicate singleton options, source/holdout seed reuse, direct holdout optimization in `mapping_milp.py`, and holdout oracle requests are rejected. A completed feasible or infeasible candidate validation is an evaluated holdout and exits zero; invalid/unsupported validation states and provider failures are operational errors and exit nonzero. Distinct seed values prevent identical replay through this generator, but do not establish statistical independence. This is an auditable workflow and experimental policy, not seed secrecy, cryptographic authentication, or prevention of a user invoking the local provider outside the workflow. All generated values are synthetic model inputs, not AGX calibration or performance evidence.
 
