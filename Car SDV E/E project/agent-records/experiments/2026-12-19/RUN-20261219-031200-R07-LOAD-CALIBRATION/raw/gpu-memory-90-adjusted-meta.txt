@@ -1,0 +1,12 @@
+label=gpu-memory-90-adjusted
+mode=gpu-memory
+work_parameter=69
+operations=12
+period_us=20000
+in_flight=1
+data_mib=16
+start_epoch_ns=1797617790665588357
+end_epoch_ns=1797617791232096487
+elapsed_ns=566508130
+workload_exit=0
+telemetry_exit=0

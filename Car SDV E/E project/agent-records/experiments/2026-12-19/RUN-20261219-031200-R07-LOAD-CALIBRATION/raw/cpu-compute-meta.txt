@@ -1,0 +1,11 @@
+label=cpu-compute
+cpu_id=11
+operations=12
+period_us=20000
+data_mib=16
+work_us=12000
+start_epoch_ns=1797618142320549085
+end_epoch_ns=1797618142615631994
+elapsed_ns=295082909
+workload_exit=0
+telemetry_exit=0

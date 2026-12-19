@@ -1,0 +1,11 @@
+label=cpu-memory
+cpu_id=11
+operations=12
+period_us=20000
+data_mib=16
+work_us=12000
+start_epoch_ns=1797618144750911640
+end_epoch_ns=1797618145046093398
+elapsed_ns=295181758
+workload_exit=0
+telemetry_exit=0

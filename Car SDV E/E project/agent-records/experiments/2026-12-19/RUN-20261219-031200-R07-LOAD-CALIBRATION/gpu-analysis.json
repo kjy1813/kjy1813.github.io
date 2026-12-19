@@ -1,0 +1,429 @@
+{
+  "conditions": [
+    {
+      "label": "gpu-compute-10",
+      "logical_bytes_per_kernel": 33554432,
+      "logical_bytes_total": 402653184,
+      "mode": "gpu-compute",
+      "profiler_off_busy_percent_median": 9.28296,
+      "profiler_off_elapsed_ns": 556746654,
+      "profiler_off_event_ns": {
+        "count": 12,
+        "maximum": 2064064,
+        "median": 1856592.0,
+        "minimum": 1855840,
+        "p95": 2064064
+      },
+      "profiler_off_release_lateness_ns": {
+        "count": 12,
+        "maximum": 76426,
+        "median": 63853.5,
+        "minimum": 60721,
+        "p95": 76426
+      },
+      "profiler_off_submit_ns": {
+        "count": 12,
+        "maximum": 1015119,
+        "median": 38816.5,
+        "minimum": 24513,
+        "p95": 1015119
+      },
+      "profiler_on_elapsed_ns": 2935104658,
+      "profiler_on_kernel_busy_percent": 9.265765,
+      "profiler_on_kernel_ns": {
+        "count": 12,
+        "maximum": 1855260,
+        "median": 1852796.0,
+        "minimum": 1852124,
+        "p95": 1855260
+      },
+      "profiler_on_kernel_start_period_ns": {
+        "count": 11,
+        "maximum": 20069707,
+        "median": 19992746.0,
+        "minimum": 19750183,
+        "p95": 20069707
+      },
+      "profiler_on_kernel_union_ns": 22237836,
+      "profiler_on_period_budget_exceed_count": 0,
+      "profiler_report_sha256": "2ee8e9636ede6aa592843480339228ba6c7aaf6579c0eac97e8f8937fea71aa8",
+      "profiler_sqlite_sha256": "31fbcba405912990b0d9ccc4749626c873ecf3a8b844a3b4d4c4227aa2e49d5f",
+      "target_percent": 10,
+      "work_parameter": 14336
+    },
+    {
+      "label": "gpu-memory-10",
+      "logical_bytes_per_kernel": 134217728,
+      "logical_bytes_total": 1610612736,
+      "mode": "gpu-memory",
+      "profiler_off_busy_percent_median": 10.256079999999999,
+      "profiler_off_elapsed_ns": 555398471,
+      "profiler_off_event_ns": {
+        "count": 12,
+        "maximum": 2223648,
+        "median": 2051216.0,
+        "minimum": 2036192,
+        "p95": 2223648
+      },
+      "profiler_off_release_lateness_ns": {
+        "count": 12,
+        "maximum": 80240,
+        "median": 66514.5,
+        "minimum": 62843,
+        "p95": 80240
+      },
+      "profiler_off_submit_ns": {
+        "count": 12,
+        "maximum": 990671,
+        "median": 69793.0,
+        "minimum": 34400,
+        "p95": 990671
+      },
+      "profiler_on_elapsed_ns": 2882796529,
+      "profiler_on_kernel_busy_percent": 10.22972375,
+      "profiler_on_kernel_ns": {
+        "count": 12,
+        "maximum": 2053118,
+        "median": 2045582.0,
+        "minimum": 2036927,
+        "p95": 2053118
+      },
+      "profiler_on_kernel_start_period_ns": {
+        "count": 11,
+        "maximum": 20113739,
+        "median": 19991625.0,
+        "minimum": 19724933,
+        "p95": 20113739
+      },
+      "profiler_on_kernel_union_ns": 24551337,
+      "profiler_on_period_budget_exceed_count": 0,
+      "profiler_report_sha256": "14800b042a9e1fce3afc7a1746a41097a3e498659ef63a7de654d630543713fa",
+      "profiler_sqlite_sha256": "091ba04499f5904275f889ddbd2e03f802732ba615f21bd81f7eb4618ecc5c21",
+      "target_percent": 10,
+      "work_parameter": 4
+    },
+    {
+      "label": "gpu-compute-30",
+      "logical_bytes_per_kernel": 33554432,
+      "logical_bytes_total": 402653184,
+      "mode": "gpu-compute",
+      "profiler_off_busy_percent_median": 27.768559999999997,
+      "profiler_off_elapsed_ns": 568120484,
+      "profiler_off_event_ns": {
+        "count": 12,
+        "maximum": 5717696,
+        "median": 5553712.0,
+        "minimum": 5549312,
+        "p95": 5717696
+      },
+      "profiler_off_release_lateness_ns": {
+        "count": 12,
+        "maximum": 73236,
+        "median": 63695.0,
+        "minimum": 61582,
+        "p95": 73236
+      },
+      "profiler_off_submit_ns": {
+        "count": 12,
+        "maximum": 1000207,
+        "median": 41921.0,
+        "minimum": 34657,
+        "p95": 1000207
+      },
+      "profiler_on_elapsed_ns": 2916551599,
+      "profiler_on_kernel_busy_percent": 27.646717083333332,
+      "profiler_on_kernel_ns": {
+        "count": 12,
+        "maximum": 5531474,
+        "median": 5529426.0,
+        "minimum": 5526514,
+        "p95": 5531474
+      },
+      "profiler_on_kernel_start_period_ns": {
+        "count": 11,
+        "maximum": 20074411,
+        "median": 19989161.0,
+        "minimum": 19101628,
+        "p95": 20074411
+      },
+      "profiler_on_kernel_union_ns": 66352121,
+      "profiler_on_period_budget_exceed_count": 0,
+      "profiler_report_sha256": "3e6ffd21cb7601d95584bcef21fd8e9a6d854f62ab7fd9aeeed8eebf87deda0f",
+      "profiler_sqlite_sha256": "f95683c729dd22fd425fca4b337467e036bc6568f90d5da614da8c552029cf82",
+      "target_percent": 30,
+      "work_parameter": 43008
+    },
+    {
+      "label": "gpu-memory-30",
+      "logical_bytes_per_kernel": 402653184,
+      "logical_bytes_total": 4831838208,
+      "mode": "gpu-memory",
+      "profiler_off_busy_percent_median": 30.52744,
+      "profiler_off_elapsed_ns": 569052911,
+      "profiler_off_event_ns": {
+        "count": 12,
+        "maximum": 6269536,
+        "median": 6105488.0,
+        "minimum": 6074144,
+        "p95": 6269536
+      },
+      "profiler_off_release_lateness_ns": {
+        "count": 12,
+        "maximum": 70068,
+        "median": 62115.0,
+        "minimum": 60995,
+        "p95": 70068
+      },
+      "profiler_off_submit_ns": {
+        "count": 12,
+        "maximum": 1011439,
+        "median": 46400.5,
+        "minimum": 32769,
+        "p95": 1011439
+      },
+      "profiler_on_elapsed_ns": 2906452483,
+      "profiler_on_kernel_busy_percent": 30.4011975,
+      "profiler_on_kernel_ns": {
+        "count": 12,
+        "maximum": 6097627,
+        "median": 6079802.0,
+        "minimum": 6063002,
+        "p95": 6097627
+      },
+      "profiler_on_kernel_start_period_ns": {
+        "count": 11,
+        "maximum": 20024649,
+        "median": 20005097.0,
+        "minimum": 19090363,
+        "p95": 20024649
+      },
+      "profiler_on_kernel_union_ns": 72962874,
+      "profiler_on_period_budget_exceed_count": 0,
+      "profiler_report_sha256": "b0785db61edd17a1e47d4663a2ee6de9ae129299b90f123415cfa8bc30e07148",
+      "profiler_sqlite_sha256": "735a0db586dfc561b88a13407321579fd5718bb8ea474046700411f98905a148",
+      "target_percent": 30,
+      "work_parameter": 12
+    },
+    {
+      "label": "gpu-compute-60",
+      "logical_bytes_per_kernel": 33554432,
+      "logical_bytes_total": 402653184,
+      "mode": "gpu-compute",
+      "profiler_off_busy_percent_median": 55.42936,
+      "profiler_off_elapsed_ns": 576490460,
+      "profiler_off_event_ns": {
+        "count": 12,
+        "maximum": 11405728,
+        "median": 11085872.0,
+        "minimum": 4791328,
+        "p95": 11405728
+      },
+      "profiler_off_release_lateness_ns": {
+        "count": 12,
+        "maximum": 77395,
+        "median": 67243.0,
+        "minimum": 64943,
+        "p95": 77395
+      },
+      "profiler_off_submit_ns": {
+        "count": 12,
+        "maximum": 1174386,
+        "median": 77793.0,
+        "minimum": 38240,
+        "p95": 1174386
+      },
+      "profiler_on_elapsed_ns": 2883844796,
+      "profiler_on_kernel_busy_percent": 46.26975291666667,
+      "profiler_on_kernel_ns": {
+        "count": 12,
+        "maximum": 11049380,
+        "median": 11045508.0,
+        "minimum": 4805095,
+        "p95": 11049380
+      },
+      "profiler_on_kernel_start_period_ns": {
+        "count": 11,
+        "maximum": 20007913,
+        "median": 19996937.0,
+        "minimum": 19083355,
+        "p95": 20007913
+      },
+      "profiler_on_kernel_union_ns": 111047407,
+      "profiler_on_period_budget_exceed_count": 0,
+      "profiler_report_sha256": "97a5b7f25a128f170f507860f189dd54cb544a73b2490a377f3078bee373268a",
+      "profiler_sqlite_sha256": "59a31d1142dc16de9cec53438bf8a15e3e5b51c558b387b66a891b2306c9439a",
+      "target_percent": 60,
+      "work_parameter": 86016
+    },
+    {
+      "label": "gpu-memory-60",
+      "logical_bytes_per_kernel": 805306368,
+      "logical_bytes_total": 9663676416,
+      "mode": "gpu-memory",
+      "profiler_off_busy_percent_median": 60.009840000000004,
+      "profiler_off_elapsed_ns": 565019884,
+      "profiler_off_event_ns": {
+        "count": 12,
+        "maximum": 12450688,
+        "median": 12001968.0,
+        "minimum": 5118656,
+        "p95": 12450688
+      },
+      "profiler_off_release_lateness_ns": {
+        "count": 12,
+        "maximum": 73812,
+        "median": 62243.5,
+        "minimum": 60353,
+        "p95": 73812
+      },
+      "profiler_off_submit_ns": {
+        "count": 12,
+        "maximum": 1207794,
+        "median": 41152.0,
+        "minimum": 32192,
+        "p95": 1207794
+      },
+      "profiler_on_elapsed_ns": 2927244523,
+      "profiler_on_kernel_busy_percent": 45.403540416666665,
+      "profiler_on_kernel_ns": {
+        "count": 12,
+        "maximum": 12243862,
+        "median": 9783697.5,
+        "minimum": 5668052,
+        "p95": 12243862
+      },
+      "profiler_on_kernel_start_period_ns": {
+        "count": 11,
+        "maximum": 20029289,
+        "median": 19996008.0,
+        "minimum": 19014618,
+        "p95": 20029289
+      },
+      "profiler_on_kernel_union_ns": 108968497,
+      "profiler_on_period_budget_exceed_count": 0,
+      "profiler_report_sha256": "fc2094923a4b79c00de169d92bf407494fff0277bc1a07431d0e3f1c1d346ae9",
+      "profiler_sqlite_sha256": "38615981cec6eb744935e05ce5c514bd8c2ec7caaa3f951c4334dc437fa2d3e1",
+      "target_percent": 60,
+      "work_parameter": 24
+    },
+    {
+      "label": "gpu-compute-90",
+      "logical_bytes_per_kernel": 33554432,
+      "logical_bytes_total": 402653184,
+      "mode": "gpu-compute",
+      "profiler_off_busy_percent_median": 60.95080000000001,
+      "profiler_off_elapsed_ns": 564278947,
+      "profiler_off_event_ns": {
+        "count": 12,
+        "maximum": 26523424,
+        "median": 12190160.0,
+        "minimum": 12143232,
+        "p95": 26523424
+      },
+      "profiler_off_release_lateness_ns": {
+        "count": 12,
+        "maximum": 7502665,
+        "median": 62470.0,
+        "minimum": 59987,
+        "p95": 7502665
+      },
+      "profiler_off_submit_ns": {
+        "count": 12,
+        "maximum": 994159,
+        "median": 34672.0,
+        "minimum": 24993,
+        "p95": 994159
+      },
+      "profiler_on_elapsed_ns": 2933817750,
+      "profiler_on_kernel_busy_percent": 69.71780958333333,
+      "profiler_on_kernel_ns": {
+        "count": 12,
+        "maximum": 32186911,
+        "median": 12178053.0,
+        "minimum": 12156276,
+        "p95": 32186911
+      },
+      "profiler_on_kernel_start_period_ns": {
+        "count": 11,
+        "maximum": 32346273,
+        "median": 19998249.0,
+        "minimum": 13196228,
+        "p95": 32346273
+      },
+      "profiler_on_kernel_union_ns": 167322743,
+      "profiler_on_period_budget_exceed_count": 1,
+      "profiler_report_sha256": "b89b4da48b93a8703bb59b00f07cceac82747dd840c1b2c9a882a13e25f6b587",
+      "profiler_sqlite_sha256": "5a46e886eb8c485a152ae44c3810f2c664ee712eadb4c27f862a7b096722d5c9",
+      "target_percent": 90,
+      "work_parameter": 250836
+    },
+    {
+      "label": "gpu-memory-90",
+      "logical_bytes_per_kernel": 2315255808,
+      "logical_bytes_total": 27783069696,
+      "mode": "gpu-memory",
+      "profiler_off_busy_percent_median": 73.75752,
+      "profiler_off_elapsed_ns": 566508130,
+      "profiler_off_event_ns": {
+        "count": 12,
+        "maximum": 26709503,
+        "median": 14751504.0,
+        "minimum": 14546336,
+        "p95": 26709503
+      },
+      "profiler_off_release_lateness_ns": {
+        "count": 12,
+        "maximum": 7703211,
+        "median": 60072.5,
+        "minimum": 58258,
+        "p95": 7703211
+      },
+      "profiler_off_submit_ns": {
+        "count": 12,
+        "maximum": 1007247,
+        "median": 46608.0,
+        "minimum": 37249,
+        "p95": 1007247
+      },
+      "profiler_on_elapsed_ns": 2906428330,
+      "profiler_on_kernel_busy_percent": 78.17139875,
+      "profiler_on_kernel_ns": {
+        "count": 12,
+        "maximum": 25200918,
+        "median": 14759226.5,
+        "minimum": 14712666,
+        "p95": 25200918
+      },
+      "profiler_on_kernel_start_period_ns": {
+        "count": 11,
+        "maximum": 25329592,
+        "median": 19997224.0,
+        "minimum": 14875484,
+        "p95": 25329592
+      },
+      "profiler_on_kernel_union_ns": 187611357,
+      "profiler_on_period_budget_exceed_count": 1,
+      "profiler_report_sha256": "e0f3abb911dbab0e4b270cdedccb1cbdb57b65e49ba88bbf7c3790e3bea9a8dd",
+      "profiler_sqlite_sha256": "28a0ba29e74c370b617811be435bdf4f4512d3a0ccb5768fceae7849885577f1",
+      "target_percent": 90,
+      "work_parameter": 69
+    }
+  ],
+  "inference_limits": [
+    "Kernel union is device-busy time only; no CPU scheduling or execution overlap is inferred.",
+    "Profiler-on and profiler-off executions are single fixed-order observations, not an overhead estimate.",
+    "Logical access bytes are algorithmic reads and writes, not measured DRAM traffic.",
+    "Profiler and host clocks are not aligned or subtracted across domains."
+  ],
+  "maximum_observed_temperature_c": 49.562,
+  "nominal_frequency_hz": 50,
+  "nominal_period_ns": 20000000,
+  "nominal_window_ns": 240000000,
+  "operations_per_condition": 12,
+  "profiler_off_gpu_attempt_count": 11,
+  "profiler_on_condition_count": 8,
+  "profiler_on_kernel_count": 96,
+  "run_id": "RUN-20261219-031200-R07-LOAD-CALIBRATION",
+  "schema_version": 1,
+  "target_90_status": "NOT_ACHIEVED_WITHIN_ONE_PREREGISTERED_ADJUSTMENT"
+}

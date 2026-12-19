@@ -1,0 +1,1 @@
+Usage: ${CPU_BINARY} matched-host-control|cpu-compute|cpu-memory OPERATIONS PERIOD_US DATA_MIB WORK_US
