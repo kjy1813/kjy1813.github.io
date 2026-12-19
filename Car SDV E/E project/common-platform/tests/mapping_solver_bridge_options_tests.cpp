@@ -32,6 +32,18 @@ bool rejects(std::vector<std::string> arguments) {
   return false;
 }
 
+bool rejects_with(std::vector<std::string> arguments,
+                  const std::string& expected) {
+  std::vector<char*> argv;
+  for (auto& argument : arguments) argv.push_back(argument.data());
+  try {
+    static_cast<void>(parse_options(static_cast<int>(argv.size()), argv.data()));
+  } catch (const std::invalid_argument& error) {
+    return std::string{error.what()}.find(expected) != std::string::npos;
+  }
+  return false;
+}
+
 std::vector<std::string> sized_arguments() {
   return {"mapping_solver_bridge", "--fixture", "sized", "--objective",
           "nominal", "--emit-model", "--functions", "4", "--partition",
@@ -55,9 +67,31 @@ void test_duplicate_singletons_are_rejected() {
         "C++ bridge rejects duplicate singleton options");
 }
 
+void test_holdout_local_search_is_rejected() {
+  auto arguments = sized_arguments();
+  arguments[5] = "--local-search";
+  arguments[9] = "holdout";
+  check(rejects_with(std::move(arguments), "evaluation-only"),
+        "C++ bridge rejects local-search optimization on holdout");
+}
+
+void test_local_search_wall_budget_is_parsed() {
+  auto arguments = sized_arguments();
+  arguments[5] = "--local-search";
+  arguments.insert(arguments.end(), {"--max-wall-time-ms", "1234"});
+  std::vector<char*> argv;
+  for (auto& argument : arguments) argv.push_back(argument.data());
+  const auto options =
+      parse_options(static_cast<int>(argv.size()), argv.data());
+  check(options.maximum_wall_time_ms == 1234,
+        "C++ bridge parses the explicit local-search wall budget");
+}
+
 }
 
 int main() {
   test_duplicate_singletons_are_rejected();
+  test_holdout_local_search_is_rejected();
+  test_local_search_wall_budget_is_parsed();
   return failures == 0 ? 0 : 1;
 }

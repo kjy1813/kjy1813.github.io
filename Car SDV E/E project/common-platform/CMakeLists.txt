@@ -38,11 +38,14 @@ add_library(ee_mapping_validator
   src/mapping_routing.cpp
   src/mapping_solver_bridge.cpp
   src/mapping_solver_candidate.cpp
+  src/mapping_solver_constructive.cpp
   src/mapping_solver_input.cpp
   src/mapping_solver_json_model.cpp
+  src/mapping_solver_local_search.cpp
   src/mapping_solver_numeric.cpp
   src/mapping_solver_objective.cpp
   src/mapping_solver_oracle.cpp
+  src/mapping_solver_search_evaluation.cpp
   src/mapping_validator.cpp
 )
 target_include_directories(ee_mapping_validator PUBLIC include PRIVATE src)
@@ -176,6 +179,13 @@ target_include_directories(mapping_solver_tests PRIVATE tests)
 target_link_libraries(mapping_solver_tests PRIVATE ee_mapping_validator)
 add_test(NAME mapping_solver_tests COMMAND mapping_solver_tests)
 
+add_executable(mapping_local_search_tests
+  tests/mapping_local_search_tests.cpp
+)
+target_include_directories(mapping_local_search_tests PRIVATE tests)
+target_link_libraries(mapping_local_search_tests PRIVATE ee_mapping_validator)
+add_test(NAME mapping_local_search_tests COMMAND mapping_local_search_tests)
+
 add_library(mapping_solver_fixture
   tools/mapping_size_fixture.cpp
   tools/mapping_solver_fixture.cpp
@@ -228,6 +238,18 @@ set_tests_properties(mapping_solver_bridge_sized_cli PROPERTIES
   PASS_REGULAR_EXPRESSION
     "\"status\":\"optimal_within_candidates\".*\"search_space_complete\":true.*\"limits\":\{\"maximum_assignments\":16,\"maximum_routes\":16\}.*\"name\":\"sized-v1\".*\"function_count\":4.*\"route_candidate_count\":12.*\"partition\":\"train\".*\"seed\":101"
 )
+add_test(NAME mapping_solver_bridge_sized_local_search_cli
+  COMMAND mapping_solver_bridge --fixture sized --objective robust
+    --functions 8 --partition train --seed 101 --scenario-weight 1
+    --cpu-weight 10 --traffic-weight 1 --cpu-scale-ppm 1000000
+    --traffic-scale-bytes-per-second 1000000 --local-search
+    --max-candidate-evaluations 10000 --max-local-search-iterations 100
+    --max-wall-time-ms 30000
+)
+set_tests_properties(mapping_solver_bridge_sized_local_search_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"status\":\"candidate_found\".*\"locally_optimal\":true.*\"function_count\":8.*\"partition\":\"train\".*\"seed\":101"
+)
 
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
@@ -243,6 +265,11 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME mapping_holdout_tests
     COMMAND "${Python3_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_holdout.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_local_search_freeze_tests
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_local_search_freeze.py"
       "$<TARGET_FILE:mapping_solver_bridge>"
   )
 endif()
@@ -328,7 +355,7 @@ target_include_directories(mapping_greedy_compare PRIVATE
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  foreach(target cp02_workload workload_tests workload_contract_tests workload_runner clock_calibration realtime_baseline ee_mapping_validator mapping_validator_tests mapping_evaluator_tests mapping_baseline_tests mapping_search_budget_tests mapping_canonical_path_tests mapping_path_comparison mapping_path_comparison_tests mapping_path_compare mapping_greedy_comparison mapping_greedy_comparison_tests mapping_greedy_compare mapping_benchmark mapping_benchmark_tests mapping_objective_fixture_tests mapping_objective_fixture mapping_solver_tests mapping_solver_fixture mapping_solver_fixture_tests mapping_solver_bridge mapping_solver_bridge_options_tests)
+  foreach(target cp02_workload workload_tests workload_contract_tests workload_runner clock_calibration realtime_baseline ee_mapping_validator mapping_validator_tests mapping_evaluator_tests mapping_baseline_tests mapping_search_budget_tests mapping_canonical_path_tests mapping_path_comparison mapping_path_comparison_tests mapping_path_compare mapping_greedy_comparison mapping_greedy_comparison_tests mapping_greedy_compare mapping_benchmark mapping_benchmark_tests mapping_objective_fixture_tests mapping_objective_fixture mapping_solver_tests mapping_local_search_tests mapping_solver_fixture mapping_solver_fixture_tests mapping_solver_bridge mapping_solver_bridge_options_tests)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -pedantic)
   endforeach()
 endif()

@@ -96,10 +96,12 @@ solver_fixture::SizeControlledFixtureConfig generated_config(
 
 void usage(std::ostream& output) {
   output << "Usage: mapping_solver_bridge --fixture "
-            "tradeoff|constraints|infeasible|sized --objective nominal|robust "
-            "(--emit-model | --oracle | --validate-candidate "
-            "[--assignment-node INDEX ...] [--route-candidate INDEX ...]) "
-            "[--max-assignments N] [--max-routes N]\n"
+             "tradeoff|constraints|infeasible|sized --objective nominal|robust "
+             "(--emit-model | --oracle | --local-search | --validate-candidate "
+             "[--assignment-node INDEX ...] [--route-candidate INDEX ...]) "
+             "[--max-assignments N] [--max-routes N] "
+             "[--max-candidate-evaluations N] "
+             "[--max-local-search-iterations N] [--max-wall-time-ms N]\n"
             "Sized fixture options: --functions 4|8|16|32|64 "
             "--partition train|validation|holdout --seed N --scenario-weight N "
             "--cpu-weight N --traffic-weight N --cpu-scale-ppm N "
@@ -120,12 +122,12 @@ Options parse_options(const int argc, char** argv) {
       throw std::invalid_argument("");
     }
     if (option == "--emit-model" || option == "--validate-candidate" ||
-        option == "--oracle") {
-      set_mode(mode, option == "--emit-model"
-                         ? Mode::EmitModel
-                         : option == "--validate-candidate"
-                               ? Mode::ValidateCandidate
-                               : Mode::Oracle);
+        option == "--oracle" || option == "--local-search") {
+      set_mode(mode, option == "--emit-model"       ? Mode::EmitModel
+                     : option == "--validate-candidate"
+                         ? Mode::ValidateCandidate
+                     : option == "--oracle" ? Mode::Oracle
+                                              : Mode::LocalSearch);
       continue;
     }
     if (option != "--assignment-node" && option != "--route-candidate" &&
@@ -146,6 +148,17 @@ Options parse_options(const int argc, char** argv) {
       options.maximum_assignments = parse_unsigned(value);
     else if (option == "--max-routes")
       options.maximum_routes = parse_unsigned(value);
+    else if (option == "--max-candidate-evaluations")
+      options.maximum_candidate_evaluations = parse_unsigned(value);
+    else if (option == "--max-local-search-iterations")
+      options.maximum_local_search_iterations = parse_unsigned(value);
+    else if (option == "--max-wall-time-ms") {
+      options.maximum_wall_time_ms = parse_unsigned(value);
+      if (options.maximum_wall_time_ms >
+          std::numeric_limits<std::uint64_t>::max() / 1'000'000) {
+        throw std::out_of_range("wall time");
+      }
+    }
     else if (option == "--functions")
       generated.function_count = parse_size(value);
     else if (option == "--partition")
@@ -175,9 +188,9 @@ Options parse_options(const int argc, char** argv) {
     options.size_controlled = generated_config(generated, *objective);
     if (options.size_controlled->partition ==
             solver_fixture::SizeControlledPartition::Holdout &&
-        options.mode == Mode::Oracle) {
+        (options.mode == Mode::Oracle || options.mode == Mode::LocalSearch)) {
       throw std::invalid_argument(
-          "holdout is evaluation-only; oracle optimization is not permitted");
+          "holdout is evaluation-only; optimization is not permitted");
     }
   } else if (any(generated)) {
     throw std::invalid_argument("sized fixture options require --fixture sized");

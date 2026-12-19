@@ -10,7 +10,7 @@
 
 namespace zonalsdv::ee::solver_bridge {
 
-enum class Mode { EmitModel, ValidateCandidate, Oracle };
+enum class Mode { EmitModel, ValidateCandidate, Oracle, LocalSearch };
 
 struct Options {
   std::string fixture;
@@ -20,6 +20,9 @@ struct Options {
   std::vector<std::size_t> route_candidates;
   std::uint64_t maximum_assignments{1'000'000};
   std::uint64_t maximum_routes{1'000'000};
+  std::uint64_t maximum_candidate_evaluations{1'000'000};
+  std::uint64_t maximum_local_search_iterations{1'000};
+  std::uint64_t maximum_wall_time_ms{30'000};
   std::optional<solver_fixture::SizeControlledFixtureConfig> size_controlled;
 };
 

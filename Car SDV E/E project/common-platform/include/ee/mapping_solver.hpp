@@ -106,6 +106,44 @@ struct FiniteRouteOracleResult {
   bool search_space_complete{};
 };
 
+struct ScenarioAwareSearchLimits {
+  std::uint64_t maximum_candidate_evaluations;
+  std::uint64_t maximum_local_search_iterations;
+  std::uint64_t maximum_wall_time_ns;
+};
+
+struct ScenarioAwareSearchStart {
+  std::vector<std::size_t> assignment_node_indices;
+};
+
+enum class ScenarioAwareSearchStatus {
+  CandidateFound,
+  HeuristicNoFeasibleCandidate,
+  HeuristicNoRouteCandidate,
+  SearchLimitReached,
+  WallTimeLimitReached,
+  InvalidInput,
+  UnsupportedNumericRange,
+};
+
+struct ScenarioAwareSearchResult {
+  ScenarioAwareSearchStatus status{ScenarioAwareSearchStatus::InvalidInput};
+  std::optional<FunctionMapping> mapping;
+  std::optional<MappingValidationReport> validation;
+  std::optional<MappingSolverObjectiveValue> objective;
+  std::vector<std::size_t> assignment_node_indices;
+  std::vector<std::size_t> route_candidate_indices;
+  std::uint64_t candidate_evaluations{};
+  std::uint64_t local_search_iterations{};
+  std::uint64_t improving_moves{};
+  std::uint64_t improving_swaps{};
+  std::uint64_t infeasible_candidates{};
+  std::uint64_t assignments_without_route_candidates{};
+  std::uint64_t wall_elapsed_ns{};
+  bool locally_optimal{};
+  bool wall_time_limit_reached{};
+};
+
 [[nodiscard]] MappingSolverInputValidation validate_mapping_solver_input(
     const MappingSolverInput& input);
 
@@ -116,6 +154,10 @@ struct FiniteRouteOracleResult {
 
 [[nodiscard]] FiniteRouteOracleResult finite_route_mapping_oracle(
     const MappingSolverInput& input, FiniteRouteOracleLimits limits);
+
+[[nodiscard]] ScenarioAwareSearchResult scenario_aware_local_search(
+    const MappingSolverInput& input, ScenarioAwareSearchLimits limits,
+    std::optional<ScenarioAwareSearchStart> start = std::nullopt);
 
 [[nodiscard]] MappingSolverInputValidation write_mapping_solver_json(
     const MappingSolverInput& input, std::ostream& output);
