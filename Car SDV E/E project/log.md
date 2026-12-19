@@ -2,6 +2,15 @@
 
 All times KST (UTC+09:00); if exact minute unavailable use date and explicitly mark time unspecified. Append-only record; correct errors with a new entry, not silent edits.
 
+## 2026-12-19 02:50-03:08 KST - R-07 bounded Nsight scheduler controls
+- Actor/task: Sisyphus-Junior (OpenCode), R-07 / R-02 / SW-03, branch `sdv/SW-03-runtime`, base `5402a9d`; pre-existing dirty worktree retained.
+- Design: one direct CUDA process contained a synchronized GPU-then-CPU negative phase and an asynchronous GPU-plus-CPU positive phase, each marked with NVTX. Exactly one unprofiled and one profiled execution ran serially; no post-result repetition, parallel benchmark, install, or system/security/power/clock change.
+- Result: both application runs exited 0 with sample `32.0001`. The Nsight SQLite export has two kernels, four NVTX events, 15 CUDA runtime rows and 1,954 OSRT rows. The negative kernel ended 46,690 ns before its CPU NVTX range; the positive kernel intersects its intended host NVTX range for 13,427,510 ns.
+- Blocking diagnostic: `SCHED_EVENTS` is absent. The profiler states it was unable to configure CPU samples/context switches/events and that scheduling information is absent, despite `nsys status -e` reporting process-tree CPU profiling `OK`. NVTX and application core observations are not CPU scheduled intervals, so actual CPU/GPU execution overlap remains UNPROVEN.
+- Overhead limitation: unprofiled application elapsed 330,228,839 ns and profiled elapsed 305,939,133 ns. This one fixed-order pair is descriptive only and cannot estimate profiler overhead.
+- Evidence: [run](agent-records/experiments/2026-12-19/RUN-20261219-030000-R07-NSIGHT-OVERLAP-CONTROLS/summary.md), [session](agent-records/sessions/20261219-025034-KST-SISYPHUS-R07-NSIGHT-OVERLAP-CONTROLS.md), [TS-SW-002](troubleshooting/TS-SW-002-nsight-process-tree-scheduling-absent.md). Raw profiler files remain local-only with checksums in the manifest. NOT_SYNCED; no commit/push/PR.
+- Decision/next: R-07 remains blocked. Owner/lead must authorize a separately preregistered privileged/system-wide diagnostic, obtain vendor guidance, or accept scheduler overlap as unavailable. Do not repeat the known-failing configuration or use NVTX as scheduling proof.
+
 ## 2026-12-18 12:47-12:57 KST — R-07 overlap proof correction
 - Actor/task: Sisyphus-Junior (OpenCode), R-07 / SW-03 correction, branch `sdv/SW-03-runtime`, base `2ed72b2`; no GPU rerun.
 - Root defect: original analysis ended the wall interval at work completion but used a thread-CPU delta sampled later at terminal trace. Trace code samples monotonic wall before thread CPU at both endpoints. In retained data, 2,151/2,880 CPU deltas exceed the claimed work wall and 1,167/2,880 exceed even the trace wall; no aligned execution-time lower bound is recoverable.
