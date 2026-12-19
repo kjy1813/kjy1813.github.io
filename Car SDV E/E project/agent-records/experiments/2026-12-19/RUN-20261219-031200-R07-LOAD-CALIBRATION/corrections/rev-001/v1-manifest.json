@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "run_id": "RUN-20261219-031200-R07-LOAD-CALIBRATION",
+  "task_ids": ["R-07", "R-02", "SW-03"],
+  "actor": "Sisyphus-Junior (OpenCode)",
+  "start_kst": "2026-12-19T03:12:00+09:00",
+  "end_kst": "2026-12-19T03:24:00+09:00",
+  "platform": "Jetson AGX Orin",
+  "evidence_class": "MEASURED_SYNTHETIC_EXPLORATORY_LOAD_CALIBRATION",
+  "source_commit": "5402a9d54224c952b10cb1b99a61f0e4667fad9c",
+  "source_dirty": true,
+  "power_mode_pre": "MODE_50W",
+  "power_mode_post": "MODE_50W",
+  "gpu_harness_binary_sha256": "f31d7e288faf41e5089169189ead4c0d43d0eff55e460de4de4da3e342fb237c",
+  "cpu_binary_sha256": "fe4290585b5b6af0b300328952b955baefd742d3943df4703dfaa929bba7f26c",
+  "nsight_version": "2026.3.1.157-263138048394v0",
+  "execution_counts": {
+    "gpu_profiler_off_harness": 11,
+    "gpu_profiler_on": 8,
+    "gpu_profiler_on_kernels": 96,
+    "cpu_conditions": 3,
+    "expected_cli_failure": 1,
+    "unexpected_failures": 0
+  },
+  "safety": {
+    "temperature_stop_c": 80,
+    "maximum_observed_temperature_c": 49.562,
+    "available_memory_stop_bytes": 8589934592,
+    "available_memory_pre_bytes": 61018710016,
+    "available_memory_post_bytes": 61285527552,
+    "swap_used_pre_bytes": 0,
+    "swap_used_post_bytes": 0,
+    "condition_timeout_seconds": 10,
+    "stop_fired": false,
+    "system_or_global_change": false,
+    "parallel_benchmark": false
+  },
+  "result": {
+    "status": "EXPLORATORY_COMPLETE_PARTIAL_TARGET_COVERAGE",
+    "gpu_10_and_30_percent_targets": "CLOSE_IN_SINGLE_PROFILED_OBSERVATIONS",
+    "gpu_60_percent_targets": "NOT_CLOSE_IN_PROFILED_UNION",
+    "gpu_90_percent_targets": "NOT_ACHIEVED_WITHIN_ONE_PREREGISTERED_ADJUSTMENT",
+    "cpu_workloads_distinct": true,
+    "cpu_gpu_overlap": "NOT_MEASURED_OR_CLAIMED",
+    "cpu_cpu_overlap": "NOT_MEASURED_OR_CLAIMED",
+    "causal_interference": "NOT_MEASURED_OR_CLAIMED"
+  },
+  "public_artifacts": {
+    "preregistration.json": "42c674f031b3522cebf6a808f8b480df20d4c21acc63014ce6748536cf750de6",
+    "gpu-analysis.json": "d86baaed1912a6f47118bdd15b726bd5072add291e1531f0dc7f30718bf02c7d",
+    "cpu-analysis.json": "80d7c6221126c56cc55a55d563447f7cf6b4c843c44bd1e7d45f1b477d967324",
+    "cpu_load_control.cpp": "58bbb56f547ae035218f2e080072e2a8bf527e1712eb9543bb573e214b4e1465",
+    "analyze_calibration.py": "d718ba74371436ef12406e8bc3741647fdd2a58e2ad87b22d88ee7d04c62f6e2",
+    "test_analyze_calibration.py": "701e2183fe2b5b042a540dab0a779f8c7f6f3ed636232f0d0f8d7e61b6a550c0",
+    "raw_file_count": 114,
+    "raw_total_bytes": 283388
+  },
+  "local_only_profiler": {
+    "artifact_count": 25,
+    "total_bytes": 3697510,
+    "publication_state": "LOCAL_ONLY_PRIVATE_PATH_AND_HOST_METADATA_NOT_PUBLISHED",
+    "checksums_and_condition_mapping": "gpu-analysis.json",
+    "individual_sizes_bytes": {
+      "gpu-compute-10.nsys-rep": 84037,
+      "gpu-compute-10.sqlite": 368640,
+      "gpu-compute-30.nsys-rep": 83634,
+      "gpu-compute-30.sqlite": 368640,
+      "gpu-compute-60.nsys-rep": 83536,
+      "gpu-compute-60.sqlite": 368640,
+      "gpu-compute-90.nsys-rep": 84112,
+      "gpu-compute-90.sqlite": 368640,
+      "gpu-memory-10.nsys-rep": 84010,
+      "gpu-memory-10.sqlite": 368640,
+      "gpu-memory-30.nsys-rep": 83553,
+      "gpu-memory-30.sqlite": 368640,
+      "gpu-memory-60.nsys-rep": 83630,
+      "gpu-memory-60.sqlite": 368640,
+      "gpu-memory-90.nsys-rep": 84070,
+      "gpu-memory-90.sqlite": 368640
+    },
+    "original_console_artifacts": {
+      "cpu-invalid.stderr.raw": {"size_bytes": 148, "sha256": "6ec139c7dca24b003ce7f8c6b0c1503476c5b8e7ec62a74463cef0943cc53ec3"},
+      "gpu-compute-10-profiled-gpu.stdout.raw": {"size_bytes": 9805, "sha256": "e0878cc59e14d6cd966f238401ac8dd4207b851bc1942b70b7d92c49b6558b9b"},
+      "gpu-compute-30-profiled-gpu.stdout.raw": {"size_bytes": 9805, "sha256": "360bc61b749dea2d84e791fd461d48259bdabd3ee935b6cd79342a38924bc275"},
+      "gpu-compute-60-profiled-gpu.stdout.raw": {"size_bytes": 9821, "sha256": "1b2c527f93b223617e72b247680c1851f7a2c6c9f9b3f262ffc414e0fd4d1968"},
+      "gpu-compute-90-profiled-gpu.stdout.raw": {"size_bytes": 9841, "sha256": "8d60a18a173eebbe820259fe4b863652b1460f551cb586e0a10eee267621ad48"},
+      "gpu-memory-10-profiled-gpu.stdout.raw": {"size_bytes": 9579, "sha256": "9967f9946c2df9a81b237c35cfaefc8c11f40949fd3f0990634bd32aab0dab38"},
+      "gpu-memory-30-profiled-gpu.stdout.raw": {"size_bytes": 9591, "sha256": "841e88616a9bdc26363553b74914fe955a806e3fa7bb86869d23cc66e582c603"},
+      "gpu-memory-60-profiled-gpu.stdout.raw": {"size_bytes": 9603, "sha256": "0b410e3e96157d76b2ea8cd1b9901e439a409c7b1336eebee83984bc287632c2"},
+      "gpu-memory-90-profiled-gpu.stdout.raw": {"size_bytes": 9615, "sha256": "48d604a7016a66707c3bce9724c313dcec395be4431248aa74138a63854740f1"}
+    }
+  },
+  "limitations": [
+    "Short single observations are calibration evidence, not stable performance distributions.",
+    "No actual CPU scheduled intervals were collected; no CPU-on-CPU or CPU/GPU overlap is claimed.",
+    "Profiler/host clock domains were not aligned or subtracted.",
+    "Profiler-on/off fixed-order observations cannot estimate profiler overhead.",
+    "Logical access bytes are not measured physical DRAM traffic.",
+    "The matched host control does not match active instruction, cache, bandwidth, or scheduler demand.",
+    "Background services were not isolated and telemetry is not process-attributed."
+  ]
+}
