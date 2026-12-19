@@ -210,6 +210,11 @@ void test_terminal_reason_and_timestamp_matrix() {
                         std::nullopt}}),
                   ContractError::InvalidOutcomeSemantics),
         "result-queue drop without completed work rejected");
+  check(std::holds_alternative<Accounting>(account_terminal_outcomes(
+            *releases,
+            {{release.id, TerminalStatus::Dropped, TerminalReason::HandlerFailed,
+              107, std::nullopt, std::nullopt}})),
+        "handler failure is a dropped terminal outcome without work completion");
   check(has_error(account_terminal_outcomes(
                       *releases,
                       {{release.id, TerminalStatus::Late, std::nullopt, 109, 107,

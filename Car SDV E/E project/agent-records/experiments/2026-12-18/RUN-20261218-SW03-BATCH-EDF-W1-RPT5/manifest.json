@@ -1,0 +1,108 @@
+{
+  "analysis": "analysis.json",
+  "analysis_version": "sw03-batch-edf-w1-rpt5-v1",
+  "artifacts": [
+    {"path": "analysis.json", "sha256": "04a28938c0c92ff59fe5b39d53646b3fc6ef765ea64df4407643d85f520e125e"},
+    {"path": "analysis_core.py", "sha256": "de7c395e19b93462d51a5dd6bfa355e6023290a24fb6bf1150f5cd9e895c083b"},
+    {"path": "analyze.py", "sha256": "541b155aee524ecde5cbedb6a774583d4882fe20df45d426e1ad1aeb31574edd"},
+    {"path": "config.json", "sha256": "6d00b61dcfc8c77100ef4faa55b11d8d671a6a11801cd525d594dc9a9f5be108"},
+    {"path": "raw/SW03-BATCH-per-job-R1-20261218.csv", "sha256": "323ca229c0e6792e60a37073b60962e5b9ceb0e9dcdf5ea899426017ab5ef575"},
+    {"path": "raw/SW03-BATCH-per-job-R2-20261218.csv", "sha256": "7745f97ced8ba0a475ff9586c52c324e6ff1c4db7299a57b04a0cadc405fe3da"},
+    {"path": "raw/SW03-BATCH-per-job-R3-20261218.csv", "sha256": "e88827628bbbde66c3d21610f1aecad98e4eb0155d836caae4751a2a92703aa3"},
+    {"path": "raw/SW03-BATCH-per-job-R4-20261218.csv", "sha256": "bd6deddb4198af46ff0c6b35a8b5e880312d9442315d0fa06a21603e1456bebf"},
+    {"path": "raw/SW03-BATCH-per-job-R5-20261218.csv", "sha256": "b98f4e7c96d699649bb8274db8611e008c493a989934d0cf6287df9eb049b8bc"},
+    {"path": "raw/SW03-BATCH-same-release-batch-R1-20261218.csv", "sha256": "d8e6b4a9a231642f5484972b728d92bc02fbf0f5e029338eb1933230557e5987"},
+    {"path": "raw/SW03-BATCH-same-release-batch-R2-20261218.csv", "sha256": "a4c3d74c7f93bc13f8e83abbbeeebeebebd07fdc8a19ff746cfc310509a93802"},
+    {"path": "raw/SW03-BATCH-same-release-batch-R3-20261218.csv", "sha256": "0a4d1ece780d3c432a9c95c022548d4015a365df14203e2517209e244b051d74"},
+    {"path": "raw/SW03-BATCH-same-release-batch-R4-20261218.csv", "sha256": "dcb4c9e507d387ae74455d47f10412f11d580332feaa5f44c79e6918089bd1f8"},
+    {"path": "raw/SW03-BATCH-same-release-batch-R5-20261218.csv", "sha256": "ed2648a3170ba8304230bf413b448fb7bec50bf4ee36564746b2e8e29875cfc0"},
+    {"path": "source_metadata.json", "sha256": "39b1f02b071ce1afbcb20f416e571b469e4d3626a67e95904d65e58c6eb9b876"},
+    {"path": "summary.md", "sha256": "4cfa5d398766030f24a39b9ffd53e2d813b519a4b27527e0a878b086da268b3c"},
+    {"path": "test_analysis_core.py", "sha256": "23d3bb1ee6d994cd7d19ad654f505831bcf799e5d352540a9fc9a255c6f94a1d"},
+    {"path": "test_archive.py", "sha256": "1e61b1ad5b3f7fadd292ec797e2a0710df823249181f38d196d483480a4e4136"},
+    {"path": "verify_archive.py", "sha256": "6678395db9a9c937c055e4ca89ad0adbf59b4b63ba15f2f745f5ce485983da68"}
+  ],
+  "comparison": {
+    "admission_modes": ["per-job", "same-release-batch"],
+    "intended_intervention": "admission_mode",
+    "ordering": "Sequential alternating pairs; odd repetitions per-job then batch, even repetitions batch then per-job; not randomized.",
+    "result_scope": "Observed grouping, enqueue/wake behavior, and outcomes in this workload only; no causal or general claim."
+  },
+  "config": "config.json",
+  "evidence_class": "MEASURED_SYNTHETIC_CPU_WORKLOAD",
+  "experiment_id": "SW03-BATCH-EDF-W1-RPT5",
+  "group_evidence": {
+    "complete_group_definition": "For one sequence, max(A/B/C enqueue event sequence) is less than min(A/B/C dequeue event sequence).",
+    "per_job_b_start_before_c_enqueue": 46,
+    "per_job_c_misses_with_b_start_before_c_enqueue": 43,
+    "per_job_complete_groups": 20,
+    "same_release_batch_b_start_before_c_enqueue": 0,
+    "same_release_batch_complete_groups": 150,
+    "total_groups_per_mode": 150
+  },
+  "integrity": {
+    "archived_result_source_digest_matches": 10,
+    "source_config_recorded_digest_matches": 10,
+    "source_manifest_digests_independently_computed": 10,
+    "source_manifest_external_digest_reference": "NOT_AVAILABLE",
+    "source_result_recorded_digest_matches": 10
+  },
+  "limitations": [
+    "Sequential alternating order was not randomized",
+    "Admission grouping changes actual enqueue timing and worker wake behavior",
+    "Batching covers only the current known exact-release group and does not wait for unknown future arrivals",
+    "MODE_50W and load were single pre-run point observations",
+    "Clock uncertainty, continuous frequency, and sustained thermal state are unknown",
+    "CPU affinity does not prove host isolation",
+    "Trace overhead is included but not separately quantified",
+    "Synthetic CPU-loop work is not application work or hard-real-time evidence",
+    "No causal, general EDF, or free performance-improvement claim is supported",
+    "Build-time source observation is not runtime-tree proof",
+    "Post-run executable digest is not runtime attestation",
+    "Handler return is both work completion and result delivery; no independent delivery event exists"
+  ],
+  "outcomes": {
+    "per_job": {
+      "deadline_miss_count": 43,
+      "released_count": 450,
+      "terminal_counts": {"COMPLETED_ON_TIME": 407, "LATE": 43}
+    },
+    "same_release_batch": {
+      "deadline_miss_count": 0,
+      "released_count": 450,
+      "terminal_counts": {"COMPLETED_ON_TIME": 450}
+    }
+  },
+  "raw_archive": {
+    "byte_for_byte_source_hash_matches": 10,
+    "directory": "raw",
+    "file_count": 10,
+    "total_bytes": 346369
+  },
+  "run_id": "RUN-20261218-SW03-BATCH-EDF-W1-RPT5",
+  "schema_version": 1,
+  "source_binary_post_run_sha256": "6747778cf608893cc34ccd5033d2fa382120b39437766c4527cd605bf6ec8322",
+  "source_capture_method": "CMake configure/build-time git observation; not runtime-tree proof",
+  "source_commit": "9b7392fe85c2b8541ed548e34823baaf55dbcfef",
+  "source_dirty": false,
+  "source_metadata": "source_metadata.json",
+  "source_run_count": 10,
+  "status": "PASS",
+  "template": false,
+  "terminal_conservation": {
+    "all_runs_conserved": true,
+    "per_job_released": 450,
+    "per_job_terminal": 450,
+    "same_release_batch_released": 450,
+    "same_release_batch_terminal": 450
+  },
+  "trace": {
+    "collection_status": "COMPLETE for all ten source runs",
+    "event_count": 3600,
+    "loss_count": 0,
+    "missing_trace_rows": 0,
+    "telemetry_incomplete_rows": 0,
+    "timestamp_overhead": "included but not separately quantified"
+  },
+  "track": "SW"
+}

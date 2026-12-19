@@ -1,0 +1,47 @@
+{
+  "run_id": "RUN-20261218-SW03-REVERSE-POLICY-W1-RPT5",
+  "source_run_count": 15,
+  "source_per_run_metadata": "source_metadata.json",
+  "workload": {
+    "model": "deterministic synthetic CPU loop",
+    "seed": 42,
+    "workers": 1,
+    "queue_capacity": 128,
+    "trace_enabled": true,
+    "trace_capacity": 500,
+    "tasks_in_declaration_order": [
+      {"task_id": "logging", "jobs": 30, "period_ns": 3000000, "relative_deadline_ns": 3000000, "phase_ns": 0, "priority": 1, "burst_size": 1, "work_iterations": 300000},
+      {"task_id": "perception", "jobs": 15, "period_ns": 6000000, "relative_deadline_ns": 2000000, "phase_ns": 0, "priority": 3, "burst_size": 1, "work_iterations": 300000},
+      {"task_id": "control", "jobs": 30, "period_ns": 3000000, "relative_deadline_ns": 1000000, "phase_ns": 0, "priority": 9, "burst_size": 1, "work_iterations": 300000}
+    ]
+  },
+  "conditions": [
+    {"policy": "fifo", "workers": 1, "repetitions": 5},
+    {"policy": "static-priority", "workers": 1, "repetitions": 5},
+    {"policy": "edf", "workers": 1, "repetitions": 5}
+  ],
+  "condition_order": {
+    "method": "deterministic cyclic left rotation; not independently randomized",
+    "base": ["fifo", "static-priority", "edf"],
+    "rounds": [
+      ["fifo-R1", "static-priority-R1", "edf-R1"],
+      ["static-priority-R2", "edf-R2", "fifo-R2"],
+      ["edf-R3", "fifo-R3", "static-priority-R3"],
+      ["fifo-R4", "static-priority-R4", "edf-R4"],
+      ["static-priority-R5", "edf-R5", "fifo-R5"]
+    ]
+  },
+  "execution_context": {
+    "cpu_affinity": "taskset -c 8-11",
+    "clock_source": "CLOCK_MONOTONIC",
+    "clock_resolution_ns": 1,
+    "clock_uncertainty_ns": null,
+    "power_mode": "UNKNOWN",
+    "temperature_and_thermal_state": "UNKNOWN; no continuous telemetry supplied",
+    "other_busy_cores": "UNKNOWN",
+    "trace_overhead": "Timestamps sampled while holding the runtime mutex; overhead is included but not separately quantified",
+    "other_benchmarks_intentionally_started": false
+  },
+  "source_provenance_limit": "Source commit and clean state are build-time observations, not runtime-tree proof.",
+  "workload_limit": "The 300000-iteration synthetic loop is uncalibrated application work and not hard-real-time evidence."
+}

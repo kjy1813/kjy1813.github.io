@@ -1,0 +1,2554 @@
+{
+  "analysis_version": "sw03-reverse-policy-v1",
+  "conditions": [
+    {
+      "actual_response_ns": {
+        "max_observed": 3527725,
+        "p50": 2020442,
+        "p95": 3184776,
+        "p99": 3491373
+      },
+      "deadline_miss_count": 225,
+      "handler_wall_ns": {
+        "max_observed": 1192143,
+        "p50": 1007852,
+        "p95": 1124879,
+        "p99": 1185039,
+        "sum": 388857419
+      },
+      "policy": "fifo",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 3646030,
+        "p50": 2091531,
+        "p95": 3266771,
+        "p99": 3586873
+      },
+      "rows": 375,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 150,
+        "LATE": 225
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1199136,
+        "p50": 1005856,
+        "p95": 1119776,
+        "p99": 1187104,
+        "sum": 388661024
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3728432,
+        "p50": 2009562,
+        "p95": 3201608,
+        "p99": 3546381
+      },
+      "deadline_miss_count": 226,
+      "handler_wall_ns": {
+        "max_observed": 1263856,
+        "p50": 1007309,
+        "p95": 1133231,
+        "p99": 1195183,
+        "sum": 390341156
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 3815600,
+        "p50": 2088985,
+        "p95": 3264530,
+        "p99": 3614489
+      },
+      "rows": 375,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 149,
+        "LATE": 226
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1277952,
+        "p50": 1005504,
+        "p95": 1120928,
+        "p99": 1191488,
+        "sum": 390051584
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3556781,
+        "p50": 2009082,
+        "p95": 3212457,
+        "p99": 3457483
+      },
+      "deadline_miss_count": 225,
+      "handler_wall_ns": {
+        "max_observed": 1192464,
+        "p50": 1009708,
+        "p95": 1127374,
+        "p99": 1184975,
+        "sum": 390644230
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "response_ns": {
+        "max_observed": 3640665,
+        "p50": 2085712,
+        "p95": 3291610,
+        "p99": 3526456
+      },
+      "rows": 375,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 150,
+        "LATE": 225
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1188704,
+        "p50": 1006624,
+        "p95": 1120256,
+        "p99": 1186304,
+        "sum": 390403040
+      }
+    }
+  ],
+  "per_run": [
+    {
+      "actual_response_ns": {
+        "max_observed": 3114663,
+        "p50": 2018874,
+        "p95": 3024550,
+        "p99": 3045895
+      },
+      "deadline_miss_count": 45,
+      "handler_wall_ns": {
+        "max_observed": 1108558,
+        "p50": 1002637,
+        "p95": 1017357,
+        "p99": 1018797,
+        "sum": 75499106
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 1,
+      "response_ns": {
+        "max_observed": 3210984,
+        "p50": 2092227,
+        "p95": 3104740,
+        "p99": 3196204
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 34,
+        "distinguishable_non_fifo_dequeues": 0,
+        "fifo_compatible_dequeues": 34,
+        "non_fifo_examples": [],
+        "policy_preferred_dequeues": 34,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-fifo-W1-R1-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 30,
+        "LATE": 45
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1065472,
+        "p50": 1004288,
+        "p95": 1008704,
+        "p99": 1020000,
+        "sum": 75415552
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3503469,
+        "p50": 2018489,
+        "p95": 3177640,
+        "p99": 3218633
+      },
+      "deadline_miss_count": 45,
+      "handler_wall_ns": {
+        "max_observed": 1185039,
+        "p50": 1007629,
+        "p95": 1116974,
+        "p99": 1184975,
+        "sum": 77387574
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 2,
+      "response_ns": {
+        "max_observed": 3586873,
+        "p50": 2082796,
+        "p95": 3253869,
+        "p99": 3338857
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 30,
+        "distinguishable_non_fifo_dequeues": 0,
+        "fifo_compatible_dequeues": 30,
+        "non_fifo_examples": [],
+        "policy_preferred_dequeues": 30,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-fifo-W1-R2-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 30,
+        "LATE": 45
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1188832,
+        "p50": 1005376,
+        "p95": 1118080,
+        "p99": 1186208,
+        "sum": 77342112
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3517101,
+        "p50": 2017370,
+        "p95": 3183881,
+        "p99": 3357194
+      },
+      "deadline_miss_count": 45,
+      "handler_wall_ns": {
+        "max_observed": 1185423,
+        "p50": 1008589,
+        "p95": 1122031,
+        "p99": 1184911,
+        "sum": 78338819
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 3,
+      "response_ns": {
+        "max_observed": 3596153,
+        "p50": 2090644,
+        "p95": 3278034,
+        "p99": 3438275
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 30,
+        "distinguishable_non_fifo_dequeues": 0,
+        "fifo_compatible_dequeues": 30,
+        "non_fifo_examples": [],
+        "policy_preferred_dequeues": 30,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-fifo-W1-R3-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 30,
+        "LATE": 45
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1187616,
+        "p50": 1007552,
+        "p95": 1119360,
+        "p99": 1186176,
+        "sum": 78321472
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3513581,
+        "p50": 2036570,
+        "p95": 3231465,
+        "p99": 3359211
+      },
+      "deadline_miss_count": 45,
+      "handler_wall_ns": {
+        "max_observed": 1185039,
+        "p50": 1027885,
+        "p95": 1129422,
+        "p99": 1184975,
+        "sum": 78654886
+      },
+      "policy": "fifo",
+      "queue_high_water": 3,
+      "repetition": 4,
+      "response_ns": {
+        "max_observed": 3588537,
+        "p50": 2102182,
+        "p95": 3326650,
+        "p99": 3518379
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 33,
+        "distinguishable_non_fifo_dequeues": 0,
+        "fifo_compatible_dequeues": 33,
+        "non_fifo_examples": [],
+        "policy_preferred_dequeues": 33,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-fifo-W1-R4-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 30,
+        "LATE": 45
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1187104,
+        "p50": 1025184,
+        "p95": 1122240,
+        "p99": 1186208,
+        "sum": 78609760
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3527725,
+        "p50": 2027578,
+        "p95": 3357131,
+        "p99": 3491373
+      },
+      "deadline_miss_count": 45,
+      "handler_wall_ns": {
+        "max_observed": 1192143,
+        "p50": 1013932,
+        "p95": 1153583,
+        "p99": 1188143,
+        "sum": 78977034
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 5,
+      "response_ns": {
+        "max_observed": 3646030,
+        "p50": 2101307,
+        "p95": 3433372,
+        "p99": 3610714
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 30,
+        "distinguishable_non_fifo_dequeues": 0,
+        "fifo_compatible_dequeues": 30,
+        "non_fifo_examples": [],
+        "policy_preferred_dequeues": 30,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-fifo-W1-R5-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 30,
+        "LATE": 45
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1199136,
+        "p50": 1010496,
+        "p95": 1154944,
+        "p99": 1190080,
+        "sum": 78972128
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3173640,
+        "p50": 2003098,
+        "p95": 3026055,
+        "p99": 3155497
+      },
+      "deadline_miss_count": 45,
+      "handler_wall_ns": {
+        "max_observed": 1102542,
+        "p50": 1002765,
+        "p95": 1012525,
+        "p99": 1076877,
+        "sum": 75508002
+      },
+      "policy": "static-priority",
+      "queue_high_water": 2,
+      "repetition": 1,
+      "response_ns": {
+        "max_observed": 3236308,
+        "p50": 2082087,
+        "p95": 3097323,
+        "p99": 3214216
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 31,
+        "distinguishable_non_fifo_dequeues": 31,
+        "fifo_compatible_dequeues": 0,
+        "non_fifo_examples": [
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114599394212,
+                "enqueue_event_sequence": 0,
+                "enqueue_order": 0,
+                "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:0",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917114598394212,
+                "enqueue_event_sequence": 1,
+                "enqueue_order": 1,
+                "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:perception:0",
+                "priority": 3
+              }
+            ],
+            "chosen_dequeue_event_sequence": 2,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:perception:0",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:0"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114599394212,
+                "enqueue_event_sequence": 0,
+                "enqueue_order": 0,
+                "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:0",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917114597394212,
+                "enqueue_event_sequence": 4,
+                "enqueue_order": 2,
+                "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:control:0",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 6,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:control:0",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:0"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114602394212,
+                "enqueue_event_sequence": 11,
+                "enqueue_order": 3,
+                "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:1",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917114600394212,
+                "enqueue_event_sequence": 12,
+                "enqueue_order": 4,
+                "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:control:1",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 14,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:control:1",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114605394212,
+                "enqueue_event_sequence": 20,
+                "enqueue_order": 5,
+                "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:2",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917114604394212,
+                "enqueue_event_sequence": 21,
+                "enqueue_order": 6,
+                "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:perception:1",
+                "priority": 3
+              }
+            ],
+            "chosen_dequeue_event_sequence": 22,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:perception:1",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:2"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114605394212,
+                "enqueue_event_sequence": 20,
+                "enqueue_order": 5,
+                "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:2",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917114603394212,
+                "enqueue_event_sequence": 24,
+                "enqueue_order": 7,
+                "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:control:2",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 26,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:control:2",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:2"
+          }
+        ],
+        "policy_preferred_dequeues": 31,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-static-priority-W1-R1-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 30,
+        "LATE": 45
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1028960,
+        "p50": 1004320,
+        "p95": 1012128,
+        "p99": 1020320,
+        "sum": 75413216
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3575534,
+        "p50": 2042810,
+        "p95": 3341706,
+        "p99": 3531149
+      },
+      "deadline_miss_count": 45,
+      "handler_wall_ns": {
+        "max_observed": 1195759,
+        "p50": 1048845,
+        "p95": 1154062,
+        "p99": 1195183,
+        "sum": 78981614
+      },
+      "policy": "static-priority",
+      "queue_high_water": 2,
+      "repetition": 2,
+      "response_ns": {
+        "max_observed": 3679630,
+        "p50": 2097382,
+        "p95": 3406023,
+        "p99": 3601585
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 31,
+        "distinguishable_non_fifo_dequeues": 31,
+        "fifo_compatible_dequeues": 0,
+        "non_fifo_examples": [
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114832278368,
+                "enqueue_event_sequence": 3,
+                "enqueue_order": 1,
+                "job_id": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:perception:0",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917114831278368,
+                "enqueue_event_sequence": 4,
+                "enqueue_order": 2,
+                "job_id": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:control:0",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 6,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:control:0",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:perception:0"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114836278368,
+                "enqueue_event_sequence": 11,
+                "enqueue_order": 3,
+                "job_id": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:logging:1",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917114834278368,
+                "enqueue_event_sequence": 12,
+                "enqueue_order": 4,
+                "job_id": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:control:1",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 14,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:control:1",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:logging:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114839278368,
+                "enqueue_event_sequence": 20,
+                "enqueue_order": 5,
+                "job_id": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:logging:2",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917114838278368,
+                "enqueue_event_sequence": 21,
+                "enqueue_order": 6,
+                "job_id": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:perception:1",
+                "priority": 3
+              }
+            ],
+            "chosen_dequeue_event_sequence": 22,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:perception:1",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:logging:2"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114839278368,
+                "enqueue_event_sequence": 20,
+                "enqueue_order": 5,
+                "job_id": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:logging:2",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917114837278368,
+                "enqueue_event_sequence": 24,
+                "enqueue_order": 7,
+                "job_id": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:control:2",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 26,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:control:2",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:logging:2"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114842278368,
+                "enqueue_event_sequence": 31,
+                "enqueue_order": 8,
+                "job_id": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:logging:3",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917114840278368,
+                "enqueue_event_sequence": 32,
+                "enqueue_order": 9,
+                "job_id": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:control:3",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 34,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:control:3",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R2-20261218-r1:logging:3"
+          }
+        ],
+        "policy_preferred_dequeues": 31,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-static-priority-W1-R2-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 30,
+        "LATE": 45
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1200416,
+        "p50": 1049952,
+        "p95": 1155360,
+        "p99": 1189408,
+        "sum": 78952832
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3606158,
+        "p50": 2017306,
+        "p95": 3201544,
+        "p99": 3365675
+      },
+      "deadline_miss_count": 45,
+      "handler_wall_ns": {
+        "max_observed": 1257104,
+        "p50": 1010285,
+        "p95": 1127086,
+        "p99": 1184815,
+        "sum": 78392226
+      },
+      "policy": "static-priority",
+      "queue_high_water": 2,
+      "repetition": 3,
+      "response_ns": {
+        "max_observed": 3672506,
+        "p50": 2089241,
+        "p95": 3264530,
+        "p99": 3447268
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 31,
+        "distinguishable_non_fifo_dequeues": 31,
+        "fifo_compatible_dequeues": 0,
+        "non_fifo_examples": [
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115419837323,
+                "enqueue_event_sequence": 3,
+                "enqueue_order": 1,
+                "job_id": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:perception:0",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917115418837323,
+                "enqueue_event_sequence": 4,
+                "enqueue_order": 2,
+                "job_id": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:control:0",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 6,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:control:0",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:perception:0"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115423837323,
+                "enqueue_event_sequence": 11,
+                "enqueue_order": 3,
+                "job_id": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:logging:1",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917115421837323,
+                "enqueue_event_sequence": 12,
+                "enqueue_order": 4,
+                "job_id": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:control:1",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 14,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:control:1",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:logging:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115425837323,
+                "enqueue_event_sequence": 23,
+                "enqueue_order": 6,
+                "job_id": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:perception:1",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917115424837323,
+                "enqueue_event_sequence": 24,
+                "enqueue_order": 7,
+                "job_id": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:control:2",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 26,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:control:2",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:perception:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115429837323,
+                "enqueue_event_sequence": 31,
+                "enqueue_order": 8,
+                "job_id": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:logging:3",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917115427837323,
+                "enqueue_event_sequence": 32,
+                "enqueue_order": 9,
+                "job_id": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:control:3",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 34,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:control:3",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:logging:3"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115431837323,
+                "enqueue_event_sequence": 43,
+                "enqueue_order": 11,
+                "job_id": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:perception:2",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917115430837323,
+                "enqueue_event_sequence": 44,
+                "enqueue_order": 12,
+                "job_id": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:control:4",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 46,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:control:4",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R3-20261218-r1:perception:2"
+          }
+        ],
+        "policy_preferred_dequeues": 31,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-static-priority-W1-R3-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 30,
+        "LATE": 45
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1208096,
+        "p50": 1006848,
+        "p95": 1120928,
+        "p99": 1186048,
+        "sum": 78337632
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3552813,
+        "p50": 2042074,
+        "p95": 3202280,
+        "p99": 3452908
+      },
+      "deadline_miss_count": 46,
+      "handler_wall_ns": {
+        "max_observed": 1192624,
+        "p50": 1012525,
+        "p95": 1148527,
+        "p99": 1184751,
+        "sum": 78612967
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "repetition": 4,
+      "response_ns": {
+        "max_observed": 3618713,
+        "p50": 2098471,
+        "p95": 3268402,
+        "p99": 3538892
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 32,
+        "distinguishable_non_fifo_dequeues": 32,
+        "fifo_compatible_dequeues": 0,
+        "non_fifo_examples": [
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115653371683,
+                "enqueue_event_sequence": 3,
+                "enqueue_order": 1,
+                "job_id": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:perception:0",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917115652371683,
+                "enqueue_event_sequence": 4,
+                "enqueue_order": 2,
+                "job_id": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:control:0",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 6,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:control:0",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:perception:0"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115657371683,
+                "enqueue_event_sequence": 11,
+                "enqueue_order": 3,
+                "job_id": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:logging:1",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917115655371683,
+                "enqueue_event_sequence": 12,
+                "enqueue_order": 4,
+                "job_id": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:control:1",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 14,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:control:1",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:logging:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115659371683,
+                "enqueue_event_sequence": 23,
+                "enqueue_order": 6,
+                "job_id": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:perception:1",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917115658371683,
+                "enqueue_event_sequence": 24,
+                "enqueue_order": 7,
+                "job_id": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:control:2",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 26,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:control:2",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:perception:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115663371683,
+                "enqueue_event_sequence": 31,
+                "enqueue_order": 8,
+                "job_id": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:logging:3",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917115661371683,
+                "enqueue_event_sequence": 32,
+                "enqueue_order": 9,
+                "job_id": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:control:3",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 34,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:control:3",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:logging:3"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115665371683,
+                "enqueue_event_sequence": 43,
+                "enqueue_order": 11,
+                "job_id": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:perception:2",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917115664371683,
+                "enqueue_event_sequence": 44,
+                "enqueue_order": 12,
+                "job_id": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:control:4",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 46,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:control:4",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R4-20261218-r1:perception:2"
+          }
+        ],
+        "policy_preferred_dequeues": 32,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-static-priority-W1-R4-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 29,
+        "LATE": 46
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1191488,
+        "p50": 1008704,
+        "p95": 1120640,
+        "p99": 1185952,
+        "sum": 78465312
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3728432,
+        "p50": 2040570,
+        "p95": 3195849,
+        "p99": 3546381
+      },
+      "deadline_miss_count": 45,
+      "handler_wall_ns": {
+        "max_observed": 1263856,
+        "p50": 1010797,
+        "p95": 1153230,
+        "p99": 1261360,
+        "sum": 78846347
+      },
+      "policy": "static-priority",
+      "queue_high_water": 2,
+      "repetition": 5,
+      "response_ns": {
+        "max_observed": 3815600,
+        "p50": 2096679,
+        "p95": 3259986,
+        "p99": 3614489
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 30,
+        "distinguishable_non_fifo_dequeues": 30,
+        "fifo_compatible_dequeues": 0,
+        "non_fifo_examples": [
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115886181650,
+                "enqueue_event_sequence": 3,
+                "enqueue_order": 1,
+                "job_id": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:perception:0",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917115885181650,
+                "enqueue_event_sequence": 4,
+                "enqueue_order": 2,
+                "job_id": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:control:0",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 6,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:control:0",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:perception:0"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115890181650,
+                "enqueue_event_sequence": 11,
+                "enqueue_order": 3,
+                "job_id": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:logging:1",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917115888181650,
+                "enqueue_event_sequence": 12,
+                "enqueue_order": 4,
+                "job_id": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:control:1",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 14,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:control:1",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:logging:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115892181650,
+                "enqueue_event_sequence": 23,
+                "enqueue_order": 6,
+                "job_id": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:perception:1",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917115891181650,
+                "enqueue_event_sequence": 24,
+                "enqueue_order": 7,
+                "job_id": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:control:2",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 26,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:control:2",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:perception:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115896181650,
+                "enqueue_event_sequence": 31,
+                "enqueue_order": 8,
+                "job_id": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:logging:3",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917115894181650,
+                "enqueue_event_sequence": 32,
+                "enqueue_order": 9,
+                "job_id": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:control:3",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 34,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:control:3",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:logging:3"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115898181650,
+                "enqueue_event_sequence": 43,
+                "enqueue_order": 11,
+                "job_id": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:perception:2",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917115897181650,
+                "enqueue_event_sequence": 44,
+                "enqueue_order": 12,
+                "job_id": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:control:4",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 46,
+            "chosen_job": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:control:4",
+            "fifo_job": "SW03-REVERSE-static-priority-W1-R5-20261218-r1:perception:2"
+          }
+        ],
+        "policy_preferred_dequeues": 30,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-static-priority-W1-R5-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 30,
+        "LATE": 45
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1277952,
+        "p50": 1007200,
+        "p95": 1154560,
+        "p99": 1263104,
+        "sum": 78882592
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3556781,
+        "p50": 2005178,
+        "p95": 3038759,
+        "p99": 3373483
+      },
+      "deadline_miss_count": 45,
+      "handler_wall_ns": {
+        "max_observed": 1184975,
+        "p50": 1002860,
+        "p95": 1129423,
+        "p99": 1183759,
+        "sum": 77154101
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "repetition": 1,
+      "response_ns": {
+        "max_observed": 3640665,
+        "p50": 2080611,
+        "p95": 3101296,
+        "p99": 3440579
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 31,
+        "distinguishable_non_fifo_dequeues": 31,
+        "fifo_compatible_dequeues": 0,
+        "non_fifo_examples": [
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114717472461,
+                "enqueue_event_sequence": 3,
+                "enqueue_order": 1,
+                "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:perception:0",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917114716472461,
+                "enqueue_event_sequence": 4,
+                "enqueue_order": 2,
+                "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:0",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 6,
+            "chosen_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:0",
+            "fifo_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:perception:0"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114721472461,
+                "enqueue_event_sequence": 11,
+                "enqueue_order": 3,
+                "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:logging:1",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917114719472461,
+                "enqueue_event_sequence": 12,
+                "enqueue_order": 4,
+                "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:1",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 14,
+            "chosen_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:1",
+            "fifo_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:logging:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114723472461,
+                "enqueue_event_sequence": 23,
+                "enqueue_order": 6,
+                "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:perception:1",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917114722472461,
+                "enqueue_event_sequence": 24,
+                "enqueue_order": 7,
+                "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:2",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 26,
+            "chosen_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:2",
+            "fifo_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:perception:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114727472461,
+                "enqueue_event_sequence": 31,
+                "enqueue_order": 8,
+                "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:logging:3",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917114725472461,
+                "enqueue_event_sequence": 32,
+                "enqueue_order": 9,
+                "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:3",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 34,
+            "chosen_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:3",
+            "fifo_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:logging:3"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114729472461,
+                "enqueue_event_sequence": 43,
+                "enqueue_order": 11,
+                "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:perception:2",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917114728472461,
+                "enqueue_event_sequence": 44,
+                "enqueue_order": 12,
+                "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:4",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 46,
+            "chosen_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:4",
+            "fifo_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:perception:2"
+          }
+        ],
+        "policy_preferred_dequeues": 31,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-edf-W1-R1-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 30,
+        "LATE": 45
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1186176,
+        "p50": 1004736,
+        "p95": 1120288,
+        "p99": 1185792,
+        "sum": 77040576
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3468716,
+        "p50": 2042906,
+        "p95": 3185289,
+        "p99": 3366122
+      },
+      "deadline_miss_count": 45,
+      "handler_wall_ns": {
+        "max_observed": 1184879,
+        "p50": 1048813,
+        "p95": 1122190,
+        "p99": 1157103,
+        "sum": 78360004
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "repetition": 2,
+      "response_ns": {
+        "max_observed": 3538104,
+        "p50": 2097607,
+        "p95": 3267922,
+        "p99": 3436303
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 30,
+        "distinguishable_non_fifo_dequeues": 30,
+        "fifo_compatible_dequeues": 0,
+        "non_fifo_examples": [
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114950244987,
+                "enqueue_event_sequence": 3,
+                "enqueue_order": 1,
+                "job_id": "SW03-REVERSE-edf-W1-R2-20261218-r1:perception:0",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917114949244987,
+                "enqueue_event_sequence": 4,
+                "enqueue_order": 2,
+                "job_id": "SW03-REVERSE-edf-W1-R2-20261218-r1:control:0",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 6,
+            "chosen_job": "SW03-REVERSE-edf-W1-R2-20261218-r1:control:0",
+            "fifo_job": "SW03-REVERSE-edf-W1-R2-20261218-r1:perception:0"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114954244987,
+                "enqueue_event_sequence": 11,
+                "enqueue_order": 3,
+                "job_id": "SW03-REVERSE-edf-W1-R2-20261218-r1:logging:1",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917114952244987,
+                "enqueue_event_sequence": 12,
+                "enqueue_order": 4,
+                "job_id": "SW03-REVERSE-edf-W1-R2-20261218-r1:control:1",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 14,
+            "chosen_job": "SW03-REVERSE-edf-W1-R2-20261218-r1:control:1",
+            "fifo_job": "SW03-REVERSE-edf-W1-R2-20261218-r1:logging:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114956244987,
+                "enqueue_event_sequence": 23,
+                "enqueue_order": 6,
+                "job_id": "SW03-REVERSE-edf-W1-R2-20261218-r1:perception:1",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917114955244987,
+                "enqueue_event_sequence": 24,
+                "enqueue_order": 7,
+                "job_id": "SW03-REVERSE-edf-W1-R2-20261218-r1:control:2",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 26,
+            "chosen_job": "SW03-REVERSE-edf-W1-R2-20261218-r1:control:2",
+            "fifo_job": "SW03-REVERSE-edf-W1-R2-20261218-r1:perception:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114960244987,
+                "enqueue_event_sequence": 31,
+                "enqueue_order": 8,
+                "job_id": "SW03-REVERSE-edf-W1-R2-20261218-r1:logging:3",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917114958244987,
+                "enqueue_event_sequence": 32,
+                "enqueue_order": 9,
+                "job_id": "SW03-REVERSE-edf-W1-R2-20261218-r1:control:3",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 34,
+            "chosen_job": "SW03-REVERSE-edf-W1-R2-20261218-r1:control:3",
+            "fifo_job": "SW03-REVERSE-edf-W1-R2-20261218-r1:logging:3"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917114962244987,
+                "enqueue_event_sequence": 43,
+                "enqueue_order": 11,
+                "job_id": "SW03-REVERSE-edf-W1-R2-20261218-r1:perception:2",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917114961244987,
+                "enqueue_event_sequence": 44,
+                "enqueue_order": 12,
+                "job_id": "SW03-REVERSE-edf-W1-R2-20261218-r1:control:4",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 46,
+            "chosen_job": "SW03-REVERSE-edf-W1-R2-20261218-r1:control:4",
+            "fifo_job": "SW03-REVERSE-edf-W1-R2-20261218-r1:perception:2"
+          }
+        ],
+        "policy_preferred_dequeues": 30,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-edf-W1-R2-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 30,
+        "LATE": 45
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1187008,
+        "p50": 1049920,
+        "p95": 1118976,
+        "p99": 1149952,
+        "sum": 78396512
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3515341,
+        "p50": 2007737,
+        "p95": 3204425,
+        "p99": 3367371
+      },
+      "deadline_miss_count": 45,
+      "handler_wall_ns": {
+        "max_observed": 1185167,
+        "p50": 1009997,
+        "p95": 1123663,
+        "p99": 1184975,
+        "sum": 78325506
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "repetition": 3,
+      "response_ns": {
+        "max_observed": 3595289,
+        "p50": 2084091,
+        "p95": 3268946,
+        "p99": 3470928
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 30,
+        "distinguishable_non_fifo_dequeues": 30,
+        "fifo_compatible_dequeues": 0,
+        "non_fifo_examples": [
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115185397672,
+                "enqueue_event_sequence": 3,
+                "enqueue_order": 1,
+                "job_id": "SW03-REVERSE-edf-W1-R3-20261218-r1:perception:0",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917115184397672,
+                "enqueue_event_sequence": 4,
+                "enqueue_order": 2,
+                "job_id": "SW03-REVERSE-edf-W1-R3-20261218-r1:control:0",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 6,
+            "chosen_job": "SW03-REVERSE-edf-W1-R3-20261218-r1:control:0",
+            "fifo_job": "SW03-REVERSE-edf-W1-R3-20261218-r1:perception:0"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115189397672,
+                "enqueue_event_sequence": 11,
+                "enqueue_order": 3,
+                "job_id": "SW03-REVERSE-edf-W1-R3-20261218-r1:logging:1",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917115187397672,
+                "enqueue_event_sequence": 12,
+                "enqueue_order": 4,
+                "job_id": "SW03-REVERSE-edf-W1-R3-20261218-r1:control:1",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 14,
+            "chosen_job": "SW03-REVERSE-edf-W1-R3-20261218-r1:control:1",
+            "fifo_job": "SW03-REVERSE-edf-W1-R3-20261218-r1:logging:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115191397672,
+                "enqueue_event_sequence": 23,
+                "enqueue_order": 6,
+                "job_id": "SW03-REVERSE-edf-W1-R3-20261218-r1:perception:1",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917115190397672,
+                "enqueue_event_sequence": 24,
+                "enqueue_order": 7,
+                "job_id": "SW03-REVERSE-edf-W1-R3-20261218-r1:control:2",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 26,
+            "chosen_job": "SW03-REVERSE-edf-W1-R3-20261218-r1:control:2",
+            "fifo_job": "SW03-REVERSE-edf-W1-R3-20261218-r1:perception:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115195397672,
+                "enqueue_event_sequence": 31,
+                "enqueue_order": 8,
+                "job_id": "SW03-REVERSE-edf-W1-R3-20261218-r1:logging:3",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917115193397672,
+                "enqueue_event_sequence": 32,
+                "enqueue_order": 9,
+                "job_id": "SW03-REVERSE-edf-W1-R3-20261218-r1:control:3",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 34,
+            "chosen_job": "SW03-REVERSE-edf-W1-R3-20261218-r1:control:3",
+            "fifo_job": "SW03-REVERSE-edf-W1-R3-20261218-r1:logging:3"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115197397672,
+                "enqueue_event_sequence": 43,
+                "enqueue_order": 11,
+                "job_id": "SW03-REVERSE-edf-W1-R3-20261218-r1:perception:2",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917115196397672,
+                "enqueue_event_sequence": 44,
+                "enqueue_order": 12,
+                "job_id": "SW03-REVERSE-edf-W1-R3-20261218-r1:control:4",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 46,
+            "chosen_job": "SW03-REVERSE-edf-W1-R3-20261218-r1:control:4",
+            "fifo_job": "SW03-REVERSE-edf-W1-R3-20261218-r1:perception:2"
+          }
+        ],
+        "policy_preferred_dequeues": 30,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-edf-W1-R3-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 30,
+        "LATE": 45
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1187456,
+        "p50": 1007136,
+        "p95": 1119936,
+        "p99": 1186304,
+        "sum": 78277536
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3524333,
+        "p50": 2018714,
+        "p95": 3202633,
+        "p99": 3390283
+      },
+      "deadline_miss_count": 45,
+      "handler_wall_ns": {
+        "max_observed": 1192464,
+        "p50": 1012429,
+        "p95": 1125390,
+        "p99": 1185231,
+        "sum": 78373924
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "repetition": 4,
+      "response_ns": {
+        "max_observed": 3578809,
+        "p50": 2093308,
+        "p95": 3265650,
+        "p99": 3455920
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 32,
+        "distinguishable_non_fifo_dequeues": 32,
+        "fifo_compatible_dequeues": 0,
+        "non_fifo_examples": [
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115770657033,
+                "enqueue_event_sequence": 0,
+                "enqueue_order": 0,
+                "job_id": "SW03-REVERSE-edf-W1-R4-20261218-r1:logging:0",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917115769657033,
+                "enqueue_event_sequence": 1,
+                "enqueue_order": 1,
+                "job_id": "SW03-REVERSE-edf-W1-R4-20261218-r1:perception:0",
+                "priority": 3
+              }
+            ],
+            "chosen_dequeue_event_sequence": 2,
+            "chosen_job": "SW03-REVERSE-edf-W1-R4-20261218-r1:perception:0",
+            "fifo_job": "SW03-REVERSE-edf-W1-R4-20261218-r1:logging:0"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115770657033,
+                "enqueue_event_sequence": 0,
+                "enqueue_order": 0,
+                "job_id": "SW03-REVERSE-edf-W1-R4-20261218-r1:logging:0",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917115768657033,
+                "enqueue_event_sequence": 4,
+                "enqueue_order": 2,
+                "job_id": "SW03-REVERSE-edf-W1-R4-20261218-r1:control:0",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 6,
+            "chosen_job": "SW03-REVERSE-edf-W1-R4-20261218-r1:control:0",
+            "fifo_job": "SW03-REVERSE-edf-W1-R4-20261218-r1:logging:0"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115773657033,
+                "enqueue_event_sequence": 11,
+                "enqueue_order": 3,
+                "job_id": "SW03-REVERSE-edf-W1-R4-20261218-r1:logging:1",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917115771657033,
+                "enqueue_event_sequence": 12,
+                "enqueue_order": 4,
+                "job_id": "SW03-REVERSE-edf-W1-R4-20261218-r1:control:1",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 14,
+            "chosen_job": "SW03-REVERSE-edf-W1-R4-20261218-r1:control:1",
+            "fifo_job": "SW03-REVERSE-edf-W1-R4-20261218-r1:logging:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115776657033,
+                "enqueue_event_sequence": 20,
+                "enqueue_order": 5,
+                "job_id": "SW03-REVERSE-edf-W1-R4-20261218-r1:logging:2",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917115775657033,
+                "enqueue_event_sequence": 21,
+                "enqueue_order": 6,
+                "job_id": "SW03-REVERSE-edf-W1-R4-20261218-r1:perception:1",
+                "priority": 3
+              }
+            ],
+            "chosen_dequeue_event_sequence": 22,
+            "chosen_job": "SW03-REVERSE-edf-W1-R4-20261218-r1:perception:1",
+            "fifo_job": "SW03-REVERSE-edf-W1-R4-20261218-r1:logging:2"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917115776657033,
+                "enqueue_event_sequence": 20,
+                "enqueue_order": 5,
+                "job_id": "SW03-REVERSE-edf-W1-R4-20261218-r1:logging:2",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917115774657033,
+                "enqueue_event_sequence": 24,
+                "enqueue_order": 7,
+                "job_id": "SW03-REVERSE-edf-W1-R4-20261218-r1:control:2",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 26,
+            "chosen_job": "SW03-REVERSE-edf-W1-R4-20261218-r1:control:2",
+            "fifo_job": "SW03-REVERSE-edf-W1-R4-20261218-r1:logging:2"
+          }
+        ],
+        "policy_preferred_dequeues": 32,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-edf-W1-R4-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 30,
+        "LATE": 45
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1187840,
+        "p50": 1006784,
+        "p95": 1119904,
+        "p99": 1183520,
+        "sum": 78288128
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3457483,
+        "p50": 2045626,
+        "p95": 3186601,
+        "p99": 3367051
+      },
+      "deadline_miss_count": 45,
+      "handler_wall_ns": {
+        "max_observed": 1191951,
+        "p50": 1048814,
+        "p95": 1123215,
+        "p99": 1184911,
+        "sum": 78430695
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "repetition": 5,
+      "response_ns": {
+        "max_observed": 3526456,
+        "p50": 2100807,
+        "p95": 3270323,
+        "p99": 3438608
+      },
+      "rows": 75,
+      "selection": {
+        "backlogged_dequeues": 31,
+        "distinguishable_non_fifo_dequeues": 31,
+        "fifo_compatible_dequeues": 0,
+        "non_fifo_examples": [
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917116002483960,
+                "enqueue_event_sequence": 3,
+                "enqueue_order": 1,
+                "job_id": "SW03-REVERSE-edf-W1-R5-20261218-r1:perception:0",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917116001483960,
+                "enqueue_event_sequence": 4,
+                "enqueue_order": 2,
+                "job_id": "SW03-REVERSE-edf-W1-R5-20261218-r1:control:0",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 6,
+            "chosen_job": "SW03-REVERSE-edf-W1-R5-20261218-r1:control:0",
+            "fifo_job": "SW03-REVERSE-edf-W1-R5-20261218-r1:perception:0"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917116006483960,
+                "enqueue_event_sequence": 11,
+                "enqueue_order": 3,
+                "job_id": "SW03-REVERSE-edf-W1-R5-20261218-r1:logging:1",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917116004483960,
+                "enqueue_event_sequence": 12,
+                "enqueue_order": 4,
+                "job_id": "SW03-REVERSE-edf-W1-R5-20261218-r1:control:1",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 14,
+            "chosen_job": "SW03-REVERSE-edf-W1-R5-20261218-r1:control:1",
+            "fifo_job": "SW03-REVERSE-edf-W1-R5-20261218-r1:logging:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917116008483960,
+                "enqueue_event_sequence": 23,
+                "enqueue_order": 6,
+                "job_id": "SW03-REVERSE-edf-W1-R5-20261218-r1:perception:1",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917116007483960,
+                "enqueue_event_sequence": 24,
+                "enqueue_order": 7,
+                "job_id": "SW03-REVERSE-edf-W1-R5-20261218-r1:control:2",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 26,
+            "chosen_job": "SW03-REVERSE-edf-W1-R5-20261218-r1:control:2",
+            "fifo_job": "SW03-REVERSE-edf-W1-R5-20261218-r1:perception:1"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917116012483960,
+                "enqueue_event_sequence": 31,
+                "enqueue_order": 8,
+                "job_id": "SW03-REVERSE-edf-W1-R5-20261218-r1:logging:3",
+                "priority": 1
+              },
+              {
+                "deadline_ns": 917116010483960,
+                "enqueue_event_sequence": 32,
+                "enqueue_order": 9,
+                "job_id": "SW03-REVERSE-edf-W1-R5-20261218-r1:control:3",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 34,
+            "chosen_job": "SW03-REVERSE-edf-W1-R5-20261218-r1:control:3",
+            "fifo_job": "SW03-REVERSE-edf-W1-R5-20261218-r1:logging:3"
+          },
+          {
+            "candidate_count": 2,
+            "candidates": [
+              {
+                "deadline_ns": 917116014483960,
+                "enqueue_event_sequence": 43,
+                "enqueue_order": 11,
+                "job_id": "SW03-REVERSE-edf-W1-R5-20261218-r1:perception:2",
+                "priority": 3
+              },
+              {
+                "deadline_ns": 917116013483960,
+                "enqueue_event_sequence": 44,
+                "enqueue_order": 12,
+                "job_id": "SW03-REVERSE-edf-W1-R5-20261218-r1:control:4",
+                "priority": 9
+              }
+            ],
+            "chosen_dequeue_event_sequence": 46,
+            "chosen_job": "SW03-REVERSE-edf-W1-R5-20261218-r1:control:4",
+            "fifo_job": "SW03-REVERSE-edf-W1-R5-20261218-r1:perception:2"
+          }
+        ],
+        "policy_preferred_dequeues": 31,
+        "total_dequeues": 75
+      },
+      "source_run": "SW03-REVERSE-edf-W1-R5-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 30,
+        "LATE": 45
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1188704,
+        "p50": 1049952,
+        "p95": 1120288,
+        "p99": 1135968,
+        "sum": 78400288
+      }
+    }
+  ],
+  "percentile_rule": "sort ascending; index=floor((n-1)*p/100)",
+  "response_definition": "response_ns = terminal_ns - scheduled release_ns",
+  "selection_definition": "Per run, before each retained dequeue, candidates are not-yet-dequeued rows whose enqueue event precedes the chosen dequeue; backlog requires at least two; FIFO expects minimum enqueue_order.",
+  "selection_vs_fifo": [
+    {
+      "backlogged_dequeues": 157,
+      "distinguishable_non_fifo_dequeues": 0,
+      "fifo_compatible_dequeues": 157,
+      "non_fifo_examples": [],
+      "policy": "fifo",
+      "policy_preferred_dequeues": 157,
+      "total_dequeues": 375
+    },
+    {
+      "backlogged_dequeues": 155,
+      "distinguishable_non_fifo_dequeues": 155,
+      "fifo_compatible_dequeues": 0,
+      "non_fifo_examples": [
+        {
+          "candidate_count": 2,
+          "candidates": [
+            {
+              "deadline_ns": 917114599394212,
+              "enqueue_event_sequence": 0,
+              "enqueue_order": 0,
+              "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:0",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 917114598394212,
+              "enqueue_event_sequence": 1,
+              "enqueue_order": 1,
+              "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:perception:0",
+              "priority": 3
+            }
+          ],
+          "chosen_dequeue_event_sequence": 2,
+          "chosen_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:perception:0",
+          "fifo_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:0"
+        },
+        {
+          "candidate_count": 2,
+          "candidates": [
+            {
+              "deadline_ns": 917114599394212,
+              "enqueue_event_sequence": 0,
+              "enqueue_order": 0,
+              "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:0",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 917114597394212,
+              "enqueue_event_sequence": 4,
+              "enqueue_order": 2,
+              "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:control:0",
+              "priority": 9
+            }
+          ],
+          "chosen_dequeue_event_sequence": 6,
+          "chosen_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:control:0",
+          "fifo_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:0"
+        },
+        {
+          "candidate_count": 2,
+          "candidates": [
+            {
+              "deadline_ns": 917114602394212,
+              "enqueue_event_sequence": 11,
+              "enqueue_order": 3,
+              "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:1",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 917114600394212,
+              "enqueue_event_sequence": 12,
+              "enqueue_order": 4,
+              "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:control:1",
+              "priority": 9
+            }
+          ],
+          "chosen_dequeue_event_sequence": 14,
+          "chosen_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:control:1",
+          "fifo_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:1"
+        },
+        {
+          "candidate_count": 2,
+          "candidates": [
+            {
+              "deadline_ns": 917114605394212,
+              "enqueue_event_sequence": 20,
+              "enqueue_order": 5,
+              "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:2",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 917114604394212,
+              "enqueue_event_sequence": 21,
+              "enqueue_order": 6,
+              "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:perception:1",
+              "priority": 3
+            }
+          ],
+          "chosen_dequeue_event_sequence": 22,
+          "chosen_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:perception:1",
+          "fifo_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:2"
+        },
+        {
+          "candidate_count": 2,
+          "candidates": [
+            {
+              "deadline_ns": 917114605394212,
+              "enqueue_event_sequence": 20,
+              "enqueue_order": 5,
+              "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:2",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 917114603394212,
+              "enqueue_event_sequence": 24,
+              "enqueue_order": 7,
+              "job_id": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:control:2",
+              "priority": 9
+            }
+          ],
+          "chosen_dequeue_event_sequence": 26,
+          "chosen_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:control:2",
+          "fifo_job": "SW03-REVERSE-static-priority-W1-R1-20261218-r1:logging:2"
+        }
+      ],
+      "policy": "static-priority",
+      "policy_preferred_dequeues": 155,
+      "total_dequeues": 375
+    },
+    {
+      "backlogged_dequeues": 154,
+      "distinguishable_non_fifo_dequeues": 154,
+      "fifo_compatible_dequeues": 0,
+      "non_fifo_examples": [
+        {
+          "candidate_count": 2,
+          "candidates": [
+            {
+              "deadline_ns": 917114717472461,
+              "enqueue_event_sequence": 3,
+              "enqueue_order": 1,
+              "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:perception:0",
+              "priority": 3
+            },
+            {
+              "deadline_ns": 917114716472461,
+              "enqueue_event_sequence": 4,
+              "enqueue_order": 2,
+              "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:0",
+              "priority": 9
+            }
+          ],
+          "chosen_dequeue_event_sequence": 6,
+          "chosen_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:0",
+          "fifo_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:perception:0"
+        },
+        {
+          "candidate_count": 2,
+          "candidates": [
+            {
+              "deadline_ns": 917114721472461,
+              "enqueue_event_sequence": 11,
+              "enqueue_order": 3,
+              "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:logging:1",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 917114719472461,
+              "enqueue_event_sequence": 12,
+              "enqueue_order": 4,
+              "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:1",
+              "priority": 9
+            }
+          ],
+          "chosen_dequeue_event_sequence": 14,
+          "chosen_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:1",
+          "fifo_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:logging:1"
+        },
+        {
+          "candidate_count": 2,
+          "candidates": [
+            {
+              "deadline_ns": 917114723472461,
+              "enqueue_event_sequence": 23,
+              "enqueue_order": 6,
+              "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:perception:1",
+              "priority": 3
+            },
+            {
+              "deadline_ns": 917114722472461,
+              "enqueue_event_sequence": 24,
+              "enqueue_order": 7,
+              "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:2",
+              "priority": 9
+            }
+          ],
+          "chosen_dequeue_event_sequence": 26,
+          "chosen_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:2",
+          "fifo_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:perception:1"
+        },
+        {
+          "candidate_count": 2,
+          "candidates": [
+            {
+              "deadline_ns": 917114727472461,
+              "enqueue_event_sequence": 31,
+              "enqueue_order": 8,
+              "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:logging:3",
+              "priority": 1
+            },
+            {
+              "deadline_ns": 917114725472461,
+              "enqueue_event_sequence": 32,
+              "enqueue_order": 9,
+              "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:3",
+              "priority": 9
+            }
+          ],
+          "chosen_dequeue_event_sequence": 34,
+          "chosen_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:3",
+          "fifo_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:logging:3"
+        },
+        {
+          "candidate_count": 2,
+          "candidates": [
+            {
+              "deadline_ns": 917114729472461,
+              "enqueue_event_sequence": 43,
+              "enqueue_order": 11,
+              "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:perception:2",
+              "priority": 3
+            },
+            {
+              "deadline_ns": 917114728472461,
+              "enqueue_event_sequence": 44,
+              "enqueue_order": 12,
+              "job_id": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:4",
+              "priority": 9
+            }
+          ],
+          "chosen_dequeue_event_sequence": 46,
+          "chosen_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:control:4",
+          "fifo_job": "SW03-REVERSE-edf-W1-R1-20261218-r1:perception:2"
+        }
+      ],
+      "policy": "edf",
+      "policy_preferred_dequeues": 154,
+      "total_dequeues": 375
+    }
+  ],
+  "tasks": [
+    {
+      "actual_response_ns": {
+        "max_observed": 1663157,
+        "p50": 1047085,
+        "p95": 1502899,
+        "p99": 1655477
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 1192143,
+        "p50": 1006956,
+        "p95": 1122862,
+        "p99": 1185423,
+        "sum": 155561078
+      },
+      "policy": "fifo",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 1731336,
+        "p50": 1103167,
+        "p95": 1558365,
+        "p99": 1709927
+      },
+      "rows": 150,
+      "task_id": "logging",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1199136,
+        "p50": 1006624,
+        "p95": 1119264,
+        "p99": 1188832,
+        "sum": 155608512
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 2437087,
+        "p50": 2021146,
+        "p95": 2374270,
+        "p99": 2386462
+      },
+      "deadline_miss_count": 75,
+      "handler_wall_ns": {
+        "max_observed": 1185039,
+        "p50": 1002957,
+        "p95": 1184623,
+        "p99": 1184975,
+        "sum": 77860485
+      },
+      "policy": "fifo",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 2521984,
+        "p50": 2092227,
+        "p95": 2445354,
+        "p99": 2453771
+      },
+      "rows": 75,
+      "task_id": "perception",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "LATE": 75
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1186496,
+        "p50": 1004448,
+        "p95": 1185888,
+        "p99": 1186208,
+        "sum": 77886848
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3527725,
+        "p50": 2781539,
+        "p95": 3357194,
+        "p99": 3513581
+      },
+      "deadline_miss_count": 150,
+      "handler_wall_ns": {
+        "max_observed": 1153583,
+        "p50": 1009485,
+        "p95": 1124719,
+        "p99": 1138511,
+        "sum": 155435856
+      },
+      "policy": "fifo",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 3646030,
+        "p50": 2871126,
+        "p95": 3437327,
+        "p99": 3596153
+      },
+      "rows": 150,
+      "task_id": "control",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "LATE": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1154944,
+        "p50": 1005216,
+        "p95": 1119520,
+        "p99": 1133440,
+        "sum": 155165664
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3380779,
+        "p50": 2042810,
+        "p95": 2811332,
+        "p99": 3173640
+      },
+      "deadline_miss_count": 6,
+      "handler_wall_ns": {
+        "max_observed": 1263856,
+        "p50": 1003149,
+        "p95": 1133231,
+        "p99": 1195759,
+        "sum": 156150562
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 3434839,
+        "p50": 2098222,
+        "p95": 2880874,
+        "p99": 3236308
+      },
+      "rows": 150,
+      "task_id": "logging",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 144,
+        "LATE": 6
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1277952,
+        "p50": 1005632,
+        "p95": 1120288,
+        "p99": 1200416,
+        "sum": 156082656
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3728432,
+        "p50": 3024550,
+        "p95": 3546381,
+        "p99": 3606158
+      },
+      "deadline_miss_count": 70,
+      "handler_wall_ns": {
+        "max_observed": 1162318,
+        "p50": 1007437,
+        "p95": 1123247,
+        "p99": 1154062,
+        "sum": 77938915
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 3815600,
+        "p50": 3094108,
+        "p95": 3614489,
+        "p99": 3679630
+      },
+      "rows": 75,
+      "task_id": "perception",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 5,
+        "LATE": 70
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1155360,
+        "p50": 1004800,
+        "p95": 1123424,
+        "p99": 1154560,
+        "sum": 77965216
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 2524384,
+        "p50": 1798711,
+        "p95": 2237084,
+        "p99": 2388286
+      },
+      "deadline_miss_count": 150,
+      "handler_wall_ns": {
+        "max_observed": 1261360,
+        "p50": 1007757,
+        "p95": 1126094,
+        "p99": 1193520,
+        "sum": 156251679
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 2688705,
+        "p50": 1886909,
+        "p95": 2322965,
+        "p99": 2519147
+      },
+      "rows": 150,
+      "task_id": "control",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "LATE": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1263104,
+        "p50": 1004800,
+        "p95": 1120640,
+        "p99": 1188000,
+        "sum": 156003712
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3524333,
+        "p50": 2043706,
+        "p95": 2725571,
+        "p99": 3183273
+      },
+      "deadline_miss_count": 4,
+      "handler_wall_ns": {
+        "max_observed": 1191951,
+        "p50": 1009868,
+        "p95": 1123374,
+        "p99": 1184911,
+        "sum": 156260607
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "response_ns": {
+        "max_observed": 3578809,
+        "p50": 2098502,
+        "p95": 2785045,
+        "p99": 3240971
+      },
+      "rows": 150,
+      "task_id": "logging",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 146,
+        "LATE": 4
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1188704,
+        "p50": 1007136,
+        "p95": 1119936,
+        "p99": 1187008,
+        "sum": 156142560
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 3556781,
+        "p50": 3030215,
+        "p95": 3390283,
+        "p99": 3515341
+      },
+      "deadline_miss_count": 71,
+      "handler_wall_ns": {
+        "max_observed": 1185231,
+        "p50": 1011500,
+        "p95": 1123663,
+        "p99": 1182255,
+        "sum": 78209285
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "response_ns": {
+        "max_observed": 3640665,
+        "p50": 3094470,
+        "p95": 3470928,
+        "p99": 3595289
+      },
+      "rows": 75,
+      "task_id": "perception",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 4,
+        "LATE": 71
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1187840,
+        "p50": 1006880,
+        "p95": 1119360,
+        "p99": 1130464,
+        "sum": 78112480
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 2383455,
+        "p50": 1689270,
+        "p95": 2237628,
+        "p99": 2363646
+      },
+      "deadline_miss_count": 150,
+      "handler_wall_ns": {
+        "max_observed": 1192464,
+        "p50": 1008109,
+        "p95": 1127374,
+        "p99": 1184975,
+        "sum": 156174338
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "response_ns": {
+        "max_observed": 2457963,
+        "p50": 1762920,
+        "p95": 2315701,
+        "p99": 2453130
+      },
+      "rows": 150,
+      "task_id": "control",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "LATE": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 1186304,
+        "p50": 1004864,
+        "p95": 1120288,
+        "p99": 1183520,
+        "sum": 156148000
+      }
+    }
+  ],
+  "trace_loss_count_all_15_runs": 0
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "campaign_id": "RUN-20261218-122021-R07-GPU-CONTENTION-BASELINE",
+  "original_campaign_manifest_sha256": "8f2ff7210c8cb4631ea8f376f16760bd93a263a4d3d01a291b51f78c3c47a7a4",
+  "original_campaign_manifest_artifacts_checked": 340,
+  "original_campaign_manifest_mismatches": 0,
+  "append_only_artifacts_sha256": {
+    "analyze_overlap.py": "f3bfdcb2cd50c69068754fe0c0525b72b25dcba6337f565dca8c7238828f7bf3",
+    "overlap-analysis.json": "ca403be8fbe9c9023a27f32687c1fcc27bab634522e8b51a64e0cea38210486d",
+    "profiler/RUN-20261218-122021-R07-GPU-CONTENTION-BASELINE-nsys.nsys-rep": "2ba01410cd6854f889ae272b40bdf45eebfa38fd7fa4e90162cd9a8cab53d978",
+    "profiler/RUN-20261218-122021-R07-GPU-CONTENTION-BASELINE-nsys.sqlite": "5d588fbdb6da6789d318efd1e28f3495730d3f0960b58c690a1cd8d6cbe28118",
+    "profiler/cuda-api_cuda_api_trace.csv": "9c6fbe121626ec4e22762765b598cfc36ef1da0439b190d4706cb24b79d7a674",
+    "profiler/cuda-gpu_cuda_gpu_trace.csv": "68bd4ac5df87e53e681a1dc515485f5e6ff375c20c1880040dfedc01cb06ad6e"
+  },
+  "raw_counts": {
+    "campaign_runs": 32,
+    "cpu_rows": 2880,
+    "gpu_rows": {
+      "host-control": 1280,
+      "gpu-compute": 1280,
+      "gpu-memory": 1280
+    },
+    "profiler_kernels": 2560
+  },
+  "profiler_file_sizes_bytes": {
+    "nsys_rep": 683329,
+    "sqlite": 1683456,
+    "cuda_api_csv": 1273264,
+    "cuda_gpu_csv": 382816
+  }
+}

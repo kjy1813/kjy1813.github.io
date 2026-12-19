@@ -1,0 +1,103 @@
+{
+  "analysis_version": "nsight-overlap-control-v1",
+  "source": "read-only Python sqlite3 queries over the local Nsight export",
+  "capture_start_kst": "2026-12-19T02:55:57+09:00",
+  "profiler_configuration_from_metadata": {
+    "cuda_trace_scope": "ProcessTree",
+    "include_children": true,
+    "linux_perf_enabled": true,
+    "collect_cpu_context_switch_trace": true,
+    "cpu_collection_mode": "ProcessTree",
+    "collect_ip_backtrace_samples": false,
+    "trace_after_fork_before_exec": false
+  },
+  "table_presence": {
+    "CUPTI_ACTIVITY_KIND_KERNEL": true,
+    "NVTX_EVENTS": true,
+    "OSRT_API": true,
+    "DIAGNOSTIC_EVENT": true,
+    "PROFILER_OVERHEAD": true,
+    "SCHED_EVENTS": false
+  },
+  "table_row_counts": {
+    "CUPTI_ACTIVITY_KIND_KERNEL": 2,
+    "CUPTI_ACTIVITY_KIND_RUNTIME": 15,
+    "NVTX_EVENTS": 4,
+    "OSRT_API": 1954,
+    "DIAGNOSTIC_EVENT": 24,
+    "PROFILER_OVERHEAD": 45
+  },
+  "profiler_diagnostics": [
+    {
+      "severity": "error",
+      "text": "Unable to configure the collection of CPU IP/backtrace samples, context switch data, or event sampling data. Try the 'nsys status --environment' command to learn more."
+    },
+    {
+      "severity": "warning",
+      "text": "Scheduling information is absent. The thread activity is deduced based on OS runtime libraries traces. This is inaccurate and does not take into account asynchronous interrupts and exception faults."
+    }
+  ],
+  "status_environment_observation": {
+    "root_privilege": "disabled",
+    "linux_kernel_paranoid_level": 2,
+    "perf_event_open": "OK",
+    "cpu_profiling_process_tree": "OK",
+    "cpu_profiling_system_wide": "Fail"
+  },
+  "intervals_ns_relative_to_capture": {
+    "negative_gpu_then_cpu_nvtx": {
+      "start": 284499226,
+      "end": 298838269,
+      "duration": 14339043
+    },
+    "negative_kernel": {
+      "start": 284859262,
+      "end": 298794075,
+      "duration": 13934813
+    },
+    "negative_cpu_after_gpu_nvtx": {
+      "start": 298840765,
+      "end": 348844164,
+      "duration": 50003399,
+      "gap_after_kernel_end": 46690
+    },
+    "positive_cpu_gpu_overlap_nvtx": {
+      "start": 348911717,
+      "end": 398969421,
+      "duration": 50057704
+    },
+    "positive_kernel": {
+      "start": 349716751,
+      "end": 363144261,
+      "duration": 13427510,
+      "intersection_with_positive_nvtx": 13427510
+    }
+  },
+  "application_observations": {
+    "unprofiled": {
+      "exit_code": 0,
+      "result_sample": 32.0001,
+      "run_elapsed_ns": 330228839,
+      "negative_busy_elapsed_ns": 50000103,
+      "positive_busy_elapsed_ns": 50000103,
+      "observed_core_migrations": 0
+    },
+    "profiled": {
+      "exit_code": 0,
+      "result_sample": 32.0001,
+      "run_elapsed_ns": 305939133,
+      "negative_busy_elapsed_ns": 50000104,
+      "positive_busy_elapsed_ns": 50000104,
+      "observed_core_migrations": 0
+    }
+  },
+  "classification": {
+    "negative_host_range_and_kernel_overlap": false,
+    "positive_host_range_and_kernel_overlap": true,
+    "actual_cpu_scheduled_interval_available": false,
+    "actual_cpu_gpu_execution_overlap": "UNPROVEN",
+    "acceptance_status": "FAIL_SCHEDULER_DATA_ABSENT",
+    "reason": "NVTX ranges are host wall-time annotations, not CPU scheduled intervals; SCHED_EVENTS is absent and the profiler reports failed context-switch collection."
+  },
+  "observer_overhead_interpretation": "The two elapsed values are one fixed-order descriptive pair only. They do not estimate profiler overhead or causality."
+}

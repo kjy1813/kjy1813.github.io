@@ -1,0 +1,82 @@
+{
+  "admission_modes": [
+    "per-job",
+    "same-release-batch"
+  ],
+  "affinity": {
+    "mode": "inherited; not changed by runtime_baseline",
+    "observed_cpu_list": "8-11"
+  },
+  "comparison_design": {
+    "held_constant": [
+      "source binary",
+      "scheduled release graph",
+      "seed",
+      "worker count",
+      "queue capacity",
+      "EDF policy",
+      "trace settings",
+      "CPU affinity scope"
+    ],
+    "intended_intervention": "admission_mode",
+    "order": [
+      "R1 per-job",
+      "R1 same-release-batch",
+      "R2 same-release-batch",
+      "R2 per-job",
+      "R3 per-job",
+      "R3 same-release-batch",
+      "R4 same-release-batch",
+      "R4 per-job",
+      "R5 per-job",
+      "R5 same-release-batch"
+    ],
+    "randomized": false
+  },
+  "jobs_per_run": 90,
+  "policy": "edf",
+  "queue_capacity": 128,
+  "release_model": "burst groups at phase + group_index * period",
+  "repetitions_per_mode": 5,
+  "seed": 42,
+  "seed_rule": "base seed + merged release-plan index + repetition + 1",
+  "task_graph": [
+    {
+      "burst_size": 1,
+      "jobs": 30,
+      "period_ns": 10000000,
+      "phase_ns": 0,
+      "priority": 1,
+      "relative_deadline_ns": 8000000,
+      "task_id": "A",
+      "work_iterations": 90000
+    },
+    {
+      "burst_size": 1,
+      "jobs": 30,
+      "period_ns": 10000000,
+      "phase_ns": 0,
+      "priority": 9,
+      "relative_deadline_ns": 5000000,
+      "task_id": "B",
+      "work_iterations": 210000
+    },
+    {
+      "burst_size": 1,
+      "jobs": 30,
+      "period_ns": 10000000,
+      "phase_ns": 0,
+      "priority": 3,
+      "relative_deadline_ns": 2000000,
+      "task_id": "C",
+      "work_iterations": 120000
+    }
+  ],
+  "trace": {
+    "capacity": 500,
+    "enabled": true,
+    "timestamp_instrumentation": "enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included"
+  },
+  "workers": 1,
+  "workload": "deterministic synthetic CPU loop"
+}
