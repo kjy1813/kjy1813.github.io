@@ -28,6 +28,7 @@ struct TaskConfig {
   std::int32_t priority{};
   std::uint64_t burst_size{1};
   std::uint64_t work_iterations{};
+  std::uint64_t estimated_cost_ns{};
 };
 
 struct Options {
@@ -41,6 +42,10 @@ struct Options {
   std::uint64_t relative_deadline_ns{};
   SchedulingPolicy policy{SchedulingPolicy::Fifo};
   AdmissionMode admission_mode{AdmissionMode::PerJob};
+  std::uint64_t lookahead_ns{};
+  std::uint64_t release_jitter_ns{};
+  std::uint64_t guard_ns{};
+  std::uint64_t max_defer_ns{};
   bool tracing_enabled{false};
   std::uint64_t trace_capacity{};
   std::uint64_t seed{};
@@ -60,6 +65,9 @@ struct CompletionRecord {
   std::optional<zonalsdv::common::Nanoseconds> actual_response_ns;
   std::optional<zonalsdv::common::Nanoseconds> enqueue_ns;
   std::optional<zonalsdv::common::Nanoseconds> dequeue_ns;
+  std::optional<zonalsdv::common::Nanoseconds> decision_started_ns;
+  std::optional<zonalsdv::common::Nanoseconds> decision_completed_ns;
+  std::optional<zonalsdv::common::Nanoseconds> decision_duration_ns;
   std::optional<zonalsdv::common::Nanoseconds> worker_start_ns;
   std::optional<zonalsdv::common::Nanoseconds> terminal_ns;
   std::optional<zonalsdv::common::Nanoseconds> trace_terminal_ns;
@@ -92,6 +100,7 @@ struct RunSummary {
   std::uint64_t offered;
   RuntimeCounts runtime_counts;
   std::vector<CompletionRecord> records;
+  std::vector<DispatchTelemetryEvent> dispatch_events;
   std::size_t trace_event_count;
   std::uint64_t measured_duration_ns;
   std::uint64_t checksum;
@@ -110,14 +119,27 @@ struct ExecutionResult {
   std::string failure;
   std::uint64_t trace_event_count{};
   std::uint64_t trace_loss_count{};
+  std::uint64_t dispatch_event_count{};
+  std::uint64_t dispatch_selected_event_count{};
+  std::uint64_t dispatch_wait_event_count{};
+  std::uint64_t dispatch_wait_duration_ns{};
+  std::uint64_t dispatch_event_loss_count{};
+  std::uint64_t dispatch_clock_unavailable_count{};
+  std::uint64_t no_ready_idle_event_count{};
+  std::uint64_t no_ready_idle_duration_ns{};
+  std::uint64_t no_ready_idle_event_loss_count{};
+  std::uint64_t no_ready_idle_clock_unavailable_count{};
   std::uint64_t completed_repetitions{};
   std::optional<std::size_t> observed_queue_depth_high_water;
   std::string telemetry_status{"NOT_STARTED"};
   TraceCollectionStatus trace_collection_status{TraceCollectionStatus::NotStarted};
 };
 
-ExecutionResult run(const Options& options, std::ostream& csv_output);
+ExecutionResult run(const Options& options, std::ostream& csv_output,
+                    std::ostream& dispatch_output);
 bool write_csv_records(const RunSummary& summary, std::ostream& csv_output);
+bool write_dispatch_records(const RunSummary& summary,
+                            std::ostream& dispatch_output);
 void print_summary(const RunSummary& summary, bool tracing_enabled);
 
 }
