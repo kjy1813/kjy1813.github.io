@@ -44,7 +44,8 @@ foreach(column enqueue_ns dequeue_ns worker_start_ns terminal_ns
                enqueue_queue_depth dequeue_queue_depth worker_start_queue_depth
                terminal_queue_depth enqueue_active_workers dequeue_active_workers
                worker_start_active_workers terminal_active_workers
-               observed_queue_depth_high_water telemetry_status)
+               observed_queue_depth_high_water telemetry_status
+               decision_started_ns decision_completed_ns decision_duration_ns)
   if(NOT rows MATCHES "${column}")
     message(FATAL_ERROR "result rows missing ${column}")
   endif()
@@ -52,7 +53,7 @@ endforeach()
 if(NOT rows MATCHES "DROPPED_QUEUE_FULL")
   message(FATAL_ERROR "fixture did not create observable queue contention")
 endif()
-if(NOT rows MATCHES ",COMPLETE\n" OR
+if(NOT rows MATCHES ",COMPLETE,[0-9]+,[0-9]+,[0-9]+\n" OR
    NOT manifest MATCHES "\"observed_queue_depth_high_water\": [1-9][0-9]*" OR
    NOT manifest MATCHES "\"telemetry_status\": \"COMPLETE\"")
   message(FATAL_ERROR "complete trace does not expose complete queue telemetry")
@@ -90,11 +91,15 @@ if(NOT disabled_result EQUAL 0)
   message(FATAL_ERROR "trace-disabled CLI failed: ${disabled_result}\n${disabled_stderr}")
 endif()
 file(READ "${disabled_bundle}/result.csv" disabled_rows)
+file(READ "${disabled_bundle}/manifest.json" disabled_manifest)
 csv_field("${disabled_bundle}/result.csv" "terminal_ns" disabled_terminal_ns)
 csv_field("${disabled_bundle}/result.csv" "trace_terminal_ns" disabled_trace_terminal_ns)
 csv_field("${disabled_bundle}/result.csv" "telemetry_status" disabled_telemetry_status)
 if(disabled_terminal_ns STREQUAL "" OR NOT disabled_trace_terminal_ns STREQUAL "" OR
-   NOT disabled_telemetry_status STREQUAL "TRACE_DISABLED")
+   NOT disabled_telemetry_status STREQUAL "TRACE_DISABLED" OR
+   NOT disabled_manifest MATCHES "\"no_ready_idle_event_count\": null" OR
+   NOT disabled_manifest MATCHES "\"no_ready_idle_duration_ns\": null" OR
+   NOT disabled_manifest MATCHES "\"dispatch_wait_event_count\": null")
   message(FATAL_ERROR
     "canonical terminal must survive with trace terminal absent and disabled telemetry explicit")
 endif()
