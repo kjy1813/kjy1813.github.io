@@ -1,12 +1,19 @@
 #include "mapping_solver_internal.hpp"
+#include "mapping_solver_incremental_objective.hpp"
 #include "mapping_validator_internal.hpp"
+
+#include <chrono>
 
 namespace zonalsdv::ee {
 
-SolverCandidateResult mapping_from_solver_indices(
+namespace {
+
+SolverCandidateResult make_candidate(
     const MappingSolverInput& input,
     const std::vector<std::size_t>& assignment_node_indices,
-    const std::vector<std::size_t>& route_candidate_indices) {
+    const std::vector<std::size_t>& route_candidate_indices,
+    ScenarioAwareSearchProfile* const profile,
+    detail::IncrementalObjectiveState* const objective_state) {
   const auto input_check = validate_mapping_solver_input(input);
   if (input_check.status != MappingSolverInputStatus::Ready) {
     return {input_check.status ==
@@ -56,18 +63,77 @@ SolverCandidateResult mapping_from_solver_indices(
     mapping.routes.push_back({edge.id, candidate.link_ids});
   }
 
+  auto started = std::chrono::steady_clock::time_point{};
+  if (profile != nullptr) {
+    ++profile->validator_calls;
+    started = std::chrono::steady_clock::now();
+  }
   auto validation = validate_mapping(input.problem, mapping);
+  if (profile != nullptr) {
+    const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now() - started);
+    profile->validator_elapsed_ns +=
+        static_cast<std::uint64_t>(elapsed.count());
+    profile->candidate_evaluation_elapsed_ns +=
+        static_cast<std::uint64_t>(elapsed.count());
+  }
   if (!validation.feasible()) {
     return {SolverCandidateStatus::Infeasible, std::move(mapping),
             std::move(validation), std::nullopt};
   }
-  auto objective = detail::evaluate_solver_objective(input, mapping);
+  if (profile != nullptr) {
+    ++profile->objective_calls;
+    started = std::chrono::steady_clock::now();
+  }
+  auto objective = objective_state == nullptr
+                       ? detail::evaluate_solver_objective_from_indices(
+                             input, assignment_node_indices,
+                             route_candidate_indices)
+                       : objective_state->evaluate(assignment_node_indices,
+                                                   route_candidate_indices);
+  if (profile != nullptr) {
+    const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now() - started);
+    profile->objective_elapsed_ns +=
+        static_cast<std::uint64_t>(elapsed.count());
+    profile->candidate_evaluation_elapsed_ns +=
+        static_cast<std::uint64_t>(elapsed.count());
+  }
   if (!objective.has_value()) {
     return {SolverCandidateStatus::UnsupportedNumericRange, std::move(mapping),
             std::move(validation), std::nullopt};
   }
   return {SolverCandidateStatus::Feasible, std::move(mapping),
           std::move(validation), std::move(objective)};
+}
+
+}
+
+SolverCandidateResult mapping_from_solver_indices(
+    const MappingSolverInput& input,
+    const std::vector<std::size_t>& assignment_node_indices,
+    const std::vector<std::size_t>& route_candidate_indices) {
+  return make_candidate(input, assignment_node_indices, route_candidate_indices,
+                        nullptr, nullptr);
+}
+
+SolverCandidateResult detail::mapping_from_solver_indices_profiled(
+    const MappingSolverInput& input,
+    const std::vector<std::size_t>& assignment_node_indices,
+    const std::vector<std::size_t>& route_candidate_indices,
+    ScenarioAwareSearchProfile& profile) {
+  return make_candidate(input, assignment_node_indices, route_candidate_indices,
+                        &profile, nullptr);
+}
+
+SolverCandidateResult detail::mapping_from_solver_indices_incremental_profiled(
+    const MappingSolverInput& input,
+    const std::vector<std::size_t>& assignment_node_indices,
+    const std::vector<std::size_t>& route_candidate_indices,
+    IncrementalObjectiveState& objective_state,
+    ScenarioAwareSearchProfile* const profile) {
+  return make_candidate(input, assignment_node_indices, route_candidate_indices,
+                        profile, &objective_state);
 }
 
 }

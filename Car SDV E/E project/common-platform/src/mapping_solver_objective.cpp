@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <limits>
+#include <utility>
+#include <vector>
 
 namespace zonalsdv::ee::detail {
 
@@ -28,11 +30,8 @@ std::optional<MappingSolverObjectiveValue> evaluate_solver_objective(
     return std::nullopt;
   }
 
-  MappingSolverObjectiveValue value;
-  std::uint64_t weight_sum = 0;
-  std::uint64_t weighted_cpu = 0;
-  std::uint64_t weighted_traffic = 0;
-  std::uint64_t worst_cpu = 0;
+  std::vector<std::uint64_t> scenario_peaks;
+  std::vector<std::uint64_t> scenario_traffic;
   for (std::size_t scenario_index = 0;
        scenario_index < input.problem.scenarios.size(); ++scenario_index) {
     std::uint64_t peak = 0;
@@ -43,19 +42,46 @@ std::optional<MappingSolverObjectiveValue> evaluate_solver_objective(
     }
     const auto& traffic = evaluation.metrics->scenario_headroom[scenario_index];
     if (traffic.routed_link_bytes_overflow) return std::nullopt;
+    scenario_peaks.push_back(peak);
+    scenario_traffic.push_back(traffic.routed_link_bytes_per_second);
+  }
+  return compose_solver_objective(input, std::move(scenario_peaks),
+                                  std::move(scenario_traffic));
+}
+
+std::optional<MappingSolverObjectiveValue> compose_solver_objective(
+    const MappingSolverInput& input,
+    std::vector<std::uint64_t> scenario_peak_cpu_ppm,
+    std::vector<std::uint64_t> scenario_routed_traffic_bytes_per_second) {
+  if (scenario_peak_cpu_ppm.size() != input.problem.scenarios.size() ||
+      scenario_routed_traffic_bytes_per_second.size() !=
+          input.problem.scenarios.size()) {
+    return std::nullopt;
+  }
+
+  MappingSolverObjectiveValue value;
+  value.scenario_peak_cpu_ppm = std::move(scenario_peak_cpu_ppm);
+  value.scenario_routed_traffic_bytes_per_second =
+      std::move(scenario_routed_traffic_bytes_per_second);
+  std::uint64_t weight_sum = 0;
+  std::uint64_t weighted_cpu = 0;
+  std::uint64_t weighted_traffic = 0;
+  std::uint64_t worst_cpu = 0;
+  for (std::size_t scenario_index = 0;
+       scenario_index < input.problem.scenarios.size(); ++scenario_index) {
+    const auto peak = value.scenario_peak_cpu_ppm[scenario_index];
+    const auto traffic =
+        value.scenario_routed_traffic_bytes_per_second[scenario_index];
     const auto weight = input.objective.scenario_weights[scenario_index].weight;
     std::uint64_t term = 0;
     if (!checked_multiply(peak, weight, term) ||
         !checked_add(weighted_cpu, term, weighted_cpu) ||
-        !checked_multiply(traffic.routed_link_bytes_per_second, weight, term) ||
+        !checked_multiply(traffic, weight, term) ||
         !checked_add(weighted_traffic, term, weighted_traffic) ||
         !checked_add(weight_sum, weight, weight_sum)) {
       return std::nullopt;
     }
     worst_cpu = std::max(worst_cpu, peak);
-    value.scenario_peak_cpu_ppm.push_back(peak);
-    value.scenario_routed_traffic_bytes_per_second.push_back(
-        traffic.routed_link_bytes_per_second);
   }
 
   std::uint64_t cpu_stat = 0;
