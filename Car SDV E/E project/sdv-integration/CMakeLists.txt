@@ -54,6 +54,8 @@ add_custom_command(
 
 add_library(sdv_runtime
   src/runtime.cpp
+  src/runtime_admission.cpp
+  src/runtime_forecast_index.cpp
   src/runtime_policy.cpp
   src/runtime_telemetry.cpp
   src/signal.cpp
@@ -73,6 +75,22 @@ add_test(NAME runtime_scheduler_tests COMMAND runtime_scheduler_tests)
 add_executable(runtime_batch_tests tests/runtime_batch_tests.cpp)
 target_link_libraries(runtime_batch_tests PRIVATE sdv_runtime)
 add_test(NAME runtime_batch_tests COMMAND runtime_batch_tests)
+
+add_executable(runtime_release_policy_tests tests/runtime_release_policy_tests.cpp)
+target_link_libraries(runtime_release_policy_tests PRIVATE sdv_runtime)
+add_test(NAME runtime_release_policy_tests COMMAND runtime_release_policy_tests)
+
+add_executable(runtime_release_worker_tests tests/runtime_release_worker_tests.cpp)
+target_link_libraries(runtime_release_worker_tests PRIVATE sdv_runtime)
+add_test(NAME runtime_release_worker_tests COMMAND runtime_release_worker_tests)
+
+add_executable(runtime_admission_reclaim_tests tests/runtime_admission_reclaim_tests.cpp)
+target_link_libraries(runtime_admission_reclaim_tests PRIVATE sdv_runtime)
+add_test(NAME runtime_admission_reclaim_tests COMMAND runtime_admission_reclaim_tests)
+
+add_executable(runtime_clock_failure_tests tests/runtime_clock_failure_tests.cpp)
+target_link_libraries(runtime_clock_failure_tests PRIVATE sdv_runtime)
+add_test(NAME runtime_clock_failure_tests COMMAND runtime_clock_failure_tests)
 
 add_executable(runtime_lifecycle_tests tests/runtime_lifecycle_tests.cpp)
 target_link_libraries(runtime_lifecycle_tests PRIVATE sdv_runtime)
@@ -100,6 +118,9 @@ target_link_libraries(runtime_baseline_provenance PUBLIC sdv_runtime)
 
 add_executable(runtime_baseline
   tools/runtime_baseline.cpp
+  tools/runtime_baseline_collection.cpp
+  tools/runtime_baseline_options.cpp
+  tools/runtime_release_plan.cpp
   tools/runtime_baseline_file.cpp
   tools/runtime_baseline_runner.cpp
   tools/runtime_baseline_output.cpp
@@ -136,6 +157,12 @@ add_test(NAME runtime_baseline_admission_mode
           -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
           -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_admission_mode.cmake"
 )
+add_test(NAME runtime_baseline_release_policy
+  COMMAND "${CMAKE_COMMAND}"
+          -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>
+          -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_release_policy.cmake"
+)
 add_test(NAME runtime_baseline_contention
   COMMAND "${CMAKE_COMMAND}"
           -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>
@@ -154,6 +181,15 @@ add_executable(runtime_baseline_provenance_tests
 target_link_libraries(runtime_baseline_provenance_tests PRIVATE runtime_baseline_provenance)
 add_test(NAME runtime_baseline_provenance_tests
   COMMAND runtime_baseline_provenance_tests
+)
+add_executable(runtime_baseline_collection_tests
+  tests/runtime_baseline_collection_tests.cpp
+  tools/runtime_baseline_collection.cpp
+)
+target_include_directories(runtime_baseline_collection_tests PRIVATE tools)
+target_link_libraries(runtime_baseline_collection_tests PRIVATE sdv_runtime)
+add_test(NAME runtime_baseline_collection_tests
+  COMMAND runtime_baseline_collection_tests
 )
 add_test(NAME runtime_baseline_build_provenance
   COMMAND "${CMAKE_COMMAND}"
@@ -181,7 +217,7 @@ add_test(NAME runtime_contention_campaign_tests
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  foreach(target sdv_runtime runtime_scheduler_tests runtime_batch_tests runtime_lifecycle_tests runtime_start_failure_tests signal_tests runtime_baseline_provenance runtime_baseline runtime_baseline_provenance_tests runtime_baseline_interruption_tests)
+  foreach(target sdv_runtime runtime_scheduler_tests runtime_batch_tests runtime_release_policy_tests runtime_release_worker_tests runtime_admission_reclaim_tests runtime_clock_failure_tests runtime_lifecycle_tests runtime_start_failure_tests signal_tests runtime_baseline_provenance runtime_baseline runtime_baseline_provenance_tests runtime_baseline_collection_tests runtime_baseline_interruption_tests)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -pedantic)
   endforeach()
 endif()
