@@ -10,7 +10,7 @@
 
 namespace zonalsdv::ee::solver_bridge {
 
-enum class Mode { EmitModel, ValidateCandidate, Oracle, LocalSearch };
+enum class Mode { EmitModel, ValidateCandidate, Oracle, LocalSearch, Greedy };
 
 struct Options {
   std::string fixture;
@@ -23,7 +23,16 @@ struct Options {
   std::uint64_t maximum_candidate_evaluations{1'000'000};
   std::uint64_t maximum_local_search_iterations{1'000};
   std::uint64_t maximum_wall_time_ms{30'000};
+  std::optional<std::uint64_t> maximum_end_to_end_time_ms;
+  std::uint64_t maximum_path_exploration_steps{1'000'000};
+  std::uint64_t maximum_three_function_move_combinations{};
+  bool profile_local_search{};
+  bool incremental_objective_enabled{};
+  bool deterministic_multi_start{};
+  bool balanced_deterministic_multi_start{};
+  std::vector<std::size_t> search_start_nodes;
   std::optional<solver_fixture::SizeControlledFixtureConfig> size_controlled;
+  std::optional<solver_fixture::DiversifiedFixtureConfig> diversified;
 };
 
 void usage(std::ostream& output);
@@ -35,5 +44,7 @@ void usage(std::ostream& output);
 void write_fixture_context(const Options& options,
                            const MappingSolverInput& input,
                            std::ostream& output);
+
+void write_source_provenance(std::ostream& output);
 
 }

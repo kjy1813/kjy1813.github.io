@@ -1,4 +1,5 @@
 #include "mapping_solver_bridge_options.hpp"
+#include "mapping_solver_bridge_generated.hpp"
 
 #include <cstddef>
 #include <iostream>
@@ -12,17 +13,6 @@
 
 namespace zonalsdv::ee::solver_bridge {
 namespace {
-
-struct GeneratedValues {
-  std::optional<std::size_t> function_count;
-  std::optional<solver_fixture::SizeControlledPartition> partition;
-  std::optional<std::uint64_t> seed;
-  std::optional<std::uint64_t> scenario_weight;
-  std::optional<std::uint64_t> cpu_weight;
-  std::optional<std::uint64_t> traffic_weight;
-  std::optional<std::uint64_t> cpu_scale;
-  std::optional<std::uint64_t> traffic_scale;
-};
 
 std::uint64_t parse_unsigned(const std::string& text) {
   std::size_t parsed = 0;
@@ -45,18 +35,6 @@ SolverObjectiveKind parse_objective(const std::string_view value) {
   throw std::invalid_argument("unknown objective");
 }
 
-solver_fixture::SizeControlledPartition parse_partition(
-    const std::string_view value) {
-  if (value == "train") return solver_fixture::SizeControlledPartition::Train;
-  if (value == "validation") {
-    return solver_fixture::SizeControlledPartition::Validation;
-  }
-  if (value == "holdout") {
-    return solver_fixture::SizeControlledPartition::Holdout;
-  }
-  throw std::invalid_argument("unknown partition");
-}
-
 void set_mode(std::optional<Mode>& destination, const Mode mode) {
   if (destination.has_value()) {
     throw std::invalid_argument("exactly one mode is required");
@@ -64,55 +42,43 @@ void set_mode(std::optional<Mode>& destination, const Mode mode) {
   destination = mode;
 }
 
-bool complete(const GeneratedValues& values) {
-  return values.function_count.has_value() && values.partition.has_value() &&
-         values.seed.has_value() && values.scenario_weight.has_value() &&
-         values.cpu_weight.has_value() && values.traffic_weight.has_value() &&
-         values.cpu_scale.has_value() && values.traffic_scale.has_value();
-}
-
-bool any(const GeneratedValues& values) {
-  return values.function_count.has_value() || values.partition.has_value() ||
-         values.seed.has_value() || values.scenario_weight.has_value() ||
-         values.cpu_weight.has_value() || values.traffic_weight.has_value() ||
-         values.cpu_scale.has_value() || values.traffic_scale.has_value();
-}
-
-solver_fixture::SizeControlledFixtureConfig generated_config(
-    const GeneratedValues& values, const SolverObjectiveKind objective) {
-  if (!complete(values)) {
-    throw std::invalid_argument(
-        "sized fixture requires functions, partition, seed, weights, and scales");
-  }
-  return {*values.function_count,
-          *values.partition,
-          *values.seed,
-          objective,
-          {*values.scenario_weight, *values.cpu_weight, *values.traffic_weight,
-           *values.cpu_scale, *values.traffic_scale}};
-}
-
 }
 
 void usage(std::ostream& output) {
   output << "Usage: mapping_solver_bridge --fixture "
-             "tradeoff|constraints|infeasible|sized --objective nominal|robust "
-             "(--emit-model | --oracle | --local-search | --validate-candidate "
+             "tradeoff|constraints|infeasible|sized|diversified "
+             "--objective nominal|robust "
+             "(--emit-model | --oracle | --local-search | --greedy | "
+             "--validate-candidate "
              "[--assignment-node INDEX ...] [--route-candidate INDEX ...]) "
              "[--max-assignments N] [--max-routes N] "
-             "[--max-candidate-evaluations N] "
-             "[--max-local-search-iterations N] [--max-wall-time-ms N]\n"
+               "[--max-candidate-evaluations N] "
+                 "[--max-local-search-iterations N] [--max-wall-time-ms N] "
+                 "[--max-end-to-end-time-ms N] "
+                "[--max-path-exploration-steps N] "
+                "[--max-three-function-move-combinations N] "
+                "[--incremental-objective] [--profile-local-search] "
+                "[--deterministic-multi-start | "
+               "--balanced-deterministic-multi-start] "
+               "[--search-start-node INDEX ...]\n"
             "Sized fixture options: --functions 4|8|16|32|64 "
             "--partition train|validation|holdout --seed N --scenario-weight N "
             "--cpu-weight N --traffic-weight N --cpu-scale-ppm N "
-            "--traffic-scale-bytes-per-second N\n";
+             "--traffic-scale-bytes-per-second N\n";
+  output << "Diversified fixture additional options: --ecus 3..8 "
+             "--options-per-function N --scenario-count 1..8 "
+             "--max-fan-out 1..8 --colocate-pairs N "
+             "--separate-node-pairs N --separate-domain-pairs N "
+             "--node-cpu-capacity-microcores N "
+             "--node-memory-capacity-bytes N "
+             "--link-capacity-bytes-per-second N\n";
 }
 
 Options parse_options(const int argc, char** argv) {
   std::optional<std::string> fixture;
   std::optional<SolverObjectiveKind> objective;
   std::optional<Mode> mode;
-  GeneratedValues generated;
+  GeneratedFixtureValues generated;
   Options options;
   std::set<std::string> seen;
   for (int index = 1; index < argc; ++index) {
@@ -121,16 +87,50 @@ Options parse_options(const int argc, char** argv) {
       usage(std::cout);
       throw std::invalid_argument("");
     }
+    if (option == "--profile-local-search") {
+      if (options.profile_local_search) {
+        throw std::invalid_argument("duplicate option: --profile-local-search");
+      }
+      options.profile_local_search = true;
+      continue;
+    }
+    if (option == "--incremental-objective") {
+      if (options.incremental_objective_enabled) {
+        throw std::invalid_argument(
+            "duplicate option: --incremental-objective");
+      }
+      options.incremental_objective_enabled = true;
+      continue;
+    }
+    if (option == "--deterministic-multi-start") {
+      if (options.deterministic_multi_start) {
+        throw std::invalid_argument(
+            "duplicate option: --deterministic-multi-start");
+      }
+      options.deterministic_multi_start = true;
+      continue;
+    }
+    if (option == "--balanced-deterministic-multi-start") {
+      if (options.balanced_deterministic_multi_start) {
+        throw std::invalid_argument(
+            "duplicate option: --balanced-deterministic-multi-start");
+      }
+      options.balanced_deterministic_multi_start = true;
+      continue;
+    }
     if (option == "--emit-model" || option == "--validate-candidate" ||
-        option == "--oracle" || option == "--local-search") {
+        option == "--oracle" || option == "--local-search" ||
+        option == "--greedy") {
       set_mode(mode, option == "--emit-model"       ? Mode::EmitModel
                      : option == "--validate-candidate"
-                         ? Mode::ValidateCandidate
+                          ? Mode::ValidateCandidate
                      : option == "--oracle" ? Mode::Oracle
-                                              : Mode::LocalSearch);
+                     : option == "--local-search" ? Mode::LocalSearch
+                                                    : Mode::Greedy);
       continue;
     }
     if (option != "--assignment-node" && option != "--route-candidate" &&
+        option != "--search-start-node" &&
         !seen.insert(std::string{option}).second) {
       throw std::invalid_argument("duplicate option: " + std::string{option});
     }
@@ -144,6 +144,8 @@ Options parse_options(const int argc, char** argv) {
       options.assignment_nodes.push_back(parse_size(value));
     else if (option == "--route-candidate")
       options.route_candidates.push_back(parse_size(value));
+    else if (option == "--search-start-node")
+      options.search_start_nodes.push_back(parse_size(value));
     else if (option == "--max-assignments")
       options.maximum_assignments = parse_unsigned(value);
     else if (option == "--max-routes")
@@ -152,6 +154,10 @@ Options parse_options(const int argc, char** argv) {
       options.maximum_candidate_evaluations = parse_unsigned(value);
     else if (option == "--max-local-search-iterations")
       options.maximum_local_search_iterations = parse_unsigned(value);
+    else if (option == "--max-path-exploration-steps")
+      options.maximum_path_exploration_steps = parse_unsigned(value);
+    else if (option == "--max-three-function-move-combinations")
+      options.maximum_three_function_move_combinations = parse_unsigned(value);
     else if (option == "--max-wall-time-ms") {
       options.maximum_wall_time_ms = parse_unsigned(value);
       if (options.maximum_wall_time_ms >
@@ -159,23 +165,14 @@ Options parse_options(const int argc, char** argv) {
         throw std::out_of_range("wall time");
       }
     }
-    else if (option == "--functions")
-      generated.function_count = parse_size(value);
-    else if (option == "--partition")
-      generated.partition = parse_partition(value);
-    else if (option == "--seed")
-      generated.seed = parse_unsigned(value);
-    else if (option == "--scenario-weight")
-      generated.scenario_weight = parse_unsigned(value);
-    else if (option == "--cpu-weight")
-      generated.cpu_weight = parse_unsigned(value);
-    else if (option == "--traffic-weight")
-      generated.traffic_weight = parse_unsigned(value);
-    else if (option == "--cpu-scale-ppm")
-      generated.cpu_scale = parse_unsigned(value);
-    else if (option == "--traffic-scale-bytes-per-second")
-      generated.traffic_scale = parse_unsigned(value);
-    else
+    else if (option == "--max-end-to-end-time-ms") {
+      options.maximum_end_to_end_time_ms = parse_unsigned(value);
+      if (*options.maximum_end_to_end_time_ms >
+          std::numeric_limits<std::uint64_t>::max() / 1'000'000) {
+        throw std::out_of_range("end-to-end time");
+      }
+    }
+    else if (!parse_generated_option(option, value, generated))
       throw std::invalid_argument("unknown option: " + std::string(option));
   }
   if (!fixture.has_value() || !objective.has_value() || !mode.has_value()) {
@@ -184,48 +181,78 @@ Options parse_options(const int argc, char** argv) {
   options.fixture = *fixture;
   options.objective = *objective;
   options.mode = *mode;
+  if ((options.profile_local_search || options.incremental_objective_enabled ||
+       seen.count("--max-three-function-move-combinations") != 0 ||
+       options.deterministic_multi_start ||
+       options.balanced_deterministic_multi_start ||
+       !options.search_start_nodes.empty()) &&
+       options.mode != Mode::LocalSearch) {
+    throw std::invalid_argument("local-search options require --local-search");
+  }
+  if (seen.count("--max-path-exploration-steps") != 0 &&
+      options.mode != Mode::Greedy) {
+    throw std::invalid_argument(
+        "path-exploration limit requires --greedy");
+  }
+  if (options.maximum_end_to_end_time_ms.has_value() &&
+      options.mode != Mode::Oracle && options.mode != Mode::LocalSearch &&
+      options.mode != Mode::Greedy) {
+    throw std::invalid_argument(
+        "end-to-end budget requires oracle, local-search, or greedy search modes");
+  }
+  if (options.deterministic_multi_start &&
+      !options.search_start_nodes.empty()) {
+    throw std::invalid_argument(
+        "deterministic multi-start cannot use an explicit search start");
+  }
+  if (options.balanced_deterministic_multi_start &&
+      !options.search_start_nodes.empty()) {
+    throw std::invalid_argument(
+        "balanced deterministic multi-start cannot use an explicit search start");
+  }
+  if (options.deterministic_multi_start &&
+      options.balanced_deterministic_multi_start) {
+    throw std::invalid_argument(
+        "cannot combine greedy-share and balanced deterministic multi-start");
+  }
   if (options.fixture == "sized") {
-    options.size_controlled = generated_config(generated, *objective);
+    if (has_diversified_values(generated)) {
+      throw std::invalid_argument(
+          "diversified fixture options require --fixture diversified");
+    }
+    options.size_controlled = make_size_controlled_config(generated, *objective);
     if (options.size_controlled->partition ==
             solver_fixture::SizeControlledPartition::Holdout &&
-        (options.mode == Mode::Oracle || options.mode == Mode::LocalSearch)) {
+        (options.mode == Mode::Oracle || options.mode == Mode::LocalSearch ||
+         options.mode == Mode::Greedy)) {
       throw std::invalid_argument(
           "holdout is evaluation-only; optimization is not permitted");
     }
-  } else if (any(generated)) {
-    throw std::invalid_argument("sized fixture options require --fixture sized");
+  } else if (options.fixture == "diversified") {
+    options.diversified = make_diversified_config(generated, *objective);
+    if (options.diversified->partition ==
+            solver_fixture::SizeControlledPartition::Holdout &&
+        (options.mode == Mode::Oracle || options.mode == Mode::LocalSearch ||
+         options.mode == Mode::Greedy)) {
+      throw std::invalid_argument(
+          "holdout is evaluation-only; optimization is not permitted");
+    }
+  } else if (has_common_values(generated) ||
+             has_diversified_values(generated)) {
+    throw std::invalid_argument(
+        "generated fixture options require --fixture sized or diversified");
   }
   return options;
 }
 
 MappingSolverInput make_input(const Options& options) {
+  if (options.diversified.has_value()) {
+    return solver_fixture::make_diversified_input(*options.diversified);
+  }
   if (options.size_controlled.has_value()) {
     return solver_fixture::make_size_controlled_input(*options.size_controlled);
   }
   return solver_fixture::make_input(options.fixture, options.objective);
-}
-
-void write_fixture_context(const Options& options,
-                           const MappingSolverInput& input,
-                           std::ostream& output) {
-  if (!options.size_controlled.has_value()) return;
-  const auto& config = *options.size_controlled;
-  std::size_t route_count = 0;
-  for (const auto& routes : input.route_candidates) {
-    route_count += routes.candidates.size();
-  }
-  output << ",\"fixture_config\":{\"name\":\"sized-v1\""
-         << ",\"function_count\":" << config.function_count
-         << ",\"node_count\":" << input.problem.nodes.size()
-         << ",\"edge_count\":" << input.problem.edges.size()
-         << ",\"link_count\":" << input.problem.links.size()
-         << ",\"route_candidate_count\":" << route_count
-         << ",\"partition\":\""
-          << solver_fixture::partition_name(config.partition)
-          << "\",\"seed\":" << config.seed
-          << ",\"rng_algorithm\":\"std::mt19937_64\""
-          << ",\"rng_adapter\":\"bounded-range-v1\""
-          << '}';
 }
 
 }
