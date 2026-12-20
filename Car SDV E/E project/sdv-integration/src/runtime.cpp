@@ -1,7 +1,7 @@
 #include "sdv/runtime.hpp"
 
 #include <algorithm>
-#include <iterator>
+#include <limits>
 #include <utility>
 
 namespace zonalsdv::sdv {
@@ -9,159 +9,73 @@ namespace {
 
 thread_local const VehicleServiceFramework* active_worker_runtime = nullptr;
 
-bool valid_request(const RuntimeRequest& request) {
-  const auto& release = request.release;
-  const auto now_ns = monotonic_now_ns();
-  return zonalsdv::common::is_valid_run_id(release.id.run_id) &&
-         !release.id.task_id.empty() && release.deadline_ns > release.release_ns &&
-         request.actual_release_ns >= release.release_ns &&
-         now_ns != 0 && request.actual_release_ns <= now_ns &&
-         (!release.ttl_expiry_ns.has_value() ||
-          *release.ttl_expiry_ns > release.release_ns);
-}
-
 }
 
 VehicleServiceFramework::VehicleServiceFramework(RuntimeOptions options)
-    : options_(options) {}
+    : options_(std::move(options)) {
+  std::sort(options_.release_forecasts.begin(), options_.release_forecasts.end(),
+            [](const auto& left, const auto& right) {
+              if (left.release_ns != right.release_ns) {
+                return left.release_ns < right.release_ns;
+              }
+              return left.forecast_index < right.forecast_index;
+            });
+  release_forecasts_by_index_.reserve(options_.release_forecasts.size());
+  release_forecast_positions_.reserve(options_.release_forecasts.size());
+  release_forecast_tree_leaves_ = 1;
+  while (release_forecast_tree_leaves_ < options_.release_forecasts.size()) {
+    release_forecast_tree_leaves_ *= 2;
+  }
+  const auto missing = std::numeric_limits<std::size_t>::max();
+  release_forecast_tree_.assign(release_forecast_tree_leaves_ * 2, missing);
+  for (std::size_t position = 0;
+       position < options_.release_forecasts.size(); ++position) {
+    const auto& forecast = options_.release_forecasts[position];
+    release_forecasts_by_index_.emplace(forecast.forecast_index, forecast);
+    release_forecast_positions_.emplace(forecast.forecast_index, position);
+    release_forecast_tree_[release_forecast_tree_leaves_ + position] = position;
+  }
+  if (options_.release_aware.has_value()) {
+    for (auto node = release_forecast_tree_leaves_; node-- > 1;) {
+      release_forecast_tree_[node] = choose_forecast_position(
+          release_forecast_tree_[node * 2],
+          release_forecast_tree_[node * 2 + 1]);
+    }
+  }
+}
 
 VehicleServiceFramework::~VehicleServiceFramework() { stop(); }
 
-bool VehicleServiceFramework::register_service(std::string service_id,
-                                               ServiceHandler handler) {
-  if (service_id.empty() || !handler) return false;
-  std::lock_guard lock(mutex_);
-  if (started_ || stopping_) return false;
-  return services_.emplace(std::move(service_id), std::move(handler)).second;
-}
-
-bool VehicleServiceFramework::start() {
-  std::lock_guard lifecycle_lock(lifecycle_mutex_);
-  std::unique_lock lock(mutex_);
-  if (started_ || stopping_ || !queue_.empty() || active_workers_ != 0 ||
-      !workers_.empty() || options_.worker_count == 0 ||
-      options_.worker_count > max_worker_count || options_.queue_capacity == 0 ||
-      options_.queue_capacity > max_queue_capacity ||
-      options_.trace_capacity > max_trace_capacity) {
-    return false;
-  }
-  started_ = true;
-  stopping_ = false;
-  try {
-    workers_.reserve(options_.worker_count);
-    for (std::size_t index = 0; index < options_.worker_count; ++index) {
-      workers_.emplace_back([this, index] { worker_loop(index); });
-    }
-  } catch (...) {
-    stopping_ = true;
-    lock.unlock();
-    queue_changed_.notify_all();
-    for (auto& worker : workers_) {
-      if (worker.joinable()) worker.join();
-    }
-    lock.lock();
-    workers_.clear();
-    started_ = false;
-    stopping_ = false;
-    return false;
-  }
-  return true;
-}
-
-DispatchResult VehicleServiceFramework::dispatch(
-    const std::string_view service_id, RuntimeRequest request) {
-  if (!valid_request(request)) return DispatchResult::InvalidRequest;
-
-  std::lock_guard lock(mutex_);
-  const auto result = dispatch_locked(service_id, std::move(request));
-  if (result == DispatchResult::Accepted) queue_changed_.notify_one();
-  return result;
-}
-
-std::vector<DispatchResult>
-VehicleServiceFramework::dispatch_same_release_batch(
-    std::vector<BatchDispatchItem> items) {
-  if (items.empty()) return {};
-  const auto scheduled_release_ns = items.front().request.release.release_ns;
-  if (std::any_of(items.begin(), items.end(), [&](const auto& item) {
-        return item.request.release.release_ns != scheduled_release_ns;
-      })) {
-    return std::vector<DispatchResult>(items.size(),
-                                       DispatchResult::InvalidRequest);
-  }
-
-  std::vector<DispatchResult> results;
-  results.reserve(items.size());
-  bool accepted = false;
-  std::lock_guard lock(mutex_);
-  for (auto& item : items) {
-    if (!valid_request(item.request)) {
-      results.push_back(DispatchResult::InvalidRequest);
-      continue;
-    }
-    const auto result =
-        dispatch_locked(item.service_id, std::move(item.request));
-    results.push_back(result);
-    accepted = accepted || result == DispatchResult::Accepted;
-  }
-  if (accepted) queue_changed_.notify_all();
-  return results;
-}
-
-DispatchResult VehicleServiceFramework::dispatch_locked(
-    const std::string_view service_id, RuntimeRequest request) {
-  if (!started_ || stopping_) return DispatchResult::NotRunning;
-  const auto service = services_.find(std::string(service_id));
-  if (service == services_.end()) return DispatchResult::UnknownService;
-  const auto job_key = std::make_tuple(request.release.id.run_id,
-                                       request.release.id.task_id,
-                                       request.release.id.sequence);
-  if (seen_job_ids_.find(job_key) != seen_job_ids_.end()) {
-    record_trace(request.release.id, TraceStage::DuplicateJob);
-    return DispatchResult::DuplicateJob;
-  }
-  if (seen_job_ids_.size() >= zonalsdv::common::max_generated_releases) {
-    ++counts_.capacity_reached;
-    record_trace(request.release.id, TraceStage::CapacityReached);
-    return DispatchResult::CapacityReached;
-  }
-  seen_job_ids_.insert(job_key);
-  ++counts_.released;
-  if (request.release.ttl_expiry_ns.has_value() &&
-      request.actual_release_ns >= *request.release.ttl_expiry_ns) {
-    ++counts_.expired_before_work;
-    ++counts_.deadline_miss_count;
-    record_terminal(zonalsdv::common::TerminalOutcome{
-        request.release.id, zonalsdv::common::TerminalStatus::Expired,
-        zonalsdv::common::TerminalReason::TtlExpiredBeforeWork,
-        request.actual_release_ns, std::nullopt, std::nullopt});
-    record_trace(request.release.id, TraceStage::ExpiredBeforeWork);
-    return DispatchResult::Expired;
-  }
-  if (queue_.size() >= options_.queue_capacity) {
-    ++counts_.queue_full;
-    ++counts_.dropped;
-    ++counts_.deadline_miss_count;
-    record_terminal(zonalsdv::common::TerminalOutcome{
-        request.release.id, zonalsdv::common::TerminalStatus::Dropped,
-        zonalsdv::common::TerminalReason::QueueFull,
-        monotonic_now_ns(), std::nullopt, std::nullopt});
-    record_trace(request.release.id, TraceStage::QueueFull);
-    return DispatchResult::QueueFull;
-  }
-
-  const auto enqueue_order = next_enqueue_order_++;
-  queue_.push_back(
-      QueuedRequest{std::move(request), service->second, enqueue_order});
-  record_trace(queue_.back().request.release.id, TraceStage::Enqueued,
-               enqueue_order);
-  return DispatchResult::Accepted;
-}
-
 bool VehicleServiceFramework::wait_idle(const std::chrono::milliseconds timeout) {
   std::unique_lock lock(mutex_);
-  return became_idle_.wait_for(lock, timeout,
-                               [this] { return queue_.empty() && active_workers_ == 0; });
+  const auto reached_terminal_state = became_idle_.wait_for(
+      lock, timeout, [this] {
+        return counts_.clock_failed ||
+               (queue_.empty() && active_workers_ == 0);
+      });
+  return reached_terminal_state && !counts_.clock_failed && queue_.empty() &&
+         active_workers_ == 0;
+}
+
+std::uint64_t VehicleServiceFramework::current_time_ns() const {
+  return options_.monotonic_clock ? options_.monotonic_clock() : 0;
+}
+
+void VehicleServiceFramework::invalidate_clock_locked(
+    const std::size_t active_unfinished) {
+  if (counts_.clock_failed) {
+    counts_.unfinished_after_drain += active_unfinished;
+    counts_.deadline_miss_count += active_unfinished;
+    return;
+  }
+  counts_.clock_failed = true;
+  const auto unfinished = queue_.size() + active_unfinished;
+  counts_.unfinished_after_drain += unfinished;
+  counts_.deadline_miss_count += unfinished;
+  queue_.clear();
+  stopping_ = true;
+  became_idle_.notify_all();
+  queue_changed_.notify_all();
 }
 
 void VehicleServiceFramework::stop() {
@@ -195,38 +109,150 @@ void VehicleServiceFramework::worker_loop(const std::size_t worker_index) {
   active_worker_runtime = this;
   for (;;) {
     QueuedRequest queued;
+    std::uint64_t handler_started_ns = 0;
     {
       std::unique_lock lock(mutex_);
-      queue_changed_.wait(lock,
-                          [this] { return stopping_ || !queue_.empty(); });
+      if (queue_.empty() && stopping_) {
+        active_worker_runtime = nullptr;
+        return;
+      }
+      if (queue_.empty() && !options_.tracing_enabled) {
+        queue_changed_.wait(lock,
+                            [this] { return stopping_ || !queue_.empty(); });
+      } else if (queue_.empty()) {
+        const auto idle_started_ns = current_time_ns();
+        if (idle_started_ns == 0) {
+          ++counts_.no_ready_idle_clock_unavailable;
+          invalidate_clock_locked();
+          active_worker_runtime = nullptr;
+          return;
+        }
+        queue_changed_.wait(lock,
+                            [this] { return stopping_ || !queue_.empty(); });
+        const auto actual_resume_ns = current_time_ns();
+        if (actual_resume_ns == 0 || actual_resume_ns < idle_started_ns) {
+          record_dispatch_telemetry(DispatchTelemetryEvent{
+              0, worker_index, DispatchTelemetryOutcome::NoReadyIdle,
+              std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+              std::nullopt, std::nullopt, DispatchWakeReason::ClockUnavailable,
+              idle_started_ns});
+          ++counts_.no_ready_idle_clock_unavailable;
+          invalidate_clock_locked();
+          active_worker_runtime = nullptr;
+          return;
+        }
+        const auto wake_reason = counts_.clock_failed
+            ? DispatchWakeReason::ClockUnavailable
+            : stopping_ ? DispatchWakeReason::Stopping
+                        : DispatchWakeReason::Admission;
+        record_dispatch_telemetry(DispatchTelemetryEvent{
+            0, worker_index, DispatchTelemetryOutcome::NoReadyIdle,
+            std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+            std::nullopt, actual_resume_ns, wake_reason, idle_started_ns});
+      }
       if (queue_.empty() && stopping_) {
         active_worker_runtime = nullptr;
         return;
       }
 
-      const auto selected = next_request();
+      const auto decision_started_ns = current_time_ns();
+      if (decision_started_ns == 0) {
+        ++counts_.dispatch_clock_unavailable;
+        invalidate_clock_locked();
+        active_worker_runtime = nullptr;
+        return;
+      }
+      const auto decision = next_dispatch(decision_started_ns);
+      const auto decision_completed_ns = current_time_ns();
+      if (decision_completed_ns == 0 ||
+          decision_completed_ns < decision_started_ns) {
+        ++counts_.dispatch_clock_unavailable;
+        invalidate_clock_locked();
+        active_worker_runtime = nullptr;
+        return;
+      }
+      if (!decision.selected_index.has_value()) {
+        const auto wake_ns = *decision.wake_ns;
+        auto wake_status = std::cv_status::timeout;
+        if (wake_ns > decision_completed_ns) {
+          wake_status = queue_changed_.wait_for(
+              lock, std::chrono::nanoseconds{wake_ns - decision_completed_ns});
+        }
+        const auto actual_resume_ns = current_time_ns();
+        if (actual_resume_ns == 0 ||
+            actual_resume_ns < decision_completed_ns) {
+          record_dispatch_telemetry(DispatchTelemetryEvent{
+              0, worker_index, DispatchTelemetryOutcome::Wait, std::nullopt,
+              std::nullopt, decision_started_ns, decision_completed_ns, wake_ns,
+              std::nullopt, DispatchWakeReason::ClockUnavailable,
+              std::nullopt});
+          ++counts_.dispatch_clock_unavailable;
+          invalidate_clock_locked();
+          active_worker_runtime = nullptr;
+          return;
+        }
+        const auto wake_reason = stopping_
+            ? DispatchWakeReason::Stopping
+            : wake_status == std::cv_status::timeout
+                ? DispatchWakeReason::RequestedDeadline
+                : DispatchWakeReason::NotifiedOrSpurious;
+        record_dispatch_telemetry(DispatchTelemetryEvent{
+            0, worker_index, DispatchTelemetryOutcome::Wait, std::nullopt,
+            std::nullopt, decision_started_ns, decision_completed_ns, wake_ns,
+            actual_resume_ns, wake_reason, std::nullopt});
+        continue;
+      }
+      const auto selected = queue_.begin() +
+                            static_cast<std::ptrdiff_t>(*decision.selected_index);
+      const auto selected_id = selected->request.release.id;
+      const auto selected_enqueue_order = selected->enqueue_order;
+      record_dispatch_telemetry(DispatchTelemetryEvent{
+          0, worker_index, DispatchTelemetryOutcome::Selected, selected_id,
+          selected_enqueue_order, decision_started_ns, decision_completed_ns,
+          std::nullopt, std::nullopt, DispatchWakeReason::NotApplicable,
+          std::nullopt});
       queued = std::move(*selected);
       queue_.erase(selected);
+      if (options_.release_aware.has_value()) {
+        observe_forecast_locked(queued.request.forecast_index);
+      }
+      const auto dequeued_ns = current_time_ns();
+      if (dequeued_ns == 0 || dequeued_ns < decision_completed_ns) {
+        ++counts_.dispatch_clock_unavailable;
+        invalidate_clock_locked(1);
+        active_worker_runtime = nullptr;
+        return;
+      }
       ++active_workers_;
       record_trace(queued.request.release.id, TraceStage::Dequeued,
-                   queued.enqueue_order, worker_index);
+                   queued.enqueue_order, worker_index, dequeued_ns,
+                   decision_started_ns, decision_completed_ns);
 
       if (queued.request.release.ttl_expiry_ns.has_value() &&
-          monotonic_now_ns() >= *queued.request.release.ttl_expiry_ns) {
+          dequeued_ns >= *queued.request.release.ttl_expiry_ns) {
         --active_workers_;
         ++counts_.expired_before_work;
         ++counts_.deadline_miss_count;
         record_terminal(zonalsdv::common::TerminalOutcome{
             queued.request.release.id, zonalsdv::common::TerminalStatus::Expired,
             zonalsdv::common::TerminalReason::TtlExpiredBeforeWork,
-            monotonic_now_ns(), std::nullopt, std::nullopt});
+            dequeued_ns, std::nullopt, std::nullopt});
         record_trace(queued.request.release.id, TraceStage::ExpiredBeforeWork,
-                     queued.enqueue_order, worker_index);
+                     queued.enqueue_order, worker_index, dequeued_ns);
         if (queue_.empty() && active_workers_ == 0) became_idle_.notify_all();
         continue;
       }
+      const auto started_ns = current_time_ns();
+      if (started_ns == 0 || started_ns < dequeued_ns) {
+        --active_workers_;
+        ++counts_.dispatch_clock_unavailable;
+        invalidate_clock_locked(1);
+        active_worker_runtime = nullptr;
+        return;
+      }
       record_trace(queued.request.release.id, TraceStage::Started,
-                   queued.enqueue_order, worker_index);
+                   queued.enqueue_order, worker_index, started_ns);
+      handler_started_ns = started_ns;
     }
 
     bool handler_succeeded = true;
@@ -235,11 +261,16 @@ void VehicleServiceFramework::worker_loop(const std::size_t worker_index) {
     } catch (...) {
       handler_succeeded = false;
     }
-    const auto completed_ns = monotonic_now_ns();
+    const auto completed_ns = current_time_ns();
 
     {
       std::lock_guard lock(mutex_);
       --active_workers_;
+       if (completed_ns == 0 || completed_ns < handler_started_ns) {
+        invalidate_clock_locked(1);
+        active_worker_runtime = nullptr;
+        return;
+      }
       if (!handler_succeeded) {
         ++counts_.handler_failures;
         ++counts_.dropped;
@@ -249,7 +280,7 @@ void VehicleServiceFramework::worker_loop(const std::size_t worker_index) {
             zonalsdv::common::TerminalReason::HandlerFailed,
             completed_ns, std::nullopt, std::nullopt});
         record_trace(queued.request.release.id, TraceStage::HandlerFailed,
-                     queued.enqueue_order, worker_index);
+                     queued.enqueue_order, worker_index, completed_ns);
       } else if (queued.request.release.ttl_expiry_ns.has_value() &&
                  completed_ns >= *queued.request.release.ttl_expiry_ns) {
         ++counts_.expired_after_work;
@@ -259,7 +290,7 @@ void VehicleServiceFramework::worker_loop(const std::size_t worker_index) {
             zonalsdv::common::TerminalReason::TtlExpiredAfterWork,
             completed_ns, completed_ns, std::nullopt});
         record_trace(queued.request.release.id, TraceStage::ExpiredAfterWork,
-                     queued.enqueue_order, worker_index);
+                     queued.enqueue_order, worker_index, completed_ns);
       } else if (completed_ns <= queued.request.release.deadline_ns) {
         ++counts_.completed_on_time;
         record_terminal(zonalsdv::common::TerminalOutcome{
@@ -267,7 +298,7 @@ void VehicleServiceFramework::worker_loop(const std::size_t worker_index) {
             zonalsdv::common::TerminalStatus::CompletedOnTime, std::nullopt,
             completed_ns, completed_ns, completed_ns});
         record_trace(queued.request.release.id, TraceStage::CompletedOnTime,
-                     queued.enqueue_order, worker_index);
+                     queued.enqueue_order, worker_index, completed_ns);
       } else {
         ++counts_.late;
         ++counts_.deadline_miss_count;
@@ -275,7 +306,7 @@ void VehicleServiceFramework::worker_loop(const std::size_t worker_index) {
             queued.request.release.id, zonalsdv::common::TerminalStatus::Late,
             std::nullopt, completed_ns, completed_ns, completed_ns});
         record_trace(queued.request.release.id, TraceStage::Late,
-                     queued.enqueue_order, worker_index);
+                     queued.enqueue_order, worker_index, completed_ns);
       }
       if (queue_.empty() && active_workers_ == 0) became_idle_.notify_all();
     }
