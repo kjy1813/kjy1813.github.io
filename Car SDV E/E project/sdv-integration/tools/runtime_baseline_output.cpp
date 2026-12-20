@@ -15,6 +15,27 @@ std::uint64_t percentile(const std::vector<std::uint64_t>& sorted_values,
   return sorted_values[index];
 }
 
+const char* outcome_label(const DispatchTelemetryOutcome outcome) {
+  switch (outcome) {
+    case DispatchTelemetryOutcome::Selected: return "SELECTED";
+    case DispatchTelemetryOutcome::Wait: return "WAIT";
+    case DispatchTelemetryOutcome::NoReadyIdle: return "NO_READY_IDLE";
+  }
+  return "INVALID";
+}
+
+const char* wake_reason_label(const DispatchWakeReason reason) {
+  switch (reason) {
+    case DispatchWakeReason::NotApplicable: return "NOT_APPLICABLE";
+    case DispatchWakeReason::RequestedDeadline: return "REQUESTED_DEADLINE";
+    case DispatchWakeReason::NotifiedOrSpurious: return "NOTIFIED_OR_SPURIOUS";
+    case DispatchWakeReason::Admission: return "ADMISSION";
+    case DispatchWakeReason::Stopping: return "STOPPING";
+    case DispatchWakeReason::ClockUnavailable: return "CLOCK_UNAVAILABLE";
+  }
+  return "INVALID";
+}
+
 }
 
 bool write_csv_records(const RunSummary& summary, std::ostream& csv_output) {
@@ -89,8 +110,60 @@ bool write_csv_records(const RunSummary& summary, std::ostream& csv_output) {
     if (summary.observed_queue_depth_high_water) {
       csv_output << *summary.observed_queue_depth_high_water;
     }
-    csv_output << ',' << summary.telemetry_status << '\n';
+    csv_output << ',' << summary.telemetry_status << ',';
+    if (record.decision_started_ns) csv_output << *record.decision_started_ns;
+    csv_output << ',';
+    if (record.decision_completed_ns) csv_output << *record.decision_completed_ns;
+    csv_output << ',';
+    if (record.decision_duration_ns) csv_output << *record.decision_duration_ns;
+    csv_output << '\n';
     if (!csv_output) return false;
+  }
+  return true;
+}
+
+bool write_dispatch_records(const RunSummary& summary,
+                            std::ostream& dispatch_output) {
+  for (const auto& event : summary.dispatch_events) {
+    dispatch_output << summary.run_id << ',' << event.event_sequence << ','
+                    << event.worker_index << ',' << outcome_label(event.outcome)
+                    << ',';
+    if (event.selected_id) dispatch_output << event.selected_id->task_id;
+    dispatch_output << ',';
+    if (event.selected_id) dispatch_output << event.selected_id->sequence;
+    dispatch_output << ',';
+    if (event.selected_enqueue_order) {
+      dispatch_output << *event.selected_enqueue_order;
+    }
+    dispatch_output << ',';
+    if (event.decision_started_ns) dispatch_output << *event.decision_started_ns;
+    dispatch_output << ',';
+    if (event.decision_completed_ns) dispatch_output << *event.decision_completed_ns;
+    dispatch_output << ',';
+    if (event.decision_started_ns && event.decision_completed_ns) {
+      dispatch_output << *event.decision_completed_ns - *event.decision_started_ns;
+    }
+    dispatch_output << ',';
+    if (event.requested_wake_ns) dispatch_output << *event.requested_wake_ns;
+    dispatch_output << ',';
+    if (event.actual_resume_ns) dispatch_output << *event.actual_resume_ns;
+    dispatch_output << ',';
+    if (event.outcome == DispatchTelemetryOutcome::Wait &&
+        event.actual_resume_ns && event.decision_completed_ns) {
+      dispatch_output << *event.actual_resume_ns - *event.decision_completed_ns;
+    }
+    dispatch_output << ',' << wake_reason_label(event.wake_reason) << ',';
+    if (event.idle_started_ns) dispatch_output << *event.idle_started_ns;
+    dispatch_output << ',';
+    if (event.outcome == DispatchTelemetryOutcome::NoReadyIdle &&
+        event.idle_started_ns && event.actual_resume_ns) {
+      dispatch_output << *event.actual_resume_ns - *event.idle_started_ns;
+    }
+    dispatch_output << ','
+                    << (event.wake_reason == DispatchWakeReason::ClockUnavailable
+                            ? "CLOCK_UNAVAILABLE" : "COMPLETE")
+                    << '\n';
+    if (!dispatch_output) return false;
   }
   return true;
 }
@@ -101,11 +174,13 @@ void print_summary(const RunSummary& summary, const bool tracing_enabled) {
   std::vector<std::uint64_t> handler_wall_durations;
   std::vector<std::uint64_t> worker_thread_cpu_durations;
   std::vector<std::uint64_t> release_lateness;
+  std::vector<std::uint64_t> decision_durations;
   responses.reserve(summary.records.size());
   actual_responses.reserve(summary.records.size());
   handler_wall_durations.reserve(summary.records.size());
   worker_thread_cpu_durations.reserve(summary.records.size());
   release_lateness.reserve(summary.records.size());
+  decision_durations.reserve(summary.records.size());
   for (const auto& record : summary.records) {
     if (record.response_ns.has_value()) responses.push_back(*record.response_ns);
     if (record.actual_response_ns.has_value()) {
@@ -118,6 +193,9 @@ void print_summary(const RunSummary& summary, const bool tracing_enabled) {
       worker_thread_cpu_durations.push_back(*record.worker_thread_cpu_interval_ns);
     }
     release_lateness.push_back(record.actual_release_ns - record.release.release_ns);
+    if (record.decision_duration_ns) {
+      decision_durations.push_back(*record.decision_duration_ns);
+    }
   }
   if (!responses.empty()) std::sort(responses.begin(), responses.end());
   if (!actual_responses.empty()) std::sort(actual_responses.begin(), actual_responses.end());
@@ -128,6 +206,9 @@ void print_summary(const RunSummary& summary, const bool tracing_enabled) {
     std::sort(worker_thread_cpu_durations.begin(), worker_thread_cpu_durations.end());
   }
   if (!release_lateness.empty()) std::sort(release_lateness.begin(), release_lateness.end());
+  if (!decision_durations.empty()) {
+    std::sort(decision_durations.begin(), decision_durations.end());
+  }
   const auto& counts = summary.runtime_counts;
   const auto deadline_misses = counts.deadline_miss_count;
   const auto measured_seconds =
@@ -181,6 +262,17 @@ void print_summary(const RunSummary& summary, const bool tracing_enabled) {
               << "\nworker_thread_cpu_ns_max_observed="
               << worker_thread_cpu_durations.back();
   }
+  std::cerr << "\ndecision_duration_sample_count=" << decision_durations.size();
+  if (!decision_durations.empty()) {
+    std::cerr << "\ndecision_duration_ns_p50="
+              << percentile(decision_durations, 50)
+              << "\ndecision_duration_ns_p95="
+              << percentile(decision_durations, 95)
+              << "\ndecision_duration_ns_p99="
+              << percentile(decision_durations, 99)
+              << "\ndecision_duration_ns_max_observed="
+              << decision_durations.back();
+  }
   std::cerr << "\nrelease_lateness_ns_p50=" << percentile(release_lateness, 50)
             << "\nrelease_lateness_ns_p95=" << percentile(release_lateness, 95)
             << "\nrelease_lateness_ns_p99=" << percentile(release_lateness, 99)
@@ -191,9 +283,29 @@ void print_summary(const RunSummary& summary, const bool tracing_enabled) {
                    measured_seconds
             << "\ntrace_mode=" << (tracing_enabled ? "on" : "off")
             << "\nscheduled_start_lead_ns=" << scheduled_start_lead_ns
-            << "\ntrace_event_count=" << summary.trace_event_count
-            << "\ntrace_loss_count=" << counts.trace_dropped
-            << "\nchecksum=" << summary.checksum
+             << "\ntrace_event_count=" << summary.trace_event_count
+             << "\ntrace_loss_count=" << counts.trace_dropped
+             << "\ndispatch_event_count="
+             << std::count_if(summary.dispatch_events.begin(),
+                              summary.dispatch_events.end(), [](const auto& event) {
+                                return event.outcome !=
+                                    DispatchTelemetryOutcome::NoReadyIdle;
+                              })
+             << "\nno_ready_idle_event_count="
+             << std::count_if(summary.dispatch_events.begin(),
+                              summary.dispatch_events.end(), [](const auto& event) {
+                                return event.outcome ==
+                                    DispatchTelemetryOutcome::NoReadyIdle;
+                              })
+             << "\ndispatch_event_loss_count="
+             << counts.dispatch_telemetry_dropped
+             << "\ndispatch_clock_unavailable_count="
+             << counts.dispatch_clock_unavailable
+             << "\nno_ready_idle_event_loss_count="
+             << counts.no_ready_idle_telemetry_dropped
+             << "\nno_ready_idle_clock_unavailable_count="
+             << counts.no_ready_idle_clock_unavailable
+             << "\nchecksum=" << summary.checksum
             << "\nlimitations=single-host virtual service; deterministic synthetic CPU loop; not calibrated application cost or hard-real-time evidence\n";
 }
 

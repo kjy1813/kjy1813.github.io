@@ -38,6 +38,9 @@ std::string policy_name(const SchedulingPolicy policy) {
     case SchedulingPolicy::Fifo: return "fifo";
     case SchedulingPolicy::StaticPriority: return "static-priority";
     case SchedulingPolicy::EarliestDeadlineFirst: return "edf";
+    case SchedulingPolicy::FixedLookaheadGuard: return "fixed-guard";
+    case SchedulingPolicy::ReleaseAwareEdf: return "release-edf";
+    case SchedulingPolicy::ReleaseAwareCostSlack: return "cost-slack";
   }
   return "UNKNOWN";
 }
@@ -98,7 +101,8 @@ std::string render_tasks(const std::vector<TaskConfig>& tasks) {
            << ", \"phase_ns\": " << task.phase_ns
            << ", \"priority\": " << task.priority
            << ", \"burst_size\": " << task.burst_size
-           << ", \"work_iterations\": " << task.work_iterations << '}';
+            << ", \"work_iterations\": " << task.work_iterations
+            << ", \"estimated_cost_ns\": " << task.estimated_cost_ns << '}';
     if (index + 1 != tasks.size()) output << ',';
     output << '\n';
   }
@@ -119,8 +123,24 @@ std::string render_normalized_config(const RunBundle& bundle) {
          << "  \"workers\": " << options.workers << ",\n"
          << "  \"queue_capacity\": " << options.queue_capacity << ",\n"
          << "  \"policy\": " << json_string(policy_name(options.policy)) << ",\n"
-         << "  \"admission_mode\": "
-         << json_string(admission_mode_name(options.admission_mode)) << ",\n"
+          << "  \"admission_mode\": "
+          << json_string(admission_mode_name(options.admission_mode)) << ",\n"
+          << "  \"lookahead_ns\": " << options.lookahead_ns << ",\n"
+          << "  \"release_jitter_ns\": " << options.release_jitter_ns << ",\n"
+          << "  \"guard_ns\": " << options.guard_ns << ",\n"
+           << "  \"max_defer_ns\": " << options.max_defer_ns << ",\n"
+           << "  \"estimated_cost_semantics\": \"configured_not_measured_execution\",\n"
+           << "  \"policy_cost_basis\": "
+           << json_string(options.policy == SchedulingPolicy::FixedLookaheadGuard
+                              ? "fixed_release_guard_without_cost_estimates"
+                              : "configured_estimated_cost") << ",\n"
+             << "  \"decision_duration_semantics\": \"under_lock_next_dispatch_only\",\n"
+             << "  \"decision_duration_boundaries\": \"start after worker wait reacquires runtime mutex; end immediately after next_dispatch; excludes pre-lock wait, dequeue mutation, tracing, and handler\",\n"
+             << "  \"dispatch_wait_semantics\": \"WAIT is a policy decision with candidates and a requested wake; it is not no-ready worker idle\",\n"
+             << "  \"no_ready_idle_semantics\": \"NO_READY_IDLE begins only when the queue is empty; timestamps are sampled under the runtime mutex immediately before condition-variable wait atomically unlocks and immediately after wait reacquires the mutex; duration includes wake and lock reacquisition but excludes decision and handler execution\",\n"
+            << "  \"stage_timestamp_boundaries\": \"dequeue after selected queue removal; start after TTL check immediately before handler; TTL evaluated at post-removal dequeue time\",\n"
+            << "  \"fixed_guard_bounds\": \"lookahead_ns must be greater than or equal to guard_ns\",\n"
+           << "  \"individual_feasibility_guarantee\": false,\n"
          << "  \"seed\": " << options.seed << ",\n"
          << "  \"seed_rule\": \"base seed + merged release-plan index + repetition + 1\",\n"
          << "  \"workload\": \"deterministic synthetic CPU loop\",\n"
@@ -136,7 +156,7 @@ std::string render_normalized_config(const RunBundle& bundle) {
          << "  \"observed_cpu_list\": " << json_string(bundle.affinity_cpu_list) << ",\n"
          << "  \"tracing_enabled\": " << (options.tracing_enabled ? "true" : "false") << ",\n"
          << "  \"trace_capacity\": " << options.trace_capacity << ",\n"
-         << "  \"timestamp_instrumentation_mode\": \"enqueue/dequeue/start/terminal sampled while holding runtime mutex; sampling overhead included\",\n"
+         << "  \"timestamp_instrumentation_mode\": \"enqueue/dequeue/start/terminal and decision bounds sampled while holding runtime mutex; sampling overhead included\",\n"
          << "  \"clock_source_api\": \"clock_gettime(CLOCK_MONOTONIC)\",\n"
          << "  \"csv_output_path\": " << optional_json_string(options.csv_output_path) << ",\n"
          << "  \"bundle_output_path\": " << json_string(bundle.directory_path) << "\n"
@@ -204,6 +224,49 @@ std::string render_manifest(const RunBundle& bundle,
       completion.execution->trace_collection_status != TraceCollectionStatus::NotStarted) {
     output << completion.execution->trace_loss_count;
   } else output << "null";
+  output << ",\n  \"dispatch_event_count\": ";
+  if (completion.execution != nullptr &&
+      completion.execution->trace_collection_status != TraceCollectionStatus::NotStarted) {
+    output << completion.execution->dispatch_event_count;
+  } else output << "null";
+  output << ",\n  \"dispatch_event_loss_count\": ";
+  if (completion.execution != nullptr &&
+      completion.execution->trace_collection_status != TraceCollectionStatus::NotStarted) {
+    output << completion.execution->dispatch_event_loss_count;
+  } else output << "null";
+  output << ",\n  \"dispatch_selected_event_count\": ";
+  if (completion.execution != nullptr && options.tracing_enabled) {
+    output << completion.execution->dispatch_selected_event_count;
+  } else output << "null";
+  output << ",\n  \"dispatch_wait_event_count\": ";
+  if (completion.execution != nullptr && options.tracing_enabled) {
+    output << completion.execution->dispatch_wait_event_count;
+  } else output << "null";
+  output << ",\n  \"dispatch_wait_duration_ns\": ";
+  if (completion.execution != nullptr && options.tracing_enabled) {
+    output << completion.execution->dispatch_wait_duration_ns;
+  } else output << "null";
+  output << ",\n  \"dispatch_clock_unavailable_count\": ";
+  if (completion.execution != nullptr &&
+      completion.execution->trace_collection_status != TraceCollectionStatus::NotStarted) {
+    output << completion.execution->dispatch_clock_unavailable_count;
+  } else output << "null";
+  output << ",\n  \"no_ready_idle_event_count\": ";
+  if (completion.execution != nullptr && options.tracing_enabled) {
+    output << completion.execution->no_ready_idle_event_count;
+  } else output << "null";
+  output << ",\n  \"no_ready_idle_duration_ns\": ";
+  if (completion.execution != nullptr && options.tracing_enabled) {
+    output << completion.execution->no_ready_idle_duration_ns;
+  } else output << "null";
+  output << ",\n  \"no_ready_idle_event_loss_count\": ";
+  if (completion.execution != nullptr && options.tracing_enabled) {
+    output << completion.execution->no_ready_idle_event_loss_count;
+  } else output << "null";
+  output << ",\n  \"no_ready_idle_clock_unavailable_count\": ";
+  if (completion.execution != nullptr && options.tracing_enabled) {
+    output << completion.execution->no_ready_idle_clock_unavailable_count;
+  } else output << "null";
   output << ",\n  \"trace_collection_status\": " << json_string(trace_status) << ",\n"
          << "  \"observed_queue_depth_high_water\": ";
   if (completion.execution != nullptr &&
@@ -225,6 +288,13 @@ std::string render_manifest(const RunBundle& bundle,
          << "    \"result\": {\"path\": " << json_string(bundle.result_path)
          << ", \"sha256\": " << (completion.result_hash ? json_string(*completion.result_hash) : "null")
          << ", \"checksum_status\": " << json_string(completion.result_hash_status) << "},\n"
+         << "    \"dispatch_result\": {\"path\": "
+         << json_string(bundle.dispatch_result_path)
+         << ", \"sha256\": "
+         << (completion.dispatch_result_hash
+                 ? json_string(*completion.dispatch_result_hash) : "null")
+         << ", \"checksum_status\": "
+         << json_string(completion.dispatch_result_hash_status) << "},\n"
          << "    \"requested_csv_path\": " << optional_json_string(options.csv_output_path) << ",\n"
          << "    \"requested_csv_sha256\": " << (completion.external_hash ? json_string(*completion.external_hash) : "null") << ",\n"
          << "    \"requested_csv_checksum_status\": " << json_string(completion.external_hash_status) << "\n"
@@ -234,7 +304,13 @@ std::string render_manifest(const RunBundle& bundle,
          << ", \"checksum_status\": " << json_string(bundle.config_checksum_status) << "},\n"
          << "    {\"path\": " << json_string(bundle.result_path)
          << ", \"sha256\": " << (completion.result_hash ? json_string(*completion.result_hash) : "null")
-         << ", \"checksum_status\": " << json_string(completion.result_hash_status) << "}\n"
+         << ", \"checksum_status\": " << json_string(completion.result_hash_status) << "},\n"
+         << "    {\"path\": " << json_string(bundle.dispatch_result_path)
+         << ", \"sha256\": "
+         << (completion.dispatch_result_hash
+                 ? json_string(*completion.dispatch_result_hash) : "null")
+         << ", \"checksum_status\": "
+         << json_string(completion.dispatch_result_hash_status) << "}\n"
          << "  ],\n  \"failure\": "
          << (completion.failure.empty() ? "null" : json_string(completion.failure)) << ",\n"
          << "  \"limitations\": [\n"
@@ -242,7 +318,10 @@ std::string render_manifest(const RunBundle& bundle,
          << "    \"Clock uncertainty, power mode, and thermal state are UNKNOWN\",\n"
          << "    \"Source commit and dirty state describe the repository observed when this binary was built, not when it was run; unavailable Git observations are null\",\n"
          << "    \"Handler return is both work completion and result delivery; no independent delivery event exists\",\n"
-         << "    \"Queue high-water is the maximum retained trace snapshot; TRACE_DISABLED or TRACE_LOSS means it is unavailable or a lower bound, not a complete runtime maximum\",\n"
+          << "    \"Queue high-water is the maximum retained trace snapshot; TRACE_DISABLED or TRACE_LOSS means it is unavailable or a lower bound, not a complete runtime maximum\",\n"
+           << "    \"Fixed-guard uses no cost estimate; release-edf and cost-slack use configured estimates that are not measured execution costs\",\n"
+           << "    \"Release-aware decisions provide no individual feasibility or hard-real-time guarantee\",\n"
+           << "    \"NO_READY_IDLE measures only the empty-queue condition-variable wait through mutex reacquisition; it excludes handler execution and is separate from policy WAIT/defer\",\n"
          << "    \"manifest.json is excluded from artifact hashing because it contains artifact digest fields\"\n"
          << "  ]\n}\n";
   return output.str();
