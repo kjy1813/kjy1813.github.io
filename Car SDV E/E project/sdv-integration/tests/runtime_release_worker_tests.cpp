@@ -282,7 +282,8 @@ void test_fixed_guard_accepts_zero_cost_forecasts_and_requests() {
         "fixed guard admission does not consult a request cost estimate");
   runtime.stop();
   bool bounded_decision = false;
-  for (const auto& event : runtime.trace_snapshot()) {
+  const auto trace = runtime.trace_snapshot();
+  for (const auto& event : trace) {
     if (event.stage == zonalsdv::sdv::TraceStage::Dequeued &&
         event.decision_started_ns.has_value() &&
         event.decision_completed_ns.has_value()) {
