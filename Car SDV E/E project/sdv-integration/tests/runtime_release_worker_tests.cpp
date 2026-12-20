@@ -275,15 +275,15 @@ void test_fixed_guard_accepts_zero_cost_forecasts_and_requests() {
   check(runtime.register_service("control", [](const RuntimeRequest&) {}) &&
             runtime.start(),
         "fixed guard starts without configured execution-cost estimates");
-  check(runtime.dispatch_same_release_batch({
-            {"control", request(0, origin, origin + 1'000'000, 42, 0)},
-        }) == std::vector<DispatchResult>{DispatchResult::Accepted} &&
+  const auto results = runtime.dispatch_same_release_batch({
+      {"control", request(0, origin, origin + 1'000'000, 42, 0)},
+  });
+  check(results == std::vector<DispatchResult>{DispatchResult::Accepted} &&
             runtime.wait_idle(std::chrono::seconds{2}),
         "fixed guard admission does not consult a request cost estimate");
   runtime.stop();
   bool bounded_decision = false;
-  const auto trace = runtime.trace_snapshot();
-  for (const auto& event : trace) {
+  for (const auto& event : runtime.trace_snapshot()) {
     if (event.stage == zonalsdv::sdv::TraceStage::Dequeued &&
         event.decision_started_ns.has_value() &&
         event.decision_completed_ns.has_value()) {
