@@ -1,0 +1,25 @@
+#pragma once
+
+#include "runtime_baseline_internal.hpp"
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace zonalsdv::sdv::baseline {
+
+struct PlannedRelease {
+  zonalsdv::common::JobRelease release;
+  std::int32_t priority;
+  std::uint64_t work_iterations;
+  std::uint64_t estimated_cost_ns;
+  std::size_t task_order;
+};
+
+[[nodiscard]] std::optional<std::vector<PlannedRelease>> make_release_plan(
+    const Options& options, const std::string& run_id,
+    std::uint64_t origin_ns);
+
+}
