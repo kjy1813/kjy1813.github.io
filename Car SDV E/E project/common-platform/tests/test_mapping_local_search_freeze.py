@@ -18,43 +18,49 @@ JsonValue: TypeAlias = str | int | float | bool | None | list["JsonValue"] | dic
 JsonRecord: TypeAlias = dict[str, JsonValue]
 
 
-def run_adapter(provider: Path, artifact: Path, wall_time_ms: int) -> subprocess.CompletedProcess[str]:
+def adapter_command(provider: Path, artifact: Path,
+                    wall_time_ms: int) -> list[str]:
+    return [
+        sys.executable,
+        str(LOCAL_SEARCH),
+        "--provider",
+        str(provider),
+        "--fixture",
+        "sized",
+        "--objective",
+        "robust",
+        "--functions",
+        "4",
+        "--partition",
+        "train",
+        "--seed",
+        "101",
+        "--scenario-weight",
+        "1",
+        "--cpu-weight",
+        "10",
+        "--traffic-weight",
+        "1",
+        "--cpu-scale-ppm",
+        "1000000",
+        "--traffic-scale-bytes-per-second",
+        "1000000",
+        "--max-candidate-evaluations",
+        "1000000",
+        "--max-local-search-iterations",
+        "1000",
+        "--max-wall-time-ms",
+        str(wall_time_ms),
+        "--freeze-candidate",
+        str(artifact),
+        "--compare-oracle",
+    ]
+
+
+def run_adapter(provider: Path, artifact: Path,
+                wall_time_ms: int) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [
-            sys.executable,
-            str(LOCAL_SEARCH),
-            "--provider",
-            str(provider),
-            "--fixture",
-            "sized",
-            "--objective",
-            "robust",
-            "--functions",
-            "4",
-            "--partition",
-            "train",
-            "--seed",
-            "101",
-            "--scenario-weight",
-            "1",
-            "--cpu-weight",
-            "10",
-            "--traffic-weight",
-            "1",
-            "--cpu-scale-ppm",
-            "1000000",
-            "--traffic-scale-bytes-per-second",
-            "1000000",
-            "--max-candidate-evaluations",
-            "1000000",
-            "--max-local-search-iterations",
-            "1000",
-            "--max-wall-time-ms",
-            str(wall_time_ms),
-            "--freeze-candidate",
-            str(artifact),
-            "--compare-oracle",
-        ],
+        adapter_command(provider, artifact, wall_time_ms),
         check=False,
         capture_output=True,
         text=True,
@@ -96,6 +102,13 @@ def main() -> int:
         capture_output=True,
         text=True,
     )
+    invalid_arguments = adapter_command(provider, Path("unused.json"), 30_000)
+    invalid_arguments.extend((
+        "--max-three-function-move-combinations", str(2**64),
+    ))
+    invalid_limit = subprocess.run(
+        invalid_arguments, check=False, capture_output=True, text=True,
+    )
     with TemporaryDirectory() as directory:
         root = Path(directory)
         completed_artifact = root / "completed.json"
@@ -118,15 +131,28 @@ def main() -> int:
             "local-search adapter exposes its complete help surface",
         ),
         check(
+            invalid_limit.returncode == 2
+            and invalid_limit.stdout == ""
+            and "outside uint64 range" in invalid_limit.stderr,
+            "local-search adapter rejects a three-function bound above uint64",
+        ),
+        check(
             completed.returncode == 0
             and completed_record["result_status"] == "candidate_found"
             and completed_record["source_candidate_status"] == "feasible"
             and completed_record["oracle_objective_match"] is True
+            and completed_record["search_policy_controls"] == {
+                "incremental_objective_enabled": False,
+                "maximum_three_function_move_combinations": 0,
+                "multi_start_allocation": "single",
+            }
             and completed_record["frozen_candidate"]["status"] == "written",
             "completed local search freezes a C++-validated oracle-matching candidate",
         ),
         check(
             completed_frozen["candidate"] == completed_record["candidate"]
+            and completed_frozen["search_policy_controls"]
+            == completed_record["search_policy_controls"]
             and completed_frozen["hashes"]["candidate_sha256"]
             == completed_record["frozen_candidate"]["candidate_sha256"]
             and completed_replay.returncode == 0,
