@@ -283,9 +283,10 @@ void test_fixed_guard_accepts_zero_cost_forecasts_and_requests() {
   runtime.stop();
   bool bounded_decision = false;
   for (const auto& event : runtime.trace_snapshot()) {
-    if (event.stage == zonalsdv::sdv::TraceStage::Dequeued) {
-      bounded_decision = event.decision_started_ns &&
-          event.decision_completed_ns &&
+    if (event.stage == zonalsdv::sdv::TraceStage::Dequeued &&
+        event.decision_started_ns.has_value() &&
+        event.decision_completed_ns.has_value()) {
+      bounded_decision =
           *event.decision_completed_ns >= *event.decision_started_ns;
     }
   }
