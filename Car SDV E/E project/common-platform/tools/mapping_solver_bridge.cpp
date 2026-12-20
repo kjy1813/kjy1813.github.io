@@ -1,8 +1,11 @@
 #include "mapping_solver_bridge_options.hpp"
+#include "mapping_solver_bridge_greedy.hpp"
+#include "mapping_solver_bridge_local_search.hpp"
 
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
+#include <limits>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
@@ -12,8 +15,7 @@
 namespace {
 
 using namespace zonalsdv::ee;
-using zonalsdv::ee::solver_bridge::Mode;
-using zonalsdv::ee::solver_bridge::Options;
+using zonalsdv::ee::solver_bridge::Mode, zonalsdv::ee::solver_bridge::Options;
 
 const char* candidate_name(const SolverCandidateStatus status) {
   switch (status) {
@@ -61,26 +63,6 @@ const char* oracle_name(const FiniteRouteOracleStatus status) {
   return "invalid_input";
 }
 
-const char* local_search_name(const ScenarioAwareSearchStatus status) {
-  switch (status) {
-    case ScenarioAwareSearchStatus::CandidateFound:
-      return "candidate_found";
-    case ScenarioAwareSearchStatus::HeuristicNoFeasibleCandidate:
-      return "heuristic_no_feasible_candidate";
-    case ScenarioAwareSearchStatus::HeuristicNoRouteCandidate:
-      return "heuristic_no_route_candidate";
-    case ScenarioAwareSearchStatus::SearchLimitReached:
-      return "search_limit_reached";
-    case ScenarioAwareSearchStatus::WallTimeLimitReached:
-      return "wall_time_limit_reached";
-    case ScenarioAwareSearchStatus::InvalidInput:
-      return "invalid_input";
-    case ScenarioAwareSearchStatus::UnsupportedNumericRange:
-      return "unsupported_numeric_range";
-  }
-  return "invalid_input";
-}
-
 void print_objective(const std::optional<MappingSolverObjectiveValue>& value) {
   if (!value.has_value()) {
     std::cout << "\"objective_numerator\":null,\"objective_denominator\":null";
@@ -117,13 +99,26 @@ int print_candidate(const MappingSolverInput& input, const Options& options) {
   std::cout << ',';
   print_objective(result.objective);
   zonalsdv::ee::solver_bridge::write_fixture_context(options, input, std::cout);
+  zonalsdv::ee::solver_bridge::write_source_provenance(std::cout);
   std::cout << "}\n";
   return result.status == SolverCandidateStatus::Feasible ? 0 : 1;
 }
 
-int print_oracle(const MappingSolverInput& input, const Options& options) {
-  const auto result = finite_route_mapping_oracle(
-      input, {options.maximum_assignments, options.maximum_routes});
+int print_oracle(const MappingSolverInput& input, const Options& options,
+                 zonalsdv::ee::solver_bridge::BridgeTiming& timing) {
+  const auto wall_time_ns = zonalsdv::ee::solver_bridge::begin_algorithm(
+      timing, options.maximum_end_to_end_time_ms,
+      std::numeric_limits<std::uint64_t>::max());
+  FiniteRouteOracleResult result;
+  if (timing.budget_exhausted_before_algorithm) {
+    result.status = FiniteRouteOracleStatus::SearchLimitReached;
+    result.wall_time_limit_reached = true;
+  } else {
+    result = finite_route_mapping_oracle(
+        input, {options.maximum_assignments, options.maximum_routes,
+                wall_time_ns});
+    zonalsdv::ee::solver_bridge::finish_algorithm(timing);
+  }
   std::cout << "{\"schema_version\":1,\"record_type\":\"finite_route_oracle\""
             << ",\"status\":\"" << oracle_name(result.status) << '"'
             << ",\"candidate_scope\":\"finite_endpoint_route_candidates\""
@@ -131,95 +126,60 @@ int print_oracle(const MappingSolverInput& input, const Options& options) {
             << (result.search_space_complete ? "true" : "false")
             << ",\"assignment_combinations_evaluated\":"
             << result.assignment_combinations_evaluated
-            << ",\"route_combinations_evaluated\":"
-            << result.route_combinations_evaluated
-            << ",\"limits\":{\"maximum_assignments\":"
+             << ",\"route_combinations_evaluated\":"
+             << result.route_combinations_evaluated
+             << ",\"wall_elapsed_ns\":" << result.wall_elapsed_ns
+             << ",\"wall_time_limit_reached\":"
+             << (result.wall_time_limit_reached ? "true" : "false")
+             << ",\"limits\":{\"maximum_assignments\":"
             << options.maximum_assignments << ",\"maximum_routes\":"
             << options.maximum_routes << "},";
   print_objective(result.objective);
   zonalsdv::ee::solver_bridge::write_fixture_context(options, input, std::cout);
+  zonalsdv::ee::solver_bridge::write_source_provenance(std::cout);
+  zonalsdv::ee::solver_bridge::write_timing(
+      timing, options.maximum_end_to_end_time_ms, std::cout);
   std::cout << "}\n";
   return result.status == FiniteRouteOracleStatus::OptimalWithinCandidates ? 0
                                                                            : 1;
-}
-
-void print_indices(const char* name, const std::vector<std::size_t>& values) {
-  std::cout << ",\"" << name << "\":[";
-  for (std::size_t index = 0; index < values.size(); ++index) {
-    if (index != 0) std::cout << ',';
-    std::cout << values[index];
-  }
-  std::cout << ']';
-}
-
-int print_local_search(const MappingSolverInput& input, const Options& options) {
-  const auto result = scenario_aware_local_search(
-      input, {options.maximum_candidate_evaluations,
-              options.maximum_local_search_iterations,
-              options.maximum_wall_time_ms * 1'000'000});
-  std::cout << "{\"schema_version\":1,\"record_type\":\"local_search\""
-            << ",\"status\":\"" << local_search_name(result.status) << '"'
-            << ",\"candidate_scope\":\"finite_endpoint_route_candidates\""
-            << ",\"global_claim\":false,\"locally_optimal\":"
-            << (result.locally_optimal ? "true" : "false")
-            << ",\"candidate_evaluations\":"
-            << result.candidate_evaluations
-            << ",\"local_search_iterations\":"
-            << result.local_search_iterations << ",\"improving_moves\":"
-            << result.improving_moves << ",\"improving_swaps\":"
-            << result.improving_swaps << ",\"infeasible_candidates\":"
-            << result.infeasible_candidates
-            << ",\"assignments_without_route_candidates\":"
-            << result.assignments_without_route_candidates
-            << ",\"wall_elapsed_ns\":" << result.wall_elapsed_ns
-            << ",\"wall_time_limit_reached\":"
-            << (result.wall_time_limit_reached ? "true" : "false")
-            << ",\"limits\":{\"maximum_candidate_evaluations\":"
-            << options.maximum_candidate_evaluations
-            << ",\"maximum_local_search_iterations\":"
-            << options.maximum_local_search_iterations
-            << ",\"maximum_wall_time_ms\":"
-            << options.maximum_wall_time_ms << "},";
-  print_objective(result.objective);
-  print_indices("assignment_node_indices", result.assignment_node_indices);
-  print_indices("route_candidate_indices", result.route_candidate_indices);
-  zonalsdv::ee::solver_bridge::write_fixture_context(options, input, std::cout);
-  std::cout << "}\n";
-  return result.status == ScenarioAwareSearchStatus::CandidateFound ? 0 : 1;
 }
 
 int print_model(const MappingSolverInput& input, const Options& options) {
   std::ostringstream output;
   const auto validation = write_mapping_solver_json(input, output);
   auto text = output.str();
-  if (validation.status != MappingSolverInputStatus::Ready ||
-      !options.size_controlled.has_value()) {
-    std::cout << text;
-    return validation.status == MappingSolverInputStatus::Ready ? 0 : 1;
-  }
   text.resize(text.size() - 2);
   std::cout << text;
   zonalsdv::ee::solver_bridge::write_fixture_context(options, input, std::cout);
+  zonalsdv::ee::solver_bridge::write_source_provenance(std::cout);
   std::cout << "}\n";
-  return 0;
+  return validation.status == MappingSolverInputStatus::Ready ? 0 : 1;
 }
 
 }
 
 int main(const int argc, char** argv) {
+  zonalsdv::ee::solver_bridge::BridgeTiming timing{
+      zonalsdv::ee::solver_bridge::BridgeClock::now()};
   try {
     const auto options =
         zonalsdv::ee::solver_bridge::parse_options(argc, argv);
+    timing.options_parsed = zonalsdv::ee::solver_bridge::BridgeClock::now();
     const auto input = zonalsdv::ee::solver_bridge::make_input(options);
+    timing.model_ready = zonalsdv::ee::solver_bridge::BridgeClock::now();
     switch (options.mode) {
       case Mode::EmitModel:
         return print_model(input, options);
       case Mode::ValidateCandidate:
         return print_candidate(input, options);
       case Mode::Oracle:
-        return print_oracle(input, options);
+        return print_oracle(input, options, timing);
       case Mode::LocalSearch:
-        return print_local_search(input, options);
+        return zonalsdv::ee::solver_bridge::print_local_search(input, options,
+                                                               timing);
+      case Mode::Greedy:
+        return zonalsdv::ee::solver_bridge::print_greedy(input, options,
+                                                         timing);
     }
   } catch (const std::invalid_argument& error) {
     if (std::string_view{error.what()}.empty()) return 0;
