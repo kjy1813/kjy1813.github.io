@@ -8,6 +8,13 @@ from string import hexdigits
 from typing import TypeAlias
 
 from mapping_milp_model import JsonValue
+from mapping_frozen_config import (
+    CandidateConfig,
+    FrozenConfigError,
+    config_from_model,
+    load_config,
+    provider_arguments,
+)
 
 
 ProviderRecord: TypeAlias = dict[str, JsonValue]
@@ -19,33 +26,6 @@ class ArtifactError(Exception):
 
     def __str__(self) -> str:
         return self.detail
-
-
-@dataclass(frozen=True, slots=True)
-class FrozenConfig:
-    function_count: int
-    partition: str
-    seed: int
-    objective: str
-    scenario_weight: int
-    cpu_weight: int
-    traffic_weight: int
-    cpu_scale_ppm: int
-    traffic_scale_bytes_per_second: int
-
-    def record(self) -> ProviderRecord:
-        return {
-            "function_count": self.function_count,
-            "partition": self.partition,
-            "seed": self.seed,
-            "objective": self.objective,
-            "scenario_weight": self.scenario_weight,
-            "cpu_weight": self.cpu_weight,
-            "traffic_weight": self.traffic_weight,
-            "cpu_scale_ppm": self.cpu_scale_ppm,
-            "traffic_scale_bytes_per_second":
-                self.traffic_scale_bytes_per_second,
-        }
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,12 +59,29 @@ class ModelHashes:
 
 
 @dataclass(frozen=True, slots=True)
+class FrozenSearchPolicy:
+    incremental_objective_enabled: bool
+    maximum_three_function_move_combinations: int
+    multi_start_allocation: str
+
+    def record(self) -> ProviderRecord:
+        return {
+            "incremental_objective_enabled": self.incremental_objective_enabled,
+            "maximum_three_function_move_combinations":
+                self.maximum_three_function_move_combinations,
+            "multi_start_allocation": self.multi_start_allocation,
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class FrozenCandidate:
-    config: FrozenConfig
+    config: CandidateConfig
     assignment_node_indices: tuple[int, ...]
     route_candidate_indices: tuple[int, ...]
     source_validation: ProviderRecord
     hashes: IdentityHashes
+    search_policy: FrozenSearchPolicy | None = None
+    source_revision: str | None = None
 
     def candidate_record(self) -> ProviderRecord:
         return {
@@ -93,14 +90,19 @@ class FrozenCandidate:
         }
 
     def record(self) -> ProviderRecord:
-        return {
+        record: ProviderRecord = {
             "schema_version": 1,
             "record_type": "frozen_mapping_candidate",
             "source_config": self.config.record(),
             "candidate": self.candidate_record(),
             "source_validation": self.source_validation,
             "hashes": self.hashes.record(),
+            "search_policy_controls": None if self.search_policy is None else
+                self.search_policy.record(),
         }
+        if self.source_revision is not None:
+            record["source_revision"] = self.source_revision
+        return record
 
 
 def canonical_sha256(value: JsonValue) -> str:
@@ -134,6 +136,36 @@ def _integer(value: JsonValue, field: str) -> int:
     return value
 
 
+def _boolean(value: JsonValue, field: str) -> bool:
+    if not isinstance(value, bool):
+        raise ArtifactError(detail=f"{field} must be a boolean")
+    return value
+
+
+def _search_policy(value: JsonValue) -> FrozenSearchPolicy | None:
+    if value is None:
+        return None
+    record = _mapping(value, "search_policy_controls")
+    expected = {
+        "incremental_objective_enabled",
+        "maximum_three_function_move_combinations",
+        "multi_start_allocation",
+    }
+    if set(record) != expected:
+        raise ArtifactError(detail="invalid search policy controls")
+    allocation = _string(
+        record.get("multi_start_allocation"), "multi_start_allocation")
+    if allocation not in {"single", "greedy_share", "balanced"}:
+        raise ArtifactError(detail="unknown multi-start allocation")
+    return FrozenSearchPolicy(
+        _boolean(record.get("incremental_objective_enabled"),
+                 "incremental_objective_enabled"),
+        _integer(record.get("maximum_three_function_move_combinations"),
+                 "maximum_three_function_move_combinations"),
+        allocation,
+    )
+
+
 def _indices(value: JsonValue, field: str) -> tuple[int, ...]:
     return tuple(_integer(item, field) for item in _array(value, field))
 
@@ -147,7 +179,9 @@ def _hash(value: JsonValue, field: str) -> str:
 
 def _clean_record(record: ProviderRecord) -> ProviderRecord:
     return {key: value for key, value in record.items()
-            if key != "provider_return_code"}
+            if key not in {"provider_return_code", "source_revision",
+                           "source_revision_capture",
+                           "source_revision_scope"}}
 
 
 def provider_record_sha256(record: ProviderRecord) -> str:
@@ -184,33 +218,18 @@ def model_hashes(record: ProviderRecord) -> ModelHashes:
     )
 
 
-def _config(model: ProviderRecord) -> FrozenConfig:
+def _config(model: ProviderRecord) -> CandidateConfig:
     fixture = _mapping(model.get("fixture_config"), "fixture_config")
     objective = _mapping(model.get("objective"), "objective")
-    weights = _indices(objective.get("scenario_weights"), "scenario weights")
-    if not weights or any(weight != weights[0] for weight in weights):
-        raise ArtifactError(detail="sized fixture needs one uniform scenario weight")
-    kind = _string(objective.get("kind"), "objective.kind")
-    objectives = {
-        "nominal_weighted_mean": "nominal",
-        "robust_worst": "robust",
-    }
-    if kind not in objectives:
-        raise ArtifactError(detail="unknown objective kind")
-    return FrozenConfig(
-        _integer(fixture.get("function_count"), "function_count"),
-        _string(fixture.get("partition"), "partition"),
-        _integer(fixture.get("seed"), "seed"), objectives[kind], weights[0],
-        _integer(objective.get("cpu_weight"), "cpu_weight"),
-        _integer(objective.get("traffic_weight"), "traffic_weight"),
-        _integer(objective.get("cpu_scale_ppm"), "cpu_scale_ppm"),
-        _integer(objective.get("traffic_scale_bytes_per_second"),
-                 "traffic_scale_bytes_per_second"),
-    )
+    try:
+        return config_from_model(fixture, objective)
+    except FrozenConfigError as error:
+        raise ArtifactError(detail=str(error)) from error
 
 
 def create_artifact(model: ProviderRecord, validation: ProviderRecord,
-                    assignments: tuple[int, ...], routes: tuple[int, ...]
+                    assignments: tuple[int, ...], routes: tuple[int, ...],
+                    search_policy: FrozenSearchPolicy | None = None,
                     ) -> FrozenCandidate:
     config = _config(model)
     candidate: ProviderRecord = {
@@ -223,8 +242,11 @@ def create_artifact(model: ProviderRecord, validation: ProviderRecord,
         identities.fixture_identity, canonical_sha256(config.record()),
         canonical_sha256(candidate), provider_record_sha256(validation),
     )
+    source_revision = model.get("source_revision")
     return FrozenCandidate(
-        config, assignments, routes, _clean_record(validation), hashes)
+        config, assignments, routes, _clean_record(validation), hashes,
+        search_policy, source_revision if isinstance(source_revision, str)
+        else None)
 
 
 def write_artifact(path: Path, artifact: FrozenCandidate) -> None:
@@ -245,17 +267,10 @@ def load_artifact(path: Path) -> FrozenCandidate:
             "frozen_mapping_candidate":
         raise ArtifactError(detail="unsupported frozen candidate schema")
     source = _mapping(raw.get("source_config"), "source_config")
-    config = FrozenConfig(
-        _integer(source.get("function_count"), "function_count"),
-        _string(source.get("partition"), "partition"),
-        _integer(source.get("seed"), "seed"),
-        _string(source.get("objective"), "objective"),
-        _integer(source.get("scenario_weight"), "scenario_weight"),
-        _integer(source.get("cpu_weight"), "cpu_weight"),
-        _integer(source.get("traffic_weight"), "traffic_weight"),
-        _integer(source.get("cpu_scale_ppm"), "cpu_scale_ppm"),
-        _integer(source.get("traffic_scale_bytes_per_second"), "traffic_scale"),
-    )
+    try:
+        config = load_config(source)
+    except FrozenConfigError as error:
+        raise ArtifactError(detail=str(error)) from error
     if config.partition not in {"train", "validation"}:
         raise ArtifactError(detail="source partition must be train or validation")
     if config.objective not in {"nominal", "robust"}:
@@ -276,23 +291,13 @@ def load_artifact(path: Path) -> FrozenCandidate:
     ))
     artifact = FrozenCandidate(
         config, assignments, routes,
-        _mapping(raw.get("source_validation"), "source_validation"), hashes)
+        _mapping(raw.get("source_validation"), "source_validation"), hashes,
+        _search_policy(raw.get("search_policy_controls")),
+        raw.get("source_revision") if isinstance(
+            raw.get("source_revision"), str) else None)
     if canonical_sha256(config.record()) != hashes.source_config_sha256 or \
             canonical_sha256(artifact.candidate_record()) != \
             hashes.candidate_sha256 or provider_record_sha256(
                 artifact.source_validation) != hashes.source_validation_sha256:
         raise ArtifactError(detail="frozen candidate self-hash mismatch")
     return artifact
-
-
-def provider_arguments(config: FrozenConfig, partition: str,
-                       seed: int) -> list[str]:
-    return [
-        "--fixture", "sized", "--objective", config.objective,
-        "--functions", str(config.function_count), "--partition", partition,
-        "--seed", str(seed), "--scenario-weight", str(config.scenario_weight),
-        "--cpu-weight", str(config.cpu_weight), "--traffic-weight",
-        str(config.traffic_weight), "--cpu-scale-ppm",
-        str(config.cpu_scale_ppm), "--traffic-scale-bytes-per-second",
-        str(config.traffic_scale_bytes_per_second),
-    ]

@@ -14,7 +14,12 @@ TOOLS = Path(__file__).parents[1] / "tools"
 HOLDOUT_SCRIPT = TOOLS / "mapping_holdout.py"
 sys.path.insert(0, str(TOOLS))
 
-from mapping_frozen_candidate import create_artifact, write_artifact  # noqa: E402
+from mapping_frozen_candidate import (  # noqa: E402
+    create_artifact,
+    load_artifact,
+    model_hashes,
+    write_artifact,
+)
 from mapping_milp_model import JsonValue  # noqa: E402
 
 
@@ -43,7 +48,7 @@ def provider_arguments(function_count: int, partition: str,
 
 def freeze(provider: Path, artifact_path: Path, function_count: int,
            seed: int, assignments: tuple[int, ...],
-           routes: tuple[int, ...]) -> None:
+           routes: tuple[int, ...]) -> ProviderRecord:
     arguments = provider_arguments(function_count, "train", seed)
     model = provider_record(provider, [*arguments, "--emit-model"])
     candidate_arguments = [*arguments, "--validate-candidate"]
@@ -57,6 +62,7 @@ def freeze(provider: Path, artifact_path: Path, function_count: int,
         artifact_path,
         create_artifact(model, validation, assignments, routes),
     )
+    return model
 
 
 def replay(provider: Path, artifact: Path, seed: int
@@ -122,7 +128,18 @@ def main() -> int:
     with TemporaryDirectory() as directory:
         root = Path(directory)
         feasible_artifact = root / "feasible.json"
-        freeze(provider, feasible_artifact, 4, 101, (0, 1, 2, 3), (0, 0, 0))
+        source_model = freeze(
+            provider, feasible_artifact, 4, 101, (0, 1, 2, 3), (0, 0, 0))
+        model_without_revision = dict(source_model)
+        model_without_revision.pop("source_revision", None)
+        model_with_other_revision = {
+            **source_model, "source_revision": "other-dirty"}
+        feasible_artifact_record = json.loads(feasible_artifact.read_text())
+        legacy_artifact_record = dict(feasible_artifact_record)
+        legacy_artifact_record.pop("source_revision")
+        legacy_artifact_path = root / "legacy.json"
+        legacy_artifact_path.write_text(json.dumps(legacy_artifact_record))
+        legacy_artifact = load_artifact(legacy_artifact_path)
 
         same_seed = replay(root / "provider-must-not-run", feasible_artifact, 101)
         feasible = replay(provider, feasible_artifact, 303)
@@ -159,6 +176,15 @@ def main() -> int:
               and provider_failure_record["result_status"] == "provider_error"
               and provider_failure_record["holdout_candidate"] is None,
               "provider validation failure is operational and nonzero"),
+        check(model_hashes(source_model).model ==
+              model_hashes(model_without_revision).model ==
+              model_hashes(model_with_other_revision).model,
+              "source revision is excluded from canonical model identity"),
+        check(feasible_artifact_record["source_revision"] ==
+              source_model["source_revision"],
+              "frozen artifact carries provider source revision"),
+        check(legacy_artifact.source_revision is None,
+              "artifact without additive source revision remains readable"),
     ]
     return 1 if any(checks) else 0
 
