@@ -62,6 +62,13 @@ def _integer_field(record: ProviderRecord, field: str) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
+def _source_revisions_match(model_record: ProviderRecord,
+                            validation: ProviderRecord) -> bool:
+    model_revision = model_record.get("source_revision")
+    return (isinstance(model_revision, str) and bool(model_revision.strip())
+            and validation.get("source_revision") == model_revision)
+
+
 def _solver_objective_matches_cpp(solver_objective: float | None,
                                   objective_divisor: int,
                                   record: ProviderRecord) -> bool:

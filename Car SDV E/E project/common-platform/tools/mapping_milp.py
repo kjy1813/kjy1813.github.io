@@ -30,6 +30,7 @@ from mapping_milp_provider import (
     _base_command,
     _objective_match,
     _provider_record,
+    _source_revisions_match,
     _solver_objective_matches_cpp,
     _validate_command,
 )
@@ -105,7 +106,6 @@ def run(options: Options, process_started_ns: int | None = None) -> int:
     solver_limit = _remaining_solver_time_limit(
         options, (perf_counter_ns() - started_ns) / 1_000_000_000)
     if options.maximum_end_to_end_time_seconds is not None and solver_limit == 0:
-        record_ready_ns = perf_counter_ns()
         record: ProviderRecord = {
             "schema_version": 1,
             "result_status": "end_to_end_time_limit_reached",
@@ -122,7 +122,7 @@ def run(options: Options, process_started_ns: int | None = None) -> int:
             "frozen_candidate": _freeze_record(
                 options.freeze_candidate, None, False),
             "timing": process_timing_record(
-                phases, started_ns, record_ready_ns,
+                phases, started_ns, perf_counter_ns(),
                 options.maximum_end_to_end_time_seconds),
         }
         print(json.dumps(record, separators=(",", ":")))
@@ -165,9 +165,10 @@ def run(options: Options, process_started_ns: int | None = None) -> int:
         and validation.get("provider_return_code") == 0
         and validation.get("candidate_status") == "feasible"
         and validation.get("validation_status") == "feasible"
+        and _source_revisions_match(model_record, validation)
     )
     objective_matches = bool(
-        validation is not None
+        feasible_incumbent and validation is not None
         and _solver_objective_matches_cpp(
             outcome.raw.objective, built.objective_divisor, validation)
     )
@@ -242,6 +243,17 @@ def run(options: Options, process_started_ns: int | None = None) -> int:
         "frozen_candidate": frozen_candidate,
         "rounding": "integer ceil CPU microcores, payload bytes/s, and peak ppm",
     }
+    if (feasible_incumbent and outcome.incumbent is not None
+            and validation is not None):
+        record.update({
+            "incumbent_provenance": "scipy_decoded_cpp_revalidated",
+            "assignment_node_indices": list(
+                outcome.incumbent.assignment_node_indices),
+            "route_candidate_indices": list(
+                outcome.incumbent.route_candidate_indices),
+            "objective_numerator": validation["objective_numerator"],
+            "objective_denominator": validation["objective_denominator"],
+        })
     record["timing"] = process_timing_record(
         phases, started_ns, perf_counter_ns(),
         options.maximum_end_to_end_time_seconds)

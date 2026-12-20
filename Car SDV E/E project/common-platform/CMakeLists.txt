@@ -536,6 +536,13 @@ if(Python3_Interpreter_FOUND AND ZONALSDV_ENABLE_SCIPY_MILP_TESTS)
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_milp_integration.py"
       "$<TARGET_FILE:mapping_solver_bridge>"
   )
+  add_test(NAME mapping_milp_provenance_integration
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_milp_provenance.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  set_tests_properties(mapping_milp_provenance_integration PROPERTIES
+    SKIP_RETURN_CODE 77)
   add_test(NAME mapping_diverse_integration
     COMMAND "${Python3_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_diverse_integration.py"
