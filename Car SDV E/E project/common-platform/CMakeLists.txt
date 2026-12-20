@@ -491,6 +491,13 @@ if(Python3_Interpreter_FOUND)
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_e2e_budget.py"
       "$<TARGET_FILE:mapping_solver_bridge>"
   )
+  add_test(NAME mapping_e2e_budget_milp_validation
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_e2e_budget.py"
+      "$<TARGET_FILE:mapping_solver_bridge>" --real-milp-validation
+  )
+  set_tests_properties(mapping_e2e_budget_milp_validation PROPERTIES
+    SKIP_RETURN_CODE 77)
   add_test(NAME mapping_holdout_tests
     COMMAND "${Python3_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_holdout.py"

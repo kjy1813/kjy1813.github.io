@@ -52,11 +52,42 @@ def run_milp(provider: Path, budget_ms: int) -> tuple[int, dict[str, JsonValue]]
     return completed.returncode, decoded
 
 
+def check_real_milp_validation(provider: Path) -> int:
+    code, record = run_milp(provider, 10_000)
+    phases = record["timing"]["phases"]
+    if code == 77:
+        unavailable = (
+            record["result_status"] == "solver_unavailable"
+            and all(phase["name"] != "candidate_validation_process"
+                    for phase in phases)
+        )
+        if not unavailable:
+            return check(False, "missing MILP solver reports explicit unavailability")
+        print("SKIP: real Python MILP solver is unavailable")
+        return 77
+    return check(
+        code == 0
+        and record["feasible_incumbent"] is True
+        and record["cpp_candidate"]["candidate_status"] == "feasible"
+        and record["cpp_candidate"]["validation_status"] == "feasible"
+        and record["source_revision"] ==
+            record["cpp_candidate"]["source_revision"]
+        and sum(phase["name"] == "candidate_validation_process"
+                for phase in phases) == 1,
+        "real Python MILP incumbent runs C++ validation subprocess")
+
+
 def main() -> int:
-    if len(sys.argv) != 2:
-        print("test_mapping_e2e_budget.py PROVIDER", file=sys.stderr)
+    if len(sys.argv) not in (2, 3):
+        print("test_mapping_e2e_budget.py PROVIDER [--real-milp-validation]",
+              file=sys.stderr)
         return 2
     provider = Path(sys.argv[1])
+    if len(sys.argv) == 3:
+        if sys.argv[2] != "--real-milp-validation":
+            print("unknown test mode", file=sys.stderr)
+            return 2
+        return check_real_milp_validation(provider)
     expired_results = [
         run_bridge(provider, mode, 0)
         for mode in ("--oracle", "--local-search", "--greedy")
@@ -64,7 +95,6 @@ def main() -> int:
     retained_code, retained = run_bridge(
         provider, "--local-search", 500, inner_wall_ms=0)
     expired_milp_code, expired_milp = run_milp(provider, 0)
-    validated_milp_code, validated_milp = run_milp(provider, 10_000)
     options = parse([
         "--provider", str(provider), "--fixture", "tradeoff",
         "--objective", "nominal", "--max-end-to-end-time-ms", "100",
@@ -103,15 +133,6 @@ def main() -> int:
               and all(phase["name"] != "candidate_validation_process"
                       for phase in expired_milp["timing"]["phases"]),
               "real Python MILP zero budget starts no solver validation"),
-        check(validated_milp_code == 0
-              and validated_milp["feasible_incumbent"] is True
-              and validated_milp["cpp_candidate"]["candidate_status"] ==
-                  "feasible"
-              and validated_milp["source_revision"] ==
-                  validated_milp["cpp_candidate"]["source_revision"]
-              and any(phase["name"] == "candidate_validation_process"
-                      for phase in validated_milp["timing"]["phases"]),
-              "real Python MILP incumbent runs C++ validation subprocess"),
     ]
     return 1 if any(checks) else 0
 
