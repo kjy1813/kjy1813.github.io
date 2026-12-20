@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <iosfwd>
 #include <optional>
 #include <string>
@@ -87,6 +88,8 @@ struct SolverCandidateResult {
 struct FiniteRouteOracleLimits {
   std::uint64_t maximum_assignment_combinations;
   std::uint64_t maximum_route_combinations;
+  std::uint64_t maximum_wall_time_ns{
+      std::numeric_limits<std::uint64_t>::max()};
 };
 
 enum class FiniteRouteOracleStatus {
@@ -103,6 +106,8 @@ struct FiniteRouteOracleResult {
   std::optional<MappingSolverObjectiveValue> objective;
   std::uint64_t assignment_combinations_evaluated{};
   std::uint64_t route_combinations_evaluated{};
+  std::uint64_t wall_elapsed_ns{};
+  bool wall_time_limit_reached{};
   bool search_space_complete{};
 };
 
@@ -110,10 +115,24 @@ struct ScenarioAwareSearchLimits {
   std::uint64_t maximum_candidate_evaluations;
   std::uint64_t maximum_local_search_iterations;
   std::uint64_t maximum_wall_time_ns;
+  bool profiling_enabled{};
+  std::uint64_t maximum_three_function_move_combinations{};
+  bool incremental_objective_enabled{};
 };
 
 struct ScenarioAwareSearchStart {
   std::vector<std::size_t> assignment_node_indices;
+};
+
+enum class ScenarioAwareMultiStartAllocation {
+  GreedyShare,
+  Balanced,
+};
+
+struct ScenarioAwareMultiStartConfig {
+  std::vector<ScenarioAwareSearchStart> additional_starts;
+  ScenarioAwareMultiStartAllocation allocation{
+      ScenarioAwareMultiStartAllocation::GreedyShare};
 };
 
 enum class ScenarioAwareSearchStatus {
@@ -126,6 +145,42 @@ enum class ScenarioAwareSearchStatus {
   UnsupportedNumericRange,
 };
 
+struct ScenarioAwareSearchProfile {
+  std::uint64_t initial_objective_numerator{};
+  std::uint64_t initial_objective_denominator{};
+  std::uint64_t objective_improvement_numerator{};
+  std::uint64_t initialization_candidate_evaluations{};
+  std::uint64_t move_neighbors_examined{};
+  std::uint64_t move_assignments_considered{};
+  std::uint64_t move_candidate_evaluations{};
+  std::uint64_t swap_pairs_examined{};
+  std::uint64_t swap_assignments_considered{};
+  std::uint64_t swap_candidate_evaluations{};
+  std::uint64_t three_function_move_combinations_examined{};
+  std::uint64_t three_function_move_candidate_evaluations{};
+  std::uint64_t validator_calls{};
+  std::uint64_t validator_elapsed_ns{};
+  std::uint64_t objective_calls{};
+  std::uint64_t objective_elapsed_ns{};
+  std::uint64_t candidate_evaluation_elapsed_ns{};
+  std::uint64_t incremental_objective_initializations{};
+  std::uint64_t incremental_objective_initialization_elapsed_ns{};
+};
+
+struct ScenarioAwareStartTelemetry {
+  std::size_t start_index{};
+  std::uint64_t candidate_evaluation_quota{};
+  std::uint64_t local_search_iteration_quota{};
+  std::uint64_t candidate_evaluations{};
+  std::uint64_t local_search_iterations{};
+  std::uint64_t three_function_move_combinations_examined{};
+  ScenarioAwareSearchStatus termination{
+      ScenarioAwareSearchStatus::InvalidInput};
+  bool initialization_completed{};
+  bool locally_optimal{};
+  std::optional<MappingSolverObjectiveValue> objective;
+};
+
 struct ScenarioAwareSearchResult {
   ScenarioAwareSearchStatus status{ScenarioAwareSearchStatus::InvalidInput};
   std::optional<FunctionMapping> mapping;
@@ -135,13 +190,20 @@ struct ScenarioAwareSearchResult {
   std::vector<std::size_t> route_candidate_indices;
   std::uint64_t candidate_evaluations{};
   std::uint64_t local_search_iterations{};
+  std::uint64_t three_function_move_combinations_examined{};
   std::uint64_t improving_moves{};
   std::uint64_t improving_swaps{};
+  std::uint64_t improving_three_function_moves{};
   std::uint64_t infeasible_candidates{};
   std::uint64_t assignments_without_route_candidates{};
   std::uint64_t wall_elapsed_ns{};
   bool locally_optimal{};
   bool wall_time_limit_reached{};
+  std::uint64_t starts_attempted{};
+  std::uint64_t starts_completed{};
+  std::optional<std::size_t> winning_start_index;
+  std::vector<ScenarioAwareStartTelemetry> start_telemetry;
+  std::optional<ScenarioAwareSearchProfile> profile;
 };
 
 [[nodiscard]] MappingSolverInputValidation validate_mapping_solver_input(
@@ -158,6 +220,10 @@ struct ScenarioAwareSearchResult {
 [[nodiscard]] ScenarioAwareSearchResult scenario_aware_local_search(
     const MappingSolverInput& input, ScenarioAwareSearchLimits limits,
     std::optional<ScenarioAwareSearchStart> start = std::nullopt);
+
+[[nodiscard]] ScenarioAwareSearchResult scenario_aware_multi_start_search(
+    const MappingSolverInput& input, ScenarioAwareSearchLimits limits,
+    const ScenarioAwareMultiStartConfig& config);
 
 [[nodiscard]] MappingSolverInputValidation write_mapping_solver_json(
     const MappingSolverInput& input, std::ostream& output);

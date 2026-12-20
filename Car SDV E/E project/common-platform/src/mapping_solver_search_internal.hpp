@@ -8,6 +8,8 @@
 
 namespace zonalsdv::ee::detail {
 
+class IncrementalObjectiveState;
+
 enum class SearchEvaluationStatus {
   Complete,
   LimitReached,
@@ -27,6 +29,17 @@ struct SearchAssignmentEvaluation {
   std::optional<SearchCandidate> best;
 };
 
+struct SearchStartOutcome {
+  ScenarioAwareSearchStatus status{ScenarioAwareSearchStatus::InvalidInput};
+  std::optional<SearchCandidate> incumbent;
+  bool locally_optimal{};
+};
+
+struct InitializedSearchStart {
+  SearchStartOutcome outcome;
+  bool initialization_completed{};
+};
+
 class SearchDeadline {
  public:
   explicit SearchDeadline(std::uint64_t maximum_wall_time_ns);
@@ -40,11 +53,44 @@ class SearchDeadline {
   std::uint64_t elapsed_ns_{};
 };
 
+struct SearchBudget {
+  std::uint64_t three_function_move_combinations_examined{};
+};
+
+struct SearchExecution {
+  ScenarioAwareSearchLimits limits;
+  SearchDeadline& deadline;
+  ScenarioAwareSearchResult& result;
+  SearchBudget& budget;
+  bool record_profile_baseline;
+};
+
+[[nodiscard]] SearchStartOutcome run_local_search_start(
+    const MappingSolverInput& input, SearchExecution execution,
+    const std::optional<ScenarioAwareSearchStart>& start);
+
+[[nodiscard]] InitializedSearchStart initialize_local_search_start(
+    const MappingSolverInput& input, SearchExecution execution,
+    const std::optional<ScenarioAwareSearchStart>& start);
+
+[[nodiscard]] SearchStartOutcome improve_local_search_start(
+    const MappingSolverInput& input, SearchExecution execution,
+    SearchCandidate incumbent);
+
+[[nodiscard]] ScenarioAwareSearchResult run_balanced_multi_start_search(
+    const MappingSolverInput& input, ScenarioAwareSearchLimits limits,
+    const ScenarioAwareMultiStartConfig& config);
+
+[[nodiscard]] ScenarioAwareSearchStatus reduce_balanced_search_status(
+    const std::vector<ScenarioAwareSearchStatus>& statuses, bool wall_reached,
+    bool has_incumbent);
+
 [[nodiscard]] SearchAssignmentEvaluation evaluate_search_assignment(
     const MappingSolverInput& input,
     const std::vector<std::size_t>& assignments,
     ScenarioAwareSearchLimits limits, SearchDeadline& deadline,
-    ScenarioAwareSearchResult& result);
+    ScenarioAwareSearchResult& result,
+    IncrementalObjectiveState* objective_state = nullptr);
 
 [[nodiscard]] SearchAssignmentEvaluation construct_search_candidate(
     const MappingSolverInput& input, ScenarioAwareSearchLimits limits,
