@@ -109,7 +109,8 @@ void print_objective(const std::optional<MappingSolverObjectiveValue>& value) {
 }
 
 int print_greedy(const MappingSolverInput& input, const Options& options,
-                 BridgeTiming& timing) {
+                  BridgeTiming& timing) {
+  timing.budget_enforcement = BudgetEnforcement::CooperativePreAlgorithmOnly;
   static_cast<void>(begin_algorithm(
       timing, options.maximum_end_to_end_time_ms,
       std::numeric_limits<std::uint64_t>::max()));

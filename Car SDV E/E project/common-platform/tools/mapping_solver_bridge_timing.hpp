@@ -9,6 +9,11 @@ namespace zonalsdv::ee::solver_bridge {
 
 using BridgeClock = std::chrono::steady_clock;
 
+enum class BudgetEnforcement {
+  CooperativeBetweenWorkUnits,
+  CooperativePreAlgorithmOnly,
+};
+
 struct BridgeTiming {
   explicit BridgeTiming(BridgeClock::time_point started)
       : process_started(started) {}
@@ -18,6 +23,8 @@ struct BridgeTiming {
   std::optional<BridgeClock::time_point> model_ready;
   std::optional<BridgeClock::time_point> algorithm_started;
   std::optional<BridgeClock::time_point> algorithm_finished;
+  BudgetEnforcement budget_enforcement{
+      BudgetEnforcement::CooperativeBetweenWorkUnits};
   bool budget_exhausted_before_algorithm{};
 };
 

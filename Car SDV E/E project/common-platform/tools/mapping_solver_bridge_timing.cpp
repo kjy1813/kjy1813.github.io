@@ -6,6 +6,16 @@
 namespace zonalsdv::ee::solver_bridge {
 namespace {
 
+const char* budget_enforcement_name(const BudgetEnforcement enforcement) {
+  switch (enforcement) {
+    case BudgetEnforcement::CooperativeBetweenWorkUnits:
+      return "cooperative_between_work_units";
+    case BudgetEnforcement::CooperativePreAlgorithmOnly:
+      return "cooperative_pre_algorithm_only";
+  }
+  return "cooperative_pre_algorithm_only";
+}
+
 void write_offset(const std::optional<BridgeClock::time_point>& point,
                   const BridgeClock::time_point started,
                   std::ostream& output) {
@@ -81,7 +91,10 @@ void write_timing(const BridgeTiming& timing,
          << (timing.budget_exhausted_before_algorithm ? "true" : "false")
          << ",\"budget_exhausted_at_record\":"
          << (limit.has_value() && elapsed_at_record >= *limit ? "true"
-                                                              : "false")
+                                                               : "false")
+         << ",\"budget_enforcement\":\""
+         << budget_enforcement_name(timing.budget_enforcement) << '"'
+         << ",\"hard_deadline_guard\":false"
          << ",\"phase_offsets_ns\":{\"process_start\":0,\"options_parsed\":";
   write_offset(timing.options_parsed, timing.process_started, output);
   output << ",\"model_ready\":";
