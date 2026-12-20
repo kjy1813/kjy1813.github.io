@@ -63,29 +63,62 @@ std::vector<TraceEvent> VehicleServiceFramework::trace_snapshot() const {
   return trace_;
 }
 
+std::vector<DispatchTelemetryEvent>
+VehicleServiceFramework::dispatch_telemetry_snapshot() const {
+  std::lock_guard lock(mutex_);
+  return dispatch_telemetry_;
+}
+
 void VehicleServiceFramework::record_trace(const zonalsdv::common::JobId& id,
-                                            const TraceStage stage,
-                                            const std::optional<std::uint64_t> enqueue_order,
-                                            const std::optional<std::size_t> worker_index) {
+                                              const TraceStage stage,
+                                              const std::optional<std::uint64_t> enqueue_order,
+                                              const std::optional<std::size_t> worker_index,
+                                              const std::optional<std::uint64_t> timestamp_ns,
+                                              const std::optional<std::uint64_t> decision_started_ns,
+                                              const std::optional<std::uint64_t> decision_completed_ns) {
   if (!options_.tracing_enabled) return;
   if (trace_.size() >= options_.trace_capacity) {
     ++counts_.trace_dropped;
     return;
   }
+  const auto trace_timestamp_ns = timestamp_ns.has_value()
+                                      ? *timestamp_ns
+                                      : current_time_ns();
+  if (trace_timestamp_ns == 0) {
+    ++counts_.trace_dropped;
+    return;
+  }
   trace_.push_back(TraceEvent{id,
                               stage,
-                              monotonic_now_ns(),
+                              trace_timestamp_ns,
                               worker_index ? thread_cpu_now_ns() : std::nullopt,
                               next_trace_event_sequence_++,
                               enqueue_order,
-                              worker_index,
-                              queue_.size(),
-                              active_workers_});
+                               worker_index,
+                               queue_.size(),
+                               active_workers_,
+                               decision_started_ns,
+                               decision_completed_ns});
 }
 
 void VehicleServiceFramework::record_terminal(
     zonalsdv::common::TerminalOutcome outcome) {
   terminal_outcomes_.push_back(std::move(outcome));
+}
+
+void VehicleServiceFramework::record_dispatch_telemetry(
+    DispatchTelemetryEvent event) {
+  if (!options_.tracing_enabled) return;
+  if (dispatch_telemetry_.size() >= options_.trace_capacity) {
+    if (event.outcome == DispatchTelemetryOutcome::NoReadyIdle) {
+      ++counts_.no_ready_idle_telemetry_dropped;
+    } else {
+      ++counts_.dispatch_telemetry_dropped;
+    }
+    return;
+  }
+  event.event_sequence = next_dispatch_event_sequence_++;
+  dispatch_telemetry_.push_back(std::move(event));
 }
 
 }

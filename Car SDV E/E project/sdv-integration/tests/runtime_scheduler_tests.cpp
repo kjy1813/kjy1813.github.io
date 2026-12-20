@@ -18,6 +18,8 @@ namespace {
 using zonalsdv::common::JobId;
 using zonalsdv::common::JobRelease;
 using zonalsdv::sdv::DispatchResult;
+using zonalsdv::sdv::DispatchTelemetryOutcome;
+using zonalsdv::sdv::DispatchWakeReason;
 using zonalsdv::sdv::RuntimeOptions;
 using zonalsdv::sdv::RuntimeRequest;
 using zonalsdv::sdv::SchedulingPolicy;
@@ -459,6 +461,392 @@ void test_runtime_and_trace_share_monotonic_clock_api() {
         "runtime and trace timestamps use the exported CLOCK_MONOTONIC API");
 }
 
+void test_decision_timing_brackets_only_the_under_lock_scheduler_call() {
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 1;
+  options.tracing_enabled = true;
+  options.trace_capacity = 8;
+  std::atomic<std::size_t> clock_calls{0};
+  options.monotonic_clock = [&] {
+    switch (clock_calls.fetch_add(1)) {
+      case 0: return std::uint64_t{100};
+      case 1: return std::uint64_t{200};
+      case 2: return std::uint64_t{230};
+      case 3: return std::uint64_t{240};
+      case 4: return std::uint64_t{250};
+      case 5: return std::uint64_t{260};
+      case 6: return std::uint64_t{270};
+      case 7: return std::uint64_t{280};
+      default: return std::uint64_t{290};
+    }
+  };
+  VehicleServiceFramework runtime(options);
+  check(runtime.register_service("control", [](const RuntimeRequest&) {}) &&
+            runtime.start(),
+        "decision timing fixture starts");
+  std::this_thread::sleep_for(std::chrono::milliseconds{20});
+  check(runtime.dispatch("control", request(0, 0, 1'000)) ==
+            DispatchResult::Accepted &&
+            runtime.wait_idle(std::chrono::seconds{2}),
+        "decision timing fixture dispatches after a pre-lock worker wait");
+  runtime.stop();
+  std::optional<TraceEvent> dequeued;
+  std::optional<TraceEvent> started;
+  for (const auto& event : runtime.trace_snapshot()) {
+    if (event.stage == TraceStage::Dequeued) dequeued = event;
+    if (event.stage == TraceStage::Started) started = event;
+  }
+  check(dequeued && dequeued->decision_started_ns == 240 &&
+            dequeued->decision_completed_ns == 250 &&
+            *dequeued->decision_completed_ns - *dequeued->decision_started_ns == 10,
+        "decision timing starts after lock reacquisition and ends before dequeue work");
+  check(dequeued && started && dequeued->timestamp_ns == 260 &&
+            started->timestamp_ns == 270,
+        "dequeue is timestamped after removal and start immediately before handler");
+}
+
+void test_ttl_expiring_during_decision_never_reaches_handler() {
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 1;
+  options.tracing_enabled = true;
+  options.trace_capacity = 8;
+  std::atomic<std::size_t> clock_calls{0};
+  options.monotonic_clock = [&] {
+    switch (clock_calls.fetch_add(1)) {
+      case 0: return std::uint64_t{100};
+      case 1: return std::uint64_t{200};
+      case 2: return std::uint64_t{230};
+      default: return std::uint64_t{300};
+    }
+  };
+  VehicleServiceFramework runtime(options);
+  std::atomic<std::size_t> handler_calls{0};
+  check(runtime.register_service("control", [&](const RuntimeRequest&) {
+          handler_calls.fetch_add(1);
+        }) && runtime.start(),
+        "decision TTL fixture starts");
+  auto expiring = request(0, 0, 1'000);
+  expiring.release.ttl_expiry_ns = 220;
+  check(runtime.dispatch("control", std::move(expiring)) ==
+            DispatchResult::Accepted &&
+            runtime.wait_idle(std::chrono::seconds{2}),
+        "decision TTL fixture reaches a terminal state");
+  runtime.stop();
+  const auto counts = runtime.counts();
+  const auto outcomes = runtime.terminal_outcomes();
+  check(handler_calls.load() == 0 && counts.expired_before_work == 1 &&
+            outcomes.size() == 1 &&
+            outcomes.front().status ==
+                zonalsdv::common::TerminalStatus::Expired &&
+            outcomes.front().reason ==
+                zonalsdv::common::TerminalReason::TtlExpiredBeforeWork,
+        "TTL expiring during scheduler selection is expired before work");
+}
+
+void test_wait_and_selected_decisions_have_complete_bounded_events() {
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 1;
+  options.policy = SchedulingPolicy::FixedLookaheadGuard;
+  options.tracing_enabled = true;
+  options.trace_capacity = 16;
+  options.release_aware = zonalsdv::sdv::ReleaseAwareOptions{100, 0, 10, 500};
+  options.release_forecasts = {
+      {100, 1'000, 0, 0, JobId{"control", 0, "run-1"}},
+      {205, 1'000, 0, 1, JobId{"control", 1, "run-1"}},
+  };
+  std::mutex clock_mutex;
+  std::condition_variable clock_changed;
+  bool idle_start_sampled = false;
+  std::atomic<std::size_t> clock_calls{0};
+  options.monotonic_clock = [&] {
+    const auto call = clock_calls.fetch_add(1);
+    if (call == 0) {
+      {
+        std::lock_guard lock(clock_mutex);
+        idle_start_sampled = true;
+      }
+      clock_changed.notify_all();
+    }
+    switch (call) {
+      case 0: return std::uint64_t{50};
+      case 1: return std::uint64_t{100};
+      case 2: return std::uint64_t{150};
+      case 3: return std::uint64_t{200};
+      case 4: return std::uint64_t{210};
+      case 5: return std::uint64_t{220};
+      case 6: return std::uint64_t{230};
+      case 7: return std::uint64_t{240};
+      case 8: return std::uint64_t{250};
+      case 9: return std::uint64_t{260};
+      default: return std::uint64_t{270};
+    }
+  };
+  VehicleServiceFramework runtime(options);
+  check(runtime.register_service("control", [](const RuntimeRequest&) {}) &&
+            runtime.start(),
+        "dispatch telemetry fixture starts");
+  {
+    std::unique_lock lock(clock_mutex);
+    check(clock_changed.wait_for(lock, std::chrono::seconds{2},
+                                 [&] { return idle_start_sampled; }),
+          "dispatch telemetry worker reaches no-ready wait");
+  }
+  auto item = request(0, 0, 1'000);
+  item.estimated_cost_ns = 0;
+  item.forecast_index = 0;
+  check(runtime.dispatch_same_release_batch({{"control", std::move(item)}}) ==
+            std::vector<DispatchResult>{DispatchResult::Accepted} &&
+            runtime.wait_idle(std::chrono::seconds{2}),
+        "dispatch telemetry fixture drains after one bounded wait");
+  runtime.stop();
+  const auto events = runtime.dispatch_telemetry_snapshot();
+  const auto wait = std::find_if(events.begin(), events.end(), [](const auto& event) {
+    return event.outcome == DispatchTelemetryOutcome::Wait;
+  });
+  const auto selected = std::find_if(events.begin(), events.end(), [](const auto& event) {
+    return event.outcome == DispatchTelemetryOutcome::Selected;
+  });
+  const bool wait_complete = wait != events.end() &&
+      wait->decision_started_ns == 200 &&
+      wait->decision_completed_ns == 210 &&
+      wait->requested_wake_ns == 205 && wait->actual_resume_ns == 220 &&
+      wait->wake_reason == DispatchWakeReason::RequestedDeadline;
+  const bool selected_complete = selected != events.end() &&
+      selected->selected_id && selected->selected_id->task_id == "control" &&
+      selected->selected_id->sequence == 0 &&
+      selected->selected_id->run_id == "run-1" &&
+      selected->decision_started_ns == 230 &&
+      selected->decision_completed_ns == 240 &&
+      !selected->requested_wake_ns && !selected->actual_resume_ns &&
+      selected->wake_reason == DispatchWakeReason::NotApplicable;
+  check(wait_complete && selected_complete,
+        "wait and selected next_dispatch outcomes retain complete bounded telemetry");
+}
+
+void test_dispatch_telemetry_loss_is_counted_explicitly() {
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 1;
+  options.tracing_enabled = true;
+  options.trace_capacity = 0;
+  VehicleServiceFramework runtime(options);
+  check(runtime.register_service("control", [](const RuntimeRequest&) {}) &&
+            runtime.start() &&
+            runtime.dispatch("control", request(0, 0)) ==
+                DispatchResult::Accepted &&
+            runtime.wait_idle(std::chrono::seconds{2}),
+        "dispatch telemetry loss fixture drains");
+  runtime.stop();
+  check(runtime.dispatch_telemetry_snapshot().empty() &&
+            runtime.counts().dispatch_telemetry_dropped == 1 &&
+            runtime.counts().no_ready_idle_telemetry_dropped == 1,
+        "bounded dispatch telemetry reports an unavailable selected event");
+}
+
+void test_no_ready_idle_wakes_for_admission_with_exact_wait_bounds() {
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 1;
+  options.tracing_enabled = true;
+  options.trace_capacity = 16;
+  std::mutex clock_mutex;
+  std::condition_variable clock_changed;
+  bool idle_start_sampled = false;
+  std::atomic<std::size_t> clock_calls{0};
+  options.monotonic_clock = [&] {
+    const auto call = clock_calls.fetch_add(1);
+    if (call == 0) {
+      {
+        std::lock_guard lock(clock_mutex);
+        idle_start_sampled = true;
+      }
+      clock_changed.notify_all();
+    }
+    return std::uint64_t{100 + call * 100};
+  };
+  VehicleServiceFramework runtime(options);
+  check(runtime.register_service("control", [](const RuntimeRequest&) {}) &&
+            runtime.start(),
+        "no-ready admission fixture starts");
+  {
+    std::unique_lock lock(clock_mutex);
+    check(clock_changed.wait_for(lock, std::chrono::seconds{2},
+                                 [&] { return idle_start_sampled; }),
+          "worker reaches the empty-queue wait before admission");
+  }
+  check(runtime.dispatch("control", request(0, 0, 1'000)) ==
+            DispatchResult::Accepted &&
+            runtime.wait_idle(std::chrono::seconds{2}),
+        "admission wakes and drains the no-ready worker");
+  runtime.stop();
+  const auto events = runtime.dispatch_telemetry_snapshot();
+  const auto idle = std::find_if(events.begin(), events.end(), [](const auto& event) {
+    return event.outcome == DispatchTelemetryOutcome::NoReadyIdle &&
+           event.wake_reason == DispatchWakeReason::Admission;
+  });
+  check(idle != events.end() && !idle->decision_started_ns &&
+            !idle->decision_completed_ns && idle->idle_started_ns == 100 &&
+            idle->actual_resume_ns == 300 && !idle->requested_wake_ns,
+        "NO_READY_IDLE brackets only the condition-variable wait woken by admission");
+}
+
+void test_no_ready_idle_wakes_for_stop() {
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 1;
+  options.tracing_enabled = true;
+  options.trace_capacity = 4;
+  std::mutex clock_mutex;
+  std::condition_variable clock_changed;
+  bool idle_start_sampled = false;
+  std::atomic<std::size_t> clock_calls{0};
+  options.monotonic_clock = [&] {
+    const auto call = clock_calls.fetch_add(1);
+    if (call == 0) {
+      {
+        std::lock_guard lock(clock_mutex);
+        idle_start_sampled = true;
+      }
+      clock_changed.notify_all();
+    }
+    return std::uint64_t{100 + call * 100};
+  };
+  VehicleServiceFramework runtime(options);
+  check(runtime.register_service("control", [](const RuntimeRequest&) {}) &&
+            runtime.start(),
+        "no-ready stop fixture starts");
+  {
+    std::unique_lock lock(clock_mutex);
+    check(clock_changed.wait_for(lock, std::chrono::seconds{2},
+                                 [&] { return idle_start_sampled; }),
+          "worker reaches the empty-queue wait before stop");
+  }
+  runtime.stop();
+  const auto events = runtime.dispatch_telemetry_snapshot();
+  check(events.size() == 1 &&
+            events.front().outcome == DispatchTelemetryOutcome::NoReadyIdle &&
+            events.front().idle_started_ns == 100 &&
+            events.front().actual_resume_ns == 200 &&
+            events.front().wake_reason == DispatchWakeReason::Stopping,
+        "NO_READY_IDLE records a stop wake after lock reacquisition");
+}
+
+void test_no_ready_idle_resume_clock_failure_has_no_fake_timestamp() {
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 1;
+  options.tracing_enabled = true;
+  options.trace_capacity = 4;
+  std::mutex clock_mutex;
+  std::condition_variable clock_changed;
+  bool idle_start_sampled = false;
+  std::atomic<std::size_t> clock_calls{0};
+  options.monotonic_clock = [&] {
+    const auto call = clock_calls.fetch_add(1);
+    if (call == 0) {
+      {
+        std::lock_guard lock(clock_mutex);
+        idle_start_sampled = true;
+      }
+      clock_changed.notify_all();
+      return std::uint64_t{100};
+    }
+    if (call == 1) return std::uint64_t{200};
+    return std::uint64_t{0};
+  };
+  VehicleServiceFramework runtime(options);
+  check(runtime.register_service("control", [](const RuntimeRequest&) {}) &&
+            runtime.start(),
+        "no-ready clock-failure fixture starts");
+  {
+    std::unique_lock lock(clock_mutex);
+    check(clock_changed.wait_for(lock, std::chrono::seconds{2},
+                                 [&] { return idle_start_sampled; }),
+          "worker reaches the empty-queue wait before clock failure");
+  }
+  check(runtime.dispatch("control", request(0, 0, 1'000)) ==
+            DispatchResult::Accepted &&
+            !runtime.wait_idle(std::chrono::milliseconds{200}),
+        "idle resume clock failure invalidates admitted work");
+  runtime.stop();
+  const auto events = runtime.dispatch_telemetry_snapshot();
+  check(events.size() == 1 &&
+            events.front().outcome == DispatchTelemetryOutcome::NoReadyIdle &&
+            events.front().idle_started_ns == 100 &&
+            !events.front().actual_resume_ns &&
+            events.front().wake_reason == DispatchWakeReason::ClockUnavailable &&
+            runtime.counts().no_ready_idle_clock_unavailable == 1,
+        "NO_READY_IDLE clock failure retains start and invents no resume");
+}
+
+void test_wait_resume_clock_failure_is_explicit_without_fake_timestamp() {
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 1;
+  options.policy = SchedulingPolicy::FixedLookaheadGuard;
+  options.tracing_enabled = true;
+  options.trace_capacity = 16;
+  options.release_aware = zonalsdv::sdv::ReleaseAwareOptions{100, 0, 10, 500};
+  options.release_forecasts = {
+      {100, 1'000, 0, 0, JobId{"control", 0, "run-1"}},
+      {205, 1'000, 0, 1, JobId{"control", 1, "run-1"}},
+  };
+  std::mutex clock_mutex;
+  std::condition_variable clock_changed;
+  bool idle_start_sampled = false;
+  std::atomic<std::size_t> clock_calls{0};
+  options.monotonic_clock = [&] {
+    const auto call = clock_calls.fetch_add(1);
+    if (call == 0) {
+      {
+        std::lock_guard lock(clock_mutex);
+        idle_start_sampled = true;
+      }
+      clock_changed.notify_all();
+    }
+    switch (call) {
+      case 0: return std::uint64_t{50};
+      case 1: return std::uint64_t{100};
+      case 2: return std::uint64_t{150};
+      case 3: return std::uint64_t{200};
+      case 4: return std::uint64_t{210};
+      default: return std::uint64_t{0};
+    }
+  };
+  VehicleServiceFramework runtime(options);
+  check(runtime.register_service("control", [](const RuntimeRequest&) {}) &&
+            runtime.start(),
+        "wait resume clock-failure fixture starts");
+  {
+    std::unique_lock lock(clock_mutex);
+    check(clock_changed.wait_for(lock, std::chrono::seconds{2},
+                                 [&] { return idle_start_sampled; }),
+          "clock-failure worker reaches no-ready wait");
+  }
+  auto item = request(0, 0, 1'000);
+  item.estimated_cost_ns = 0;
+  item.forecast_index = 0;
+  const auto result = runtime.dispatch_same_release_batch(
+      {{"control", std::move(item)}});
+  check(result == std::vector<DispatchResult>{DispatchResult::Accepted} &&
+            !runtime.wait_idle(std::chrono::milliseconds{200}),
+        "wait resume clock failure invalidates the run");
+  runtime.stop();
+  const auto events = runtime.dispatch_telemetry_snapshot();
+  const auto wait = std::find_if(events.begin(), events.end(), [](const auto& event) {
+    return event.outcome == DispatchTelemetryOutcome::Wait;
+  });
+  check(wait != events.end() && wait->decision_started_ns == 200 &&
+            wait->decision_completed_ns == 210 &&
+            wait->requested_wake_ns == 205 && !wait->actual_resume_ns &&
+            wait->wake_reason == DispatchWakeReason::ClockUnavailable &&
+            runtime.counts().dispatch_clock_unavailable == 1,
+        "wait resume clock failure retains bounds and marks resume unavailable");
+}
+
 }
 
 int main() {
@@ -470,5 +858,13 @@ int main() {
   test_wall_and_thread_cpu_are_separate();
   test_trace_loss_has_explicit_missing_stage_semantics();
   test_runtime_and_trace_share_monotonic_clock_api();
+  test_decision_timing_brackets_only_the_under_lock_scheduler_call();
+  test_ttl_expiring_during_decision_never_reaches_handler();
+  test_wait_and_selected_decisions_have_complete_bounded_events();
+  test_dispatch_telemetry_loss_is_counted_explicitly();
+  test_no_ready_idle_wakes_for_admission_with_exact_wait_bounds();
+  test_no_ready_idle_wakes_for_stop();
+  test_no_ready_idle_resume_clock_failure_has_no_fake_timestamp();
+  test_wait_resume_clock_failure_is_explicit_without_fake_timestamp();
   return failures == 0 ? 0 : 1;
 }
