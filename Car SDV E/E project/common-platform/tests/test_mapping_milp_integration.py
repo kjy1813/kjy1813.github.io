@@ -194,11 +194,15 @@ def main() -> int:
               and constrained["oracle_objective_match"] is True,
               "nontrivial affinity, relation, RAM, CPU, route, and link model matches oracle"),
         check(infeasible_code == 1 and infeasible["result_status"] == "infeasible"
-              and infeasible["candidate_scope_infeasible"] is True
-              and infeasible["global_claim"] is False
-              and infeasible["mip_dual_bound"] is None
-              and infeasible["mip_gap"] is None,
-              "infeasibility is limited to explicit candidate-route scope"),
+               and infeasible["candidate_scope_infeasible"] is True
+               and infeasible["global_claim"] is False
+               and infeasible["mip_dual_bound"] is None
+               and infeasible["mip_gap"] is None
+               and "assignment_node_indices" not in infeasible
+               and "route_candidate_indices" not in infeasible
+               and "objective_numerator" not in infeasible
+               and "objective_denominator" not in infeasible,
+               "infeasibility is limited to explicit candidate-route scope"),
         check(unavailable.returncode == 77
               and unavailable_record["result_status"] == "solver_unavailable",
               "missing optional solver remains a distinct unavailable result"),

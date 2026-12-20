@@ -65,16 +65,41 @@ def check_real_milp_validation(provider: Path) -> int:
             return check(False, "missing MILP solver reports explicit unavailability")
         print("SKIP: real Python MILP solver is unavailable")
         return 77
+    assignments = record.get("assignment_node_indices")
+    routes = record.get("route_candidate_indices")
+    assert isinstance(assignments, list)
+    assert isinstance(routes, list)
+    revalidated = subprocess.run(
+        [str(provider), "--fixture", "tradeoff", "--objective", "nominal",
+         "--validate-candidate",
+         *[item for node in assignments
+           for item in ("--assignment-node", str(node))],
+         *[item for route in routes
+           for item in ("--route-candidate", str(route))]],
+        check=False, capture_output=True, text=True)
+    revalidated_record: JsonValue = json.loads(revalidated.stdout)
+    assert isinstance(revalidated_record, dict)
     return check(
         code == 0
         and record["feasible_incumbent"] is True
+        and record["incumbent_provenance"] ==
+            "scipy_decoded_cpp_revalidated"
+        and assignments == [0, 1, 1, 2]
+        and routes == [2]
+        and record["objective_numerator"] == 1_862_000_000
+        and record["objective_denominator"] == 300_000_000
         and record["cpp_candidate"]["candidate_status"] == "feasible"
         and record["cpp_candidate"]["validation_status"] == "feasible"
+        and revalidated.returncode == 0
+        and revalidated_record["objective_numerator"] ==
+            record["objective_numerator"]
+        and revalidated_record["objective_denominator"] ==
+            record["objective_denominator"]
         and record["source_revision"] ==
             record["cpp_candidate"]["source_revision"]
         and sum(phase["name"] == "candidate_validation_process"
-                for phase in phases) == 1,
-        "real Python MILP incumbent runs C++ validation subprocess")
+                 for phase in phases) == 1,
+        "real Python MILP emits the exact C++-revalidated incumbent")
 
 
 def main() -> int:
@@ -94,6 +119,7 @@ def main() -> int:
     ]
     retained_code, retained = run_bridge(
         provider, "--local-search", 500, inner_wall_ms=0)
+    greedy_code, greedy = run_bridge(provider, "--greedy", 1_000)
     expired_milp_code, expired_milp = run_milp(provider, 0)
     options = parse([
         "--provider", str(provider), "--fixture", "tradeoff",
@@ -118,6 +144,20 @@ def main() -> int:
               and retained["timing"]["budget_exhausted_before_algorithm"]
                   is False,
               "algorithm timeout retains the completed feasible incumbent"),
+        check(greedy_code == 0
+              and greedy["status"] == "candidate_found"
+              and greedy["timing"]["budget_enforcement"] ==
+                  "cooperative_pre_algorithm_only"
+              and greedy["timing"]["hard_deadline_guard"] is False,
+              "Greedy reports pre-algorithm cooperative E2E enforcement"),
+        check(expired_results[-1][1]["status"] == "search_limit_reached"
+              and expired_results[-1][1]["timing"]
+                  ["budget_exhausted_before_algorithm"] is True
+              and expired_results[-1][1]["timing"]["budget_enforcement"] ==
+                  "cooperative_pre_algorithm_only"
+              and expired_results[-1][1]["timing"]
+                  ["hard_deadline_guard"] is False,
+              "Greedy pre-start expiry reports an accurate cooperative status"),
         check(options.maximum_end_to_end_time_seconds == 0.1
               and isclose(mapping_milp._remaining_solver_time_limit(
                   options, elapsed_seconds=0.04), 0.06),
@@ -128,8 +168,12 @@ def main() -> int:
         check(expired_milp_code == 1
               and expired_milp["result_status"] ==
                   "end_to_end_time_limit_reached"
-              and expired_milp["cpp_candidate"] is None
-              and isinstance(expired_milp["source_revision"], str)
+               and expired_milp["cpp_candidate"] is None
+               and "assignment_node_indices" not in expired_milp
+               and "route_candidate_indices" not in expired_milp
+               and "objective_numerator" not in expired_milp
+               and "objective_denominator" not in expired_milp
+               and isinstance(expired_milp["source_revision"], str)
               and all(phase["name"] != "candidate_validation_process"
                       for phase in expired_milp["timing"]["phases"]),
               "real Python MILP zero budget starts no solver validation"),
