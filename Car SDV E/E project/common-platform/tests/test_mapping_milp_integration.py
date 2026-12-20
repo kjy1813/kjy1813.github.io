@@ -39,7 +39,8 @@ def sized_arguments(function_count: int, partition: str, seed: int) -> list[str]
 def run(provider: Path, fixture: str, objective: str) -> tuple[int, ProviderRecord]:
     completed = subprocess.run(
         [sys.executable, str(SCRIPT), "--provider", str(provider),
-         "--fixture", fixture, "--objective", objective, "--compare-oracle"],
+         "--fixture", fixture, "--objective", objective, "--compare-oracle",
+         "--max-end-to-end-time-ms", "30000"],
         check=False,
         capture_output=True,
         text=True,
@@ -156,6 +157,15 @@ def main() -> int:
         capture_output=True,
         text=True,
     )
+    expired = subprocess.run(
+        [sys.executable, str(SCRIPT), "--provider", str(provider),
+         "--fixture", "tradeoff", "--objective", "nominal",
+         "--max-end-to-end-time-ms", "0"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    expired_record = json.loads(expired.stdout)
 
     checks = [
         check(nominal_code == 0 and nominal["result_status"] ==
@@ -164,7 +174,13 @@ def main() -> int:
               and nominal["gap_qualified_within_candidate_routes"] is False
               and nominal["oracle_objective_match"] is True
               and nominal["cpp_candidate"]["objective_numerator"]
-              == 1_862_000_000,
+              == 1_862_000_000
+              and nominal["solver_time_limit_seconds"] < 30.0
+              and nominal["timing"]["elapsed_ns_at_record"] > 0
+              and [phase["name"] for phase in nominal["timing"]["phases"]]
+              == ["cli_and_startup", "provider_model_process", "model_parse",
+                  "model_build", "solver", "candidate_validation_process",
+                  "oracle_process"],
               "nominal MILP matches exact finite-route oracle and validator"),
         check(robust_code == 0 and robust["result_status"] ==
               "optimal_within_candidate_routes"
@@ -228,6 +244,16 @@ def main() -> int:
         check(holdout_solve.returncode == 2
               and "holdout is evaluation-only" in holdout_solve.stderr,
               "solver CLI rejects holdout optimization; only replay accepts holdout input"),
+        check(expired.returncode == 1
+              and expired_record["result_status"] ==
+                  "end_to_end_time_limit_reached"
+              and expired_record["feasible_incumbent"] is False
+              and expired_record["solver_time_limit_seconds"] == 0.0
+              and [phase["name"] for phase in
+                   expired_record["timing"]["phases"]]
+                  == ["cli_and_startup", "provider_model_process",
+                      "model_parse", "model_build"],
+              "expired Python E2E setup does not start solver or claim an incumbent"),
     ]
     return 1 if any(checks) else 0
 

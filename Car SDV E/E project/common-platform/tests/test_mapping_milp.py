@@ -89,7 +89,6 @@ def main() -> int:
         text=True,
     )
     validation = json.loads(validate.stdout)
-
     exact = interpret_result(
         built,
         RawSolveResult(
@@ -147,7 +146,6 @@ def main() -> int:
         Path("unused.json"), None, False)
     rejected_source_freeze = mapping_milp._freeze_record(
         Path("unused.json"), limited.incumbent, False)
-
     checks = [
         check(raw["input_status"] == "ready" and
               raw["scope"] == "finite_endpoint_route_candidates",
@@ -202,9 +200,9 @@ def main() -> int:
         ]), "Python CLI rejects duplicate singleton options"),
         check(no_incumbent_freeze == {
             "status": "not_run", "reason": "no_incumbent",
-        } and rejected_source_freeze == {
+         } and rejected_source_freeze == {
             "status": "not_run", "reason": "source_candidate_rejected",
-        }, "freeze is not run without a C++-validated source candidate"),
+         }, "freeze is not run without a C++-validated source candidate"),
     ]
     return 1 if any(checks) else 0
 

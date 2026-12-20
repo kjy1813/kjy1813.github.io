@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 from math import isfinite
+from time import perf_counter_ns
 from typing import assert_never
 
 from mapping_milp_matrix import BuiltMilp, build_milp
@@ -31,6 +32,7 @@ class SolverUnavailableError(Exception):
 class SolveSettings:
     time_limit_seconds: float | None
     relative_gap: float | None
+    end_to_end_deadline_ns: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,8 +158,17 @@ def solve(model: BuiltMilp, settings: SolveSettings) -> tuple[
         raise SolverUnavailableError(module_name=error.name or "unknown") from error
 
     options: dict[str, float] = {}
-    if settings.time_limit_seconds is not None:
-        options["time_limit"] = settings.time_limit_seconds
+    solver_time_limit = settings.time_limit_seconds
+    if settings.end_to_end_deadline_ns is not None:
+        remaining_seconds = max(
+            (settings.end_to_end_deadline_ns - perf_counter_ns()) /
+            1_000_000_000,
+            0.0,
+        )
+        solver_time_limit = (remaining_seconds if solver_time_limit is None
+                             else min(solver_time_limit, remaining_seconds))
+    if solver_time_limit is not None:
+        options["time_limit"] = solver_time_limit
     if settings.relative_gap is not None:
         options["mip_rel_gap"] = settings.relative_gap
     result = milp(

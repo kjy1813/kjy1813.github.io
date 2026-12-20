@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Final
 
 
-SIZED_VALUE_OPTIONS: Final = frozenset({
+GENERATED_VALUE_OPTIONS: Final = frozenset({
     "--functions",
     "--partition",
     "--seed",
@@ -15,6 +15,16 @@ SIZED_VALUE_OPTIONS: Final = frozenset({
     "--traffic-weight",
     "--cpu-scale-ppm",
     "--traffic-scale-bytes-per-second",
+    "--ecus",
+    "--options-per-function",
+    "--scenario-count",
+    "--max-fan-out",
+    "--colocate-pairs",
+    "--separate-node-pairs",
+    "--separate-domain-pairs",
+    "--node-cpu-capacity-microcores",
+    "--node-memory-capacity-bytes",
+    "--link-capacity-bytes-per-second",
 })
 
 
@@ -37,15 +47,17 @@ class Options:
     fixture_arguments: tuple[str, ...]
     partition: str | None
     freeze_candidate: Path | None
+    maximum_end_to_end_time_seconds: float | None
 
 
 def usage() -> str:
     return (
         "mapping_milp.py --provider PATH --fixture NAME "
         "--objective nominal|robust [--time-limit SECONDS] "
+        "[--max-end-to-end-time-ms MILLISECONDS] "
         "[--mip-rel-gap FRACTION] [--compare-oracle] "
         "[--freeze-candidate PATH] "
-        "[sized fixture options passed to mapping_solver_bridge]"
+        "[generated fixture options passed to mapping_solver_bridge]"
     )
 
 
@@ -69,6 +81,7 @@ def parse(argv: list[str]) -> Options:
     fixture_arguments: list[str] = []
     partition: str | None = None
     freeze_candidate: Path | None = None
+    maximum_end_to_end_time_seconds: float | None = None
     seen: set[str] = set()
     index = 0
     while index < len(argv):
@@ -99,9 +112,13 @@ def parse(argv: list[str]) -> Options:
             time_limit = _number(value, option, allow_zero=True)
         elif option == "--mip-rel-gap":
             relative_gap = _number(value, option, allow_zero=True)
+        elif option == "--max-end-to-end-time-ms":
+            maximum_end_to_end_time_seconds = (
+                _number(value, option, allow_zero=True) / 1_000
+            )
         elif option == "--freeze-candidate":
             freeze_candidate = Path(value)
-        elif option in SIZED_VALUE_OPTIONS:
+        elif option in GENERATED_VALUE_OPTIONS:
             fixture_arguments.extend((option, value))
             if option == "--partition":
                 partition = value
@@ -110,14 +127,16 @@ def parse(argv: list[str]) -> Options:
         index += 2
     if provider is None or fixture is None or objective is None:
         raise CliInputError(detail="provider, fixture, and objective are required")
-    if fixture != "sized" and fixture_arguments:
-        raise CliInputError(detail="sized fixture options require --fixture sized")
-    if fixture == "sized" and partition == "holdout":
+    if fixture not in {"sized", "diversified"} and fixture_arguments:
+        raise CliInputError(
+            detail="generated fixture options require sized or diversified fixture")
+    if fixture in {"sized", "diversified"} and partition == "holdout":
         raise CliInputError(
             detail="holdout is evaluation-only; solve train or validation instead")
-    if freeze_candidate is not None and (fixture != "sized" or partition is None):
+    if freeze_candidate is not None and (
+            fixture not in {"sized", "diversified"} or partition is None):
         raise CliInputError(
-            detail="candidate freezing requires a sized train or validation fixture")
+            detail="candidate freezing requires a generated train or validation fixture")
     return Options(provider, fixture, objective, time_limit, relative_gap,
                     compare_oracle, tuple(fixture_arguments), partition,
-                    freeze_candidate)
+                    freeze_candidate, maximum_end_to_end_time_seconds)
