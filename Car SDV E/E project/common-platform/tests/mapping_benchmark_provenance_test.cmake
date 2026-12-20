@@ -48,36 +48,46 @@ endfunction()
 
 function(build_fixture build_directory)
   run_checked(
-    "fixture mapping_benchmark build"
-    "${CMAKE_COMMAND}" --build "${build_directory}" --target mapping_benchmark
+    "fixture provenance targets build"
+    "${CMAKE_COMMAND}" --build "${build_directory}"
+    --target mapping_benchmark mapping_solver_bridge
   )
 endfunction()
 
-function(read_revision build_directory output_variable)
+function(read_revision build_directory executable output_variable)
+  if(executable STREQUAL "mapping_benchmark")
+    set(arguments)
+  else()
+    set(arguments --fixture tradeoff --objective nominal --emit-model)
+  endif()
   execute_process(
-    COMMAND "${build_directory}/mapping_benchmark"
-    RESULT_VARIABLE benchmark_result
-    OUTPUT_VARIABLE benchmark_output
-    ERROR_VARIABLE benchmark_error
+    COMMAND "${build_directory}/${executable}" ${arguments}
+    RESULT_VARIABLE executable_result
+    OUTPUT_VARIABLE executable_output
+    ERROR_VARIABLE executable_error
   )
-  if(NOT benchmark_result EQUAL 0)
-    fail_test("fixture benchmark failed (${benchmark_result}): ${benchmark_error}")
+  if(NOT executable_result EQUAL 0)
+    fail_test(
+      "fixture ${executable} failed (${executable_result}): ${executable_error}"
+    )
   endif()
   string(REGEX MATCH "\"source_revision\":\"([^\"]+)\""
-         revision_match "${benchmark_output}")
+         revision_match "${executable_output}")
   if(NOT revision_match)
-    fail_test("fixture benchmark omitted source_revision")
+    fail_test("fixture ${executable} omitted source_revision")
   endif()
   set(${output_variable} "${CMAKE_MATCH_1}" PARENT_SCOPE)
 endfunction()
 
 function(require_revision build_directory expected_revision description)
-  read_revision("${build_directory}" actual_revision)
-  if(NOT actual_revision STREQUAL expected_revision)
-    fail_test(
-      "${description}: expected '${expected_revision}', got '${actual_revision}'"
-    )
-  endif()
+  foreach(executable mapping_benchmark mapping_solver_bridge)
+    read_revision("${build_directory}" "${executable}" actual_revision)
+    if(NOT actual_revision STREQUAL expected_revision)
+      fail_test(
+        "${description} ${executable}: expected '${expected_revision}', got '${actual_revision}'"
+      )
+    endif()
+  endforeach()
 endfunction()
 
 file(MAKE_DIRECTORY "/tmp/opencode")
@@ -151,4 +161,4 @@ build_fixture("${no_git_build}")
 require_revision("${no_git_build}" "unknown" "unavailable Git build")
 
 file(REMOVE_RECURSE "${test_root}")
-message(STATUS "mapping benchmark build provenance regression passed")
+message(STATUS "mapping executable build provenance regression passed")
