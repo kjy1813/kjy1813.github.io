@@ -21,10 +21,11 @@ endif()
 
 set(manifest_path "${bundle_path}/manifest.json")
 set(result_path "${bundle_path}/result.csv")
+set(decision_path "${bundle_path}/decisions.csv")
 set(config_path "${bundle_path}/config.json")
 if(NOT EXISTS "${manifest_path}" OR NOT EXISTS "${result_path}" OR
-   NOT EXISTS "${config_path}")
-  message(FATAL_ERROR "successful run did not preserve manifest.json, config.json, and result.csv")
+   NOT EXISTS "${decision_path}" OR NOT EXISTS "${config_path}")
+  message(FATAL_ERROR "successful run did not preserve manifest.json, config.json, result.csv, and decisions.csv")
 endif()
 file(READ "${manifest_path}" manifest)
 foreach(expected
@@ -37,6 +38,14 @@ foreach(expected
     "\"queue_capacity\": 2"
     "\"seed\": 17"
     "\"trace_loss_count\": 0"
+    "\"dispatch_event_count\": 0"
+    "\"dispatch_event_loss_count\": 0"
+    "\"dispatch_wait_event_count\": null"
+    "\"dispatch_wait_duration_ns\": null"
+    "\"no_ready_idle_event_count\": null"
+    "\"no_ready_idle_duration_ns\": null"
+    "\"no_ready_idle_event_loss_count\": null"
+    "\"dispatch_result\""
     "\"trace_collection_status\": \"COMPLETE\""
     "CMake configure/build-time git observation; not a runtime-tree observation"
     "\"power_mode\": \"UNKNOWN\""

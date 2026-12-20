@@ -47,6 +47,7 @@ std::optional<RunBundle> initialize_run_bundle(
   bundle.manifest_path = (path / "manifest.json").string();
   bundle.config_path = (path / "config.json").string();
   bundle.result_path = (path / "result.csv").string();
+  bundle.dispatch_result_path = (path / "decisions.csv").string();
   if (!provenance::create_bundle_directory(bundle.directory_path, error)) {
     return std::nullopt;
   }
@@ -71,6 +72,7 @@ std::optional<RunBundle> initialize_run_bundle(
 
   const ManifestCompletion running{
       "RUNNING", std::nullopt, {}, std::nullopt, "PENDING", std::nullopt,
+      "PENDING", std::nullopt,
       options.csv_output_path.empty() ? "NOT_REQUESTED" : "PENDING", {},
       nullptr};
   const auto manifest = render_manifest(bundle, running);
@@ -103,12 +105,23 @@ bool finalize_run_bundle(const RunBundle& bundle,
     }
   }
 
+  std::string dispatch_result_hash_reason;
+  std::optional<std::string> dispatch_result_hash;
+  if (std::filesystem::exists(bundle.dispatch_result_path)) {
+    dispatch_result_hash = provenance::sha256_file(
+        bundle.dispatch_result_path, dispatch_result_hash_reason);
+  } else {
+    dispatch_result_hash_reason = "artifact was not created";
+  }
+
   const ManifestCompletion completed{
       execution.exit_code == 0 ? "PASS" : "FAIL",
       execution.exit_code,
       execution.failure,
       result_hash,
       checksum_status(result_hash, result_hash_reason),
+      dispatch_result_hash,
+      checksum_status(dispatch_result_hash, dispatch_result_hash_reason),
       external_hash,
       bundle.options.csv_output_path.empty()
           ? std::string{"NOT_REQUESTED"}
