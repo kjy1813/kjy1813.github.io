@@ -161,6 +161,19 @@ void test_no_route_and_infeasible_candidate_are_distinct() {
         "validator-rejected mappings are an infeasible-candidate result");
 }
 
+void test_out_of_range_explicit_start_is_invalid_input() {
+  const auto input = mapping_solver_test::make_tradeoff_input(
+      SolverObjectiveKind::NominalWeightedMean);
+  const auto result = scenario_aware_local_search(
+      input, generous_limits(), start({0, 1, 99, 2}));
+
+  check(result.status == ScenarioAwareSearchStatus::InvalidInput &&
+            result.candidate_evaluations == 0 &&
+            result.assignments_without_route_candidates == 0 &&
+            !result.mapping.has_value(),
+        "out-of-range explicit start fails as invalid input before routing");
+}
+
 void test_budget_retains_incumbent_without_partial_best_improvement() {
   const auto input = mapping_solver_test::make_tradeoff_input(
       SolverObjectiveKind::NominalWeightedMean);
@@ -230,6 +243,92 @@ void test_wall_time_bound_retains_completed_incumbent() {
         "monotonic wall-time bound retains the completed validated incumbent");
 }
 
+void test_profiling_is_opt_in_and_accounts_for_search_work() {
+  const auto input = mapping_solver_test::make_tradeoff_input(
+      SolverObjectiveKind::NominalWeightedMean);
+  const auto unprofiled = scenario_aware_local_search(
+      input, generous_limits(), start({0, 1, 0, 2}));
+  auto limits = generous_limits();
+  limits.profiling_enabled = true;
+  const auto profiled = scenario_aware_local_search(
+      input, limits, start({0, 1, 0, 2}));
+
+  check(!unprofiled.profile.has_value(),
+        "local-search profiling is absent unless explicitly enabled");
+  check(profiled.profile.has_value() &&
+            profiled.profile->initial_objective_numerator >
+                profiled.objective->numerator &&
+            profiled.profile->objective_improvement_numerator ==
+                profiled.profile->initial_objective_numerator -
+                    profiled.objective->numerator,
+        "profile records initial quality and exact objective improvement");
+  check(profiled.profile->initialization_candidate_evaluations +
+                profiled.profile->move_candidate_evaluations +
+                profiled.profile->swap_candidate_evaluations +
+                profiled.profile
+                    ->three_function_move_candidate_evaluations ==
+            profiled.candidate_evaluations &&
+            profiled.profile->validator_calls ==
+                profiled.candidate_evaluations &&
+            profiled.profile->objective_calls +
+                    profiled.infeasible_candidates ==
+                profiled.candidate_evaluations,
+        "profile phase and feasible-evaluation counts reconcile exactly");
+  check(profiled.profile->move_assignments_considered > 0 &&
+            profiled.profile->move_neighbors_examined >=
+                profiled.profile->move_assignments_considered &&
+            profiled.profile->swap_pairs_examined > 0 &&
+            profiled.profile->candidate_evaluation_elapsed_ns >=
+                profiled.profile->validator_elapsed_ns +
+                    profiled.profile->objective_elapsed_ns,
+        "profile separates neighborhood work and nested evaluation timings");
+}
+
+void test_incremental_objective_is_opt_in_and_exact() {
+  const auto input = mapping_solver_test::make_tradeoff_input(
+      SolverObjectiveKind::NominalWeightedMean);
+  auto reference_limits = generous_limits();
+  reference_limits.profiling_enabled = true;
+  auto incremental_limits = reference_limits;
+  incremental_limits.incremental_objective_enabled = true;
+  const auto reference = scenario_aware_local_search(
+      input, reference_limits, start({0, 1, 0, 2}));
+  const auto incremental = scenario_aware_local_search(
+      input, incremental_limits, start({0, 1, 0, 2}));
+  const auto reconstructed = mapping_from_solver_indices(
+      input, incremental.assignment_node_indices,
+      incremental.route_candidate_indices);
+
+  check(!generous_limits().incremental_objective_enabled,
+        "incremental objective is disabled by default");
+  check(reference.status == ScenarioAwareSearchStatus::CandidateFound &&
+            incremental.status == reference.status &&
+            incremental.assignment_node_indices ==
+                reference.assignment_node_indices &&
+            incremental.route_candidate_indices ==
+                reference.route_candidate_indices &&
+            incremental.objective.has_value() &&
+            reconstructed.objective.has_value() &&
+            incremental.objective->numerator ==
+                reconstructed.objective->numerator &&
+            incremental.objective->denominator ==
+                reconstructed.objective->denominator &&
+            incremental.objective->scenario_peak_cpu_ppm ==
+                reconstructed.objective->scenario_peak_cpu_ppm &&
+            incremental.objective
+                    ->scenario_routed_traffic_bytes_per_second ==
+                reconstructed.objective
+                    ->scenario_routed_traffic_bytes_per_second,
+        "opt-in incremental neighborhood produces exact reference result");
+  check(incremental.profile->validator_calls ==
+                incremental.candidate_evaluations &&
+            incremental.profile->incremental_objective_initializations == 1 &&
+            incremental.profile
+                    ->incremental_objective_initialization_elapsed_ns > 0 &&
+            reconstructed.validation->feasible(),
+        "opt-in path retains Validator authority and accounts state setup");
+}
+
 }
 
 int main() {
@@ -237,9 +336,12 @@ int main() {
   test_improving_swap_and_invalid_neighbors();
   test_unchanged_local_optimum_is_deterministic();
   test_no_route_and_infeasible_candidate_are_distinct();
+  test_out_of_range_explicit_start_is_invalid_input();
   test_budget_retains_incumbent_without_partial_best_improvement();
   test_constructive_matches_small_oracle();
   test_constructive_repairs_coordinated_separation();
   test_wall_time_bound_retains_completed_incumbent();
+  test_profiling_is_opt_in_and_accounts_for_search_work();
+  test_incremental_objective_is_opt_in_and_exact();
   return failures == 0 ? 0 : 1;
 }

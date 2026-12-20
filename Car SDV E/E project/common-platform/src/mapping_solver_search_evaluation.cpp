@@ -1,5 +1,7 @@
 #include "mapping_solver_search_internal.hpp"
 
+#include "mapping_solver_internal.hpp"
+#include "mapping_solver_incremental_objective.hpp"
 #include "mapping_validator_internal.hpp"
 
 #include <algorithm>
@@ -90,7 +92,8 @@ SearchAssignmentEvaluation evaluate_search_assignment(
     const MappingSolverInput& input,
     const std::vector<std::size_t>& assignments,
     const ScenarioAwareSearchLimits limits, SearchDeadline& deadline,
-    ScenarioAwareSearchResult& result) {
+    ScenarioAwareSearchResult& result,
+    IncrementalObjectiveState* const objective_state) {
   const auto choices = compatible_routes(input, assignments);
   if (has_empty_choice(choices)) {
     ++result.assignments_without_route_candidates;
@@ -108,7 +111,16 @@ SearchAssignmentEvaluation evaluate_search_assignment(
     }
     auto routes = selected(choices, positions);
     ++result.candidate_evaluations;
-    auto candidate = mapping_from_solver_indices(input, assignments, routes);
+    auto candidate = objective_state != nullptr
+                         ? mapping_from_solver_indices_incremental_profiled(
+                               input, assignments, routes, *objective_state,
+                               result.profile.has_value() ? &*result.profile
+                                                          : nullptr)
+                     : result.profile.has_value()
+                         ? mapping_from_solver_indices_profiled(
+                               input, assignments, routes, *result.profile)
+                         : mapping_from_solver_indices(input, assignments,
+                                                       routes);
     if (candidate.status == SolverCandidateStatus::UnsupportedNumericRange) {
       evaluation.status = SearchEvaluationStatus::Unsupported;
       return evaluation;
