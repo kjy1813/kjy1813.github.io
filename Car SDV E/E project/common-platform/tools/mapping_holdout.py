@@ -20,9 +20,9 @@ from mapping_frozen_candidate import (
     ModelHashes,
     load_artifact,
     model_hashes,
-    provider_arguments,
     provider_record_sha256,
 )
+from mapping_frozen_config import provider_arguments
 from mapping_milp_model import JsonValue, ModelParseError, parse_model
 
 
@@ -220,7 +220,11 @@ def run(options: ReplayOptions) -> int:
         "result_status": "evaluated",
         "evaluation_partition": "holdout",
         "holdout_seed": options.holdout_seed,
+        "candidate": artifact.candidate_record(),
         "candidate_sha256": artifact.hashes.candidate_sha256,
+        "artifact_hashes": artifact.hashes.record(),
+        "source_search_policy_controls": None if artifact.search_policy is None
+            else artifact.search_policy.record(),
         "checks": checks,
         "source_candidate": source_candidate,
         "holdout_candidate": holdout_candidate,
