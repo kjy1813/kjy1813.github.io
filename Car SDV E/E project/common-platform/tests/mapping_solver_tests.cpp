@@ -142,8 +142,9 @@ void test_scope_limits_and_invalid_input_are_explicit() {
       SolverObjectiveKind::NominalWeightedMean);
   const auto capped = finite_route_mapping_oracle(input, {1, 1});
   check(capped.status == FiniteRouteOracleStatus::SearchLimitReached &&
-            !capped.search_space_complete,
-        "oracle cap is incomplete search rather than infeasibility");
+            !capped.search_space_complete && capped.mapping.has_value() &&
+            capped.objective.has_value(),
+        "oracle cap is incomplete search and retains its feasible incumbent");
 
   input.objective.cpu_scale_ppm = 0;
   check(validate_mapping_solver_input(input).status ==

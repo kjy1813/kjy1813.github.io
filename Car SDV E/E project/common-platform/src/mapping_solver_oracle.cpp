@@ -2,6 +2,7 @@
 
 #include "mapping_validator_internal.hpp"
 
+#include <chrono>
 #include <utility>
 
 namespace zonalsdv::ee {
@@ -79,6 +80,16 @@ bool has_empty_choice(const std::vector<std::vector<std::size_t>>& choices) {
 FiniteRouteOracleResult finite_route_mapping_oracle(
     const MappingSolverInput& input, const FiniteRouteOracleLimits limits) {
   FiniteRouteOracleResult result;
+  const auto started = std::chrono::steady_clock::now();
+  const auto wall_limit_reached = [&result, &started, &limits]() {
+    const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                             std::chrono::steady_clock::now() - started)
+                             .count();
+    if (elapsed > 0) result.wall_elapsed_ns = static_cast<std::uint64_t>(elapsed);
+    result.wall_time_limit_reached =
+        result.wall_elapsed_ns >= limits.maximum_wall_time_ns;
+    return result.wall_time_limit_reached;
+  };
   const auto input_check = validate_mapping_solver_input(input);
   if (input_check.status != MappingSolverInputStatus::Ready) {
     result.status = input_check.status ==
@@ -92,6 +103,10 @@ FiniteRouteOracleResult finite_route_mapping_oracle(
   std::vector<std::size_t> assignment_positions(assignments.size(), 0);
   bool more_assignments = true;
   while (more_assignments) {
+    if (wall_limit_reached()) {
+      result.status = FiniteRouteOracleStatus::SearchLimitReached;
+      return result;
+    }
     if (result.assignment_combinations_evaluated >=
         limits.maximum_assignment_combinations) {
       result.status = FiniteRouteOracleStatus::SearchLimitReached;
@@ -104,6 +119,10 @@ FiniteRouteOracleResult finite_route_mapping_oracle(
       std::vector<std::size_t> route_positions(routes.size(), 0);
       bool more_routes = true;
       while (more_routes) {
+        if (wall_limit_reached()) {
+          result.status = FiniteRouteOracleStatus::SearchLimitReached;
+          return result;
+        }
         if (result.route_combinations_evaluated >=
             limits.maximum_route_combinations) {
           result.status = FiniteRouteOracleStatus::SearchLimitReached;
@@ -128,6 +147,7 @@ FiniteRouteOracleResult finite_route_mapping_oracle(
     more_assignments = advance(assignment_positions, assignments);
   }
   result.search_space_complete = true;
+  static_cast<void>(wall_limit_reached());
   result.status = result.mapping.has_value()
                       ? FiniteRouteOracleStatus::OptimalWithinCandidates
                       : FiniteRouteOracleStatus::NoFeasibleWithinCandidates;
