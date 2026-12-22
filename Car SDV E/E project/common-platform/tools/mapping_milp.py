@@ -211,7 +211,7 @@ def run(options: Options, process_started_ns: int | None = None) -> int:
         }
 
     record: ProviderRecord = {
-        "schema_version": 1,
+        "schema_version": 1, "record_type": "mapping_milp_result",
         "result_status": classification.result_status,
         "scipy_status": outcome.raw.status,
         "scipy_reported_status": outcome.status.value,
