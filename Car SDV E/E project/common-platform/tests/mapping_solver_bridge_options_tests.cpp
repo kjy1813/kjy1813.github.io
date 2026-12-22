@@ -156,6 +156,27 @@ void test_balanced_multi_start_is_a_distinct_explicit_strategy() {
         "C++ bridge exposes balanced allocation separately from greedy-share");
 }
 
+void test_adaptive_balanced_multi_start_is_explicit_and_exclusive() {
+  auto arguments = sized_arguments();
+  arguments[5] = "--local-search";
+  arguments.push_back("--adaptive-balanced-deterministic-multi-start");
+  std::vector<char*> argv;
+  for (auto& argument : arguments) argv.push_back(argument.data());
+  const auto options =
+      parse_options(static_cast<int>(argv.size()), argv.data());
+  auto conflicting = arguments;
+  conflicting.push_back("--balanced-deterministic-multi-start");
+  auto explicit_start = arguments;
+  explicit_start.insert(explicit_start.end(), {"--search-start-node", "0"});
+
+  check(options.adaptive_balanced_deterministic_multi_start &&
+            !options.balanced_deterministic_multi_start &&
+            !options.deterministic_multi_start &&
+            rejects_with(std::move(conflicting), "cannot combine") &&
+            rejects_with(std::move(explicit_start), "cannot use"),
+        "C++ bridge exposes adaptive balanced allocation as an opt-in strategy");
+}
+
 void test_search_policy_controls_are_explicit_and_default_off() {
   auto defaults = sized_arguments();
   defaults[5] = "--local-search";
@@ -239,6 +260,7 @@ int main() {
   test_local_search_profile_and_start_are_explicit();
   test_deterministic_multi_start_is_explicit_and_local_search_only();
   test_balanced_multi_start_is_a_distinct_explicit_strategy();
+  test_adaptive_balanced_multi_start_is_explicit_and_exclusive();
   test_search_policy_controls_are_explicit_and_default_off();
   test_greedy_path_budget_is_explicit_and_mode_scoped();
   test_end_to_end_budget_is_additive_and_search_scoped();

@@ -30,6 +30,7 @@ struct Options {
   bool incremental_objective_enabled{};
   bool deterministic_multi_start{};
   bool balanced_deterministic_multi_start{};
+  bool adaptive_balanced_deterministic_multi_start{};
   std::vector<std::size_t> search_start_nodes;
   std::optional<solver_fixture::SizeControlledFixtureConfig> size_controlled;
   std::optional<solver_fixture::DiversifiedFixtureConfig> diversified;

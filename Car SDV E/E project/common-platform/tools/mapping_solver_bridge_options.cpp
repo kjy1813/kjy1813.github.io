@@ -1,5 +1,6 @@
 #include "mapping_solver_bridge_options.hpp"
 #include "mapping_solver_bridge_generated.hpp"
+#include "mapping_solver_bridge_multi_start_options.hpp"
 
 #include <cstddef>
 #include <iostream>
@@ -58,8 +59,9 @@ void usage(std::ostream& output) {
                 "[--max-path-exploration-steps N] "
                 "[--max-three-function-move-combinations N] "
                 "[--incremental-objective] [--profile-local-search] "
-                "[--deterministic-multi-start | "
-               "--balanced-deterministic-multi-start] "
+                 "[--deterministic-multi-start | "
+               "--balanced-deterministic-multi-start | "
+               "--adaptive-balanced-deterministic-multi-start] "
                "[--search-start-node INDEX ...]\n"
             "Sized fixture options: --functions 4|8|16|32|64 "
             "--partition train|validation|holdout --seed N --scenario-weight N "
@@ -102,22 +104,7 @@ Options parse_options(const int argc, char** argv) {
       options.incremental_objective_enabled = true;
       continue;
     }
-    if (option == "--deterministic-multi-start") {
-      if (options.deterministic_multi_start) {
-        throw std::invalid_argument(
-            "duplicate option: --deterministic-multi-start");
-      }
-      options.deterministic_multi_start = true;
-      continue;
-    }
-    if (option == "--balanced-deterministic-multi-start") {
-      if (options.balanced_deterministic_multi_start) {
-        throw std::invalid_argument(
-            "duplicate option: --balanced-deterministic-multi-start");
-      }
-      options.balanced_deterministic_multi_start = true;
-      continue;
-    }
+    if (parse_multi_start_flag(option, options)) continue;
     if (option == "--emit-model" || option == "--validate-candidate" ||
         option == "--oracle" || option == "--local-search" ||
         option == "--greedy") {
@@ -183,8 +170,9 @@ Options parse_options(const int argc, char** argv) {
   options.mode = *mode;
   if ((options.profile_local_search || options.incremental_objective_enabled ||
        seen.count("--max-three-function-move-combinations") != 0 ||
-       options.deterministic_multi_start ||
-       options.balanced_deterministic_multi_start ||
+        options.deterministic_multi_start ||
+        options.balanced_deterministic_multi_start ||
+        options.adaptive_balanced_deterministic_multi_start ||
        !options.search_start_nodes.empty()) &&
        options.mode != Mode::LocalSearch) {
     throw std::invalid_argument("local-search options require --local-search");
@@ -200,21 +188,7 @@ Options parse_options(const int argc, char** argv) {
     throw std::invalid_argument(
         "end-to-end budget requires oracle, local-search, or greedy search modes");
   }
-  if (options.deterministic_multi_start &&
-      !options.search_start_nodes.empty()) {
-    throw std::invalid_argument(
-        "deterministic multi-start cannot use an explicit search start");
-  }
-  if (options.balanced_deterministic_multi_start &&
-      !options.search_start_nodes.empty()) {
-    throw std::invalid_argument(
-        "balanced deterministic multi-start cannot use an explicit search start");
-  }
-  if (options.deterministic_multi_start &&
-      options.balanced_deterministic_multi_start) {
-    throw std::invalid_argument(
-        "cannot combine greedy-share and balanced deterministic multi-start");
-  }
+  validate_multi_start_options(options);
   if (options.fixture == "sized") {
     if (has_diversified_values(generated)) {
       throw std::invalid_argument(
