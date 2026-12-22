@@ -161,8 +161,8 @@ def main() -> int:
             root, "python-no-scipy",
             "import importlib.abc\n"
             "from pathlib import Path\n"
-            "import runpy\n"
-            "import sys\n"
+            "import runpy, sys, types\n"
+            "sys.modules.setdefault('numpy', types.ModuleType('numpy'))\n"
             "class BlockScipy(importlib.abc.MetaPathFinder):\n"
             "    def find_spec(self, fullname, path=None, target=None):\n"
             "        if fullname == 'scipy' or fullname.startswith('scipy.'):\n"
