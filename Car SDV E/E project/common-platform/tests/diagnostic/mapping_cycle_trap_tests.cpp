@@ -153,6 +153,34 @@ void test_balanced_starts_share_one_three_function_cap() {
         "balanced starts consume one invocation-global three-function cap");
 }
 
+void test_three_adaptive_starts_share_one_three_function_cap() {
+  const auto fixture = make_fixture();
+  auto search_limits = limits();
+  search_limits.profiling_enabled = true;
+  search_limits.maximum_three_function_move_combinations = 1;
+  const ScenarioAwareSearchStart start{fixture.initial_assignment};
+  const ScenarioAwareMultiStartConfig config{
+      {start, start}, ScenarioAwareMultiStartAllocation::AdaptiveBalanced};
+  const auto result =
+      scenario_aware_multi_start_search(fixture.input, search_limits, config);
+
+  check(result.status == ScenarioAwareSearchStatus::SearchLimitReached &&
+            result.starts_attempted == 3 && result.starts_completed == 0 &&
+            result.start_telemetry.size() == 3 &&
+            result.three_function_move_combinations_examined == 1 &&
+            result.profile.has_value() &&
+            result.profile->three_function_move_combinations_examined == 1 &&
+            result.start_telemetry[0]
+                    .three_function_move_combinations_examined == 1 &&
+            result.start_telemetry[1]
+                    .three_function_move_combinations_examined == 0 &&
+            result.start_telemetry[2]
+                    .three_function_move_combinations_examined == 0 &&
+            result.assignment_node_indices == fixture.cycle_assignment &&
+            result.validation.has_value() && result.validation->feasible(),
+        "three adaptive starts consume one invocation-global cycle cap");
+}
+
 void test_three_function_move_shares_candidate_budget() {
   const auto fixture = make_fixture();
   auto search_limits = limits();
@@ -181,6 +209,7 @@ int main() {
   test_cycle_improved_mapping_is_accepted_by_full_validator();
   test_bounded_three_function_move_escapes_and_matches_oracle();
   test_balanced_starts_share_one_three_function_cap();
+  test_three_adaptive_starts_share_one_three_function_cap();
   test_three_function_move_shares_candidate_budget();
   return failures == 0 ? 0 : 1;
 }

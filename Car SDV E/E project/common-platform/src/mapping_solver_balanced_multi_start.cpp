@@ -199,23 +199,32 @@ ScenarioAwareSearchResult run_balanced_multi_start_search(
     add_result(result, state.result);
     if (completed(state)) ++result.starts_completed;
     statuses.push_back(state.termination);
-    result.start_telemetry.push_back(
-        {index, state.evaluation_quota, state.iteration_quota,
-         state.result.candidate_evaluations,
-         state.result.local_search_iterations,
-         state.result.three_function_move_combinations_examined,
-         state.termination,
-         state.initialization_completed, state.locally_optimal,
-         state.incumbent.has_value()
-             ? state.incumbent->candidate.objective
-             : std::optional<MappingSolverObjectiveValue>{}});
+    ScenarioAwareStartTelemetry telemetry;
+    telemetry.start_index = index;
+    telemetry.candidate_evaluation_quota = state.evaluation_quota;
+    telemetry.local_search_iteration_quota = state.iteration_quota;
+    telemetry.first_quota_candidate_evaluations =
+        state.result.candidate_evaluations;
+    telemetry.first_quota_local_search_iterations =
+        state.result.local_search_iterations;
+    telemetry.first_quota_termination = state.termination;
+    telemetry.candidate_evaluations = state.result.candidate_evaluations;
+    telemetry.local_search_iterations = state.result.local_search_iterations;
+    telemetry.three_function_move_combinations_examined =
+        state.result.three_function_move_combinations_examined;
+    telemetry.termination = state.termination;
+    telemetry.initialization_completed = state.initialization_completed;
+    telemetry.locally_optimal = state.locally_optimal;
+    telemetry.objective = state.incumbent.has_value()
+                              ? state.incumbent->candidate.objective
+                              : std::optional<MappingSolverObjectiveValue>{};
+    result.start_telemetry.push_back(std::move(telemetry));
   }
   result.starts_attempted = states.size();
   const auto wall_reached = observe_search_deadline(deadline, result);
   if (best.has_value()) retain_search_candidate(result, *best);
   if (result.winning_start_index.has_value()) {
     const auto& winner = states[*result.winning_start_index];
-    result.locally_optimal = winner.locally_optimal;
     if (result.profile.has_value() && winner.result.profile.has_value()) {
       result.profile->initial_objective_numerator =
           winner.result.profile->initial_objective_numerator;
@@ -232,6 +241,10 @@ ScenarioAwareSearchResult run_balanced_multi_start_search(
   }
   result.status =
       reduce_balanced_search_status(statuses, wall_reached, best.has_value());
+  if (result.status == ScenarioAwareSearchStatus::CandidateFound &&
+      result.winning_start_index.has_value()) {
+    result.locally_optimal = states[*result.winning_start_index].locally_optimal;
+  }
   return result;
 }
 

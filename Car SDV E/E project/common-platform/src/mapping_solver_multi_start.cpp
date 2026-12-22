@@ -24,7 +24,9 @@ void finish_result(ScenarioAwareSearchResult& result,
   if (incumbent.has_value()) {
     detail::retain_search_candidate(result, *incumbent);
   }
-  result.locally_optimal = locally_optimal;
+  result.locally_optimal =
+      result.status == ScenarioAwareSearchStatus::CandidateFound &&
+      locally_optimal;
   if (result.profile.has_value() && result.objective.has_value() &&
       result.profile->initial_objective_numerator >
           result.objective->numerator) {
@@ -117,6 +119,9 @@ ScenarioAwareSearchResult run_search(
 ScenarioAwareSearchResult scenario_aware_multi_start_search(
     const MappingSolverInput& input, const ScenarioAwareSearchLimits limits,
     const ScenarioAwareMultiStartConfig& config) {
+  if (config.allocation == ScenarioAwareMultiStartAllocation::AdaptiveBalanced) {
+    return detail::run_adaptive_multi_start_search(input, limits, config);
+  }
   if (config.allocation == ScenarioAwareMultiStartAllocation::Balanced) {
     return detail::run_balanced_multi_start_search(input, limits, config);
   }

@@ -191,6 +191,8 @@ void test_balanced_partial_scan_is_not_locally_optimal() {
       balanced_config({alternate_start()}));
 
   check(result.start_telemetry.size() == 2 &&
+            result.status == ScenarioAwareSearchStatus::SearchLimitReached &&
+            !result.locally_optimal &&
             result.start_telemetry[1].initialization_completed &&
             result.start_telemetry[1].termination ==
                 ScenarioAwareSearchStatus::SearchLimitReached &&
