@@ -162,6 +162,9 @@ def run(options: ReplayOptions) -> int:
                   artifact.config.seed), "--emit-model",
     ], successful=True)
     parse_model(json.dumps(source_model, separators=(",", ":")))
+    if artifact.search_contract_integrity != "legacy_unverifiable" and \
+            source_model.get("source_revision") != artifact.source_revision:
+        raise ArtifactError(detail="source provider revision mismatch")
     source_checks = _source_checks(artifact, model_hashes(source_model))
     if not all(source_checks.values()):
         raise ArtifactError(detail="source model identity mismatch")
@@ -169,6 +172,9 @@ def run(options: ReplayOptions) -> int:
     source_candidate = _provider_record(_validate_command(
         options, artifact, artifact.config.partition, artifact.config.seed),
         successful=False)
+    if artifact.search_contract_integrity != "legacy_unverifiable" and \
+            source_candidate.get("source_revision") != artifact.source_revision:
+        raise ArtifactError(detail="source validation revision mismatch")
     source_checks["source_validation"] = provider_record_sha256(
         source_candidate) == artifact.hashes.source_validation_sha256
     if not _is_feasible(source_candidate) or not all(source_checks.values()):
@@ -188,6 +194,9 @@ def run(options: ReplayOptions) -> int:
         "--emit-model",
     ], successful=True)
     parse_model(json.dumps(holdout_model, separators=(",", ":")))
+    if artifact.search_contract_integrity != "legacy_unverifiable" and \
+            holdout_model.get("source_revision") != artifact.source_revision:
+        raise ArtifactError(detail="holdout provider revision mismatch")
     holdout_identities = model_hashes(holdout_model)
     checks = {
         **source_checks,
@@ -214,6 +223,9 @@ def run(options: ReplayOptions) -> int:
         options, artifact, "holdout", options.holdout_seed), successful=False)
     if not _is_evaluated(holdout_candidate):
         raise ProviderError(detail="provider candidate validation failed")
+    if artifact.search_contract_integrity != "legacy_unverifiable" and \
+            holdout_candidate.get("source_revision") != artifact.source_revision:
+        raise ArtifactError(detail="holdout validation revision mismatch")
     _print({
         "schema_version": 1,
         "record_type": "frozen_candidate_replay",
@@ -225,6 +237,8 @@ def run(options: ReplayOptions) -> int:
         "artifact_hashes": artifact.hashes.record(),
         "source_search_policy_controls": None if artifact.search_policy is None
             else artifact.search_policy.record(),
+        "source_search_contract_integrity":
+            artifact.search_contract_integrity,
         "checks": checks,
         "source_candidate": source_candidate,
         "holdout_candidate": holdout_candidate,

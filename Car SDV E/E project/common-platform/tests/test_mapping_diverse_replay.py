@@ -128,7 +128,11 @@ def verify_case(provider: Path, root: Path, producer: Producer,
                 and limits["maximum_three_function_move_combinations"] == 8
                 and produced_record["search_policy_controls"] == {
                     "incremental_objective_enabled": True,
+                    "maximum_candidate_evaluations": 1000,
+                    "maximum_end_to_end_time_ms": None,
+                    "maximum_local_search_iterations": 100,
                     "maximum_three_function_move_combinations": 8,
+                    "maximum_wall_time_ms": 30000,
                     "multi_start_allocation": "balanced",
                 }
             )

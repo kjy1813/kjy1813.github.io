@@ -137,6 +137,8 @@ def main() -> int:
         feasible_artifact_record = json.loads(feasible_artifact.read_text())
         legacy_artifact_record = dict(feasible_artifact_record)
         legacy_artifact_record.pop("source_revision")
+        legacy_artifact_record["schema_version"] = 1
+        legacy_artifact_record.pop("search_contract_integrity", None)
         legacy_artifact_path = root / "legacy.json"
         legacy_artifact_path.write_text(json.dumps(legacy_artifact_record))
         legacy_artifact = load_artifact(legacy_artifact_path)
