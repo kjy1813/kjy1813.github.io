@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from mapping_frozen_candidate import FrozenSearchPolicy
+from mapping_search_contract import SearchContract
 from mapping_milp_cli import CliInputError, Options, parse as parse_base
 
 
@@ -19,6 +19,8 @@ REQUIRED_LOCAL_LIMIT_OPTIONS = frozenset({
 })
 DETERMINISTIC_MULTI_START = "--deterministic-multi-start"
 BALANCED_DETERMINISTIC_MULTI_START = "--balanced-deterministic-multi-start"
+ADAPTIVE_BALANCED_DETERMINISTIC_MULTI_START = (
+    "--adaptive-balanced-deterministic-multi-start")
 INCREMENTAL_OBJECTIVE = "--incremental-objective"
 
 
@@ -32,12 +34,22 @@ class LocalOptions:
     incremental_objective_enabled: bool
     deterministic_multi_start: bool
     balanced_deterministic_multi_start: bool
+    adaptive_balanced_deterministic_multi_start: bool
 
-    def search_policy(self) -> FrozenSearchPolicy:
-        allocation = "balanced" if self.balanced_deterministic_multi_start else (
+    def search_policy(self) -> SearchContract:
+        allocation = (
+            "adaptive_balanced"
+            if self.adaptive_balanced_deterministic_multi_start else
+            "balanced" if self.balanced_deterministic_multi_start else
             "greedy_share" if self.deterministic_multi_start else "single")
-        return FrozenSearchPolicy(
+        end_to_end_seconds = self.base.maximum_end_to_end_time_seconds
+        return SearchContract(
             self.incremental_objective_enabled,
+            self.maximum_candidate_evaluations,
+            self.maximum_local_search_iterations,
+            self.maximum_wall_time_ms,
+            None if end_to_end_seconds is None else
+            round(end_to_end_seconds * 1_000),
             self.maximum_three_function_move_combinations,
             allocation,
         )
@@ -50,7 +62,8 @@ def usage() -> str:
         "--max-candidate-evaluations N --max-local-search-iterations N "
         "--max-wall-time-ms N [--max-three-function-move-combinations N] "
         "[--incremental-objective] [--deterministic-multi-start | "
-        "--balanced-deterministic-multi-start] "
+        "--balanced-deterministic-multi-start | "
+        "--adaptive-balanced-deterministic-multi-start] "
         "--freeze-candidate PATH [--compare-oracle]"
     )
 
@@ -73,6 +86,7 @@ def parse(argv: list[str]) -> LocalOptions:
     limits: dict[str, int] = {}
     deterministic_multi_start = False
     balanced_deterministic_multi_start = False
+    adaptive_balanced_deterministic_multi_start = False
     incremental_objective_enabled = False
     index = 0
     while index < len(argv):
@@ -87,6 +101,12 @@ def parse(argv: list[str]) -> LocalOptions:
             if balanced_deterministic_multi_start:
                 raise CliInputError(detail=f"duplicate option: {option}")
             balanced_deterministic_multi_start = True
+            index += 1
+            continue
+        if option == ADAPTIVE_BALANCED_DETERMINISTIC_MULTI_START:
+            if adaptive_balanced_deterministic_multi_start:
+                raise CliInputError(detail=f"duplicate option: {option}")
+            adaptive_balanced_deterministic_multi_start = True
             index += 1
             continue
         if option == INCREMENTAL_OBJECTIVE:
@@ -118,7 +138,8 @@ def parse(argv: list[str]) -> LocalOptions:
         raise CliInputError(detail="MILP-only limit options are not supported")
     if base.freeze_candidate is None:
         raise CliInputError(detail="local-search candidate artifact is required")
-    if deterministic_multi_start and balanced_deterministic_multi_start:
+    if sum((deterministic_multi_start, balanced_deterministic_multi_start,
+            adaptive_balanced_deterministic_multi_start)) > 1:
         raise CliInputError(detail="cannot combine deterministic multi-start modes")
     return LocalOptions(
         base,
@@ -129,4 +150,5 @@ def parse(argv: list[str]) -> LocalOptions:
         incremental_objective_enabled,
         deterministic_multi_start,
         balanced_deterministic_multi_start,
+        adaptive_balanced_deterministic_multi_start,
     )

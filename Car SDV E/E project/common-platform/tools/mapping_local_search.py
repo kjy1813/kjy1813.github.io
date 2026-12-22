@@ -24,6 +24,7 @@ from mapping_frozen_candidate import (
     write_artifact,
 )
 from mapping_local_search_cli import (
+    ADAPTIVE_BALANCED_DETERMINISTIC_MULTI_START,
     BALANCED_DETERMINISTIC_MULTI_START,
     DETERMINISTIC_MULTI_START,
     INCREMENTAL_OBJECTIVE,
@@ -92,8 +93,10 @@ def _validate_command(options: LocalOptions, assignments: tuple[int, ...],
 
 def _objective_match(left: ProviderRecord, right: ProviderRecord) -> bool:
     fields = ("objective_numerator", "objective_denominator")
-    return all(isinstance(left.get(field), int) for field in fields) and all(
-        left.get(field) == right.get(field) for field in fields)
+    return all(type(left.get(field)) is int and type(right.get(field)) is int
+               for field in fields) and left.get("objective_denominator", 0) > 0 \
+        and right.get("objective_denominator", 0) > 0 and all(
+            left.get(field) == right.get(field) for field in fields)
 
 
 def run(options: LocalOptions) -> int:
@@ -117,39 +120,85 @@ def run(options: LocalOptions) -> int:
         search_command.append(DETERMINISTIC_MULTI_START)
     if options.balanced_deterministic_multi_start:
         search_command.append(BALANCED_DETERMINISTIC_MULTI_START)
+    if options.adaptive_balanced_deterministic_multi_start:
+        search_command.append(ADAPTIVE_BALANCED_DETERMINISTIC_MULTI_START)
+    if options.base.maximum_end_to_end_time_seconds is not None:
+        search_command.extend((
+            "--max-end-to-end-time-ms",
+            str(round(options.base.maximum_end_to_end_time_seconds * 1_000)),
+        ))
     search = _provider_record(search_command)
+    revision = model_record.get("source_revision")
+    if not isinstance(revision, str) or not revision or \
+            search.get("source_revision") != revision:
+        raise ProviderError(detail="provider search revision mismatch")
+    if not options.search_policy().provider_matches(search):
+        raise ProviderError(detail="provider emitted mismatched search contract")
     assignments = _indices(search, "assignment_node_indices")
     routes = _indices(search, "route_candidate_indices")
+    if search.get("record_type") != "local_search":
+        raise ProviderError(detail="provider emitted invalid local-search record")
+    search_status = search.get("status")
+    search_return_code = search.get("provider_return_code")
+    candidate_result = (
+        search_status == "candidate_found" and search_return_code == 0
+    ) or (
+        search_status in {"search_limit_reached", "wall_time_limit_reached"}
+        and search_return_code == 1
+    )
+    no_candidate_result = (
+        search_status in {
+            "search_limit_reached", "wall_time_limit_reached",
+            "heuristic_no_feasible_candidate", "heuristic_no_route_candidate",
+            "invalid_input", "unsupported_numeric_range",
+        }
+        and search_return_code == 1
+    )
+    if assignments and not candidate_result:
+        raise ProviderError(detail="provider emitted invalid candidate result")
+    if not assignments and not no_candidate_result:
+        raise ProviderError(detail="provider emitted invalid no-candidate result")
+    if search_status in {"search_limit_reached", "wall_time_limit_reached"} \
+            and (search.get("locally_optimal") is not False
+                 or search.get("wall_time_limit_reached") is not (
+                     search_status == "wall_time_limit_reached")):
+        raise ProviderError(detail="provider emitted contradictory limit telemetry")
     validation: ProviderRecord | None = None
+    feasible = False
     artifact_record: ProviderRecord = {"status": "not_run", "reason": "no_incumbent"}
     if assignments:
         validation = _provider_record(
             _validate_command(options, assignments, routes))
+        if validation.get("source_revision") != revision:
+            raise ProviderError(detail="provider validation revision mismatch")
+        if not _objective_match(search, validation):
+            raise ProviderError(detail="provider objective fraction mismatch")
         feasible = (
             validation.get("provider_return_code") == 0
             and validation.get("candidate_status") == "feasible"
             and validation.get("validation_status") == "feasible"
-            and _objective_match(search, validation)
         )
-        if feasible:
-            artifact = create_artifact(
-                model_record, validation, assignments, routes,
-                options.search_policy())
-            write_artifact(options.base.freeze_candidate, artifact)
-            artifact_record = {
-                "status": "written",
-                "candidate_sha256": artifact.hashes.candidate_sha256,
-                "source_model_sha256": artifact.hashes.source_model_sha256,
-            }
-        else:
+        if not feasible:
             artifact_record = {
                 "status": "not_run", "reason": "source_candidate_rejected"}
     oracle: ProviderRecord | None = None
     oracle_match: bool | None = None
     if options.base.compare_oracle:
         oracle = _provider_record([*_base_command(options), "--oracle"])
+        if oracle.get("source_revision") != revision:
+            raise ProviderError(detail="provider oracle revision mismatch")
         if validation is not None:
             oracle_match = _objective_match(validation, oracle)
+    if feasible and validation is not None:
+        artifact = create_artifact(
+            model_record, validation, assignments, routes,
+            options.search_policy())
+        write_artifact(options.base.freeze_candidate, artifact)
+        artifact_record = {
+            "status": "written",
+            "candidate_sha256": artifact.hashes.candidate_sha256,
+            "source_model_sha256": artifact.hashes.source_model_sha256,
+        }
     candidate: ProviderRecord | None = None
     if assignments:
         candidate = {
