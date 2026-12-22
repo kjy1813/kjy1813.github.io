@@ -1,4 +1,5 @@
 #include "mapping_solver_bridge_local_search.hpp"
+#include "mapping_solver_bridge_multi_start_output.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -8,25 +9,6 @@
 #include <vector>
 namespace zonalsdv::ee::solver_bridge {
 namespace {
-const char* status_name(const ScenarioAwareSearchStatus status) {
-  switch (status) {
-    case ScenarioAwareSearchStatus::CandidateFound:
-      return "candidate_found";
-    case ScenarioAwareSearchStatus::HeuristicNoFeasibleCandidate:
-      return "heuristic_no_feasible_candidate";
-    case ScenarioAwareSearchStatus::HeuristicNoRouteCandidate:
-      return "heuristic_no_route_candidate";
-    case ScenarioAwareSearchStatus::SearchLimitReached:
-      return "search_limit_reached";
-    case ScenarioAwareSearchStatus::WallTimeLimitReached:
-      return "wall_time_limit_reached";
-    case ScenarioAwareSearchStatus::InvalidInput:
-      return "invalid_input";
-    case ScenarioAwareSearchStatus::UnsupportedNumericRange:
-      return "unsupported_numeric_range";
-  }
-  return "invalid_input";
-}
 void print_objective(const std::optional<MappingSolverObjectiveValue>& value) {
   if (!value.has_value()) {
     std::cout << "\"objective_numerator\":null,\"objective_denominator\":null";
@@ -80,11 +62,14 @@ ScenarioAwareSearchResult run_search(const MappingSolverInput& input,
       options.maximum_three_function_move_combinations,
       options.incremental_objective_enabled};
   if (options.deterministic_multi_start ||
-      options.balanced_deterministic_multi_start) {
+      options.balanced_deterministic_multi_start ||
+      options.adaptive_balanced_deterministic_multi_start) {
     return scenario_aware_multi_start_search(
         input, limits,
         {{deterministic_alternate(input)},
-         options.balanced_deterministic_multi_start
+         options.adaptive_balanced_deterministic_multi_start
+             ? ScenarioAwareMultiStartAllocation::AdaptiveBalanced
+         : options.balanced_deterministic_multi_start
              ? ScenarioAwareMultiStartAllocation::Balanced
              : ScenarioAwareMultiStartAllocation::GreedyShare});
   }
@@ -101,7 +86,8 @@ void print_profile(const ScenarioAwareSearchResult& result) {
             << ",\"timing_perturbs_profiled_run\":true"
             << ",\"candidate_timing_scope\":\"validator_plus_objective\""
          << ",\"objective_timing_includes_internal_validation\":false"
-            << ",\"termination_reason\":\"" << status_name(result.status)
+            << ",\"termination_reason\":\""
+            << local_search_status_name(result.status)
             << '"' << ",\"initial_objective_numerator\":"
             << profile.initial_objective_numerator
             << ",\"initial_objective_denominator\":"
@@ -137,39 +123,6 @@ void print_profile(const ScenarioAwareSearchResult& result) {
             << profile.incremental_objective_initialization_elapsed_ns << '}';
 }
 
-void print_start_telemetry(const ScenarioAwareSearchResult& result) {
-  std::cout << ",\"starts\":[";
-  for (std::size_t index = 0; index < result.start_telemetry.size(); ++index) {
-    if (index != 0) std::cout << ',';
-    const auto& start = result.start_telemetry[index];
-    std::cout << "{\"start_index\":" << start.start_index
-              << ",\"candidate_evaluation_quota\":"
-              << start.candidate_evaluation_quota
-              << ",\"local_search_iteration_quota\":"
-              << start.local_search_iteration_quota
-              << ",\"candidate_evaluations\":" << start.candidate_evaluations
-              << ",\"local_search_iterations\":" << start.local_search_iterations
-              << ",\"three_function_move_combinations_examined\":"
-              << start.three_function_move_combinations_examined
-              << ",\"termination\":\""
-              << status_name(start.termination)
-              << "\",\"initialization_completed\":"
-              << (start.initialization_completed ? "true" : "false")
-              << ",\"locally_optimal\":"
-              << (start.locally_optimal ? "true" : "false")
-              << ",\"objective_numerator\":";
-    if (start.objective.has_value()) {
-      std::cout << start.objective->numerator
-                << ",\"objective_denominator\":"
-                << start.objective->denominator;
-    } else {
-      std::cout << "null,\"objective_denominator\":null";
-    }
-    std::cout << '}';
-  }
-  std::cout << ']';
-}
-
 }
 
 int print_local_search(const MappingSolverInput& input, const Options& options,
@@ -186,7 +139,8 @@ int print_local_search(const MappingSolverInput& input, const Options& options,
     finish_algorithm(timing);
   }
   std::cout << "{\"schema_version\":1,\"record_type\":\"local_search\""
-            << ",\"status\":\"" << status_name(result.status) << '"'
+            << ",\"status\":\"" << local_search_status_name(result.status)
+            << '"'
             << ",\"candidate_scope\":\"finite_endpoint_route_candidates\""
             << ",\"global_claim\":false,\"locally_optimal\":"
             << (result.locally_optimal ? "true" : "false")
@@ -208,9 +162,12 @@ int print_local_search(const MappingSolverInput& input, const Options& options,
             << ",\"wall_time_limit_reached\":"
             << (result.wall_time_limit_reached ? "true" : "false");
   if (options.deterministic_multi_start ||
-      options.balanced_deterministic_multi_start) {
+      options.balanced_deterministic_multi_start ||
+      options.adaptive_balanced_deterministic_multi_start) {
     std::cout << ",\"search_policy\":\""
-              << (options.balanced_deterministic_multi_start
+              << (options.adaptive_balanced_deterministic_multi_start
+                      ? "deterministic_two_start_adaptive_balanced"
+                  : options.balanced_deterministic_multi_start
                       ? "deterministic_two_start_balanced"
                       : "deterministic_two_start")
               << '"'
@@ -222,7 +179,8 @@ int print_local_search(const MappingSolverInput& input, const Options& options,
     } else {
       std::cout << "null";
     }
-    if (options.balanced_deterministic_multi_start) {
+    if (options.balanced_deterministic_multi_start ||
+        options.adaptive_balanced_deterministic_multi_start) {
       print_start_telemetry(result);
     }
   }
