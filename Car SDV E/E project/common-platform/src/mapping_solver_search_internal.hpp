@@ -81,6 +81,10 @@ struct SearchExecution {
     const MappingSolverInput& input, ScenarioAwareSearchLimits limits,
     const ScenarioAwareMultiStartConfig& config);
 
+[[nodiscard]] ScenarioAwareSearchResult run_adaptive_multi_start_search(
+    const MappingSolverInput& input, ScenarioAwareSearchLimits limits,
+    const ScenarioAwareMultiStartConfig& config);
+
 [[nodiscard]] ScenarioAwareSearchStatus reduce_balanced_search_status(
     const std::vector<ScenarioAwareSearchStatus>& statuses, bool wall_reached,
     bool has_incumbent);

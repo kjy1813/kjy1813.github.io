@@ -127,6 +127,7 @@ struct ScenarioAwareSearchStart {
 enum class ScenarioAwareMultiStartAllocation {
   GreedyShare,
   Balanced,
+  AdaptiveBalanced,
 };
 
 struct ScenarioAwareMultiStartConfig {
@@ -171,6 +172,15 @@ struct ScenarioAwareStartTelemetry {
   std::size_t start_index{};
   std::uint64_t candidate_evaluation_quota{};
   std::uint64_t local_search_iteration_quota{};
+  std::uint64_t first_quota_candidate_evaluations{};
+  std::uint64_t first_quota_local_search_iterations{};
+  ScenarioAwareSearchStatus first_quota_termination{
+      ScenarioAwareSearchStatus::InvalidInput};
+  std::uint64_t redistributed_candidate_evaluation_quota{};
+  std::uint64_t redistributed_local_search_iteration_quota{};
+  std::uint64_t redistributed_candidate_evaluations{};
+  std::uint64_t redistributed_local_search_iterations{};
+  std::uint64_t reinitializations{};
   std::uint64_t candidate_evaluations{};
   std::uint64_t local_search_iterations{};
   std::uint64_t three_function_move_combinations_examined{};
@@ -178,6 +188,7 @@ struct ScenarioAwareStartTelemetry {
       ScenarioAwareSearchStatus::InvalidInput};
   bool initialization_completed{};
   bool locally_optimal{};
+  std::optional<MappingSolverObjectiveValue> initial_objective;
   std::optional<MappingSolverObjectiveValue> objective;
 };
 
