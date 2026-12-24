@@ -25,8 +25,11 @@ using zonalsdv::common::TerminalReason;
 using zonalsdv::common::TerminalStatus;
 using zonalsdv::common::account_terminal_outcomes;
 using zonalsdv::sdv::DispatchResult;
+using zonalsdv::sdv::ReleaseAwareOptions;
+using zonalsdv::sdv::ReleaseForecast;
 using zonalsdv::sdv::RuntimeOptions;
 using zonalsdv::sdv::RuntimeRequest;
+using zonalsdv::sdv::SchedulingPolicy;
 using zonalsdv::sdv::VehicleServiceFramework;
 
 int failures = 0;
@@ -244,6 +247,56 @@ void test_prework_ttl_expiry_has_one_expired_terminal_outcome() {
         "pre-work expiry records no work completion or delivery");
 }
 
+RuntimeOptions release_aware_options() {
+  RuntimeOptions options;
+  options.policy = SchedulingPolicy::ReleaseAwareEdf;
+  options.release_aware = ReleaseAwareOptions{100, 0, 0, 100};
+  return options;
+}
+
+ReleaseForecast release_forecast() {
+  return ReleaseForecast{100, 1'000, 10, 0,
+                         JobId{"control", 0, "run-paused"}};
+}
+
+void test_paused_runtime_rejects_dispatch_until_release() {
+  VehicleServiceFramework runtime(RuntimeOptions{});
+  check(runtime.register_service("control", [](const auto&) {}) &&
+            runtime.start_paused(),
+        "paused runtime reaches its readiness barrier");
+  const RuntimeRequest request{
+      JobRelease{JobId{"control", 0, "run-paused"}, 100,
+                 std::numeric_limits<std::uint64_t>::max(), std::nullopt},
+      100,
+      0};
+  check(runtime.dispatch("control", request) == DispatchResult::NotRunning,
+        "paused runtime rejects admission before worker release");
+  check(runtime.release_workers(), "configured ordinary runtime releases workers");
+  runtime.stop();
+}
+
+void test_release_aware_paused_runtime_requires_forecasts() {
+  VehicleServiceFramework runtime(release_aware_options());
+  check(runtime.register_service("control", [](const auto&) {}) &&
+            runtime.start_paused(),
+        "release-aware runtime reaches its readiness barrier");
+  check(!runtime.release_workers(),
+        "release-aware runtime cannot release without forecasts");
+  check(runtime.configure_release_forecasts({release_forecast()}) &&
+            runtime.release_workers(),
+        "release-aware runtime releases after forecast installation");
+  runtime.stop();
+}
+
+void test_forecasts_cannot_be_configured_after_unpaused_start() {
+  VehicleServiceFramework runtime(release_aware_options());
+  check(runtime.register_service("control", [](const auto&) {}) && runtime.start(),
+        "release-aware legacy start remains available");
+  check(!runtime.configure_release_forecasts({release_forecast()}),
+        "forecast configuration is rejected after workers are unpaused");
+  runtime.stop();
+}
+
 }
 
 int main() {
@@ -254,5 +307,8 @@ int main() {
   test_handler_failure_has_a_dropped_terminal_outcome();
   test_queue_full_release_has_one_dropped_terminal_outcome();
   test_prework_ttl_expiry_has_one_expired_terminal_outcome();
+  test_paused_runtime_rejects_dispatch_until_release();
+  test_release_aware_paused_runtime_requires_forecasts();
+  test_forecasts_cannot_be_configured_after_unpaused_start();
   return failures == 0 ? 0 : 1;
 }

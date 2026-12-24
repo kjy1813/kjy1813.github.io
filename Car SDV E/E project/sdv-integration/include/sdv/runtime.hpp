@@ -1,6 +1,7 @@
 #pragma once
 
 #include "cp02/workload.hpp"
+#include "sdv/freshness.hpp"
 
 #include <chrono>
 #include <condition_variable>
@@ -51,6 +52,8 @@ enum class TraceStage {
   Late,
   ExpiredBeforeWork,
   ExpiredAfterWork,
+  ResultFreshnessStale,
+  ResultFreshnessUnknown,
   HandlerFailed,
 };
 
@@ -77,6 +80,7 @@ inline constexpr std::uint64_t max_release_aware_interval_ns =
     3'600'000'000'000ULL;
 
 [[nodiscard]] std::uint64_t monotonic_now_ns() noexcept;
+[[nodiscard]] std::optional<std::uint64_t> thread_cpu_now_ns() noexcept;
 
 struct RuntimeRequest {
   zonalsdv::common::JobRelease release;
@@ -84,6 +88,7 @@ struct RuntimeRequest {
   std::int32_t priority;
   std::uint64_t estimated_cost_ns{0};
   std::uint64_t forecast_index{0};
+  std::optional<ResultFreshnessSpec> result_freshness{};
 };
 
 struct ReleaseAwareOptions {
@@ -136,6 +141,8 @@ struct RuntimeOptions {
   std::optional<ReleaseAwareOptions> release_aware;
   std::vector<ReleaseForecast> release_forecasts;
   std::function<std::uint64_t()> monotonic_clock{monotonic_now_ns};
+  std::function<std::optional<std::uint64_t>()> thread_cpu_clock{
+      thread_cpu_now_ns};
 };
 
 struct TraceEvent {
@@ -177,6 +184,9 @@ struct RuntimeCounts {
   std::size_t unfinished_after_drain{0};
   std::size_t capacity_reached{0};
   std::size_t handler_failures{0};
+  std::size_t result_fresh_valid{0};
+  std::size_t result_fresh_stale{0};
+  std::size_t result_fresh_unknown{0};
   std::size_t deadline_miss_count{0};
   std::size_t trace_dropped{0};
   std::size_t dispatch_telemetry_dropped{0};
@@ -199,6 +209,10 @@ class VehicleServiceFramework {
   [[nodiscard]] bool register_service(std::string service_id,
                                       ServiceHandler handler);
   [[nodiscard]] bool start();
+  [[nodiscard]] bool start_paused();
+  [[nodiscard]] bool release_workers();
+  [[nodiscard]] bool configure_release_forecasts(
+      std::vector<ReleaseForecast> forecasts);
   [[nodiscard]] DispatchResult dispatch(std::string_view service_id,
                                         RuntimeRequest request);
   [[nodiscard]] std::vector<DispatchResult> dispatch_same_release_batch(
@@ -209,6 +223,7 @@ class VehicleServiceFramework {
   [[nodiscard]] RuntimeCounts counts() const;
   [[nodiscard]] std::vector<zonalsdv::common::TerminalOutcome>
   terminal_outcomes() const;
+  [[nodiscard]] std::vector<FreshnessCheck> freshness_checks_snapshot() const;
   [[nodiscard]] std::size_t queue_depth() const;
   [[nodiscard]] std::vector<TraceEvent> trace_snapshot() const;
   [[nodiscard]] std::vector<DispatchTelemetryEvent>
@@ -223,11 +238,13 @@ class VehicleServiceFramework {
 
   [[nodiscard]] bool precedes(const QueuedRequest& left,
                               const QueuedRequest& right) const;
+  [[nodiscard]] bool start_impl(bool pause_workers);
   [[nodiscard]] DispatchDecision next_dispatch(std::uint64_t now_ns);
   [[nodiscard]] DispatchResult dispatch_locked(std::string_view service_id,
                                                RuntimeRequest request,
                                                std::uint64_t now_ns);
   [[nodiscard]] std::uint64_t current_time_ns() const;
+  void initialize_release_forecasts();
   void invalidate_clock_locked(std::size_t active_unfinished = 0);
   void expire_queued_locked(std::uint64_t now_ns);
   void observe_forecast_locked(std::uint64_t forecast_index);
@@ -239,9 +256,11 @@ class VehicleServiceFramework {
   void record_trace(const zonalsdv::common::JobId& id, TraceStage stage,
                      std::optional<std::uint64_t> enqueue_order = std::nullopt,
                      std::optional<std::size_t> worker_index = std::nullopt,
-                     std::optional<std::uint64_t> timestamp_ns = std::nullopt,
-                     std::optional<std::uint64_t> decision_started_ns = std::nullopt,
-                     std::optional<std::uint64_t> decision_completed_ns = std::nullopt);
+                      std::optional<std::uint64_t> timestamp_ns = std::nullopt,
+                      std::optional<std::uint64_t> decision_started_ns = std::nullopt,
+                      std::optional<std::uint64_t> decision_completed_ns = std::nullopt,
+                      const std::optional<std::uint64_t>*
+                          thread_cpu_timestamp_ns = nullptr);
   void record_terminal(zonalsdv::common::TerminalOutcome outcome);
   void record_dispatch_telemetry(DispatchTelemetryEvent event);
   void worker_loop(std::size_t worker_index);
@@ -251,6 +270,7 @@ class VehicleServiceFramework {
   mutable std::mutex mutex_;
   std::condition_variable queue_changed_;
   std::condition_variable became_idle_;
+  std::condition_variable workers_ready_;
   std::unordered_map<std::string, ServiceHandler> services_;
   std::unordered_map<std::uint64_t, ReleaseForecast> release_forecasts_by_index_;
   std::unordered_map<std::uint64_t, std::size_t> release_forecast_positions_;
@@ -260,6 +280,7 @@ class VehicleServiceFramework {
   std::vector<std::thread> workers_;
   std::set<std::tuple<std::string, std::string, std::uint64_t>> seen_job_ids_;
   std::vector<zonalsdv::common::TerminalOutcome> terminal_outcomes_;
+  std::vector<FreshnessCheck> freshness_checks_;
   std::vector<TraceEvent> trace_;
   std::vector<DispatchTelemetryEvent> dispatch_telemetry_;
   RuntimeCounts counts_;
@@ -267,6 +288,8 @@ class VehicleServiceFramework {
   std::uint64_t next_trace_event_sequence_{0};
   std::uint64_t next_dispatch_event_sequence_{0};
   std::size_t active_workers_{0};
+  std::size_t ready_worker_count_{0};
+  bool workers_paused_{false};
   bool started_{false};
   bool stopping_{false};
 };

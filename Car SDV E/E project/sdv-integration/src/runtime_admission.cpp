@@ -14,8 +14,11 @@ bool valid_request(const RuntimeRequest& request, const std::uint64_t now_ns) {
          !release.id.task_id.empty() && release.deadline_ns > release.release_ns &&
          request.actual_release_ns >= release.release_ns &&
          now_ns != 0 && request.actual_release_ns <= now_ns &&
-         (!release.ttl_expiry_ns.has_value() ||
-          *release.ttl_expiry_ns > release.release_ns);
+          (!release.ttl_expiry_ns.has_value() ||
+           *release.ttl_expiry_ns > release.release_ns) &&
+          (!request.result_freshness.has_value() ||
+           valid_result_freshness_spec(release.id, request.actual_release_ns,
+                                       *request.result_freshness));
 }
 
 bool release_aware_policy(const SchedulingPolicy policy) {
@@ -89,6 +92,14 @@ bool VehicleServiceFramework::register_service(std::string service_id,
 }
 
 bool VehicleServiceFramework::start() {
+  return start_impl(false);
+}
+
+bool VehicleServiceFramework::start_paused() {
+  return start_impl(true);
+}
+
+bool VehicleServiceFramework::start_impl(const bool pause_workers) {
   std::lock_guard lifecycle_lock(lifecycle_mutex_);
   std::unique_lock lock(mutex_);
   if (started_ || stopping_ || !queue_.empty() || active_workers_ != 0 ||
@@ -96,12 +107,15 @@ bool VehicleServiceFramework::start() {
       options_.worker_count > max_worker_count || options_.queue_capacity == 0 ||
       options_.queue_capacity > max_queue_capacity ||
       options_.trace_capacity > max_trace_capacity ||
-      !options_.monotonic_clock || counts_.clock_failed ||
+      !options_.monotonic_clock || !options_.thread_cpu_clock ||
+      counts_.clock_failed ||
       !valid_release_aware_options(options_)) {
     return false;
   }
   started_ = true;
   stopping_ = false;
+  ready_worker_count_ = 0;
+  workers_paused_ = pause_workers;
   try {
     workers_.reserve(options_.worker_count);
     for (std::size_t index = 0; index < options_.worker_count; ++index) {
@@ -118,8 +132,48 @@ bool VehicleServiceFramework::start() {
     workers_.clear();
     started_ = false;
     stopping_ = false;
+    ready_worker_count_ = 0;
+    workers_paused_ = false;
     return false;
   }
+  if (pause_workers) {
+    workers_ready_.wait(lock, [this] {
+      return ready_worker_count_ == workers_.size();
+    });
+  }
+  return true;
+}
+
+bool VehicleServiceFramework::release_workers() {
+  std::lock_guard lifecycle_lock(lifecycle_mutex_);
+  {
+    std::lock_guard lock(mutex_);
+    if (!started_ || stopping_ || !workers_paused_ ||
+        ready_worker_count_ != workers_.size() ||
+        (release_aware_policy(options_.policy) &&
+         options_.release_forecasts.empty())) {
+      return false;
+    }
+    workers_paused_ = false;
+  }
+  queue_changed_.notify_all();
+  return true;
+}
+
+bool VehicleServiceFramework::configure_release_forecasts(
+    std::vector<ReleaseForecast> forecasts) {
+  std::lock_guard lifecycle_lock(lifecycle_mutex_);
+  std::lock_guard lock(mutex_);
+  if (!started_ || stopping_ || !queue_.empty() || active_workers_ != 0 ||
+      !workers_paused_ || forecasts.empty() ||
+      !options_.release_forecasts.empty()) {
+    return false;
+  }
+  auto candidate = options_;
+  candidate.release_forecasts = forecasts;
+  if (!valid_release_aware_options(candidate)) return false;
+  options_.release_forecasts = std::move(forecasts);
+  initialize_release_forecasts();
   return true;
 }
 
@@ -127,7 +181,9 @@ DispatchResult VehicleServiceFramework::dispatch(
     const std::string_view service_id, RuntimeRequest request) {
   if (release_aware_policy(options_.policy)) return DispatchResult::InvalidRequest;
   std::lock_guard lock(mutex_);
-  if (!started_ || stopping_) return DispatchResult::NotRunning;
+  if (!started_ || stopping_ || workers_paused_) {
+    return DispatchResult::NotRunning;
+  }
   const auto now_ns = current_time_ns();
   if (now_ns == 0) {
     invalidate_clock_locked();
@@ -154,7 +210,7 @@ VehicleServiceFramework::dispatch_same_release_batch(
   results.reserve(items.size());
   bool accepted = false;
   std::lock_guard lock(mutex_);
-  if (!started_ || stopping_) {
+  if (!started_ || stopping_ || workers_paused_) {
     return std::vector<DispatchResult>(items.size(), DispatchResult::NotRunning);
   }
   const auto now_ns = current_time_ns();
