@@ -36,6 +36,43 @@ const char* wake_reason_label(const DispatchWakeReason reason) {
   return "INVALID";
 }
 
+const char* comparison_label(const ClockComparisonStatus status) {
+  switch (status) {
+    case ClockComparisonStatus::SameDomain: return "SAME_DOMAIN";
+    case ClockComparisonStatus::Incomparable: return "INCOMPARABLE";
+  }
+  return "INVALID";
+}
+
+const char* freshness_outcome_label(const FreshnessOutcome outcome) {
+  switch (outcome) {
+    case FreshnessOutcome::Valid: return "VALID";
+    case FreshnessOutcome::Stale: return "STALE";
+    case FreshnessOutcome::Unknown: return "UNKNOWN";
+  }
+  return "INVALID";
+}
+
+const char* freshness_reason_label(const FreshnessUnknownReason reason) {
+  switch (reason) {
+    case FreshnessUnknownReason::ClockDomainIncomparable:
+      return "CLOCK_DOMAIN_INCOMPARABLE";
+    case FreshnessUnknownReason::SourceTimeAfterCheck:
+      return "SOURCE_TIME_AFTER_CHECK";
+    case FreshnessUnknownReason::ClockUncertaintyInsufficient:
+      return "CLOCK_UNCERTAINTY_INSUFFICIENT";
+  }
+  return "INVALID";
+}
+
+const char* source_event_status_label(const SourceEventStatus status) {
+  switch (status) {
+    case SourceEventStatus::Generated: return "GENERATED";
+    case SourceEventStatus::Missed: return "MISSED";
+  }
+  return "INVALID";
+}
+
 }
 
 bool write_csv_records(const RunSummary& summary, std::ostream& csv_output) {
@@ -116,6 +153,42 @@ bool write_csv_records(const RunSummary& summary, std::ostream& csv_output) {
     if (record.decision_completed_ns) csv_output << *record.decision_completed_ns;
     csv_output << ',';
     if (record.decision_duration_ns) csv_output << *record.decision_duration_ns;
+    csv_output << ',';
+    if (record.result_freshness) {
+      csv_output << record.result_freshness->source.source_id << ','
+                 << record.result_freshness->source.signal_id << ','
+                 << record.result_freshness->source.sequence << ','
+                 << record.result_freshness->source.source_timestamp_ns << ','
+                 << record.result_freshness->source.source_clock_domain_id << ','
+                 << record.result_freshness->freshness_limit_ns;
+    } else {
+      csv_output << ",,,,,";
+    }
+    csv_output << ',';
+    if (record.result_freshness_check) {
+      const auto& check = *record.result_freshness_check;
+      csv_output << check.check_timestamp_ns << ','
+                 << check.check_clock_domain_id << ','
+                 << comparison_label(check.clock_comparison_status) << ',';
+      if (check.clock_offset_uncertainty_ns) {
+        csv_output << *check.clock_offset_uncertainty_ns;
+      }
+      csv_output << ',';
+      if (check.freshness_uncertainty_limit_ns) {
+        csv_output << *check.freshness_uncertainty_limit_ns;
+      }
+      csv_output << ',';
+      if (check.age_ns) csv_output << *check.age_ns;
+      csv_output << ',' << freshness_outcome_label(check.outcome) << ',';
+      if (check.unknown_reason) {
+        csv_output << freshness_reason_label(*check.unknown_reason);
+      }
+    } else {
+      csv_output << ",,,,,,"
+                 << (record.result_freshness ? "NOT_EVALUATED"
+                                             : "NOT_CONFIGURED")
+                 << ',';
+    }
     csv_output << '\n';
     if (!csv_output) return false;
   }
@@ -168,6 +241,27 @@ bool write_dispatch_records(const RunSummary& summary,
   return true;
 }
 
+bool write_source_records(const RunSummary& summary,
+                          std::ostream& source_output) {
+  for (const auto& event : summary.source_events) {
+    source_output << summary.run_id << ',' << event.event_sequence << ','
+                  << event.source_id << ',' << event.signal_id << ',';
+    if (event.source_sequence) source_output << *event.source_sequence;
+    source_output << ',' << event.scheduled_generation_ns << ','
+                  << event.observation_timestamp_ns << ',';
+    if (event.generation_timestamp_ns) {
+      source_output << *event.generation_timestamp_ns;
+    }
+    source_output << ',';
+    if (event.generation_lateness_ns) {
+      source_output << *event.generation_lateness_ns;
+    }
+    source_output << ',' << source_event_status_label(event.status) << '\n';
+    if (!source_output) return false;
+  }
+  return true;
+}
+
 void print_summary(const RunSummary& summary, const bool tracing_enabled) {
   std::vector<std::uint64_t> responses;
   std::vector<std::uint64_t> actual_responses;
@@ -211,6 +305,13 @@ void print_summary(const RunSummary& summary, const bool tracing_enabled) {
   }
   const auto& counts = summary.runtime_counts;
   const auto deadline_misses = counts.deadline_miss_count;
+  const auto freshness_known =
+      counts.result_fresh_valid + counts.result_fresh_stale;
+  const auto freshness_evaluated =
+      freshness_known + counts.result_fresh_unknown;
+  const bool freshness_configured = std::any_of(
+      summary.records.begin(), summary.records.end(),
+      [](const auto& record) { return record.result_freshness.has_value(); });
   const auto measured_seconds =
       static_cast<double>(summary.measured_duration_ns) / 1'000'000'000.0;
   std::cerr << "evidence_class=MEASURED_SYNTHETIC_CPU_WORKLOAD\n"
@@ -225,11 +326,40 @@ void print_summary(const RunSummary& summary, const bool tracing_enabled) {
             << "\nunfinished_after_drain_count=" << counts.unfinished_after_drain
             << "\ncapacity_reached_count=" << counts.capacity_reached
             << "\nhandler_failure_count=" << counts.handler_failures
-            << "\ndeadline_miss_count=" << deadline_misses
+             << "\ndeadline_miss_count=" << deadline_misses
             << "\ndeadline_miss_rate="
             << static_cast<double>(deadline_misses) /
                    static_cast<double>(summary.offered)
-            << "\nresponse_sample_count=" << responses.size();
+             << "\nterminal_conservation_count="
+             << counts.completed_on_time + counts.late + counts.dropped +
+                    counts.expired_before_work + counts.expired_after_work +
+                    counts.unfinished_after_drain
+             << "\nresult_freshness_valid_count="
+             << counts.result_fresh_valid
+             << "\nresult_freshness_stale_count="
+             << counts.result_fresh_stale
+             << "\nresult_freshness_unknown_count="
+             << counts.result_fresh_unknown
+             << "\nresult_freshness_evaluated_count=" << freshness_evaluated
+             << "\nresult_freshness_known_count=" << freshness_known
+             << "\nresult_freshness_metric_status="
+             << (freshness_configured ? "CONFIGURED" : "NOT_CONFIGURED")
+             << "\nresult_freshness_known_coverage=";
+  if (freshness_configured) {
+    std::cerr << static_cast<double>(freshness_known) /
+                     static_cast<double>(summary.offered);
+  } else {
+    std::cerr << "UNDEFINED";
+  }
+  std::cerr
+             << "\nresult_freshness_violation_rate=";
+  if (freshness_known == 0) {
+    std::cerr << "UNDEFINED";
+  } else {
+    std::cerr << static_cast<double>(counts.result_fresh_stale) /
+                     static_cast<double>(freshness_known);
+  }
+  std::cerr << "\nresponse_sample_count=" << responses.size();
   if (!responses.empty()) {
     std::cerr << "\nresponse_ns_p50=" << percentile(responses, 50)
               << "\nresponse_ns_p95=" << percentile(responses, 95)
@@ -277,12 +407,24 @@ void print_summary(const RunSummary& summary, const bool tracing_enabled) {
             << "\nrelease_lateness_ns_p95=" << percentile(release_lateness, 95)
             << "\nrelease_lateness_ns_p99=" << percentile(release_lateness, 99)
             << "\nrelease_lateness_ns_max_observed=" << release_lateness.back()
-            << "\nmeasured_duration_ns=" << summary.measured_duration_ns
-            << "\ncompleted_jobs_per_second="
-            << static_cast<double>(counts.completed_on_time + counts.late) /
-                   measured_seconds
+      << "\nmeasured_duration_ns=" << summary.measured_duration_ns
+      << "\nmeasured_duration_semantics=timeline_anchor_to_successful_wait_idle_observation"
+      << "\nvalid_result_delivery_throughput_per_second="
+             << static_cast<double>(counts.completed_on_time + counts.late) /
+                    measured_seconds
+             << "\nsource_generated_event_count="
+             << std::count_if(summary.source_events.begin(),
+                              summary.source_events.end(), [](const auto& event) {
+                                return event.status == SourceEventStatus::Generated;
+                              })
+             << "\nsource_missed_event_count="
+             << std::count_if(summary.source_events.begin(),
+                              summary.source_events.end(), [](const auto& event) {
+                                return event.status == SourceEventStatus::Missed;
+                              })
             << "\ntrace_mode=" << (tracing_enabled ? "on" : "off")
-            << "\nscheduled_start_lead_ns=" << scheduled_start_lead_ns
+      << "\nscheduled_start_lead_ns=" << scheduled_start_lead_ns
+      << "\nscheduled_setup_guard_ns=" << scheduled_setup_guard_ns
              << "\ntrace_event_count=" << summary.trace_event_count
              << "\ntrace_loss_count=" << counts.trace_dropped
              << "\ndispatch_event_count="

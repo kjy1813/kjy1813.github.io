@@ -53,7 +53,7 @@ endforeach()
 if(NOT rows MATCHES "DROPPED_QUEUE_FULL")
   message(FATAL_ERROR "fixture did not create observable queue contention")
 endif()
-if(NOT rows MATCHES ",COMPLETE,[0-9]+,[0-9]+,[0-9]+\n" OR
+if(NOT rows MATCHES ",COMPLETE,[0-9]+,[0-9]+,[0-9]+," OR
    NOT manifest MATCHES "\"observed_queue_depth_high_water\": [1-9][0-9]*" OR
    NOT manifest MATCHES "\"telemetry_status\": \"COMPLETE\"")
   message(FATAL_ERROR "complete trace does not expose complete queue telemetry")
