@@ -10,6 +10,22 @@ constexpr std::uint64_t maximum_run_duration_ns = 3'600'000'000'000ULL;
 
 }
 
+std::optional<std::uint64_t> make_timeline_anchor(
+    const std::uint64_t readiness_ns) {
+  if (readiness_ns == 0 ||
+      readiness_ns > std::numeric_limits<std::uint64_t>::max() -
+                         scheduled_setup_guard_ns) {
+    return std::nullopt;
+  }
+  return readiness_ns + scheduled_setup_guard_ns;
+}
+
+bool setup_completed_before_timeline(
+    const std::uint64_t setup_completed_ns,
+    const std::uint64_t timeline_anchor_ns) noexcept {
+  return setup_completed_ns != 0 && setup_completed_ns <= timeline_anchor_ns;
+}
+
 std::optional<std::vector<PlannedRelease>> make_release_plan(
     const Options& options, const std::string& run_id,
     const std::uint64_t origin_ns) {
