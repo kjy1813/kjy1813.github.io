@@ -75,8 +75,21 @@ def _artifact_record(record: Record) -> Record:
     return artifact if isinstance(artifact, dict) else {"status": "not_created"}
 
 
+def _worker_record_valid(record: Record) -> bool:
+    return (
+        record.get("schema_version") == 2
+        and record.get("record_type") == "mapping_comparator_worker_result"
+        and isinstance(record.get("eligibility"), str)
+        and isinstance(record.get("artifact"), dict)
+        and isinstance(record.get("provenance"), dict)
+        and isinstance(record.get("timing"), dict)
+    )
+
+
 def _complete_record(record: Record, stages: list[Stage],
                      elapsed_ns: int) -> Record:
+    record["schema_version"] = 2
+    record["record_type"] = "mapping_comparator_result"
     worker_timing = record.get("timing")
     record["child_timing"] = record.get("child_timing")
     record["worker_timing"] = worker_timing
@@ -86,7 +99,15 @@ def _complete_record(record: Record, stages: list[Stage],
         "elapsed_ns": elapsed_ns,
         "stages": [stage.record(LAUNCHER_STARTED_NS) for stage in stages],
         "full_process_wall_claimed": False,
-        "excluded_scope": "controller serialization, stdout flush, and exit",
+        "excluded_scope": {
+            "operations": [
+                "controller_result_record_construction",
+                "controller_result_serialization",
+                "stdout_flush",
+                "controller_process_exit",
+            ],
+            "artifact_publication_included": False,
+        },
         "hard_deadline_interrupt": False,
     }
     return record
@@ -107,6 +128,17 @@ def run(arguments: list[str]) -> tuple[int, Record]:
     worker_finished_ns = perf_counter_ns()
     stages.append(Stage("worker_process", worker_started_ns, worker_finished_ns))
     record = _decode(completed.stdout)
+    if not _worker_record_valid(record):
+        record["eligibility"] = "ineligible_runner_error"
+        record["detail"] = "worker returned an invalid schema"
+        return 2, _complete_record(
+            record, stages, perf_counter_ns() - LAUNCHER_STARTED_NS)
+    if record.get("eligibility") == "candidate_staged" \
+            and completed.returncode != 0:
+        record["eligibility"] = "ineligible_runner_error"
+        record["detail"] = "worker candidate claim exited nonzero"
+        return 2, _complete_record(
+            record, stages, perf_counter_ns() - LAUNCHER_STARTED_NS)
     artifact = _artifact_record(record)
     records = _manifest_records(record)
 
