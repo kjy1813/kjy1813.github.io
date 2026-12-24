@@ -560,6 +560,43 @@ if(Python3_Interpreter_FOUND)
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_supervisor.py"
       "$<TARGET_FILE:mapping_solver_bridge>"
   )
+  add_test(NAME mapping_comparator_boundary_contracts
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_boundaries.py"
+  )
+  add_test(NAME mapping_comparator_receipt_contracts
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_receipt.py"
+  )
+  add_test(NAME mapping_comparator_receipt_review_contracts
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_receipt_review.py"
+  )
+  add_test(NAME mapping_comparator_final_reliability
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_final_reliability.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_comparator_contract_privacy
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_contract_privacy.py"
+  )
+  add_test(NAME mapping_comparator_study_admission
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_study_admission.py"
+  )
+  add_test(NAME mapping_comparator_rejection_cleanup
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_rejection_cleanup.py"
+  )
+  add_test(NAME mapping_comparator_publication_safety
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_publication_safety.py"
+  )
+  add_test(NAME mapping_comparator_independent_publish
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_independent_publish.py"
+  )
   add_test(NAME mapping_comparator_outer_harness_integration
     COMMAND "${Python3_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_outer_harness.py"
