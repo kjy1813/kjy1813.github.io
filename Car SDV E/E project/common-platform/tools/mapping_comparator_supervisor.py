@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+# noqa: SIZE_OK - final approval and publication remain one auditable state machine.
+
 from __future__ import annotations
 
 import json
@@ -12,16 +14,12 @@ SUPERVISOR_STARTED_NS = perf_counter_ns()
 
 from mapping_comparator_cli import ComparatorInputError, parse, usage
 from mapping_comparator_process import (
-    ComparatorProcessError,
-    Record,
-    Stage,
-    hash_file,
-    late_path,
-    path_entry_exists,
-    publish_no_replace,
-    valid_stage_path,
-)
+    ComparatorProcessError, Record, Stage, late_path, path_entry_exists,
+    valid_stage_path)
 from mapping_comparator_provenance import manifest_matches
+from mapping_comparator_stage import (
+    CanonicalMayExistError, InspectedStage, PublicationCapabilityUnavailable,
+    cleanup_stage, inspect_stage, publish_inspected_no_replace, stage_snapshot)
 from mapping_milp_model import JsonValue
 
 
@@ -77,16 +75,55 @@ def _artifact_record(record: Record) -> Record:
     return artifact if isinstance(artifact, dict) else {"status": "not_created"}
 
 
-def cleanup_stage(staged: Path) -> Record:
-    try:
-        staged.unlink()
-    except OSError as error:
-        return {"status": "retained", "detail": str(error)}
-    return {"status": "removed"}
+def _controller_record_valid(record: Record) -> bool:
+    return (
+        record.get("schema_version") == 2
+        and record.get("record_type") == "mapping_comparator_result"
+        and isinstance(record.get("eligibility"), str)
+        and isinstance(record.get("artifact"), dict)
+        and isinstance(record.get("provenance"), dict)
+        and isinstance(record.get("timing"), dict)
+    )
+
+
+def _record_rejection(record: Record, eligibility: str) -> Stage | None:
+    artifact = _artifact_record(record)
+    staged_value = artifact.get("staged_path")
+    artifact["rejection"] = eligibility
+    if not isinstance(staged_value, str):
+        artifact["cleanup"] = {
+            "status": "not_applicable", "reason": "no_staged_path"}
+        record["artifact"] = artifact
+        return None
+    started_ns = perf_counter_ns()
+    artifact.update({
+        "status": "rejected_staging",
+        "staged_path": staged_value,
+        "cleanup": cleanup_stage(Path(staged_value)),
+    })
+    record["artifact"] = artifact
+    return Stage(
+        "rejected_artifact_retention", started_ns, perf_counter_ns())
+
+
+def _complete_rejection(record: Record, stages: list[Stage],
+                        elapsed_ns: int) -> Record:
+    eligibility = record.get("eligibility")
+    assert isinstance(eligibility, str)
+    cleanup_stage_record = _record_rejection(record, eligibility)
+    completed_record = _complete_record(record, stages, elapsed_ns)
+    timing = completed_record["timing"]
+    assert isinstance(timing, dict)
+    timing["post_rejection_stages"] = (
+        [] if cleanup_stage_record is None else
+        [cleanup_stage_record.record(SUPERVISOR_STARTED_NS)])
+    return completed_record
 
 
 def _complete_record(record: Record, stages: list[Stage],
                      elapsed_ns: int) -> Record:
+    record["schema_version"] = 3
+    record["record_type"] = "mapping_comparator_result"
     record["controller_timing"] = record.get("timing")
     record["timing"] = {
         "clock": "perf_counter_ns",
@@ -94,14 +131,29 @@ def _complete_record(record: Record, stages: list[Stage],
         "elapsed_ns": elapsed_ns,
         "stages": [stage.record(SUPERVISOR_STARTED_NS) for stage in stages],
         "post_approval_stages": [],
+        "post_rejection_stages": [],
         "full_process_wall_claimed": False,
-        "excluded_scope": (
-            "post-approval publication, supervisor JSON serialization, stdout "
-            "flush, and supervisor process exit"
-        ),
+        "excluded_scope": {
+            "operations": [
+                "post_approval_publication",
+                "post_rejection_retention_recording",
+                "supervisor_result_record_construction",
+                "supervisor_result_serialization",
+                "stdout_flush",
+                "supervisor_process_exit",
+            ],
+            "artifact_timing_classification_embedded": False,
+        },
         "hard_deadline_interrupt": False,
     }
     return record
+
+
+def _finish_approval_stage(stages: list[Stage], started_ns: int) -> int:
+    finished_ns = perf_counter_ns()
+    stages.append(Stage(
+        "supervisor_final_approval_checks", started_ns, finished_ns))
+    return finished_ns - SUPERVISOR_STARTED_NS
 
 
 def run(arguments: list[str]) -> tuple[int, Record]:
@@ -113,6 +165,7 @@ def run(arguments: list[str]) -> tuple[int, Record]:
             "ineligible_path_exists",
             "artifact target and legacy late path must both be absent")
 
+    snapshot = stage_snapshot(target)
     stages: list[Stage] = []
     controller_started_ns = perf_counter_ns()
     completed = _controller(arguments)
@@ -120,6 +173,11 @@ def run(arguments: list[str]) -> tuple[int, Record]:
     stages.append(Stage(
         "controller_process", controller_started_ns, controller_finished_ns))
     record = _decode(completed.stdout)
+    if not _controller_record_valid(record):
+        record["eligibility"] = "ineligible_runner_error"
+        record["detail"] = "controller returned an invalid schema"
+        return 2, _complete_rejection(
+            record, stages, perf_counter_ns() - SUPERVISOR_STARTED_NS)
     records = _manifest_records(record)
     artifact = _artifact_record(record)
     controller_eligibility = record.get("eligibility")
@@ -131,41 +189,83 @@ def run(arguments: list[str]) -> tuple[int, Record]:
             not isinstance(staged_value, str)
             or not isinstance(expected_digest, str)):
         record["eligibility"] = "ineligible_runner_error"
-        return 2, _complete_record(
-            record, stages, perf_counter_ns() - SUPERVISOR_STARTED_NS)
+        elapsed_ns = perf_counter_ns() - SUPERVISOR_STARTED_NS
+        return 2, _complete_rejection(record, stages, elapsed_ns)
     staged = Path(staged_value) if isinstance(staged_value, str) else None
     if approved and (staged is None or not valid_stage_path(target, staged)):
         record["eligibility"] = "ineligible_provenance"
-        return 1, _complete_record(
-            record, stages, perf_counter_ns() - SUPERVISOR_STARTED_NS)
+        elapsed_ns = perf_counter_ns() - SUPERVISOR_STARTED_NS
+        return 1, _complete_rejection(record, stages, elapsed_ns)
 
     approval_started_ns = perf_counter_ns()
     provenance_valid = bool(records) and manifest_matches(records)
-    staged_digest = hash_file(staged).sha256 if approved and staged else None
-    approval_finished_ns = perf_counter_ns()
-    stages.append(Stage(
-        "supervisor_final_approval_checks",
-        approval_started_ns, approval_finished_ns))
-    elapsed_ns = approval_finished_ns - SUPERVISOR_STARTED_NS
     budget_ns = options.budget_ms * 1_000_000
 
     if controller_eligibility == "ineligible_provenance" or not provenance_valid:
         record["eligibility"] = "ineligible_provenance"
-        return 1, _complete_record(record, stages, elapsed_ns)
+        elapsed_ns = _finish_approval_stage(stages, approval_started_ns)
+        return 1, _complete_rejection(record, stages, elapsed_ns)
+    elapsed_ns = perf_counter_ns() - SUPERVISOR_STARTED_NS
     if elapsed_ns >= budget_ns:
         record["eligibility"] = "ineligible_budget_exceeded"
-        return 1, _complete_record(record, stages, elapsed_ns)
+        elapsed_ns = _finish_approval_stage(stages, approval_started_ns)
+        return 1, _complete_rejection(record, stages, elapsed_ns)
     if not approved:
         code = record.get("child_return_code")
         invalid_code = code if isinstance(code, int) and code != 0 else completed.returncode
+        record["eligibility"] = (
+            controller_eligibility if isinstance(controller_eligibility, str)
+            else "ineligible_runner_error")
+        elapsed_ns = _finish_approval_stage(stages, approval_started_ns)
         return (invalid_code if invalid_code != 0 else 1,
-                _complete_record(record, stages, elapsed_ns))
-    if completed.returncode != 0 or staged_digest != expected_digest:
-        record["eligibility"] = "ineligible_provenance"
-        return 1, _complete_record(record, stages, elapsed_ns)
+                _complete_rejection(record, stages, elapsed_ns))
+    if completed.returncode != 0:
+        record["eligibility"] = "ineligible_runner_error"
+        elapsed_ns = _finish_approval_stage(stages, approval_started_ns)
+        return 2, _complete_rejection(record, stages, elapsed_ns)
 
+    assert staged is not None
+    stage_inspection = inspect_stage(snapshot, staged)
+    elapsed_ns = _finish_approval_stage(stages, approval_started_ns)
+    if isinstance(stage_inspection, PublicationCapabilityUnavailable):
+        artifact["publication"] = {
+            "status": "capability_unavailable",
+            "reason": "anonymous_inode_unavailable",
+            "detail": stage_inspection.detail,
+        }
+        record["eligibility"] = "ineligible_runner_error"
+        record["detail"] = stage_inspection.detail
+        return 2, _complete_rejection(record, stages, elapsed_ns)
+    if not isinstance(stage_inspection, InspectedStage):
+        record["eligibility"] = "ineligible_provenance"
+        return 1, _complete_rejection(record, stages, elapsed_ns)
+
+    if elapsed_ns >= budget_ns or stage_inspection.sha256 != expected_digest:
+        with stage_inspection:
+            record["eligibility"] = (
+                "ineligible_budget_exceeded" if elapsed_ns >= budget_ns
+                else "ineligible_provenance")
+            return 1, _complete_rejection(record, stages, elapsed_ns)
     publish_started_ns = perf_counter_ns()
-    publish_no_replace(staged, target)
+    try:
+        publish_inspected_no_replace(stage_inspection, target)
+    except CanonicalMayExistError as error:
+        artifact.update({
+            "status": "canonical_may_exist", "path": str(target),
+            "staged_path": str(staged),
+            "attempted_sha256": stage_inspection.sha256,
+            "cleanup": cleanup_stage(staged),
+            "publication": {"status": "canonical_may_exist",
+                            "reason": "post_link_verification_error"},
+        })
+        record["artifact"] = artifact
+        record["eligibility"] = "canonical_may_exist"
+        record["detail"] = str(error)
+        return 2, _complete_record(record, stages, elapsed_ns)
+    except ComparatorProcessError as error:
+        record["eligibility"] = "ineligible_runner_error"
+        record["detail"] = str(error)
+        return 2, _complete_rejection(record, stages, elapsed_ns)
     cleanup = cleanup_stage(staged)
     publish_finished_ns = perf_counter_ns()
     post_approval = [Stage(
@@ -173,8 +273,8 @@ def run(arguments: list[str]) -> tuple[int, Record]:
     artifact.update({
         "status": "written",
         "path": str(target),
-        "staged_path": None if cleanup.get("status") == "removed" else str(staged),
-        "file_sha256": staged_digest,
+        "staged_path": str(staged),
+        "file_sha256": stage_inspection.sha256,
         "cleanup": cleanup,
     })
     record["artifact"] = artifact

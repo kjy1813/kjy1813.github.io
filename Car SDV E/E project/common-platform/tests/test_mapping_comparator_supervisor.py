@@ -193,12 +193,12 @@ def main() -> int:
         assert isinstance(crossing_timing, dict)
         assert isinstance(crossing_controller, dict)
 
-        # Given a staging cleanup error, when cleanup is attempted, then it is
-        # reported without deleting the path or creating a canonical artifact.
-        cleanup_fixture = root / "cleanup-fixture"
-        cleanup_fixture.mkdir()
-        (cleanup_fixture / "owned-content").write_text("retained")
-        cleanup_record = cleanup_stage(cleanup_fixture)
+        # Given an unverified path, when cleanup is requested, then retention is
+        # explicit and the path remains untouched.
+        retention_fixture = root / "retention-fixture"
+        retention_fixture.mkdir()
+        (retention_fixture / "owned-content").write_text("retained")
+        retention_record = cleanup_stage(retention_fixture)
 
         # Given a normal run, when final approval succeeds, then the published
         # bytes, stage labels, proof limits, and timing scope are exact.
@@ -232,9 +232,13 @@ def main() -> int:
                   and slow_wall_ns >= 50_000_000
                   and not slow_target.exists()
                   and isinstance(slow_record.get("artifact"), dict)
-                  and ".candidate." in str(
-                      slow_record["artifact"].get("staged_path")),
-                  "outer wall over budget cannot publish"),
+                  and Path(str(slow_record["artifact"].get("staged_path"))).exists()
+                  and slow_record["artifact"].get("cleanup") == {
+                      "status": "retained",
+                      "ownership": "unverified",
+                      "reason": "ownership_unverified",
+                  },
+                  "outer wall over budget retains its unverified stage"),
             check(calibration_code == 0 and crossing_code != 0
                   and crossing.get("eligibility")
                   == "ineligible_budget_exceeded"
@@ -243,9 +247,13 @@ def main() -> int:
                   <= crossing_timing["elapsed_ns"]
                   and not crossing_target.exists(),
                   "slow final recheck crossing outer budget cannot publish"),
-            check(cleanup_record.get("status") == "retained"
-                  and cleanup_fixture.exists(),
-                  "staging cleanup error is explicit and non-destructive"),
+            check(retention_record == {
+                      "status": "retained",
+                      "ownership": "unverified",
+                      "reason": "ownership_unverified",
+                  }
+                  and retention_fixture.exists(),
+                  "unverified staging retention is explicit and non-destructive"),
             check(valid_code == 0 and artifact.exists()
                   and valid_record.get("eligibility")
                   == "approval_within_budget"
