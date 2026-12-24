@@ -22,8 +22,12 @@ struct RunCollection {
   std::vector<TraceEvent> trace;
   std::vector<DispatchTelemetryEvent> dispatch_events;
   RuntimeCounts runtime_counts;
+  std::vector<FreshnessCheck> freshness_checks{};
+  std::vector<SourceGenerationEvent> source_events{};
+  std::optional<std::uint64_t> source_sample_period_ns{};
 };
 
-[[nodiscard]] std::optional<RunSummary> finalize_run(RunCollection collection);
+[[nodiscard]] std::optional<RunSummary> finalize_run(
+    RunCollection collection, std::uint64_t drain_end_ns);
 
 }
