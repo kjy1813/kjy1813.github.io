@@ -16,6 +16,22 @@ from mapping_comparator_process import (
     late_path,
     path_entry_exists,
 )
+from mapping_comparator_public import (
+    dependency_status,
+    digest,
+    outer_result_base,
+    public_artifact,
+    public_supervisor,
+)
+from mapping_comparator_receipt import (
+    PairingMayExist,
+    ReceiptCapabilityUnavailable,
+    ReceiptError,
+    publish_receipt,
+    receipt_path,
+    usable_observation,
+)
+from mapping_comparator_receipt_model import comparison_contract
 from mapping_milp_model import JsonValue
 
 
@@ -26,12 +42,12 @@ def usage() -> str:
     )
 
 
-def _error(classification: str, detail: str) -> Record:
+def _error(classification: str, reason: str) -> Record:
     return {
         "schema_version": 4,
         "record_type": "mapping_comparator_outer_result",
         "classification": classification,
-        "detail": detail,
+        "reason": reason,
         "trusted_production_claim": False,
         "artifact": {"status": "not_created"},
     }
@@ -68,26 +84,24 @@ def _artifact_record(record: Record) -> Record:
     return artifact if isinstance(artifact, dict) else {"status": "not_created"}
 
 
-def _dependency_status(record: Record) -> str:
-    provenance = record.get("provenance")
-    if not isinstance(provenance, dict):
-        return "unavailable"
-    status = provenance.get("dependency_proof_status")
-    return status if status in ("complete", "partial", "unavailable") \
-        else "unavailable"
+def _supervisor_record_valid(record: Record) -> bool:
+    return (
+        record.get("schema_version") == 3
+        and record.get("record_type") == "mapping_comparator_result"
+        and isinstance(record.get("eligibility"), str)
+        and isinstance(record.get("artifact"), dict)
+    )
 
 
 def _observation(target: Path, supervisor_artifact: Record,
-                 status: str) -> Record:
-    expected = supervisor_artifact.get("sha256")
+                  status: str) -> Record:
+    expected = digest(supervisor_artifact.get("sha256"))
     observed = hash_file(target).sha256
     return {
         "status": status,
-        "path": str(target),
         "sha256_after_exit": observed,
         "supervisor_sha256": expected,
-        "hash_matches_supervisor": isinstance(expected, str)
-        and observed == expected,
+        "hash_matches_supervisor": expected is not None and observed == expected,
         "same_inode_guaranteed": False,
         "toctou_limit": (
             "post-exit path hashing cannot prove the same inode against "
@@ -96,39 +110,17 @@ def _observation(target: Path, supervisor_artifact: Record,
     }
 
 
-def _result_base(record: Record, return_code: int, elapsed_ns: int,
-                 budget_ms: int, stderr: str) -> Record:
-    return {
-        "schema_version": 4,
-        "record_type": "mapping_comparator_outer_result",
-        "trusted_production_claim": False,
-        "supervisor_return_code": return_code,
-        "supervisor_stderr": stderr,
-        "supervisor": record,
-        "external_e2e": {
-            "clock": "perf_counter_ns",
-            "scope": (
-                "outer_before_supervisor_spawn_through_stdout_capture_and_exit"
-            ),
-            "elapsed_ns": elapsed_ns,
-            "target_ms": budget_ms,
-            "complete_supervisor_subprocess": True,
-            "excluded_scope": "outer harness JSON serialization, stdout, and exit",
-        },
-    }
-
-
 def run(arguments: list[str]) -> tuple[int, Record]:
     runner, comparator_arguments = _harness_arguments(arguments)
     options = parse(
         comparator_arguments, Path(__file__).with_name("mapping_milp.py"))
     target = options.artifact
-    if path_entry_exists(target) or path_entry_exists(late_path(target)):
+    if path_entry_exists(target) or path_entry_exists(late_path(target)) or \
+            path_entry_exists(receipt_path(target)):
         record = _error(
             "refused_preexisting_path",
-            "artifact target and legacy late path must both be absent")
-        record["artifact"] = {
-            "status": "preexisting_preserved", "path": str(target)}
+            "preexisting_artifact_path")
+        record["artifact"] = {"status": "preexisting_preserved"}
         return 2, record
 
     started_ns = perf_counter_ns()
@@ -138,8 +130,12 @@ def run(arguments: list[str]) -> tuple[int, Record]:
     finished_ns = perf_counter_ns()
     elapsed_ns = finished_ns - started_ns
     supervisor = _decode(completed.stdout)
-    result = _result_base(
-        supervisor, completed.returncode, elapsed_ns,
+    if not _supervisor_record_valid(supervisor):
+        raise ComparatorProcessError(
+            detail="supervisor returned an invalid schema")
+    result = outer_result_base(
+        public_supervisor(supervisor, _artifact_record(supervisor)),
+        completed.returncode, elapsed_ns,
         options.budget_ms, completed.stderr)
     supervisor_classification = supervisor.get("eligibility")
     artifact = _artifact_record(supervisor)
@@ -156,14 +152,14 @@ def run(arguments: list[str]) -> tuple[int, Record]:
             result["artifact"] = _observation(
                 target, artifact, "unexpected_artifact_preserved")
         else:
-            result["artifact"] = artifact
+            result["artifact"] = public_artifact(artifact)
         code = completed.returncode if completed.returncode != 0 else 1
         return code, result
 
     artifact_path = artifact.get("path")
     if artifact_path != str(target) or not target.is_file():
         result["classification"] = "posthoc_artifact_missing"
-        result["artifact"] = artifact
+        result["artifact"] = public_artifact(artifact)
         return 1, result
     observation = _observation(target, artifact, "observed_after_exit")
     result["artifact"] = observation
@@ -176,14 +172,58 @@ def run(arguments: list[str]) -> tuple[int, Record]:
         observation["status"] = "posthoc_ineligible_preserved"
         return 1, result
 
-    dependency_status = _dependency_status(supervisor)
-    result["classification"] = (
-        "within_target_posthoc_observed"
-        if dependency_status == "complete"
-        else f"within_target_provenance_{dependency_status}"
-    )
-    observation["status"] = "within_target_posthoc_observed"
-    return 0, result
+    proof_status = dependency_status(supervisor)
+    default_runner = Path(__file__).with_name("mapping_comparator_supervisor.py")
+    if runner.resolve() != default_runner.resolve():
+        classification = "within_target_untrusted_supervisor_override"
+        method_identity = "caller_override"
+    elif supervisor.get("trusted_method_claim") is not True or \
+            supervisor.get("method_identity") != "configured_builtin":
+        classification = "within_target_untrusted_producer_override"
+        method_identity = "caller_override"
+    else:
+        method_identity = "configured_builtin"
+        classification = (
+            "within_target_posthoc_observed"
+            if proof_status == "complete"
+            else f"within_target_provenance_{proof_status}"
+        )
+    try:
+        receipt = publish_receipt(
+            target, artifact, classification, proof_status, method_identity,
+            elapsed_ns, options.budget_ms,
+            method=options.method,
+            comparison_contract=comparison_contract(
+                options.method, options.fixture, options.objective,
+                options.fixture_arguments, options.budget_ms))
+    except PairingMayExist:
+        result["classification"] = "pairing_may_exist"
+        observation["status"] = "pairing_may_exist"
+        result["receipt"] = {"status": "pairing_may_exist"}
+        return 2, result
+    except ReceiptCapabilityUnavailable:
+        result["classification"] = "receipt_capability_unavailable"
+        observation["status"] = "unpaired_artifact_preserved"
+        result["receipt"] = {"status": "not_created"}
+        return 2, result
+    except ReceiptError:
+        result["classification"] = "artifact_pairing_unavailable"
+        observation["status"] = "unpaired_artifact_preserved"
+        result["receipt"] = {"status": "not_created"}
+        return 1, result
+    result["classification"] = classification
+    observation.update({
+        "status": "paired_observation",
+        "pairing_persisted": True,
+    })
+    result["receipt"] = {
+        "status": "committed",
+        "artifact_sha256": receipt.artifact_sha256,
+        "classification": receipt.classification,
+        "method": receipt.method,
+        "comparison_contract": receipt.comparison_contract,
+    }
+    return (0 if usable_observation(receipt) else 1), result
 
 
 def main() -> int:
@@ -192,13 +232,14 @@ def main() -> int:
         return 0
     try:
         code, record = run(sys.argv[1:])
-    except ComparatorInputError as error:
-        print(json.dumps(_error("input_error", str(error)),
-                         separators=(",", ":")), flush=True)
+    except ComparatorInputError:
+        print(json.dumps(_error("input_error", "invalid_arguments"),
+                          separators=(",", ":")), flush=True)
         return 2
-    except (ComparatorProcessError, OSError) as error:
-        print(json.dumps(_error("harness_error", str(error)),
-                         separators=(",", ":")), flush=True)
+    except (ComparatorProcessError, OSError):
+        print(json.dumps(_error(
+            "harness_error", "local_or_protocol_failure"),
+                          separators=(",", ":")), flush=True)
         return 2
     print(json.dumps(record, separators=(",", ":")), flush=True)
     return code
