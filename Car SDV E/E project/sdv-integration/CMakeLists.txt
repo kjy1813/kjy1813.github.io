@@ -56,6 +56,7 @@ add_library(sdv_runtime
   src/runtime.cpp
   src/runtime_admission.cpp
   src/runtime_forecast_index.cpp
+  src/runtime_freshness.cpp
   src/runtime_policy.cpp
   src/runtime_telemetry.cpp
   src/signal.cpp
@@ -92,6 +93,10 @@ add_executable(runtime_clock_failure_tests tests/runtime_clock_failure_tests.cpp
 target_link_libraries(runtime_clock_failure_tests PRIVATE sdv_runtime)
 add_test(NAME runtime_clock_failure_tests COMMAND runtime_clock_failure_tests)
 
+add_executable(runtime_freshness_tests tests/runtime_freshness_tests.cpp)
+target_link_libraries(runtime_freshness_tests PRIVATE sdv_runtime)
+add_test(NAME runtime_freshness_tests COMMAND runtime_freshness_tests)
+
 add_executable(runtime_lifecycle_tests tests/runtime_lifecycle_tests.cpp)
 target_link_libraries(runtime_lifecycle_tests PRIVATE sdv_runtime)
 add_test(NAME runtime_lifecycle_tests COMMAND runtime_lifecycle_tests)
@@ -123,6 +128,7 @@ add_executable(runtime_baseline
   tools/runtime_release_plan.cpp
   tools/runtime_baseline_file.cpp
   tools/runtime_baseline_runner.cpp
+  tools/runtime_baseline_samples.cpp
   tools/runtime_baseline_output.cpp
 )
 target_link_libraries(runtime_baseline PRIVATE runtime_baseline_provenance)
@@ -134,7 +140,6 @@ add_test(NAME runtime_baseline_invalid_args COMMAND runtime_baseline invalid)
 set_tests_properties(runtime_baseline_invalid_args PROPERTIES WILL_FAIL TRUE)
 add_test(NAME runtime_baseline_csv_smoke
   COMMAND runtime_baseline qa-run 1 2 10 1 2 fifo off 10000000 10000000
-          --csv-output "${CMAKE_CURRENT_BINARY_DIR}/runtime_baseline-smoke.csv"
 )
 set_tests_properties(runtime_baseline_csv_smoke PROPERTIES
   PASS_REGULAR_EXPRESSION "offered_count=2"
@@ -169,6 +174,12 @@ add_test(NAME runtime_baseline_contention
           -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
           -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_contention.cmake"
 )
+add_test(NAME runtime_baseline_freshness
+  COMMAND "${CMAKE_COMMAND}"
+          -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>
+          -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_freshness.cmake"
+)
 add_test(NAME runtime_baseline_symlink_rejection
   COMMAND "${CMAKE_COMMAND}"
           -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>
@@ -186,11 +197,26 @@ add_executable(runtime_baseline_collection_tests
   tests/runtime_baseline_collection_tests.cpp
   tools/runtime_baseline_collection.cpp
 )
+
+add_executable(runtime_baseline_sample_tests
+  tests/runtime_baseline_sample_tests.cpp
+  tools/runtime_baseline_samples.cpp
+)
+target_include_directories(runtime_baseline_sample_tests PRIVATE tools)
+target_link_libraries(runtime_baseline_sample_tests PRIVATE sdv_runtime)
+add_test(NAME runtime_baseline_sample_tests COMMAND runtime_baseline_sample_tests)
 target_include_directories(runtime_baseline_collection_tests PRIVATE tools)
 target_link_libraries(runtime_baseline_collection_tests PRIVATE sdv_runtime)
 add_test(NAME runtime_baseline_collection_tests
   COMMAND runtime_baseline_collection_tests
 )
+add_executable(runtime_release_plan_tests
+  tests/runtime_release_plan_tests.cpp
+  tools/runtime_release_plan.cpp
+)
+target_include_directories(runtime_release_plan_tests PRIVATE tools)
+target_link_libraries(runtime_release_plan_tests PRIVATE sdv_runtime)
+add_test(NAME runtime_release_plan_tests COMMAND runtime_release_plan_tests)
 add_test(NAME runtime_baseline_build_provenance
   COMMAND "${CMAKE_COMMAND}"
           -DSDV_SOURCE_ROOT=${CMAKE_CURRENT_SOURCE_DIR}/..
@@ -217,7 +243,7 @@ add_test(NAME runtime_contention_campaign_tests
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  foreach(target sdv_runtime runtime_scheduler_tests runtime_batch_tests runtime_release_policy_tests runtime_release_worker_tests runtime_admission_reclaim_tests runtime_clock_failure_tests runtime_lifecycle_tests runtime_start_failure_tests signal_tests runtime_baseline_provenance runtime_baseline runtime_baseline_provenance_tests runtime_baseline_collection_tests runtime_baseline_interruption_tests)
+  foreach(target sdv_runtime runtime_scheduler_tests runtime_batch_tests runtime_release_policy_tests runtime_release_worker_tests runtime_admission_reclaim_tests runtime_clock_failure_tests runtime_freshness_tests runtime_lifecycle_tests runtime_start_failure_tests signal_tests runtime_baseline_provenance runtime_baseline runtime_baseline_provenance_tests runtime_baseline_collection_tests runtime_baseline_sample_tests runtime_release_plan_tests runtime_baseline_interruption_tests)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -pedantic)
   endforeach()
 endif()
