@@ -112,22 +112,46 @@ def serialize(record: Record) -> bytes:
 
 
 def atomic_write(path: Path, content: bytes) -> None:
-    temporary = path.with_name(
-        f".{path.name}.{os.getpid()}.{perf_counter_ns()}.tmp")
+    parent = temporary = -1
+    linked = False
+    close_failed = False
     try:
-        with temporary.open("xb") as destination:
-            destination.write(content)
-            destination.flush()
-            os.fsync(destination.fileno())
-        temporary.chmod(0o444)
-        os.link(temporary, path)
-        temporary.unlink()
+        parent = os.open(
+            path.parent,
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        temporary = os.open(
+            ".", os.O_RDWR | os.O_TMPFILE | os.O_CLOEXEC, 0o600,
+            dir_fd=parent)
+        remaining = memoryview(content)
+        while remaining:
+            remaining = remaining[os.write(temporary, remaining):]
+        os.fchmod(temporary, 0o400)
+        os.fsync(temporary)
+        owned = os.fstat(temporary)
+        os.link(
+            f"/proc/self/fd/{temporary}", path.name,
+            dst_dir_fd=parent, follow_symlinks=True)
+        linked = True
+        published = os.stat(
+            path.name, dir_fd=parent, follow_symlinks=False)
+        if (published.st_dev, published.st_ino) != \
+                (owned.st_dev, owned.st_ino):
+            raise OSError("published artifact identity changed")
+        os.fsync(parent)
     except OSError as error:
-        try:
-            temporary.unlink(missing_ok=True)
-        except OSError as cleanup_error:
-            error.add_note(f"temporary cleanup also failed: {cleanup_error}")
-        raise ComparatorProcessError(detail="cannot atomically write artifact") from error
+        detail = "artifact may exist" if linked else \
+            "cannot atomically write artifact"
+        raise ComparatorProcessError(detail=detail) from error
+    finally:
+        for descriptor in (temporary, parent):
+            if descriptor >= 0:
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    close_failed = True
+    if close_failed:
+        raise ComparatorProcessError(detail=(
+            "artifact may exist" if linked else "artifact descriptor close failed"))
 
 
 def late_path(path: Path) -> Path:
