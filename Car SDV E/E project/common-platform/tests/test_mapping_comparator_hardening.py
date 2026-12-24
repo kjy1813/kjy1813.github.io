@@ -9,7 +9,6 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
-from typing import TypeAlias
 
 
 TOOLS = Path(__file__).parents[1] / "tools"
@@ -17,10 +16,14 @@ LAUNCHER = TOOLS / "mapping_comparator_supervisor.py"
 sys.path.insert(0, str(TOOLS))
 
 from mapping_comparator_cli import Method, parse  # noqa: E402
+from mapping_comparator_test_support import (  # noqa: E402
+    Record,
+    check,
+    manifest_names,
+)
 from mapping_milp_model import JsonValue  # noqa: E402
 
 
-Record: TypeAlias = dict[str, JsonValue]
 FIXTURE_ARGUMENTS = [
     "--functions", "4", "--partition", "train", "--seed", "101",
     "--scenario-weight", "1", "--cpu-weight", "10", "--traffic-weight", "1",
@@ -30,8 +33,15 @@ FIXTURE_ARGUMENTS = [
 PARENT_MODULES = {
     "mapping_comparator.py",
     "mapping_comparator_cli.py",
+    "mapping_comparator_contract.py",
     "mapping_comparator_modes.py",
     "mapping_comparator_process.py",
+    "mapping_comparator_public.py",
+    "mapping_comparator_receipt.py",
+    "mapping_comparator_receipt_io.py",
+    "mapping_comparator_receipt_model.py",
+    "mapping_comparator_stage.py",
+    "mapping_holdout_receipt.py",
     "mapping_frozen_candidate.py",
     "mapping_frozen_config.py",
     "mapping_milp_model.py",
@@ -113,28 +123,6 @@ def write_provider_proxy(root: Path, provider: Path) -> Path:
     )
     proxy.chmod(0o755)
     return proxy
-
-
-def manifest_names(record: Record) -> set[str]:
-    provenance = record["provenance"]
-    assert isinstance(provenance, dict)
-    files = provenance["files"]
-    assert isinstance(files, list)
-    names: set[str] = set()
-    for value in files:
-        assert isinstance(value, dict)
-        path = value["path"]
-        assert isinstance(path, str)
-        names.add(Path(path).name)
-    return names
-
-
-def check(condition: bool, description: str) -> int:
-    if condition:
-        print(f"PASS: {description}")
-        return 0
-    print(f"FAIL: {description}", file=sys.stderr)
-    return 1
 
 
 def main() -> int:
@@ -286,8 +274,15 @@ def main() -> int:
             check(slow_code == 1
                   and slow["eligibility"] == "ineligible_budget_exceeded"
                   and not slow_artifact.exists()
-                  and Path(slow["artifact"]["staged_path"]).exists(),
-                  "slow artifact staging cannot publish after budget"),
+                  and Path(slow["artifact"]["staged_path"]).exists()
+                  and slow["artifact"]["cleanup"] == {
+                      "status": "retained",
+                      "ownership": "unverified",
+                      "reason": "ownership_unverified",
+                  }
+                  and (Path(slow["artifact"]["staged_path"]).stat().st_mode
+                       & 0o077) == 0,
+                  "slow rejected staging is audited and retained after budget"),
             check(default_options.python_executable == Path(sys.executable),
                   "default SciPy interpreter is the current Python executable"),
         ]
