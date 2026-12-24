@@ -97,6 +97,10 @@ bool parse_optional_flags(const int argc, char** argv, Options& options,
   bool release_jitter_seen = false;
   bool guard_seen = false;
   bool max_defer_seen = false;
+  bool result_freshness_seen = false;
+  bool source_sample_period_seen = false;
+  bool clock_uncertainty_seen = false;
+  bool freshness_uncertainty_seen = false;
   for (int index = 11; index < argc; index += 2) {
     const std::string_view flag{argv[index]};
     const std::string_view value{argv[index + 1]};
@@ -126,6 +130,30 @@ bool parse_optional_flags(const int argc, char** argv, Options& options,
     } else if (flag == "--max-defer-ns" && !max_defer_seen) {
       if (!parse_unsigned(value, options.max_defer_ns)) return false;
       max_defer_seen = true;
+    } else if (flag == "--result-freshness-limit-ns" &&
+               !result_freshness_seen) {
+      std::uint64_t parsed = 0;
+      if (!parse_unsigned(value, parsed) || parsed == 0) return false;
+      options.result_freshness_limit_ns = parsed;
+      result_freshness_seen = true;
+    } else if (flag == "--source-sample-period-ns" &&
+               !source_sample_period_seen) {
+      std::uint64_t parsed = 0;
+      if (!parse_unsigned(value, parsed) || parsed == 0) return false;
+      options.source_sample_period_ns = parsed;
+      source_sample_period_seen = true;
+    } else if (flag == "--configured-clock-offset-uncertainty-ns" &&
+               !clock_uncertainty_seen) {
+      std::uint64_t parsed = 0;
+      if (!parse_unsigned(value, parsed)) return false;
+      options.configured_clock_offset_uncertainty_ns = parsed;
+      clock_uncertainty_seen = true;
+    } else if (flag == "--freshness-uncertainty-limit-ns" &&
+               !freshness_uncertainty_seen) {
+      std::uint64_t parsed = 0;
+      if (!parse_unsigned(value, parsed)) return false;
+      options.freshness_uncertainty_limit_ns = parsed;
+      freshness_uncertainty_seen = true;
     } else if (flag == "--task") {
       TaskConfig task;
       if (!parse_task(value, task)) return false;
@@ -149,7 +177,11 @@ void print_usage() {
                "on|off PERIOD_NS RELATIVE_DEADLINE_NS [--csv-output PATH] "
                "[--bundle-output PATH] [--seed N] [--trace-capacity N] "
                "[--admission-mode per-job|same-release-batch] [--lookahead-ns N] "
-               "[--release-jitter-ns N] [--guard-ns N] [--max-defer-ns N] "
+                "[--release-jitter-ns N] [--guard-ns N] [--max-defer-ns N] "
+                 "[--result-freshness-limit-ns N] "
+                 "[--source-sample-period-ns N] "
+                 "[--configured-clock-offset-uncertainty-ns N] "
+                "[--freshness-uncertainty-limit-ns N] "
                "[--task ID,JOBS,PERIOD_NS,DEADLINE_NS,PHASE_NS,PRIORITY,"
                "BURST_SIZE,WORK_ITERATIONS[,ESTIMATED_COST_NS]]...\n"
                 "fixed-guard, release-edf, and cost-slack require one worker, "
@@ -219,7 +251,15 @@ bool parse_options(const int argc, char** argv, Options& options) {
        options.guard_ns <= max_release_aware_interval_ns &&
        options.max_defer_ns <= max_release_aware_interval_ns &&
         options.admission_mode == AdmissionMode::SameReleaseBatch &&
-        (!estimates_required || estimates_present));
+         (!estimates_required || estimates_present));
+  const bool freshness_options_valid =
+      (options.result_freshness_limit_ns.has_value() &&
+       options.source_sample_period_ns.has_value() &&
+       *options.source_sample_period_ns <= maximum_run_duration_ns) ||
+      (!options.result_freshness_limit_ns.has_value() &&
+       !options.source_sample_period_ns.has_value() &&
+       !options.configured_clock_offset_uncertainty_ns.has_value() &&
+       !options.freshness_uncertainty_limit_ns.has_value());
   return zonalsdv::common::is_valid_run_id(options.run_id) &&
       options.run_id.size() <= 120 && options.repetitions > 0 &&
       options.repetitions <= maximum_repetitions && options.jobs > 0 &&
@@ -233,7 +273,7 @@ bool parse_options(const int argc, char** argv, Options& options) {
                           options.jobs - options.repetitions + 1 &&
       options.period_ns <= maximum_run_duration_ns &&
       (options.jobs - 1) <= maximum_run_duration_ns / options.period_ns &&
-      release_options_valid;
+       release_options_valid && freshness_options_valid;
 }
 
 }

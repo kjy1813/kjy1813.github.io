@@ -2,6 +2,7 @@
 
 #include "cp02/workload.hpp"
 #include "sdv/runtime.hpp"
+#include "runtime_baseline_samples.hpp"
 
 #include <cstdint>
 #include <cstddef>
@@ -13,6 +14,7 @@
 namespace zonalsdv::sdv::baseline {
 
 inline constexpr zonalsdv::common::Nanoseconds scheduled_start_lead_ns = 10'000'000;
+inline constexpr zonalsdv::common::Nanoseconds scheduled_setup_guard_ns = 10'000'000;
 
 enum class AdmissionMode {
   PerJob,
@@ -49,6 +51,10 @@ struct Options {
   bool tracing_enabled{false};
   std::uint64_t trace_capacity{};
   std::uint64_t seed{};
+  std::optional<std::uint64_t> result_freshness_limit_ns;
+  std::optional<std::uint64_t> source_sample_period_ns;
+  std::optional<std::uint64_t> configured_clock_offset_uncertainty_ns;
+  std::optional<std::uint64_t> freshness_uncertainty_limit_ns;
   std::vector<TaskConfig> tasks;
   bool explicit_task_graph{false};
   std::string csv_output_path;
@@ -93,6 +99,8 @@ struct CompletionRecord {
   std::uint64_t work_iterations{};
   std::string terminal_status;
   std::uint64_t checksum{};
+  std::optional<ResultFreshnessSpec> result_freshness;
+  std::optional<FreshnessCheck> result_freshness_check;
 };
 
 struct RunSummary {
@@ -101,6 +109,7 @@ struct RunSummary {
   RuntimeCounts runtime_counts;
   std::vector<CompletionRecord> records;
   std::vector<DispatchTelemetryEvent> dispatch_events;
+  std::vector<SourceGenerationEvent> source_events;
   std::size_t trace_event_count;
   std::uint64_t measured_duration_ns;
   std::uint64_t checksum;
@@ -130,16 +139,26 @@ struct ExecutionResult {
   std::uint64_t no_ready_idle_event_loss_count{};
   std::uint64_t no_ready_idle_clock_unavailable_count{};
   std::uint64_t completed_repetitions{};
+  std::uint64_t offered_count{};
+  std::uint64_t terminal_conservation_count{};
+  std::uint64_t result_fresh_valid_count{};
+  std::uint64_t result_fresh_stale_count{};
+  std::uint64_t result_fresh_unknown_count{};
+  std::uint64_t source_generated_event_count{};
+  std::uint64_t source_missed_event_count{};
   std::optional<std::size_t> observed_queue_depth_high_water;
   std::string telemetry_status{"NOT_STARTED"};
   TraceCollectionStatus trace_collection_status{TraceCollectionStatus::NotStarted};
 };
 
 ExecutionResult run(const Options& options, std::ostream& csv_output,
-                    std::ostream& dispatch_output);
+                    std::ostream& dispatch_output,
+                    std::ostream& source_output);
 bool write_csv_records(const RunSummary& summary, std::ostream& csv_output);
 bool write_dispatch_records(const RunSummary& summary,
                             std::ostream& dispatch_output);
+bool write_source_records(const RunSummary& summary,
+                          std::ostream& source_output);
 void print_summary(const RunSummary& summary, bool tracing_enabled);
 
 }
