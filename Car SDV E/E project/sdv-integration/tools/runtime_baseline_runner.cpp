@@ -23,6 +23,8 @@
 namespace zonalsdv::sdv::baseline {
 namespace {
 
+constexpr std::uint64_t maximum_source_events = 100'000;
+
 using zonalsdv::common::JobRelease;
 using zonalsdv::common::Nanoseconds;
 using zonalsdv::sdv::DispatchResult;
@@ -53,16 +55,7 @@ std::optional<RunSummary> run_repetition(const Options& options,
                                          const std::uint64_t repetition) {
   auto run_id = options.run_id + "-r" + std::to_string(repetition + 1);
   if (!zonalsdv::common::is_valid_run_id(run_id)) return std::nullopt;
-
-  const auto start_ns = zonalsdv::sdv::monotonic_now_ns();
-  if (start_ns == 0 ||
-      scheduled_start_lead_ns >
-          std::numeric_limits<std::uint64_t>::max() - start_ns) {
-    return std::nullopt;
-  }
-  const auto run_origin_ns = start_ns + scheduled_start_lead_ns;
-  const auto plan = make_release_plan(options, run_id, run_origin_ns);
-  if (!plan.has_value() || plan->size() != options.jobs) return std::nullopt;
+  std::vector<PlannedRelease> plan;
 
   RuntimeOptions runtime_options;
   runtime_options.worker_count = static_cast<std::size_t>(options.workers);
@@ -76,25 +69,12 @@ std::optional<RunSummary> run_repetition(const Options& options,
     runtime_options.release_aware = ReleaseAwareOptions{
         options.lookahead_ns, options.release_jitter_ns, options.guard_ns,
         options.max_defer_ns};
-    runtime_options.release_forecasts.reserve(plan->size());
-    for (std::size_t index = 0; index < plan->size(); ++index) {
-      const auto& planned = (*plan)[index];
-      runtime_options.release_forecasts.push_back(ReleaseForecast{
-          planned.release.release_ns, planned.release.deadline_ns,
-          planned.estimated_cost_ns, index, planned.release.id});
-    }
   }
   VehicleServiceFramework runtime(runtime_options);
 
   std::vector<std::optional<CompletionRecord>> records(
       static_cast<std::size_t>(options.jobs));
   std::map<std::pair<std::string, std::uint64_t>, std::size_t> record_indexes;
-  for (std::size_t index = 0; index < plan->size(); ++index) {
-    record_indexes.emplace(
-        std::make_pair((*plan)[index].release.id.task_id,
-                       (*plan)[index].release.id.sequence),
-        index);
-  }
   std::mutex records_mutex;
   std::atomic<bool> clock_failed{false};
   const ServiceHandler handler = [&](const RuntimeRequest& request) {
@@ -104,8 +84,8 @@ std::optional<RunSummary> run_repetition(const Options& options,
       return;
     }
     const auto checksum = deterministic_cpu_work(
-        (*plan)[record_indexes.at({request.release.id.task_id,
-                                  request.release.id.sequence})]
+        plan[record_indexes.at({request.release.id.task_id,
+                               request.release.id.sequence})]
             .work_iterations,
         options.seed + record_indexes.at({request.release.id.task_id,
                                           request.release.id.sequence}) +
@@ -118,14 +98,121 @@ std::optional<RunSummary> run_repetition(const Options& options,
       records[index]->checksum = checksum;
     }
   };
-  if (!runtime.register_service("cpu", handler) || !runtime.start()) {
+  if (!runtime.register_service("cpu", handler) || !runtime.start_paused()) {
     return std::nullopt;
   }
 
+  const auto readiness_ns = zonalsdv::sdv::monotonic_now_ns();
+  const auto timeline_anchor_ns = make_timeline_anchor(readiness_ns);
+  if (!timeline_anchor_ns ||
+      scheduled_start_lead_ns >
+          std::numeric_limits<std::uint64_t>::max() - *timeline_anchor_ns) {
+    runtime.stop();
+    return std::nullopt;
+  }
+  const auto run_origin_ns = *timeline_anchor_ns + scheduled_start_lead_ns;
+  auto planned_releases = make_release_plan(options, run_id, run_origin_ns);
+  if (!planned_releases || planned_releases->size() != options.jobs) {
+    runtime.stop();
+    return std::nullopt;
+  }
+  plan = std::move(*planned_releases);
+  for (std::size_t index = 0; index < plan.size(); ++index) {
+    if (!record_indexes
+             .emplace(std::make_pair(plan[index].release.id.task_id,
+                                     plan[index].release.id.sequence),
+                      index)
+             .second) {
+      runtime.stop();
+      return std::nullopt;
+    }
+  }
+  if (options.policy == SchedulingPolicy::FixedLookaheadGuard ||
+      options.policy == SchedulingPolicy::ReleaseAwareEdf ||
+      options.policy == SchedulingPolicy::ReleaseAwareCostSlack) {
+    std::vector<ReleaseForecast> forecasts;
+    forecasts.reserve(plan.size());
+    for (std::size_t index = 0; index < plan.size(); ++index) {
+      const auto& planned = plan[index];
+      forecasts.push_back(ReleaseForecast{
+          planned.release.release_ns, planned.release.deadline_ns,
+          planned.estimated_cost_ns, index, planned.release.id});
+    }
+    if (!runtime.configure_release_forecasts(std::move(forecasts))) {
+      runtime.stop();
+      return std::nullopt;
+    }
+  }
+
+  std::optional<SyntheticSampleProducer> sample_producer;
+  if (options.result_freshness_limit_ns.has_value()) {
+    const auto last_release_ns = plan.back().release.release_ns;
+    const auto generation_ticks =
+        (last_release_ns - *timeline_anchor_ns) /
+            *options.source_sample_period_ns +
+        1;
+    if (options.tasks.empty() ||
+        generation_ticks > maximum_source_events / options.tasks.size()) {
+      runtime.stop();
+      return std::nullopt;
+    }
+    std::vector<SourceDefinition> sources;
+    sources.reserve(options.tasks.size());
+    for (const auto& task : options.tasks) {
+      sources.push_back(SourceDefinition{"synthetic-source-" + task.task_id,
+                                         "synthetic.input"});
+    }
+    sample_producer.emplace(*timeline_anchor_ns, *options.source_sample_period_ns,
+                            last_release_ns,
+                            std::move(sources));
+  }
+  const auto setup_completed_ns = zonalsdv::sdv::monotonic_now_ns();
+  if (!setup_completed_before_timeline(setup_completed_ns,
+                                       *timeline_anchor_ns) ||
+      !sleep_until(*timeline_anchor_ns)) {
+    runtime.stop();
+    return std::nullopt;
+  }
+  if (!runtime.release_workers()) {
+    runtime.stop();
+    return std::nullopt;
+  }
+  const auto workers_released_ns = zonalsdv::sdv::monotonic_now_ns();
+  if (workers_released_ns == 0 ||
+      workers_released_ns > plan.front().release.release_ns) {
+    runtime.stop();
+    return std::nullopt;
+  }
+
+  const auto advance_sample_producer = [&](const std::uint64_t release_ns) {
+    while (sample_producer.has_value() &&
+           sample_producer->next_scheduled_ns() <= release_ns) {
+      if (!sleep_until(sample_producer->next_scheduled_ns())) return false;
+      const auto observation_ns = zonalsdv::sdv::monotonic_now_ns();
+      if (observation_ns == 0 ||
+          !sample_producer->observe_wake(observation_ns)) {
+        return false;
+      }
+    }
+    return true;
+  };
+
   const auto prepare_request = [&](const std::size_t plan_index)
       -> std::optional<RuntimeRequest> {
-    const auto& planned = (*plan)[plan_index];
+    const auto& planned = plan[plan_index];
     const auto& release = planned.release;
+    std::optional<ResultFreshnessSpec> result_freshness;
+    if (options.result_freshness_limit_ns.has_value()) {
+      auto source = sample_producer->latest("synthetic-source-" +
+                                            release.id.task_id);
+      if (!source.has_value()) return std::nullopt;
+      result_freshness = ResultFreshnessSpec{
+          std::move(*source),
+          "CLOCK_MONOTONIC:runtime_baseline-process",
+          *options.result_freshness_limit_ns,
+          options.configured_clock_offset_uncertainty_ns,
+          options.freshness_uncertainty_limit_ns};
+    }
     const auto actual_release_ns = zonalsdv::sdv::monotonic_now_ns();
     if (actual_release_ns == 0) return std::nullopt;
     {
@@ -135,16 +222,19 @@ std::optional<RunSummary> run_repetition(const Options& options,
       record.actual_release_ns = actual_release_ns;
       record.priority = planned.priority;
       record.work_iterations = planned.work_iterations;
+      record.result_freshness = result_freshness;
       records[plan_index] = std::move(record);
     }
     return RuntimeRequest{release, actual_release_ns, planned.priority,
-                          planned.estimated_cost_ns, plan_index};
+                          planned.estimated_cost_ns, plan_index,
+                          std::move(result_freshness)};
   };
 
   if (options.admission_mode == AdmissionMode::PerJob) {
-    for (std::size_t plan_index = 0; plan_index < plan->size(); ++plan_index) {
-      const auto& release = (*plan)[plan_index].release;
-      if (!sleep_until(release.release_ns)) {
+    for (std::size_t plan_index = 0; plan_index < plan.size(); ++plan_index) {
+      const auto& release = plan[plan_index].release;
+      if (!advance_sample_producer(release.release_ns) ||
+          !sleep_until(release.release_ns)) {
         runtime.stop();
         return std::nullopt;
       }
@@ -161,16 +251,17 @@ std::optional<RunSummary> run_repetition(const Options& options,
       }
     }
   } else {
-    for (std::size_t group_begin = 0; group_begin < plan->size();) {
-      const auto scheduled_release_ns = (*plan)[group_begin].release.release_ns;
-      if (!sleep_until(scheduled_release_ns)) {
+    for (std::size_t group_begin = 0; group_begin < plan.size();) {
+      const auto scheduled_release_ns = plan[group_begin].release.release_ns;
+      if (!advance_sample_producer(scheduled_release_ns) ||
+          !sleep_until(scheduled_release_ns)) {
         runtime.stop();
         return std::nullopt;
       }
       auto group_end = group_begin;
       std::vector<BatchDispatchItem> batch;
-      while (group_end < plan->size() &&
-             (*plan)[group_end].release.release_ns == scheduled_release_ns) {
+      while (group_end < plan.size() &&
+             plan[group_end].release.release_ns == scheduled_release_ns) {
         auto request = prepare_request(group_end);
         if (!request) {
           runtime.stop();
@@ -198,23 +289,36 @@ std::optional<RunSummary> run_repetition(const Options& options,
     runtime.stop();
     return std::nullopt;
   }
+  const auto drain_end_ns = zonalsdv::sdv::monotonic_now_ns();
+  if (drain_end_ns == 0) {
+    runtime.stop();
+    return std::nullopt;
+  }
   runtime.stop();
   if (clock_failed.load()) return std::nullopt;
+  auto source_events = sample_producer.has_value()
+      ? sample_producer->events()
+      : std::vector<SourceGenerationEvent>{};
   return finalize_run(RunCollection{
-      std::move(run_id), options.jobs, options.tracing_enabled, start_ns,
-      std::move(records), std::move(record_indexes), runtime.terminal_outcomes(),
-      runtime.trace_snapshot(), runtime.dispatch_telemetry_snapshot(),
-      runtime.counts()});
+      std::move(run_id), options.jobs, options.tracing_enabled,
+        *timeline_anchor_ns,
+        std::move(records), std::move(record_indexes), runtime.terminal_outcomes(),
+        runtime.trace_snapshot(), runtime.dispatch_telemetry_snapshot(),
+        runtime.counts(), runtime.freshness_checks_snapshot(),
+        std::move(source_events), options.source_sample_period_ns},
+      drain_end_ns);
 }
 
 }
 
 ExecutionResult run(const Options& options, std::ostream& csv_output,
-                    std::ostream& dispatch_output) {
+                    std::ostream& dispatch_output,
+                    std::ostream& source_output) {
   ExecutionResult execution;
   execution.trace_collection_status = TraceCollectionStatus::Partial;
-  csv_output << "run_id,task_id,sequence,priority,work_iterations,release_ns,actual_release_ns,release_lateness_ns,enqueue_ns,dequeue_ns,worker_start_ns,deadline_ns,work_completion_ns,result_delivery_ns,terminal_ns,response_ns,actual_response_ns,handler_wall_ns,worker_wall_interval_ns,worker_thread_cpu_interval_ns,worker_index,stage_status,result_delivery_semantics,terminal_status,checksum,trace_terminal_ns,enqueue_event_sequence,dequeue_event_sequence,worker_start_event_sequence,terminal_event_sequence,enqueue_order,enqueue_queue_depth,dequeue_queue_depth,worker_start_queue_depth,terminal_queue_depth,enqueue_active_workers,dequeue_active_workers,worker_start_active_workers,terminal_active_workers,observed_queue_depth_high_water,telemetry_status,decision_started_ns,decision_completed_ns,decision_duration_ns\n";
+  csv_output << "run_id,task_id,sequence,priority,work_iterations,release_ns,actual_release_ns,release_lateness_ns,enqueue_ns,dequeue_ns,worker_start_ns,deadline_ns,work_completion_ns,result_delivery_ns,terminal_ns,response_ns,actual_response_ns,handler_wall_ns,worker_wall_interval_ns,worker_thread_cpu_interval_ns,worker_index,stage_status,result_delivery_semantics,terminal_status,checksum,trace_terminal_ns,enqueue_event_sequence,dequeue_event_sequence,worker_start_event_sequence,terminal_event_sequence,enqueue_order,enqueue_queue_depth,dequeue_queue_depth,worker_start_queue_depth,terminal_queue_depth,enqueue_active_workers,dequeue_active_workers,worker_start_active_workers,terminal_active_workers,observed_queue_depth_high_water,telemetry_status,decision_started_ns,decision_completed_ns,decision_duration_ns,source_id,signal_id,source_sequence,source_timestamp_ns,source_clock_domain_id,result_freshness_limit_ns,result_check_timestamp_ns,result_check_clock_domain_id,clock_comparison_status,configured_clock_offset_uncertainty_ns,freshness_uncertainty_limit_ns,result_age_ns,result_freshness_outcome,result_freshness_reason\n";
   dispatch_output << "run_id,event_sequence,worker_index,outcome,selected_task_id,selected_sequence,selected_enqueue_order,decision_started_ns,decision_completed_ns,decision_duration_ns,requested_wake_ns,actual_resume_ns,wait_duration_ns,wake_reason,idle_started_ns,no_ready_idle_duration_ns,event_status\n";
+  source_output << "run_id,event_sequence,source_id,signal_id,source_sequence,scheduled_generation_ns,observation_timestamp_ns,generation_timestamp_ns,generation_lateness_ns,event_status\n";
   for (std::uint64_t repetition = 0; repetition < options.repetitions; ++repetition) {
     const auto summary = run_repetition(options, repetition);
     if (!summary.has_value()) {
@@ -252,6 +356,26 @@ ExecutionResult run(const Options& options, std::ostream& csv_output,
         summary->runtime_counts.no_ready_idle_telemetry_dropped;
     execution.no_ready_idle_clock_unavailable_count +=
         summary->runtime_counts.no_ready_idle_clock_unavailable;
+    execution.result_fresh_valid_count +=
+        summary->runtime_counts.result_fresh_valid;
+    execution.result_fresh_stale_count +=
+        summary->runtime_counts.result_fresh_stale;
+    execution.result_fresh_unknown_count +=
+        summary->runtime_counts.result_fresh_unknown;
+    for (const auto& event : summary->source_events) {
+      if (event.status == SourceEventStatus::Generated) {
+        ++execution.source_generated_event_count;
+      } else {
+        ++execution.source_missed_event_count;
+      }
+    }
+    execution.offered_count += summary->offered;
+    execution.terminal_conservation_count +=
+        summary->runtime_counts.completed_on_time +
+        summary->runtime_counts.late + summary->runtime_counts.dropped +
+        summary->runtime_counts.expired_before_work +
+        summary->runtime_counts.expired_after_work +
+        summary->runtime_counts.unfinished_after_drain;
     if (summary->observed_queue_depth_high_water &&
         (!execution.observed_queue_depth_high_water ||
          *summary->observed_queue_depth_high_water >
@@ -280,11 +404,18 @@ ExecutionResult run(const Options& options, std::ostream& csv_output,
       execution.failure = "dispatch CSV output write failed";
       return execution;
     }
+    if (!write_source_records(*summary, source_output)) {
+      std::cerr << "source sample CSV output write failed\n";
+      execution.exit_code = 2;
+      execution.failure = "source sample CSV output write failed";
+      return execution;
+    }
     print_summary(*summary, options.tracing_enabled);
   }
   csv_output.flush();
   dispatch_output.flush();
-  if (!csv_output || !dispatch_output) {
+  source_output.flush();
+  if (!csv_output || !dispatch_output || !source_output) {
     std::cerr << "CSV output flush failed\n";
     execution.exit_code = 2;
     execution.failure = "CSV output flush failed";
