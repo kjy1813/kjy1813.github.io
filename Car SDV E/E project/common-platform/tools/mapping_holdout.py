@@ -18,11 +18,13 @@ from mapping_frozen_candidate import (
     ArtifactError,
     FrozenCandidate,
     ModelHashes,
-    load_artifact,
     model_hashes,
     provider_record_sha256,
+    source_validation_sha256,
+    source_validation_is_constrained,
 )
 from mapping_frozen_config import provider_arguments
+from mapping_holdout_receipt import load_replay_artifact
 from mapping_milp_model import JsonValue, ModelParseError, parse_model
 
 
@@ -153,7 +155,7 @@ def _print(record: ProviderRecord) -> None:
 
 
 def run(options: ReplayOptions) -> int:
-    artifact = load_artifact(options.artifact)
+    artifact = load_replay_artifact(options.artifact)
     if options.holdout_seed == artifact.config.seed:
         raise ReplayInputError(
             detail="holdout seed must differ from source seed")
@@ -175,9 +177,19 @@ def run(options: ReplayOptions) -> int:
     if artifact.search_contract_integrity != "legacy_unverifiable" and \
             source_candidate.get("source_revision") != artifact.source_revision:
         raise ArtifactError(detail="source validation revision mismatch")
-    source_checks["source_validation"] = provider_record_sha256(
-        source_candidate) == artifact.hashes.source_validation_sha256
-    if not _is_feasible(source_candidate) or not all(source_checks.values()):
+    source_feasible = _is_feasible(source_candidate)
+    if source_feasible:
+        validation_digest = (
+            source_validation_sha256(source_candidate)
+            if artifact.artifact_schema_version == 3 or
+            source_validation_is_constrained(artifact.source_validation)
+            else provider_record_sha256(source_candidate)
+        )
+        source_checks["source_validation"] = (
+            validation_digest == artifact.hashes.source_validation_sha256)
+    else:
+        source_checks["source_validation"] = False
+    if not source_feasible or not all(source_checks.values()):
         _print({
             "schema_version": 1,
             "record_type": "frozen_candidate_replay",

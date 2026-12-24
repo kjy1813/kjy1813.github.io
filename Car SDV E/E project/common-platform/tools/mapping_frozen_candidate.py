@@ -21,6 +21,10 @@ from mapping_frozen_config import (
 
 
 ProviderRecord: TypeAlias = dict[str, JsonValue]
+SOURCE_VALIDATION_FIELDS = frozenset({
+    "schema_version", "record_type", "candidate_status", "validation_status",
+    "objective_numerator", "objective_denominator",
+})
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,6 +76,7 @@ class FrozenCandidate:
     source_revision: str | None = None
     search_contract_integrity: str = "self_consistent_unverified"
     search_contract_sha256: str | None = None
+    artifact_schema_version: int = 3
 
     def candidate_record(self) -> ProviderRecord:
         return {
@@ -92,8 +97,7 @@ class FrozenCandidate:
                 )
             }
         record: ProviderRecord = {
-            "schema_version": 1 if self.search_contract_integrity ==
-                "legacy_unverifiable" else 2,
+            "schema_version": self.artifact_schema_version,
             "record_type": "frozen_mapping_candidate",
             "source_config": self.config.record(),
             "candidate": self.candidate_record(),
@@ -209,6 +213,35 @@ def provider_record_sha256(record: ProviderRecord) -> str:
     return canonical_sha256(_clean_record(record))
 
 
+def validated_source_validation(record: ProviderRecord) -> ProviderRecord:
+    if record.get("schema_version") != 1 or \
+            record.get("record_type") != "candidate_validation" or \
+            record.get("candidate_status") != "feasible" or \
+            record.get("validation_status") != "feasible":
+        raise ArtifactError(detail="invalid source validation contract")
+    numerator = record.get("objective_numerator")
+    denominator = record.get("objective_denominator")
+    if type(numerator) is not int or numerator < 0 or \
+            type(denominator) is not int or denominator <= 0:
+        raise ArtifactError(detail="invalid source validation objective")
+    return {
+        "schema_version": 1,
+        "record_type": "candidate_validation",
+        "candidate_status": "feasible",
+        "validation_status": "feasible",
+        "objective_numerator": numerator,
+        "objective_denominator": denominator,
+    }
+
+
+def source_validation_sha256(record: ProviderRecord) -> str:
+    return canonical_sha256(validated_source_validation(record))
+
+
+def source_validation_is_constrained(record: ProviderRecord) -> bool:
+    return set(record) == SOURCE_VALIDATION_FIELDS
+
+
 def _without(record: JsonValue, field: str) -> ProviderRecord:
     return {key: value for key, value in _mapping(record, field).items()
             if key not in {"cpu_execution_ns", "rates"}}
@@ -257,11 +290,12 @@ def create_artifact(model: ProviderRecord, validation: ProviderRecord,
         "assignment_node_indices": list(assignments),
         "route_candidate_indices": list(routes),
     }
+    source_validation = validated_source_validation(validation)
     identities = model_hashes(model)
     hashes = IdentityHashes(
         identities.model, identities.topology, identities.objective,
         identities.fixture_identity, canonical_sha256(config.record()),
-        canonical_sha256(candidate), provider_record_sha256(validation),
+        canonical_sha256(candidate), source_validation_sha256(validation),
     )
     source_revision = model.get("source_revision")
     if not isinstance(source_revision, str) or not source_revision:
@@ -269,7 +303,7 @@ def create_artifact(model: ProviderRecord, validation: ProviderRecord,
     contract_record = None if search_policy is None else search_policy.record()
     contract_sha256 = canonical_sha256(contract_record)
     return FrozenCandidate(
-        config, assignments, routes, _clean_record(validation), hashes,
+        config, assignments, routes, source_validation, hashes,
         search_policy, source_revision, "self_consistent_unverified",
         contract_sha256)
 
@@ -282,14 +316,14 @@ def write_artifact(path: Path, artifact: FrozenCandidate) -> None:
         raise ArtifactError(detail="cannot write frozen candidate artifact") from error
 
 
-def load_artifact(path: Path) -> FrozenCandidate:
+def load_artifact_bytes(content: bytes) -> FrozenCandidate:
     try:
-        decoded: JsonValue = json.loads(path.read_text())
-    except (OSError, json.JSONDecodeError) as error:
+        decoded: JsonValue = json.loads(content)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ArtifactError(detail="cannot read frozen candidate artifact") from error
     raw = _mapping(decoded, "artifact")
     schema_version = raw.get("schema_version")
-    if schema_version not in {1, 2} or raw.get("record_type") != \
+    if schema_version not in {1, 2, 3} or raw.get("record_type") != \
             "frozen_mapping_candidate":
         raise ArtifactError(detail="unsupported frozen candidate schema")
     source = _mapping(raw.get("source_config"), "source_config")
@@ -319,7 +353,7 @@ def load_artifact(path: Path) -> FrozenCandidate:
         raw.get("search_policy_controls"), schema_version)
     integrity_status = "legacy_unverifiable"
     contract_sha256 = None
-    if schema_version == 2:
+    if schema_version in {2, 3}:
         integrity = _mapping(
             raw.get("search_contract_integrity"),
             "search_contract_integrity")
@@ -334,16 +368,34 @@ def load_artifact(path: Path) -> FrozenCandidate:
         source_revision = raw.get("source_revision")
         if not isinstance(source_revision, str) or not source_revision:
             raise ArtifactError(detail="source revision is required for schema v2")
+    source_validation_raw = _mapping(
+        raw.get("source_validation"), "source_validation")
+    source_validation = (
+        validated_source_validation(source_validation_raw)
+        if schema_version == 3 else source_validation_raw
+    )
     artifact = FrozenCandidate(
         config, assignments, routes,
-        _mapping(raw.get("source_validation"), "source_validation"), hashes,
+        source_validation, hashes,
         search_policy,
         raw.get("source_revision") if isinstance(
             raw.get("source_revision"), str) else None,
-        integrity_status, contract_sha256)
+        integrity_status, contract_sha256, schema_version)
     if canonical_sha256(config.record()) != hashes.source_config_sha256 or \
             canonical_sha256(artifact.candidate_record()) != \
-            hashes.candidate_sha256 or provider_record_sha256(
-                artifact.source_validation) != hashes.source_validation_sha256:
+            hashes.candidate_sha256 or (
+                source_validation_sha256(artifact.source_validation)
+                if schema_version == 3 or source_validation_is_constrained(
+                    artifact.source_validation) else provider_record_sha256(
+                    artifact.source_validation)
+            ) != hashes.source_validation_sha256:
         raise ArtifactError(detail="frozen candidate self-hash mismatch")
     return artifact
+
+
+def load_artifact(path: Path) -> FrozenCandidate:
+    try:
+        content = path.read_bytes()
+    except OSError as error:
+        raise ArtifactError(detail="cannot read frozen candidate artifact") from error
+    return load_artifact_bytes(content)
