@@ -9,7 +9,6 @@ namespace zonalsdv::sdv::baseline {
 class DurableOutputFile {
  public:
   static std::unique_ptr<DurableOutputFile> open(const std::string& path,
-                                                 bool overwrite,
                                                  std::string& error);
   ~DurableOutputFile();
 

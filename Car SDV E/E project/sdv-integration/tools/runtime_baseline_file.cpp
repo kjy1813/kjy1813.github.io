@@ -61,9 +61,8 @@ struct DurableOutputFile::Impl {
 };
 
 std::unique_ptr<DurableOutputFile> DurableOutputFile::open(
-    const std::string& path, const bool overwrite, std::string& error) {
-  const int flags = O_WRONLY | O_CREAT | O_NOFOLLOW |
-                    (overwrite ? O_TRUNC : O_EXCL);
+    const std::string& path, std::string& error) {
+  const int flags = O_WRONLY | O_CREAT | O_NOFOLLOW | O_EXCL;
   const int descriptor = ::open(path.c_str(), flags, S_IRUSR | S_IWUSR);
   if (descriptor < 0) {
     error = std::strerror(errno);

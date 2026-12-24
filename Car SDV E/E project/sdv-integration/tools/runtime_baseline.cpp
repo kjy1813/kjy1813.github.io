@@ -62,8 +62,7 @@ int main(const int argc, char** argv) {
     return 2;
   }
   std::string output_error;
-  auto bundle_csv = DurableOutputFile::open(bundle->result_path, false,
-                                            output_error);
+  auto bundle_csv = DurableOutputFile::open(bundle->result_path, output_error);
   if (!bundle_csv) {
     const std::string failure{"unable to open run bundle result path"};
     ExecutionResult execution;
@@ -75,7 +74,7 @@ int main(const int argc, char** argv) {
     return 2;
   }
   auto dispatch_csv = DurableOutputFile::open(bundle->dispatch_result_path,
-                                              false, output_error);
+                                               output_error);
   if (!dispatch_csv) {
     bundle_csv->finish(output_error);
     const std::string failure{"unable to open run bundle dispatch result path"};
@@ -87,14 +86,29 @@ int main(const int argc, char** argv) {
     std::cerr << failure << '\n';
     return 2;
   }
+  auto source_csv = DurableOutputFile::open(bundle->source_samples_path,
+                                             output_error);
+  if (!source_csv) {
+    bundle_csv->finish(output_error);
+    dispatch_csv->finish(output_error);
+    const std::string failure{"unable to open source sample result path"};
+    ExecutionResult execution;
+    execution.exit_code = 2;
+    execution.failure = failure;
+    zonalsdv::sdv::baseline::finalize_run_bundle(*bundle, execution,
+                                                  bundle_error);
+    std::cerr << failure << '\n';
+    return 2;
+  }
   std::unique_ptr<DurableOutputFile> requested_csv;
   std::ostream* mirror_output = &std::cout;
   if (!options.csv_output_path.empty()) {
-    requested_csv = DurableOutputFile::open(options.csv_output_path, true,
+    requested_csv = DurableOutputFile::open(options.csv_output_path,
                                              output_error);
     if (!requested_csv) {
       bundle_csv->finish(output_error);
       dispatch_csv->finish(output_error);
+      source_csv->finish(output_error);
       const std::string failure{"unable to open CSV output path"};
       ExecutionResult execution;
       execution.exit_code = 2;
@@ -108,14 +122,17 @@ int main(const int argc, char** argv) {
   }
   TeeBuffer tee_buffer{bundle_csv->stream().rdbuf(), mirror_output->rdbuf()};
   std::ostream csv_output{&tee_buffer};
-  auto execution = run(options, csv_output, dispatch_csv->stream());
+  auto execution = run(options, csv_output, dispatch_csv->stream(),
+                       source_csv->stream());
   csv_output.flush();
   dispatch_csv->stream().flush();
+  source_csv->stream().flush();
   const bool bundle_finished = bundle_csv->finish(output_error);
   const bool dispatch_finished = dispatch_csv->finish(output_error);
+  const bool source_finished = source_csv->finish(output_error);
   const bool requested_finished = !requested_csv ||
                                   requested_csv->finish(output_error);
-  if (!csv_output || !dispatch_finished || !bundle_finished ||
+  if (!csv_output || !dispatch_finished || !source_finished || !bundle_finished ||
       !requested_finished) {
     execution.exit_code = 2;
     execution.failure = "CSV output write, flush or sync failed";

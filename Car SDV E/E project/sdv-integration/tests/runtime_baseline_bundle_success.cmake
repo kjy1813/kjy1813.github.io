@@ -22,10 +22,12 @@ endif()
 set(manifest_path "${bundle_path}/manifest.json")
 set(result_path "${bundle_path}/result.csv")
 set(decision_path "${bundle_path}/decisions.csv")
+set(source_path "${bundle_path}/source_samples.csv")
 set(config_path "${bundle_path}/config.json")
 if(NOT EXISTS "${manifest_path}" OR NOT EXISTS "${result_path}" OR
-   NOT EXISTS "${decision_path}" OR NOT EXISTS "${config_path}")
-  message(FATAL_ERROR "successful run did not preserve manifest.json, config.json, result.csv, and decisions.csv")
+   NOT EXISTS "${decision_path}" OR NOT EXISTS "${source_path}" OR
+   NOT EXISTS "${config_path}")
+  message(FATAL_ERROR "successful run did not preserve all declared CSV and JSON artifacts")
 endif()
 file(READ "${manifest_path}" manifest)
 foreach(expected
@@ -46,6 +48,7 @@ foreach(expected
     "\"no_ready_idle_duration_ns\": null"
     "\"no_ready_idle_event_loss_count\": null"
     "\"dispatch_result\""
+    "\"source_samples\""
     "\"trace_collection_status\": \"COMPLETE\""
     "CMake configure/build-time git observation; not a runtime-tree observation"
     "\"power_mode\": \"UNKNOWN\""
@@ -65,6 +68,42 @@ string(FIND "${manifest}" "\"requested_csv_sha256\": \"${csv_copy_hash}\"" csv_h
 if(csv_hash_position EQUAL -1)
   message(FATAL_ERROR "manifest does not contain the requested CSV checksum")
 endif()
+set(no_overwrite_bundle "${TEST_ROOT}/runtime-baseline-no-overwrite-bundle")
+file(REMOVE_RECURSE "${no_overwrite_bundle}")
+file(SHA256 "${csv_copy}" csv_before_no_overwrite)
+execute_process(
+  COMMAND "${RUNTIME_BASELINE}" qa-no-overwrite 1 1 10 1 1 fifo off
+          10000000 10000000 --bundle-output "${no_overwrite_bundle}"
+          --csv-output "${csv_copy}"
+  RESULT_VARIABLE no_overwrite_result
+  OUTPUT_QUIET
+  ERROR_QUIET
+)
+file(SHA256 "${csv_copy}" csv_after_no_overwrite)
+if(no_overwrite_result EQUAL 0 OR
+   NOT csv_before_no_overwrite STREQUAL csv_after_no_overwrite)
+  message(FATAL_ERROR "existing external CSV was overwritten")
+endif()
+foreach(protected_artifact manifest.json config.json result.csv decisions.csv source_samples.csv)
+  string(REPLACE "." "-" protected_id "${protected_artifact}")
+  set(protected_path "${bundle_path}/${protected_artifact}")
+  set(protected_bundle "${TEST_ROOT}/runtime-baseline-protected-${protected_id}")
+  file(REMOVE_RECURSE "${protected_bundle}")
+  file(SHA256 "${protected_path}" protected_before)
+  execute_process(
+    COMMAND "${RUNTIME_BASELINE}" "qa-protected-${protected_id}"
+            1 1 10 1 1 fifo off 10000000 10000000
+            --bundle-output "${protected_bundle}"
+            --csv-output "${protected_path}"
+    RESULT_VARIABLE protected_result
+    OUTPUT_QUIET
+    ERROR_QUIET
+  )
+  file(SHA256 "${protected_path}" protected_after)
+  if(protected_result EQUAL 0 OR NOT protected_before STREQUAL protected_after)
+    message(FATAL_ERROR "bundle artifact ${protected_artifact} was overwritten through --csv-output")
+  endif()
+endforeach()
 file(SHA256 "${manifest_path}" manifest_before_retry)
 
 execute_process(

@@ -35,3 +35,23 @@ foreach(expected
     message(FATAL_ERROR "failure manifest is missing ${expected}")
   endif()
 endforeach()
+
+foreach(alias_name config.json manifest.json result.csv decisions.csv source_samples.csv)
+  string(REPLACE "." "-" alias_id "${alias_name}")
+  set(alias_bundle "${TEST_ROOT}/runtime-baseline-alias-${alias_id}")
+  file(REMOVE_RECURSE "${alias_bundle}")
+  execute_process(
+    COMMAND "${RUNTIME_BASELINE}" "qa-alias-${alias_id}" 1 1 10 1 1 fifo off
+            10000000 10000000 --bundle-output "${alias_bundle}"
+            --csv-output "${alias_bundle}/${alias_name}"
+    RESULT_VARIABLE alias_result
+    OUTPUT_QUIET
+    ERROR_QUIET
+  )
+  if(alias_result EQUAL 0)
+    message(FATAL_ERROR "external CSV alias ${alias_name} was accepted")
+  endif()
+  if(NOT EXISTS "${alias_bundle}/manifest.json")
+    message(FATAL_ERROR "alias rejection did not preserve its failure manifest")
+  endif()
+endforeach()
