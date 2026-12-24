@@ -79,6 +79,11 @@ std::string optional_json_string(const std::string& value) {
   return value.empty() ? "null" : json_string(value);
 }
 
+std::string optional_json_uint64(
+    const std::optional<std::uint64_t>& value) {
+  return value ? std::to_string(*value) : "null";
+}
+
 std::string trace_collection_status(const ExecutionResult* execution) {
   if (execution == nullptr) return "PENDING";
   switch (execution->trace_collection_status) {
@@ -135,6 +140,8 @@ std::string render_normalized_config(const RunBundle& bundle) {
                               ? "fixed_release_guard_without_cost_estimates"
                               : "configured_estimated_cost") << ",\n"
              << "  \"decision_duration_semantics\": \"under_lock_next_dispatch_only\",\n"
+             << "  \"measurement_window\": \"timeline anchor to monotonic sample immediately after successful wait_idle; excludes stop, snapshots, collection validation, and serialization\",\n"
+             << "  \"worker_interval_boundaries\": \"wall and CLOCK_THREAD_CPUTIME_ID endpoints are paired at handler entry and immediately after handler return before freshness and terminal bookkeeping\",\n"
              << "  \"decision_duration_boundaries\": \"start after worker wait reacquires runtime mutex; end immediately after next_dispatch; excludes pre-lock wait, dequeue mutation, tracing, and handler\",\n"
              << "  \"dispatch_wait_semantics\": \"WAIT is a policy decision with candidates and a requested wake; it is not no-ready worker idle\",\n"
              << "  \"no_ready_idle_semantics\": \"NO_READY_IDLE begins only when the queue is empty; timestamps are sampled under the runtime mutex immediately before condition-variable wait atomically unlocks and immediately after wait reacquires the mutex; duration includes wake and lock reacquisition but excludes decision and handler execution\",\n"
@@ -142,6 +149,23 @@ std::string render_normalized_config(const RunBundle& bundle) {
             << "  \"fixed_guard_bounds\": \"lookahead_ns must be greater than or equal to guard_ns\",\n"
            << "  \"individual_feasibility_guarantee\": false,\n"
          << "  \"seed\": " << options.seed << ",\n"
+         << "  \"result_freshness_limit_ns\": "
+         << optional_json_uint64(options.result_freshness_limit_ns) << ",\n"
+         << "  \"source_sample_period_ns\": "
+         << optional_json_uint64(options.source_sample_period_ns) << ",\n"
+         << "  \"startup_setup_guard_ns\": " << scheduled_setup_guard_ns
+         << ",\n"
+         << "  \"startup_setup_gate\": \"run rejected unless all policy, forecast, index, and source setup completes no later than the guarded timeline boundary; workers remain paused until that boundary and release must complete before the first scheduled job\",\n"
+         << "  \"configured_clock_offset_uncertainty_ns\": "
+         << optional_json_uint64(
+                options.configured_clock_offset_uncertainty_ns) << ",\n"
+         << "  \"freshness_uncertainty_limit_ns\": "
+         << optional_json_uint64(options.freshness_uncertainty_limit_ns)
+         << ",\n"
+       << "  \"source_sample_generation\": \"fixed-period producer timeline rooted at a fixed guarded boundary after worker readiness; all policy, forecast, index, and source setup must complete before that boundary; generation_timestamp_ns is observed CLOCK_MONOTONIC time and is never inferred from scheduled or actual release\",\n"
+         << "  \"source_sample_missed_event_policy\": \"each skipped scheduled tick through the final release horizon is retained as MISSED without a fabricated sample; one GENERATED tick at or before that horizon records the observed wake timestamp; no event is emitted beyond the horizon\",\n"
+         << "  \"source_sample_stream_equivalence\": \"same configured period and deterministic task/source/signal identities across policies; absolute generation timestamps and misses are per-run observations\",\n"
+         << "  \"freshness_contract_scope\": \"same-domain RESULT freshness subset of CP-02; cross-domain conversion and full freshness_checks.csv linkage are not implemented\",\n"
          << "  \"seed_rule\": \"base seed + merged release-plan index + repetition + 1\",\n"
          << "  \"workload\": \"deterministic synthetic CPU loop\",\n"
          << "  \"task_graph_mode\": "
@@ -274,10 +298,72 @@ std::string render_manifest(const RunBundle& bundle,
     output << *completion.execution->observed_queue_depth_high_water;
   } else output << "null";
   output << ",\n  \"telemetry_status\": "
-         << json_string(completion.execution != nullptr
+          << json_string(completion.execution != nullptr
                             ? completion.execution->telemetry_status
                             : "NOT_STARTED")
-         << ",\n"
+          << ",\n  \"result_freshness_valid_count\": ";
+  if (completion.execution != nullptr) {
+    output << completion.execution->result_fresh_valid_count;
+  } else output << "null";
+  output << ",\n  \"result_freshness_stale_count\": ";
+  if (completion.execution != nullptr) {
+    output << completion.execution->result_fresh_stale_count;
+  } else output << "null";
+  output << ",\n  \"result_freshness_unknown_count\": ";
+  if (completion.execution != nullptr) {
+    output << completion.execution->result_fresh_unknown_count;
+  } else output << "null";
+  output << ",\n  \"result_freshness_known_count\": ";
+  if (completion.execution != nullptr) {
+    output << completion.execution->result_fresh_valid_count +
+                  completion.execution->result_fresh_stale_count;
+  } else output << "null";
+  output << ",\n  \"result_freshness_evaluated_count\": ";
+  if (completion.execution != nullptr) {
+    output << completion.execution->result_fresh_valid_count +
+                  completion.execution->result_fresh_stale_count +
+                  completion.execution->result_fresh_unknown_count;
+  } else output << "null";
+  output << ",\n  \"result_freshness_known_coverage\": ";
+  if (completion.execution != nullptr &&
+      options.result_freshness_limit_ns.has_value() &&
+      completion.execution->offered_count > 0) {
+    output << static_cast<double>(
+                  completion.execution->result_fresh_valid_count +
+                  completion.execution->result_fresh_stale_count) /
+                  static_cast<double>(completion.execution->offered_count);
+  } else output << "null";
+  output << ",\n  \"offered_count\": ";
+  if (completion.execution != nullptr) {
+    output << completion.execution->offered_count;
+  } else output << "null";
+  output << ",\n  \"terminal_conservation_count\": ";
+  if (completion.execution != nullptr) {
+    output << completion.execution->terminal_conservation_count;
+  } else output << "null";
+  output << ",\n  \"result_freshness_metric_status\": "
+         << json_string(options.result_freshness_limit_ns.has_value()
+                            ? "CONFIGURED"
+                            : "NOT_CONFIGURED");
+  output << ",\n  \"result_freshness_violation_rate\": ";
+  if (completion.execution != nullptr &&
+      completion.execution->result_fresh_valid_count +
+              completion.execution->result_fresh_stale_count >
+          0) {
+    output << static_cast<double>(completion.execution->result_fresh_stale_count) /
+                  static_cast<double>(
+                      completion.execution->result_fresh_valid_count +
+                      completion.execution->result_fresh_stale_count);
+  } else output << "null";
+  output << ",\n  \"source_generated_event_count\": ";
+  if (completion.execution != nullptr) {
+    output << completion.execution->source_generated_event_count;
+  } else output << "null";
+  output << ",\n  \"source_missed_event_count\": ";
+  if (completion.execution != nullptr) {
+    output << completion.execution->source_missed_event_count;
+  } else output << "null";
+  output << ",\n"
          << "  \"result_delivery_semantics\": \"synchronous handler return; no independent delivery event\",\n"
          << "  \"outputs\": {\n"
          << "    \"bundle_path\": " << json_string(bundle.directory_path) << ",\n"
@@ -295,6 +381,13 @@ std::string render_manifest(const RunBundle& bundle,
                  ? json_string(*completion.dispatch_result_hash) : "null")
          << ", \"checksum_status\": "
          << json_string(completion.dispatch_result_hash_status) << "},\n"
+         << "    \"source_samples\": {\"path\": "
+         << json_string(bundle.source_samples_path)
+         << ", \"sha256\": "
+         << (completion.source_samples_hash
+                 ? json_string(*completion.source_samples_hash) : "null")
+         << ", \"checksum_status\": "
+         << json_string(completion.source_samples_hash_status) << "},\n"
          << "    \"requested_csv_path\": " << optional_json_string(options.csv_output_path) << ",\n"
          << "    \"requested_csv_sha256\": " << (completion.external_hash ? json_string(*completion.external_hash) : "null") << ",\n"
          << "    \"requested_csv_checksum_status\": " << json_string(completion.external_hash_status) << "\n"
@@ -310,12 +403,20 @@ std::string render_manifest(const RunBundle& bundle,
          << (completion.dispatch_result_hash
                  ? json_string(*completion.dispatch_result_hash) : "null")
          << ", \"checksum_status\": "
-         << json_string(completion.dispatch_result_hash_status) << "}\n"
+         << json_string(completion.dispatch_result_hash_status) << "},\n"
+         << "    {\"path\": " << json_string(bundle.source_samples_path)
+         << ", \"sha256\": "
+         << (completion.source_samples_hash
+                 ? json_string(*completion.source_samples_hash) : "null")
+         << ", \"checksum_status\": "
+         << json_string(completion.source_samples_hash_status) << "}\n"
          << "  ],\n  \"failure\": "
          << (completion.failure.empty() ? "null" : json_string(completion.failure)) << ",\n"
          << "  \"limitations\": [\n"
          << "    \"Synthetic CPU-loop work is not calibrated application work or hard-real-time evidence\",\n"
-         << "    \"Clock uncertainty, power mode, and thermal state are UNKNOWN\",\n"
+           << "    \"Configured clock-offset uncertainty is an input, not an observed clock measurement; power mode and thermal state are UNKNOWN\",\n"
+           << "    \"Only same-domain result freshness is implemented; cross-domain conversion and canonical standalone freshness-check linkage remain unavailable\",\n"
+          << "    \"Freshness UNKNOWN rows are excluded from the valid-plus-stale violation-rate denominator and retained in a separate count\",\n"
          << "    \"Source commit and dirty state describe the repository observed when this binary was built, not when it was run; unavailable Git observations are null\",\n"
          << "    \"Handler return is both work completion and result delivery; no independent delivery event exists\",\n"
           << "    \"Queue high-water is the maximum retained trace snapshot; TRACE_DISABLED or TRACE_LOSS means it is unavailable or a lower bound, not a complete runtime maximum\",\n"

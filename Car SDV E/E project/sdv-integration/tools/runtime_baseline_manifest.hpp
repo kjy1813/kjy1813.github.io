@@ -16,6 +16,8 @@ struct ManifestCompletion {
   std::string result_hash_status;
   std::optional<std::string> dispatch_result_hash;
   std::string dispatch_result_hash_status;
+  std::optional<std::string> source_samples_hash;
+  std::string source_samples_hash_status;
   std::optional<std::string> external_hash;
   std::string external_hash_status;
   std::string end_time;

@@ -18,6 +18,7 @@ struct RunBundle {
   std::string config_path;
   std::string result_path;
   std::string dispatch_result_path;
+  std::string source_samples_path;
   std::optional<std::string> config_sha256;
   std::string config_checksum_status;
   std::string start_time_utc;
