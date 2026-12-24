@@ -362,10 +362,15 @@ void test_queue_contention_and_trace_stage_semantics() {
 
 void test_wall_and_thread_cpu_are_separate() {
   RuntimeOptions options;
+  std::atomic<std::uint64_t> thread_cpu_calls{0};
   options.worker_count = 1;
   options.queue_capacity = 1;
   options.tracing_enabled = true;
   options.trace_capacity = 8;
+  options.thread_cpu_clock = [&] {
+    return std::optional<std::uint64_t>{
+        100 + thread_cpu_calls.fetch_add(1) * 100};
+  };
   VehicleServiceFramework runtime(options);
   std::mutex gate_mutex;
   std::condition_variable gate_changed;
@@ -410,7 +415,11 @@ void test_wall_and_thread_cpu_are_separate() {
     const auto cpu_ns = *terminal->thread_cpu_timestamp_ns -
                         *worker_start->thread_cpu_timestamp_ns;
     check(wall_ns >= 20'000'000 && cpu_ns < wall_ns,
-          "blocked handler wall interval exceeds its worker thread CPU interval");
+           "blocked handler wall interval exceeds its worker thread CPU interval");
+    check(*worker_start->thread_cpu_timestamp_ns == 200 &&
+              *terminal->thread_cpu_timestamp_ns == 300 &&
+              thread_cpu_calls.load() == 3,
+          "worker CPU endpoints are sampled at start and completion boundaries");
   }
 }
 
