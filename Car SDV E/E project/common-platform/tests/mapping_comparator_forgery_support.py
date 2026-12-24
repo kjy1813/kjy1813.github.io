@@ -100,3 +100,22 @@ def contradictory_provider(root: Path, provider: Path, mode: str) -> Path:
     )
     path.chmod(0o755)
     return path
+
+
+def provider_with_private_validation(root: Path, provider: Path) -> Path:
+    path = root / "private-validation-provider.py"
+    path.write_text(
+        "#!/usr/bin/env python3\n"
+        "import json\nimport subprocess\nimport sys\n"
+        f"provider = {str(provider.resolve())!r}\n"
+        "completed = subprocess.run([provider, *sys.argv[1:]], check=False, "
+        "capture_output=True, text=True)\n"
+        "record = json.loads(completed.stdout)\n"
+        "if '--validate-candidate' in sys.argv:\n"
+        "    record['private_path'] = '/private/provider/path'\n"
+        "    record['provider_payload'] = {'secret': 'private'}\n"
+        "print(json.dumps(record, separators=(',', ':')))\n"
+        "raise SystemExit(completed.returncode)\n"
+    )
+    path.chmod(0o755)
+    return path

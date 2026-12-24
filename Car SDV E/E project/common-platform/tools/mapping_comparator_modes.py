@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
+import sys
 from typing import assert_never, TypeAlias
 
 from mapping_comparator_cli import ComparatorOptions, Method
@@ -12,6 +13,16 @@ from mapping_milp_model import JsonValue
 
 Indices: TypeAlias = tuple[int, ...]
 CLEAN_REVISION = re.compile(r"[0-9a-f]{40}").fullmatch
+
+
+def configured_method(options: ComparatorOptions) -> bool:
+    if options.algorithm_command is not None:
+        return False
+    if options.method != "scipy":
+        return True
+    default_runner = Path(__file__).with_name("mapping_milp.py")
+    return options.python_executable.resolve() == Path(sys.executable).resolve() \
+        and options.scipy_runner.resolve() == default_runner.resolve()
 
 
 def algorithm_command(options: ComparatorOptions) -> list[str]:

@@ -21,6 +21,7 @@ from mapping_comparator_cli import (
 )
 from mapping_comparator_modes import (
     algorithm_command,
+    configured_method,
     emitted_search_policy,
     indices,
     revision_valid,
@@ -75,10 +76,15 @@ def _method_status(invocation: Invocation | None) -> JsonValue:
 def _record(context: ResultContext) -> Record:
     child = None if context.algorithm is None else context.algorithm.record
     child_timing = None if child is None else child.get("timing")
+    trusted_method = configured_method(context.options)
     return {
         "schema_version": 2,
         "record_type": "mapping_comparator_worker_result",
         "method": context.options.method,
+        "method_identity": (
+            "configured_builtin" if trusted_method else "caller_override"
+        ),
+        "trusted_method_claim": trusted_method,
         "eligibility": context.eligibility,
         "method_status": _method_status(context.algorithm),
         "validation_status": None if context.validation is None
@@ -107,6 +113,15 @@ def _record(context: ResultContext) -> Record:
             "stages": [stage.record(PROCESS_STARTED_NS)
                        for stage in context.stages],
             "hard_deadline_interrupt": False,
+            "excluded_scope": {
+                "operations": [
+                    "worker_result_record_construction",
+                    "worker_result_serialization",
+                    "stdout_flush",
+                    "worker_process_exit",
+                ],
+                "standalone_artifact_timing_claim": False,
+            },
         },
     }
 
@@ -323,9 +338,14 @@ def run(options: ComparatorOptions, cli_finished_ns: int) -> tuple[int, Record]:
         lambda: create_artifact(
             model.record, validation.record, assignments, routes,
             expected_contract))
+    artifact_content = artifact.record()
+    artifact_content["comparator_observation"] = {
+        "standalone_timing_claim": False,
+        "timing_classification": "requires_digest_bound_outer_result",
+    }
     content = timed(
         stages, "candidate_serialization",
-        lambda: serialize(artifact.record()))
+        lambda: serialize(artifact_content))
     staged_path = stage_path(options.artifact)
     timed(stages, "candidate_immutable_stage_write",
            lambda: atomic_write(staged_path, content))

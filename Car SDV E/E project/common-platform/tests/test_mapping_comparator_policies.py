@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 from mapping_comparator_forgery_support import (
     contradictory_provider,
     objective_forging_provider,
+    provider_with_private_validation,
     result_forging_provider,
     status_forging_provider,
 )
@@ -67,6 +68,14 @@ def main() -> int:
             producer_command(
                 provider, "--adaptive-balanced-deterministic-multi-start"),
         ))
+        matching_content = json.loads(matching_artifact.read_text())
+
+        private_artifact = root / "private-validation.json"
+        private_code, _private_record = run(base_command(
+            provider_with_private_validation(root, provider),
+            "greedy", private_artifact))
+        private_content = json.loads(private_artifact.read_text())
+        private_validation = private_content["source_validation"]
 
         mismatch_cases: list[tuple[int, Record, Path]] = []
         for name, requested, emitted_flag in (
@@ -161,9 +170,27 @@ def main() -> int:
             check(
                 matching_code == 0
                 and matching["eligibility"] == "approval_within_budget"
+                and matching["trusted_method_claim"] is False
+                and matching["method_identity"] == "caller_override"
+                and matching_content["comparator_observation"] == {
+                    "standalone_timing_claim": False,
+                    "timing_classification":
+                    "requires_digest_bound_outer_result",
+                }
                 and artifact_policy(matching_artifact)["multi_start_allocation"]
                 == "adaptive_balanced",
-                "custom adaptive command publishes only under matching method",
+                "custom adaptive command remains an explicit untrusted override",
+            ),
+            check(
+                private_code == 0
+                and set(private_validation) == {
+                    "schema_version", "record_type", "candidate_status",
+                    "validation_status", "objective_numerator",
+                    "objective_denominator",
+                }
+                and "/private/provider/path" not in json.dumps(private_content)
+                and "provider_payload" not in private_content,
+                "frozen source validation retains only checked contract fields",
             ),
             check(
                 all(code != 0
