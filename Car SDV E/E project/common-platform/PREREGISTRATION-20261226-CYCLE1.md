@@ -6,6 +6,9 @@ module and model identities, failure rules, and independent review evidence.
 Raw experiment data and private local paths are not included here.
 
 - Command-sequencing anchor SHA-256: `89260a43b90d1dd98ac71a39b786719cb5745cb92a4aa1299ae678ce31f06549`
+- V7 packet manifest SHA-256: `01a5ae86a6fdccb62bc76c03459f59472220298e21f139a78b43bf59bcc3ad66`
+- V6 packet manifest SHA-256: `556f2e0e62f21b029d5ea8c687e1863c9682186e29676bec11da1d34d46e6ffb`
+- V5 packet manifest SHA-256: `5e5fdbe01f97464f81f3454c555299d24000a77ee3bf9eec2475b67886b93690`
 - Preregistered source commit: `85451d566e7e6e10101f67f357440e35e5b0fabc`
 - Fixture: synthetic `sized-v1`, eight functions, robust objective, train only.
 - Primary comparison: five paired local versus balanced observations with
