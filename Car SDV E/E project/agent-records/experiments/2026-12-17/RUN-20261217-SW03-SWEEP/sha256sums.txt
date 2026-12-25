@@ -1,0 +1,9 @@
+fac030c0b5e47f47cadde3e0148bd92f38c1bd8892de507da9a7c97fec384a60  sw03-low-result.csv
+0c4b823cba01fac0480d750848cf52cfadf112510e69affd897eceac78ea496a  sw03-high-result.csv
+37d6a0eaf0b7cec30624d6cf95e47ce3d63a97849f98c464202bbf0ba83721b3  config.json
+5acd097ae992490de4042ef51b7761cc9744bc3d144249ed293345142c08165c  summary.md
+4804b46a8ee3d4f5630cac5302b8c061b6c95924707a1648e1e73d62c868a205  manifest.json
+
+# Original manifest SHA-256 values:
+fac030c0b5e47f47cadde3e0148bd92f38c1bd8892de507da9a7c97fec384a60  sw03-low-result.csv
+0c4b823cba01fac0480d750848cf52cfadf112510e69affd897eceac78ea496a  sw03-high-result.csv

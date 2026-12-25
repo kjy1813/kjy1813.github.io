@@ -1,0 +1,338 @@
+[
+  {
+    "block": 1,
+    "condition": "cpu-only",
+    "cpu_exit_code": 0,
+    "directory": "b01-p01-cpu-only",
+    "gpu_exit_code": null,
+    "position": 1,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 1,
+    "condition": "host-control",
+    "cpu_exit_code": 0,
+    "directory": "b01-p02-host-control",
+    "gpu_exit_code": 0,
+    "position": 2,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 1,
+    "condition": "gpu-compute",
+    "cpu_exit_code": 0,
+    "directory": "b01-p03-gpu-compute",
+    "gpu_exit_code": 0,
+    "position": 3,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 1,
+    "condition": "gpu-memory",
+    "cpu_exit_code": 0,
+    "directory": "b01-p04-gpu-memory",
+    "gpu_exit_code": 0,
+    "position": 4,
+    "telemetry_exit_code": 0,
+    "validity_errors": [
+      "GPU release overruns 11 exceed 0"
+    ]
+  },
+  {
+    "block": 2,
+    "condition": "host-control",
+    "cpu_exit_code": 0,
+    "directory": "b02-p01-host-control",
+    "gpu_exit_code": 0,
+    "position": 1,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 2,
+    "condition": "gpu-compute",
+    "cpu_exit_code": 0,
+    "directory": "b02-p02-gpu-compute",
+    "gpu_exit_code": 0,
+    "position": 2,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 2,
+    "condition": "gpu-memory",
+    "cpu_exit_code": 0,
+    "directory": "b02-p03-gpu-memory",
+    "gpu_exit_code": 0,
+    "position": 3,
+    "telemetry_exit_code": 0,
+    "validity_errors": [
+      "GPU release overruns 5 exceed 0"
+    ]
+  },
+  {
+    "block": 2,
+    "condition": "cpu-only",
+    "cpu_exit_code": 0,
+    "directory": "b02-p04-cpu-only",
+    "gpu_exit_code": null,
+    "position": 4,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 3,
+    "condition": "gpu-compute",
+    "cpu_exit_code": 0,
+    "directory": "b03-p01-gpu-compute",
+    "gpu_exit_code": 0,
+    "position": 1,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 3,
+    "condition": "gpu-memory",
+    "cpu_exit_code": 0,
+    "directory": "b03-p02-gpu-memory",
+    "gpu_exit_code": 0,
+    "position": 2,
+    "telemetry_exit_code": 0,
+    "validity_errors": [
+      "GPU release overruns 13 exceed 0"
+    ]
+  },
+  {
+    "block": 3,
+    "condition": "cpu-only",
+    "cpu_exit_code": 0,
+    "directory": "b03-p03-cpu-only",
+    "gpu_exit_code": null,
+    "position": 3,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 3,
+    "condition": "host-control",
+    "cpu_exit_code": 0,
+    "directory": "b03-p04-host-control",
+    "gpu_exit_code": 0,
+    "position": 4,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 4,
+    "condition": "gpu-memory",
+    "cpu_exit_code": 0,
+    "directory": "b04-p01-gpu-memory",
+    "gpu_exit_code": 0,
+    "position": 1,
+    "telemetry_exit_code": 0,
+    "validity_errors": [
+      "GPU release overruns 3 exceed 0"
+    ]
+  },
+  {
+    "block": 4,
+    "condition": "cpu-only",
+    "cpu_exit_code": 0,
+    "directory": "b04-p02-cpu-only",
+    "gpu_exit_code": null,
+    "position": 2,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 4,
+    "condition": "host-control",
+    "cpu_exit_code": 0,
+    "directory": "b04-p03-host-control",
+    "gpu_exit_code": 0,
+    "position": 3,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 4,
+    "condition": "gpu-compute",
+    "cpu_exit_code": 0,
+    "directory": "b04-p04-gpu-compute",
+    "gpu_exit_code": 0,
+    "position": 4,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 5,
+    "condition": "gpu-memory",
+    "cpu_exit_code": 0,
+    "directory": "b05-p01-gpu-memory",
+    "gpu_exit_code": 0,
+    "position": 1,
+    "telemetry_exit_code": 0,
+    "validity_errors": [
+      "GPU release overruns 13 exceed 0"
+    ]
+  },
+  {
+    "block": 5,
+    "condition": "gpu-compute",
+    "cpu_exit_code": 0,
+    "directory": "b05-p02-gpu-compute",
+    "gpu_exit_code": 0,
+    "position": 2,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 5,
+    "condition": "host-control",
+    "cpu_exit_code": 0,
+    "directory": "b05-p03-host-control",
+    "gpu_exit_code": 0,
+    "position": 3,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 5,
+    "condition": "cpu-only",
+    "cpu_exit_code": 0,
+    "directory": "b05-p04-cpu-only",
+    "gpu_exit_code": null,
+    "position": 4,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 6,
+    "condition": "gpu-compute",
+    "cpu_exit_code": 0,
+    "directory": "b06-p01-gpu-compute",
+    "gpu_exit_code": 0,
+    "position": 1,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 6,
+    "condition": "host-control",
+    "cpu_exit_code": 0,
+    "directory": "b06-p02-host-control",
+    "gpu_exit_code": 0,
+    "position": 2,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 6,
+    "condition": "cpu-only",
+    "cpu_exit_code": 0,
+    "directory": "b06-p03-cpu-only",
+    "gpu_exit_code": null,
+    "position": 3,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 6,
+    "condition": "gpu-memory",
+    "cpu_exit_code": 0,
+    "directory": "b06-p04-gpu-memory",
+    "gpu_exit_code": 0,
+    "position": 4,
+    "telemetry_exit_code": 0,
+    "validity_errors": [
+      "GPU release overruns 12 exceed 0"
+    ]
+  },
+  {
+    "block": 7,
+    "condition": "host-control",
+    "cpu_exit_code": 0,
+    "directory": "b07-p01-host-control",
+    "gpu_exit_code": 0,
+    "position": 1,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 7,
+    "condition": "cpu-only",
+    "cpu_exit_code": 0,
+    "directory": "b07-p02-cpu-only",
+    "gpu_exit_code": null,
+    "position": 2,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 7,
+    "condition": "gpu-memory",
+    "cpu_exit_code": 0,
+    "directory": "b07-p03-gpu-memory",
+    "gpu_exit_code": 0,
+    "position": 3,
+    "telemetry_exit_code": 0,
+    "validity_errors": [
+      "GPU release overruns 10 exceed 0"
+    ]
+  },
+  {
+    "block": 7,
+    "condition": "gpu-compute",
+    "cpu_exit_code": 0,
+    "directory": "b07-p04-gpu-compute",
+    "gpu_exit_code": 0,
+    "position": 4,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 8,
+    "condition": "cpu-only",
+    "cpu_exit_code": 0,
+    "directory": "b08-p01-cpu-only",
+    "gpu_exit_code": null,
+    "position": 1,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 8,
+    "condition": "gpu-memory",
+    "cpu_exit_code": 0,
+    "directory": "b08-p02-gpu-memory",
+    "gpu_exit_code": 0,
+    "position": 2,
+    "telemetry_exit_code": 0,
+    "validity_errors": [
+      "GPU release overruns 8 exceed 0"
+    ]
+  },
+  {
+    "block": 8,
+    "condition": "gpu-compute",
+    "cpu_exit_code": 0,
+    "directory": "b08-p03-gpu-compute",
+    "gpu_exit_code": 0,
+    "position": 3,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  },
+  {
+    "block": 8,
+    "condition": "host-control",
+    "cpu_exit_code": 0,
+    "directory": "b08-p04-host-control",
+    "gpu_exit_code": 0,
+    "position": 4,
+    "telemetry_exit_code": 0,
+    "validity_errors": []
+  }
+]

@@ -1,0 +1,13 @@
+# R-07 GPU contention baseline protocol
+
+Frozen at 2026-12-18 12:20:21 KST before any workload or profiler capture for this run. The prior 250 Hz campaign remains immutable and invalid. No run from it is replaced or reclassified.
+
+This campaign repeats the same eight balanced four-condition blocks, CPU graph, EDF policy, one worker, admission mode, seed, queue, trace capacity, 160 GPU operations, two streams, 16 MiB buffers, and work parameters. The only workload change is a common fixed 20 ms GPU release period (50 Hz) for host-control, GPU-compute, and GPU-memory. This was selected before execution from the prior preserved GPU-memory event-duration range (maximum run-level p99 12.941 ms) to leave explicit margin below a 20 ms period. It is a new protocol, not a repair of the prior run.
+
+Cadence validity requires exact 20 ms emitted periods, achieved rate within one percent of 50 Hz, and zero releases more than one period late. Identity, terminal, conservation, telemetry, and process-exit gates remain strict. All 32 runs execute serially with one-second cooldowns; invalid runs remain and are not replaced.
+
+The complete campaign is launched once under the existing extracted Nsight Systems 2026.3.1 CLI with CUDA tracing and process-tree CPU context-switch tracing. No package is installed and no system, power, clock, kernel, or container setting is changed. A device-overlap gate passes only when the exported profiler timeline proves a CUDA kernel interval intersects an actual scheduled-on-CPU interval of the corresponding `runtime_baseline` process. GPU host submit/sync lifetimes, CUDA event durations, stream count, tegrastats utilization, and process coexistence are supporting data only and cannot satisfy this gate.
+
+The primary metric remains per-run CPU `result_delivery_ns - scheduled_release_ns` p99. Comparisons are block-paired against host-control with identical CPU semantics and GPU release cadence. Contention is considered established for an arm only if all control gates pass, actual CPU/GPU execution overlap is demonstrated in every repetition, at least seven of eight paired p99 differences are positive, and the median paired relative increase is at least five percent. These thresholds are AI-proposed diagnostic gates, not owner-approved safety requirements or statistical proof.
+
+No adaptive policy is run in this campaign. Adaptive work remains blocked unless at least one GPU arm meets every preregistered contention gate. Profiler overhead and its condition dependence are limitations; results support a bounded synthetic baseline only, not WCET, hard-real-time, production, or vehicle claims.

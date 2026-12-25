@@ -1,0 +1,52 @@
+{
+  "run_id": "RUN-20261218-SW03-MIXED-POLICY-W12-RPT5",
+  "source_run_count": 32,
+  "mixed_run_count": 30,
+  "calibration_run_count": 2,
+  "source_per_run_metadata": "source_metadata.json",
+  "workload": {
+    "model": "deterministic synthetic CPU loop",
+    "seed": 42,
+    "tasks": [
+      {"task_id": "control", "jobs": 30, "period_ns": 3000000, "relative_deadline_ns": 1000000, "phase_ns": 0, "priority": 9, "burst_size": 1, "work_iterations": 100000},
+      {"task_id": "perception", "jobs": 30, "period_ns": 3000000, "relative_deadline_ns": 2000000, "phase_ns": 0, "priority": 3, "burst_size": 1, "work_iterations": 100000},
+      {"task_id": "logging", "jobs": 30, "period_ns": 3000000, "relative_deadline_ns": 3000000, "phase_ns": 0, "priority": 1, "burst_size": 1, "work_iterations": 100000}
+    ],
+    "simultaneous_release_interval_ns": 3000000,
+    "queue_capacity": 128,
+    "trace_enabled": true,
+    "trace_capacity": 600
+  },
+  "conditions": [
+    {"policy": "fifo", "workers": 1, "repetitions": 5},
+    {"policy": "fifo", "workers": 2, "repetitions": 5},
+    {"policy": "static-priority", "workers": 1, "repetitions": 5},
+    {"policy": "static-priority", "workers": 2, "repetitions": 5},
+    {"policy": "edf", "workers": 1, "repetitions": 5},
+    {"policy": "edf", "workers": 2, "repetitions": 5}
+  ],
+  "condition_order": {
+    "method": "deterministic cyclic left rotation; not independently randomized",
+    "base": ["fifo-W1", "static-priority-W2", "edf-W1", "fifo-W2", "static-priority-W1", "edf-W2"],
+    "rounds": [
+      ["fifo-W1-R1", "static-priority-W2-R1", "edf-W1-R1", "fifo-W2-R1", "static-priority-W1-R1", "edf-W2-R1"],
+      ["static-priority-W2-R2", "edf-W1-R2", "fifo-W2-R2", "static-priority-W1-R2", "edf-W2-R2", "fifo-W1-R2"],
+      ["edf-W1-R3", "fifo-W2-R3", "static-priority-W1-R3", "edf-W2-R3", "fifo-W1-R3", "static-priority-W2-R3"],
+      ["fifo-W2-R4", "static-priority-W1-R4", "edf-W2-R4", "fifo-W1-R4", "static-priority-W2-R4", "edf-W1-R4"],
+      ["static-priority-W1-R5", "edf-W2-R5", "fifo-W1-R5", "static-priority-W2-R5", "edf-W1-R5", "fifo-W2-R5"]
+    ]
+  },
+  "calibration_runs": [
+    {"run_id": "SW03-CAL-10K-20261218", "repetitions": 3, "jobs_per_repetition": 100, "work_iterations": 10000},
+    {"run_id": "SW03-CAL-100K-20261218", "repetitions": 3, "jobs_per_repetition": 100, "work_iterations": 100000}
+  ],
+  "execution_context": {
+    "cpu_affinity": "taskset -c 8-11",
+    "power_mode_observation": "MODE_50W point-read only; no setting change",
+    "thermal_telemetry": "No continuous thermal telemetry",
+    "tegrastats": "Pre-run and post-run point samples only; raw sample values were not supplied with the 32 source bundles",
+    "other_busy_cores_observed": {"before": [1], "after": [7]},
+    "other_benchmarks_intentionally_started": false
+  },
+  "source_provenance_limit": "Source commit and clean state are build-time observations, not runtime-tree proof."
+}

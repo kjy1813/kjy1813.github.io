@@ -6,6 +6,8 @@ Purpose: durable technical evidence for collaborative debugging and interviews. 
 | ID | Track | Symptom | Status | Evidence |
 |---|---|---|---|---|
 | TS-CP-001 | COMMON | `nvcc` command not found although CUDA toolkit is installed | OPEN | [Case](TS-CP-001-nvcc-not-on-path.md), [AGX-01 session](../agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md) |
+| TS-SW-001 | SW | No-Git provenance test discovers an enclosing CI checkout | FIXED_PENDING_VERIFICATION | [Case](TS-SW-001-provenance-fixture-git-discovery.md) |
+| TS-SW-002 | SW | Nsight process-tree capture retains CUDA/NVTX but no CPU scheduling rows | INVESTIGATING | [Case](TS-SW-002-nsight-process-tree-scheduling-absent.md), [run](../agent-records/experiments/2026-12-19/RUN-20261219-030000-R07-NSIGHT-OVERLAP-CONTROLS/summary.md) |
 
 Create TS-EE-001, TS-SW-001 or TS-CP-001 sequentially within each track after checking the index and concurrent work. Use TEMPLATE.md to create a case file, update index and log.md, link related task/run/ADR. Status OPEN / INVESTIGATING / FIXED_PENDING_VERIFICATION / VERIFIED / WONT_FIX. Preserve failed attempts and unresolved hypotheses. Never claim fixed based solely on compilation or a single favorable run.
 

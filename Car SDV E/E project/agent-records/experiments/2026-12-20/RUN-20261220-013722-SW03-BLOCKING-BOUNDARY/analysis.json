@@ -1,0 +1,89 @@
+{
+  "artifact_or_conservation_failures": [],
+  "attempted_processes": 81,
+  "binary_telemetry_schema": {
+    "distinct_decision_headers": [
+      [
+        "actual_resume_ns",
+        "decision_completed_ns",
+        "decision_duration_ns",
+        "decision_started_ns",
+        "event_sequence",
+        "event_status",
+        "outcome",
+        "requested_wake_ns",
+        "run_id",
+        "selected_enqueue_order",
+        "selected_sequence",
+        "selected_task_id",
+        "wait_duration_ns",
+        "wake_reason",
+        "worker_index"
+      ]
+    ],
+    "no_ready_idle_available": false
+  },
+  "deadline_misses": 198,
+  "failed_processes": 1,
+  "limitations": [
+    "Only repetition 1 was reached before the predeclared stop; no several-repetition inference is available",
+    "Selected nearest calibration costs materially missed targets; the requested offsets were retained without retuning",
+    "Retained binary emits the older decision schema and no no_ready_idle manifest fields; no-ready telemetry is unavailable for every run, not zero",
+    "Trace-off decision, wait, and queue telemetry are null",
+    "Synthetic handler wall samples are observations, not estimates, application costs, or WCET"
+  ],
+  "maximum_sampled_temperature_millicelsius": 49750,
+  "minimum_mem_available_bytes": 59506933760,
+  "observed_rows": 1440,
+  "pass_processes": 80,
+  "planned_processes": 276,
+  "run_id": "RUN-20261220-013722-SW03-BLOCKING-BOUNDARY",
+  "selected_calibration": {
+    "A": {
+      "handler_wall_ns_median": 919308,
+      "handler_wall_ns_p95_floor": 1207633,
+      "hashes_ok": true,
+      "manifest_status": "PASS",
+      "samples": 24,
+      "target_error_ns": 300308,
+      "task_id": "A",
+      "terminal_conservation": true,
+      "work_iterations": 176000
+    },
+    "B": {
+      "handler_wall_ns_median": 1935914,
+      "handler_wall_ns_p95_floor": 2356449,
+      "hashes_ok": true,
+      "manifest_status": "PASS",
+      "samples": 24,
+      "target_error_ns": 489914,
+      "task_id": "B",
+      "terminal_conservation": true,
+      "work_iterations": 416000
+    },
+    "C": {
+      "handler_wall_ns_median": 1105567,
+      "handler_wall_ns_p95_floor": 1656407,
+      "hashes_ok": true,
+      "manifest_status": "PASS",
+      "samples": 24,
+      "target_error_ns": 277567,
+      "task_id": "C",
+      "terminal_conservation": true,
+      "work_iterations": 264000
+    }
+  },
+  "status": "BLOCKED_PARTIAL_STALE_BINARY_NO_READY_SCHEMA",
+  "stop": {
+    "exit_code": 2,
+    "ordinal": 81,
+    "performance_jobs_started_in_failed_bundle": 0,
+    "reason": "release-edf 120% configured C estimate plus guard exceeds C relative deadline"
+  },
+  "terminal_counts": {
+    "COMPLETED_ON_TIME": 1242,
+    "LATE": 198
+  },
+  "unattempted_processes": 195,
+  "unique_identities": 1440
+}

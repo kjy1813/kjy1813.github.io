@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "campaign_id": "RUN-20261218-115127-R07-CONTROLLED-REPEATED",
+  "source_files": [
+    "analysis.json",
+    "run-records.json",
+    "manifest.json",
+    "preregistration.json"
+  ],
+  "campaign_status": "INVALID_CONTROL_GATES",
+  "device_execution_overlap": "UNVERIFIABLE_INSTALLED_PROFILER_INCOMPATIBLE",
+  "causal_claim_allowed": false,
+  "run_accounting": {
+    "total": 32,
+    "valid": 24,
+    "invalid": 8,
+    "invalid_condition": "gpu-memory",
+    "invalid_reason_class": "GPU release overrun count exceeded frozen maximum of zero"
+  },
+  "condition_summary": {
+    "cpu-only": {
+      "runs": 8,
+      "valid_runs": 8,
+      "cpu_jobs": 720,
+      "cpu_deadline_misses": 0,
+      "run_response_p99_ns": {"median": 3080996.5, "min": 3040401, "max": 3278779},
+      "run_queue_p99_ns": {"median": 2378222, "min": 2324638, "max": 2568161},
+      "run_release_jitter_p99_ns": {"median": 86116.5, "min": 82524, "max": 89981},
+      "telemetry_samples_in_cpu_window": {"median": 6, "min": 5, "max": 6},
+      "telemetry_max_gap_ns": {"median": 56076580.5, "min": 55597919, "max": 56636748},
+      "run_mean_gr3d_util_percent": {"median": 0.0, "min": 0.0, "max": 0.0}
+    },
+    "host-control": {
+      "runs": 8,
+      "valid_runs": 8,
+      "cpu_jobs": 720,
+      "cpu_deadline_misses": 0,
+      "run_response_p99_ns": {"median": 3192296, "min": 3053577, "max": 3247583},
+      "run_queue_p99_ns": {"median": 2452910.5, "min": 2342173, "max": 2536288},
+      "run_release_jitter_p99_ns": {"median": 84093, "min": 82781, "max": 350709},
+      "gpu_achieved_rate_hz": {"median": 250.00436131928697, "min": 250.00120401523253, "max": 250.01248883139965},
+      "gpu_release_overruns": {"total": 0, "median": 0, "min": 0, "max": 0},
+      "telemetry_samples_in_cpu_window": {"median": 5, "min": 5, "max": 6},
+      "telemetry_max_gap_ns": {"median": 56109797, "min": 55282746, "max": 57110194},
+      "run_mean_gr3d_util_percent": {"median": 0.2, "min": 0.0, "max": 0.6}
+    },
+    "gpu-compute": {
+      "runs": 8,
+      "valid_runs": 8,
+      "cpu_jobs": 720,
+      "cpu_deadline_misses": 1,
+      "deadline_miss_run": "b08-p03-gpu-compute",
+      "run_response_p99_ns": {"median": 3258837.5, "min": 1790487, "max": 4935835},
+      "run_queue_p99_ns": {"median": 2524704, "min": 1287184, "max": 2579904},
+      "run_release_jitter_p99_ns": {"median": 112813, "min": 82323, "max": 2553148},
+      "gpu_achieved_rate_hz": {"median": 250.00262679654423, "min": 250.00118043010193, "max": 250.00866382224945},
+      "gpu_release_overruns": {"total": 0, "median": 0, "min": 0, "max": 0},
+      "gpu_device_event_p99_ns": {"median": 321696, "min": 315424, "max": 362688},
+      "telemetry_samples_in_cpu_window": {"median": 5, "min": 5, "max": 6},
+      "telemetry_max_gap_ns": {"median": 56060149, "min": 55655807, "max": 57882844},
+      "run_mean_gr3d_util_percent": {"median": 5.2, "min": 5.0, "max": 5.833333333333333}
+    },
+    "gpu-memory": {
+      "runs": 8,
+      "valid_runs": 0,
+      "cpu_jobs": 720,
+      "cpu_deadline_misses": 0,
+      "run_response_p99_ns": {"median": 3230030.5, "min": 1780973, "max": 3271627},
+      "gpu_achieved_rate_hz": {"median": 250.00168220471807, "min": 250.0009913561324, "max": 250.01013523791957},
+      "gpu_release_overruns": {"total": 75, "median": 10.5, "min": 3, "max": 13},
+      "gpu_release_lateness_p99_ns": {"median": 9032199.5, "min": 4677360, "max": 10325052},
+      "gpu_release_lateness_max_ns": {"median": 9817361.5, "min": 6135453, "max": 11939308},
+      "gpu_device_event_p99_ns": {"median": 10716400, "min": 9180640, "max": 12940896},
+      "telemetry_samples_in_cpu_window": {"median": 5, "min": 5, "max": 6},
+      "telemetry_max_gap_ns": {"median": 56048277, "min": 55618143, "max": 58117151},
+      "run_mean_gr3d_util_percent": {"median": 73.56666666666666, "min": 71.0, "max": 75.83333333333333},
+      "interpretation": "Invalid diagnostic evidence only; excluded from matched performance inference"
+    }
+  },
+  "paired_descriptive_response_p99_ns": {
+    "host-control_minus_cpu-only": {
+      "values_by_block": [36514, 91542, 42346, -35168, 146820, 25294, 47013, -18889],
+      "median": 39430,
+      "min": -35168,
+      "max": 146820,
+      "positive_blocks": 6
+    },
+    "gpu-compute_minus_cpu-only": {
+      "values_by_block": [98902, 245042, -1249914, -16034, 153831, 194556, -137253, 1863369],
+      "median": 126366.5,
+      "min": -1249914,
+      "max": 1863369,
+      "positive_blocks": 5
+    },
+    "gpu-compute_minus_host-control": {
+      "values_by_block": [62388, 153500, -1292260, 19134, 7011, 169262, -184266, 1882258],
+      "median": 40761,
+      "min": -1292260,
+      "max": 1882258,
+      "positive_blocks": 6
+    }
+  },
+  "invalid_gpu_memory_runs": [
+    {"run_id": "b01-p04-gpu-memory", "position": 4, "overruns": 11, "release_lateness_p99_ns": 9225047, "release_lateness_max_ns": 10172278},
+    {"run_id": "b02-p03-gpu-memory", "position": 3, "overruns": 5, "release_lateness_p99_ns": 6240484, "release_lateness_max_ns": 7154858},
+    {"run_id": "b03-p02-gpu-memory", "position": 2, "overruns": 13, "release_lateness_p99_ns": 10325052, "release_lateness_max_ns": 11744585},
+    {"run_id": "b04-p01-gpu-memory", "position": 1, "overruns": 3, "release_lateness_p99_ns": 4677360, "release_lateness_max_ns": 6135453},
+    {"run_id": "b05-p01-gpu-memory", "position": 1, "overruns": 13, "release_lateness_p99_ns": 10099002, "release_lateness_max_ns": 11939308},
+    {"run_id": "b06-p04-gpu-memory", "position": 4, "overruns": 12, "release_lateness_p99_ns": 10047449, "release_lateness_max_ns": 11721289},
+    {"run_id": "b07-p03-gpu-memory", "position": 3, "overruns": 10, "release_lateness_p99_ns": 8839352, "release_lateness_max_ns": 9462445},
+    {"run_id": "b08-p02-gpu-memory", "position": 2, "overruns": 8, "release_lateness_p99_ns": 7047681, "release_lateness_max_ns": 8065979}
+  ],
+  "interpretation_limits": [
+    "The campaign failed its frozen control gates and is not a valid four-condition campaign.",
+    "All GPU-memory runs are excluded from matched performance inference.",
+    "CUDA event durations are device-clock durations and are not host-aligned absolute intervals.",
+    "Host slot-lifetime intersections do not prove device execution overlap.",
+    "Telemetry is aligned by host receipt within the CPU window but does not provide process attribution or the tool's internal sample time.",
+    "No causal GPU-interference, ranking, adaptive-control, WCET, hard-real-time, or production claim is supported."
+  ]
+}

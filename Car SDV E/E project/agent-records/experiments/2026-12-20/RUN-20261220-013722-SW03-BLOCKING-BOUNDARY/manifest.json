@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "template": false,
+  "run_id": "RUN-20261220-013722-SW03-BLOCKING-BOUNDARY",
+  "status": "BLOCKED_PARTIAL_STALE_BINARY_NO_READY_SCHEMA",
+  "evidence_class": "AGX_MEASURED_SYNTHETIC_CPU_WORKLOAD",
+  "source_commit": "0bad49614b86197daba022400a5369d055d2a747",
+  "source_dirty": true,
+  "binary_sha256": "ef6fff5092f98cd2df1f33cdd508afa58f8226639fc5e444c88b6fc360051487",
+  "platform": {
+    "device_class": "Jetson AGX Orin",
+    "os": "Ubuntu 24.04.4 LTS",
+    "kernel": "6.8.12-1021-tegra",
+    "power_mode_pre": "MODE_50W",
+    "cpu_affinity": "8-11",
+    "gpu_workload_launched": false,
+    "other_benchmark_launched": false,
+    "system_settings_changed": false
+  },
+  "design": {
+    "planned_processes": 276,
+    "calibration_processes": 9,
+    "attempted_study_processes": 81,
+    "passing_study_processes": 80,
+    "failed_study_processes": 1,
+    "unattempted_study_processes": 195,
+    "repetitions_planned": 3,
+    "repetitions_reached": 1,
+    "offsets_ns": [50000, 100000, 200000, 274000, 400000, 800000],
+    "negative_control_offset_ns": 5000000,
+    "serial": true
+  },
+  "calibration": {
+    "selected_work_iterations": {"A": 176000, "B": 416000, "C": 264000},
+    "selected_handler_wall_median_ns": {"A": 919308, "B": 1935914, "C": 1105567},
+    "configured_estimate_p95_ns": {"A": 1207633, "B": 2356449, "C": 1656407},
+    "target_handler_wall_ns": {"A": 619000, "B": 1446000, "C": 828000},
+    "nearest_candidate_rule_applied_without_retuning": true
+  },
+  "counts": {
+    "calibration_jobs": 216,
+    "study_jobs": 1440,
+    "study_unique_identities": 1440,
+    "completed_on_time": 1242,
+    "late": 198,
+    "dropped": 0,
+    "expired": 0,
+    "unfinished": 0,
+    "deadline_misses": 198,
+    "trace_loss": 0,
+    "dispatch_loss": 0,
+    "dispatch_clock_unavailable": 0,
+    "artifact_or_conservation_failures": 0
+  },
+  "safety": {
+    "temperature_stop_millicelsius": 80000,
+    "maximum_sampled_temperature_millicelsius": 49750,
+    "memory_stop_bytes": 8589934592,
+    "minimum_mem_available_bytes": 59506933760,
+    "per_process_timeout_seconds": 5,
+    "safety_stop_fired": false
+  },
+  "stop": {
+    "ordinal": 81,
+    "exit_code": 2,
+    "reason": "120 percent release-edf C estimate plus fixed guard exceeds C relative deadline",
+    "jobs_started": 0,
+    "predeclared_nonzero_status_stop_honored": true
+  },
+  "telemetry": {
+    "decision_schema_columns": 15,
+    "no_ready_idle_available": false,
+    "intentional_policy_wait_available": true,
+    "source_defines_newer_no_ready_schema": true,
+    "binary_source_schema_match": false
+  },
+  "artifacts": [
+    {"path": "preregistration.json", "sha256": "8fd74dbcd8953000fa83d9d8970fc7fbd92b9b70b5d846d27c4fa99c48d4e0cf"},
+    {"path": "order.tsv", "sha256": "0fc89eb4648b72eb571f17d955d36c29cea640d76d20bc02c24e6790b605fd18"},
+    {"path": "selected-calibration.json", "sha256": "0cb9dd1a7d1017b7ca9649d88cd35089997f4dad83627750f93692f845a465c1"},
+    {"path": "frozen-estimates.json", "sha256": "a29a64b3777675bc16c509dc9420086ecf49dc37bca408d989f5bff6f6b7c1f8"},
+    {"path": "analysis.json", "sha256": "6d6df6a5a4e930026e96b61a7525bba0f675b6f620208bdc0bde933a4e5b4731"},
+    {"path": "run-summary.csv", "sha256": "7fb065b010785b2f951ae11918bff00780eac215dcb9575ff1eb5a95141cab63"},
+    {"path": "condition-summary.csv", "sha256": "83773a184d237d3e6c67baea239d0ab39945aaf69c40372463f346413a69a8f1"},
+    {"path": "raw-sha256.txt", "sha256": "ea09196af525fcbd69caf650a7bbf929696b8e7c354eb33ab79fbb0f2bee6c0c", "entries": 360},
+    {"path": "summary.md", "sha256": "4454d2649f99238167c54d62bd476557d145b99c905445a784338455d56ff1b4"},
+    {"path": "source-sha256.txt", "sha256": "74e2dd3620351ebd4f0a567ea575a23740f932074a5da878c9de19028363e36c"},
+    {"path": "binary-sha256.txt", "sha256": "484579015fed7f188c4e0fd24d3a46ba765ad60a17daf5f6f4ce51e3a7a48f51"},
+    {"path": "prestudy-sha256.txt", "sha256": "b5ced107fa594c3a0fbdc6c9110424a7f0addea3ff775fb28dee41033ad894cc", "limitation": "three script entries no longer match after retained pre-outcome fixes"},
+    {"path": "calibration-sha256.txt", "sha256": "7a97c605d4d63928dc0dc82c894d718a9ca51896d8cda78c40c263a7e514b854", "limitation": "safety sample file was append-only through study"},
+    {"path": "study-launch-sha256.txt", "sha256": "04911d5e472d0ac1950c9e08e9afd8e9b9afd16bc3dadef3a3fb7b73c0da9ac7"}
+  ],
+  "limitations": [
+    "Only one of three planned repetitions completed before the predeclared stop",
+    "Nearest calibration candidates materially missed target costs and were not retuned",
+    "Current source and retained binary disagree on no-ready telemetry schema",
+    "No-ready duration is unavailable, not zero",
+    "Synthetic handler wall observations are not estimates, application costs, or WCET",
+    "Host isolation, clock uncertainty, causal superiority, scheduler ranking, feasibility, and hard-real-time behavior are not established",
+    "Raw argv paths are private local-only data requiring sanitation before publication",
+    "Artifacts remain local NOT_SYNCED"
+  ]
+}

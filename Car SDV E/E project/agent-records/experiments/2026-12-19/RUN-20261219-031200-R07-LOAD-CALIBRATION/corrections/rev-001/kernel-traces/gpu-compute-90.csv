@@ -1,0 +1,13 @@
+condition,operation,process_basename,device_id,context_index,stream_index,kernel_short_name,kernel_demangled_name,grid_x,block_x,start_relative_ns,end_relative_ns,clipped_end_relative_ns
+gpu-compute-90,0,runtime_contention_gpu,0,0,0,compute_kernel,"<unnamed>::compute_kernel(float *, unsigned long, unsigned int)",256,256,0,32186911,32186911
+gpu-compute-90,1,runtime_contention_gpu,0,0,0,compute_kernel,"<unnamed>::compute_kernel(float *, unsigned long, unsigned int)",256,256,32346273,45732840,45732840
+gpu-compute-90,2,runtime_contention_gpu,0,0,0,compute_kernel,"<unnamed>::compute_kernel(float *, unsigned long, unsigned int)",256,256,45819306,57975582,57975582
+gpu-compute-90,3,runtime_contention_gpu,0,0,0,compute_kernel,"<unnamed>::compute_kernel(float *, unsigned long, unsigned int)",256,256,59015534,71190851,71190851
+gpu-compute-90,4,runtime_contention_gpu,0,0,0,compute_kernel,"<unnamed>::compute_kernel(float *, unsigned long, unsigned int)",256,256,79002487,91183404,91183404
+gpu-compute-90,5,runtime_contention_gpu,0,0,0,compute_kernel,"<unnamed>::compute_kernel(float *, unsigned long, unsigned int)",256,256,99000736,111168117,111168117
+gpu-compute-90,6,runtime_contention_gpu,0,0,0,compute_kernel,"<unnamed>::compute_kernel(float *, unsigned long, unsigned int)",256,256,119011242,131184223,131184223
+gpu-compute-90,7,runtime_contention_gpu,0,0,0,compute_kernel,"<unnamed>::compute_kernel(float *, unsigned long, unsigned int)",256,256,139013907,151196680,151196680
+gpu-compute-90,8,runtime_contention_gpu,0,0,0,compute_kernel,"<unnamed>::compute_kernel(float *, unsigned long, unsigned int)",256,256,159000732,171180305,171180305
+gpu-compute-90,9,runtime_contention_gpu,0,0,0,compute_kernel,"<unnamed>::compute_kernel(float *, unsigned long, unsigned int)",256,256,179000326,191176411,191176411
+gpu-compute-90,10,runtime_contention_gpu,0,0,0,compute_kernel,"<unnamed>::compute_kernel(float *, unsigned long, unsigned int)",256,256,198994799,211176228,211176228
+gpu-compute-90,11,runtime_contention_gpu,0,0,0,compute_kernel,"<unnamed>::compute_kernel(float *, unsigned long, unsigned int)",256,256,219010649,231187182,231187182

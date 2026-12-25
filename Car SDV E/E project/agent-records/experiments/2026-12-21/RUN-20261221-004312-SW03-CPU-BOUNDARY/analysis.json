@@ -1,0 +1,111 @@
+{
+  "run_id": "RUN-20261221-004312-SW03-CPU-BOUNDARY",
+  "status": "BLOCKED_AT_PREREGISTERED_CALIBRATION_FEASIBILITY_GATE",
+  "study_processes_planned": 320,
+  "study_processes_attempted": 0,
+  "calibration_processes_planned": 15,
+  "calibration_processes_passed": 15,
+  "calibration_jobs": 180,
+  "calibration_unique_jobs": 180,
+  "terminal_counts": {
+    "COMPLETED_ON_TIME": 180,
+    "LATE": 0,
+    "OTHER": 0
+  },
+  "deadline_misses": 0,
+  "tasks": {
+    "A": {
+      "jobs": 60,
+      "work_iterations": 176000,
+      "handler_wall_ns": {"min": 590184, "p50_floor": 918316, "p95_floor": 1213201, "max": 1231024},
+      "response_ns": {"p50_floor": 1027009, "p95_floor": 1405520, "max": 1569621},
+      "actual_response_ns_p50_floor": 968621,
+      "worker_wall_ns_p50_floor": 920620,
+      "worker_thread_cpu_ns_p50_floor": 921408,
+      "release_lateness_ns_p50_floor": 66507,
+      "queue_delay_ns_p50_floor": 24929,
+      "decision_duration_ns": {"p50_floor": 224, "p95_floor": 768, "max": 960}
+    },
+    "B": {
+      "jobs": 60,
+      "work_iterations": 416000,
+      "handler_wall_ns": {"min": 1391186, "p50_floor": 2009851, "p95_floor": 2589123, "max": 2852166},
+      "response_ns": {"p50_floor": 2097529, "p95_floor": 2685540, "max": 2931217},
+      "actual_response_ns_p50_floor": 2038331,
+      "worker_wall_ns_p50_floor": 2011707,
+      "worker_thread_cpu_ns_p50_floor": 2012800,
+      "release_lateness_ns_p50_floor": 59319,
+      "queue_delay_ns_p50_floor": 18337,
+      "decision_duration_ns": {"p50_floor": 192, "p95_floor": 576, "max": 960}
+    },
+    "C": {
+      "jobs": 60,
+      "work_iterations": 264000,
+      "handler_wall_ns": {"min": 883531, "p50_floor": 1376242, "p95_floor": 1811064, "max": 1850073},
+      "response_ns": {"p50_floor": 1452387, "p95_floor": 1896515, "max": 1970945},
+      "actual_response_ns_p50_floor": 1394131,
+      "worker_wall_ns_p50_floor": 1378322,
+      "worker_thread_cpu_ns_p50_floor": 1378560,
+      "release_lateness_ns_p50_floor": 62548,
+      "queue_delay_ns_p50_floor": 24672,
+      "decision_duration_ns": {"p50_floor": 224, "p95_floor": 704, "max": 736}
+    }
+  },
+  "estimate_semantics": {
+    "p50": "fresh calibration floor-index p50 handler wall; cost-ablation input only",
+    "p95": "fresh calibration floor-index p95 handler wall; preregistered main input",
+    "actual_vs_estimated_study_cost": "UNAVAILABLE_NO_STUDY_JOB_STARTED",
+    "independence_limit": "Both estimate levels are derived from the retained calibration observations and are heuristic configured costs, not independent predictions or WCET"
+  },
+  "stop": {
+    "task": "C",
+    "p95_estimate_ns": 1811064,
+    "guard_ns": 274000,
+    "sum_ns": 2085064,
+    "relative_deadline_ns": 2000000,
+    "excess_ns": 85064,
+    "rule": "require estimate plus guard strictly below relative deadline",
+    "reason": "C p95 plus guard exceeded the frozen deadline; no policy process was launched"
+  },
+  "telemetry": {
+    "trace_event_count": 720,
+    "trace_loss_count": 0,
+    "dispatch_event_count": 180,
+    "dispatch_selected_event_count": 180,
+    "dispatch_wait_event_count": 0,
+    "dispatch_wait_duration_ns": 0,
+    "dispatch_event_loss_count": 0,
+    "dispatch_clock_unavailable_count": 0,
+    "no_ready_idle_event_count": 195,
+    "no_ready_idle_duration_ns": 739052825,
+    "no_ready_idle_event_loss_count": 0,
+    "no_ready_idle_clock_unavailable_count": 0,
+    "interpretation": "Calibration ordinary EDF had no deliberate policy waits. NO_READY_IDLE is separately observed empty-queue condition-variable waiting and is not a policy defer."
+  },
+  "safety": {
+    "samples": 30,
+    "maximum_temperature_millicelsius": 48906,
+    "minimum_mem_available_bytes": 60107997184,
+    "runtime_or_gpu_or_perf_process_after_stop": false,
+    "thermal_reader_warning": "Some thermal-zone files returned no data and emitted read warnings; numeric available zones produced every retained max sample"
+  },
+  "provenance": {
+    "source_commit": "3883d0079f64877f0f30df7282a9e219bdd56843",
+    "source_dirty": true,
+    "tracked_runtime_and_common_platform_source_files_verified": 74,
+    "tracked_source_aggregate_sha256": "49dc8d6e285dbfea7a300db6eeaeedcd7d40ec9da44d7463c90ebcc72660aedc",
+    "binary_sha256": "e10eb8927519032d3aa09b09ecea6475fa811e55b6809669a7bff2880ff5a958",
+    "order_sha256": "3602c0d84029e21933ff70473a0ce6f10e11764c4f53531d6e737d730faf06ca",
+    "preregistration_sha256": "f41e7abeda54fb8313d869b3744f8dadeb7a2c7b4fd149cf2a08d1b478888aea",
+    "raw_calibration_artifacts_hashed": 60
+  },
+  "pre_policy_failures": [
+    "The first selector invocation counted stdout/stderr glob matches and exited before reading outcomes; the retained narrow fix filters directories only",
+    "One malformed ad-hoc DuckDB shell command failed parsing before the corrected read-only aggregation command"
+  ],
+  "limitations": [
+    "No requested policy, offset, guard, cost, or trace comparison ran because the frozen calibration gate stopped first",
+    "Trace-off semantics and paired effects are therefore unobserved",
+    "Calibration is synthetic CPU work, not application cost, WCET, schedulability, feasibility, causality, or hard-real-time evidence"
+  ]
+}

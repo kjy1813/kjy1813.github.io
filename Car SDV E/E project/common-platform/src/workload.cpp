@@ -55,6 +55,7 @@ bool valid_reason_and_timestamps(const JobRelease& release,
         case TerminalReason::Superseded:
         case TerminalReason::InvalidInput:
         case TerminalReason::PolicyDrop:
+        case TerminalReason::HandlerFailed:
           return !has_work;
         case TerminalReason::ResultQueueFull:
         case TerminalReason::ResultClockUnknown:

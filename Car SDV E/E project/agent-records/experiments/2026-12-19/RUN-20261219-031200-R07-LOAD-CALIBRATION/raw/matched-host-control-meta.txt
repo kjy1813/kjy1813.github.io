@@ -1,0 +1,11 @@
+label=matched-host-control
+cpu_id=11
+operations=12
+period_us=20000
+data_mib=16
+work_us=12000
+start_epoch_ns=1797618139891825524
+end_epoch_ns=1797618140187396409
+elapsed_ns=295570885
+workload_exit=0
+telemetry_exit=0

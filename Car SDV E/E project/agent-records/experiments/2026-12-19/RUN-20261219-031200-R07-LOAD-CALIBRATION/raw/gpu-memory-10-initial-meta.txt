@@ -1,0 +1,12 @@
+label=gpu-memory-10-initial
+mode=gpu-memory
+work_parameter=4
+operations=12
+period_us=20000
+in_flight=1
+data_mib=16
+start_epoch_ns=1797617719369492131
+end_epoch_ns=1797617719924890602
+elapsed_ns=555398471
+workload_exit=0
+telemetry_exit=0

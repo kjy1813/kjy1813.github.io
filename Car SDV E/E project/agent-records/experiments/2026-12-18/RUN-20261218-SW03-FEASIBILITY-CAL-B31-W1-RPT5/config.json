@@ -1,0 +1,61 @@
+{
+  "run_id": "RUN-20261218-SW03-FEASIBILITY-CAL-B31-W1-RPT5",
+  "source_run_count": 18,
+  "source_per_run_metadata": "source_metadata.json",
+  "calibration": {
+    "execution_order": [90000, 210000, 120000],
+    "repetitions_per_bundle": 3,
+    "jobs_per_repetition": 50,
+    "period_ns": 10000000,
+    "deadline_ns": 10000000,
+    "targets_are_ideal_model_inputs_not_measured_costs_ns": {
+      "A": 600000,
+      "B": 1400000,
+      "C": 800000
+    },
+    "iterations_by_task": {"A": 90000, "B": 210000, "C": 120000}
+  },
+  "feasibility_workload": {
+    "model": "deterministic synthetic CPU loop",
+    "seed": 42,
+    "workers": 1,
+    "queue_capacity": 128,
+    "trace_enabled": true,
+    "trace_capacity": 500,
+    "tasks_in_declaration_order": [
+      {"task_id": "A", "jobs": 30, "period_ns": 10000000, "relative_deadline_ns": 8000000, "phase_ns": 0, "priority": 1, "burst_size": 1, "work_iterations": 90000},
+      {"task_id": "B", "jobs": 30, "period_ns": 10000000, "relative_deadline_ns": 5000000, "phase_ns": 0, "priority": 9, "burst_size": 1, "work_iterations": 210000},
+      {"task_id": "C", "jobs": 30, "period_ns": 10000000, "relative_deadline_ns": 2000000, "phase_ns": 0, "priority": 3, "burst_size": 1, "work_iterations": 120000}
+    ]
+  },
+  "conditions": [
+    {"policy": "fifo", "workers": 1, "repetitions": 5},
+    {"policy": "static-priority", "workers": 1, "repetitions": 5},
+    {"policy": "edf", "workers": 1, "repetitions": 5}
+  ],
+  "condition_order": {
+    "method": "deterministic cyclic left rotation; not independently randomized",
+    "rounds": [
+      ["fifo-R1", "static-priority-R1", "edf-R1"],
+      ["static-priority-R2", "edf-R2", "fifo-R2"],
+      ["edf-R3", "fifo-R3", "static-priority-R3"],
+      ["fifo-R4", "static-priority-R4", "edf-R4"],
+      ["static-priority-R5", "edf-R5", "fifo-R5"]
+    ]
+  },
+  "execution_context": {
+    "measurement_start_point": "2026-12-18 04:36:31 KST",
+    "cpu_affinity_command_scope": "taskset -c 8-11",
+    "cpu_isolation": "Not established; affinity does not exclude other users or system work",
+    "clock_source": "CLOCK_MONOTONIC",
+    "clock_resolution_ns": 1,
+    "clock_uncertainty_ns": null,
+    "power_mode_observation": "MODE_50W from one pre-run nvpmodel point query; no setting change",
+    "temperature_and_sustained_thermal_state": "UNKNOWN",
+    "clock_state_over_run": "UNKNOWN",
+    "other_users_and_system_activity": "May be active; not continuously observed",
+    "trace_overhead": "Timestamps sampled while holding the runtime mutex; overhead is included but not separately quantified"
+  },
+  "source_provenance_limit": "Source commit and clean state are build-time observations, not runtime-tree proof.",
+  "workload_limit": "Synthetic loop iterations are calibrated only against these observed runs; targets are ideal model inputs, not measured costs or hard-real-time evidence."
+}

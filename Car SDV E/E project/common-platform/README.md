@@ -89,6 +89,21 @@ PATH="$TOOLS_ROOT/bin:$PATH" LD_LIBRARY_PATH="$TOOLS_ROOT/lib/aarch64-linux-gnu$
 
 The environment prefixes apply only to each command; they do not change persistent PATH or system packages.
 
+### CUDA runtime correctness smoke
+
+`tools/cuda_runtime_smoke.cu` is a standalone functional check for the installed CUDA runtime on AGX Orin. It launches one `sm_87` kernel over 256 deterministic integers, synchronizes explicitly, copies the results back, and compares every element plus aggregate checksums against a deterministic host reference. It is not a benchmark and reports no performance result. The executable is built outside the repository:
+
+```sh
+mkdir -p /tmp/opencode/cuda-runtime-smoke
+/usr/local/cuda-13.2/bin/nvcc -std=c++17 -arch=sm_87 -O2 \
+  tools/cuda_runtime_smoke.cu \
+  -o /tmp/opencode/cuda-runtime-smoke/cuda_runtime_smoke
+/tmp/opencode/cuda-runtime-smoke/cuda_runtime_smoke
+/tmp/opencode/cuda-runtime-smoke/cuda_runtime_smoke --exercise-error-path
+```
+
+All allocation, transfer, launch, synchronization, and cleanup results are checked. The intentional error-path invocation requires `cudaMalloc` with a null output pointer to return exactly `cudaErrorInvalidValue` and fails for success or any other error. No package installation, persistent environment update, clock/power setting, or binary in the repository is required.
+
 These are host correctness tests, not an integrated Virtual ECU or AGX performance run. Contract-approved directions are implemented incrementally; workload values and measured timing uncertainty remain experiment inputs or unmeasured.
 
 The read-only `clock_calibration` utility reports `CLOCK_MONOTONIC` resolution, back-to-back read intervals and local cross-process marker round-trip/midpoint discrepancy. The midpoint discrepancy includes IPC and scheduler asymmetry; it is an observed diagnostic, not a clock-error bound. It does not configure clocks or power modes. `realtime_baseline RUN_ID DURATION_MS WORK_ITERATIONS SEED` runs the six periodic task classes on one thread with an explicitly synthetic CPU loop and reports measured release lateness/response times; it is not a complete SDV runtime or calibrated task-cost baseline.

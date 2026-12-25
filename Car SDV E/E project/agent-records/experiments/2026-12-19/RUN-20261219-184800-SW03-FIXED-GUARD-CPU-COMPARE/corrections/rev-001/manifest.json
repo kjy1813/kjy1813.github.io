@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "revision": 1,
+  "status": "CORRECTED_PASS_WITH_LIMITATIONS",
+  "supersedes": "v1 interpretation and unsupported provenance claims",
+  "raw_and_v1_bytes_preserved": true,
+  "new_workload_processes": 0,
+  "classification": "five single-worker user-space dispatch configurations; not operating-system schedulers",
+  "quantile_definition": "sorted_values[floor((n-1)*p)]; not nearest-rank",
+  "identity_scope": "configured result identities and selected-decision identities; exact forecast-index/cost consumption unproven",
+  "randomization_status": "fixed cyclic method order; no archived proof of seeded randomization; method-specific phase-first imbalance retained",
+  "source_snapshot_buildable": false,
+  "binary_archived": false,
+  "artifacts": [
+    {"path": "corrected-analysis.json", "sha256": "59ef5430093c857d1ddfd58e90a337eb870b43aada70087789bc192ad7288e0b"},
+    {"path": "correction_core.py", "sha256": "1b87e9f3895469b1f8e2c2502e023bdfea734f0b61734dc47ae40c24aba5604f"},
+    {"path": "derive_correction.py", "sha256": "01b61e3fdf0eba87a12b0e44127d2f5a0021e23628d839fdd85da5ffd90e8a20"},
+    {"path": "test_correction.py", "sha256": "45e2009f6229be6947ee9bdb884a1ac6872dd73b58ad11de60fe9cba070e056b"},
+    {"path": "v1-sha256.txt", "sha256": "76956d5b9d09da0703b1f5d791a86909c6fd2bd022f34b4b0eb45e9db9d522dd"}
+  ],
+  "limitations": [
+    "No benchmark or holdout rerun",
+    "Forecast index and cost are absent from result and decision CSV schemas",
+    "Method-specific phase-first order is imbalanced",
+    "Source snapshot omits files referenced by archived CMake and is not independently buildable",
+    "Measured binary is not archived",
+    "Five main and three ablation repeats remain descriptive",
+    "No causal, operating-system scheduler, application, WCET, feasibility, or hard-real-time claim"
+  ]
+}
