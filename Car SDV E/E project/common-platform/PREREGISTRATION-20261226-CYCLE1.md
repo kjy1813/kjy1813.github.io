@@ -1,0 +1,26 @@
+# EE development ablation: cycle 1 commitment
+
+This records the local protocol commitment before the first policy invocation.
+The full private packet contains the development inputs, frozen commands,
+module and model identities, failure rules, and independent review evidence.
+Raw experiment data and private local paths are not included here.
+
+- Command-sequencing anchor SHA-256: `89260a43b90d1dd98ac71a39b786719cb5745cb92a4aa1299ae678ce31f06549`
+- Preregistered source commit: `85451d566e7e6e10101f67f357440e35e5b0fabc`
+- Fixture: synthetic `sized-v1`, eight functions, robust objective, train only.
+- Primary comparison: five paired local versus balanced observations with
+  equal configured candidate, iteration and wall-time caps. All failures are
+  retained and no per-seed policy selection is permitted.
+- Decision: balanced is selected only if every required arm is admitted and
+  its exact paired median objective reduction is at least 1%. Otherwise local
+  is retained only if all five local arms are valid; otherwise the cycle is
+  inconclusive.
+- Profiling is a separate post-selection replay on the same development inputs.
+  It cannot change the decision and does not reveal the exact work performed
+  in a primary invocation.
+
+This is one development ablation, not a holdout or generalized performance
+claim. The previously exposed holdout is diagnostic-only. A genuinely new
+holdout must be fixed separately after the selected policy and its five
+artifact hashes are externally recorded. At most three improvement cycles are
+permitted. No policy workload had run when this commitment was prepared.
