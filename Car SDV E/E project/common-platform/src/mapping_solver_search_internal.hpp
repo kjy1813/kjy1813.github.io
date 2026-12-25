@@ -4,6 +4,7 @@
 
 #include <chrono>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace zonalsdv::ee::detail {
@@ -30,9 +31,18 @@ struct SearchAssignmentEvaluation {
 };
 
 struct SearchStartOutcome {
+  SearchStartOutcome() = default;
+  SearchStartOutcome(ScenarioAwareSearchStatus outcome_status,
+                     std::optional<SearchCandidate> outcome_incumbent,
+                     bool outcome_locally_optimal)
+      : status(outcome_status),
+        incumbent(std::move(outcome_incumbent)),
+        locally_optimal(outcome_locally_optimal) {}
+
   ScenarioAwareSearchStatus status{ScenarioAwareSearchStatus::InvalidInput};
   std::optional<SearchCandidate> incumbent;
   bool locally_optimal{};
+  std::optional<MappingSolverObjectiveValue> initial_objective;
 };
 
 struct InitializedSearchStart {
@@ -64,6 +74,45 @@ struct SearchExecution {
   SearchBudget& budget;
   bool record_profile_baseline;
 };
+
+class ProfileElapsedTimer {
+ public:
+  explicit ProfileElapsedTimer(std::uint64_t* target);
+  ~ProfileElapsedTimer();
+  ProfileElapsedTimer(const ProfileElapsedTimer&) = delete;
+  ProfileElapsedTimer& operator=(const ProfileElapsedTimer&) = delete;
+
+ private:
+  std::uint64_t* target_;
+  std::chrono::steady_clock::time_point started_{};
+};
+
+void saturating_add_profile_value(std::uint64_t& target,
+                                  std::uint64_t value);
+
+void accumulate_search_profile(ScenarioAwareSearchProfile& total,
+                               const ScenarioAwareSearchProfile& part);
+
+[[nodiscard]] ScenarioAwareSearchProfile subtract_search_profile(
+    const ScenarioAwareSearchProfile& after,
+    const ScenarioAwareSearchProfile& before);
+
+[[nodiscard]] bool search_profile_timing_attribution_known(
+    const ScenarioAwareSearchProfile& after,
+    const ScenarioAwareSearchProfile& before);
+
+void finalize_search_profile_objective(ScenarioAwareSearchResult& result);
+
+[[nodiscard]] ScenarioAwareStartProfile make_start_profile(
+    std::size_t start_index, const ScenarioAwareSearchResult& result,
+    const ScenarioAwareSearchProfile& work, bool timing_attribution_known,
+    std::uint64_t elapsed_ns,
+    std::uint64_t first_quota_elapsed_ns,
+    std::uint64_t redistribution_elapsed_ns,
+    ScenarioAwareSearchStatus termination, bool initialization_completed,
+    bool locally_optimal,
+    const std::optional<MappingSolverObjectiveValue>& initial_objective,
+    const std::optional<MappingSolverObjectiveValue>& objective);
 
 [[nodiscard]] SearchStartOutcome run_local_search_start(
     const MappingSolverInput& input, SearchExecution execution,

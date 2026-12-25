@@ -51,6 +51,7 @@ add_library(ee_mapping_validator
   src/mapping_solver_numeric.cpp
   src/mapping_solver_objective.cpp
   src/mapping_solver_oracle.cpp
+  src/mapping_solver_profile.cpp
   src/mapping_solver_search_evaluation.cpp
   src/mapping_solver_start_initialization.cpp
   src/mapping_validator.cpp

@@ -146,6 +146,35 @@ enum class ScenarioAwareSearchStatus {
   UnsupportedNumericRange,
 };
 
+struct ScenarioAwareStartProfile {
+  std::size_t start_index{};
+  bool timing_attribution_known{true};
+  std::uint64_t elapsed_ns{};
+  std::uint64_t first_quota_elapsed_ns{};
+  std::uint64_t redistribution_elapsed_ns{};
+  std::uint64_t initialization_elapsed_ns{};
+  std::uint64_t improvement_elapsed_ns{};
+  std::uint64_t move_elapsed_ns{};
+  std::uint64_t swap_elapsed_ns{};
+  std::uint64_t three_function_move_elapsed_ns{};
+  std::uint64_t candidate_evaluations{};
+  std::uint64_t local_search_iterations{};
+  std::uint64_t three_function_move_combinations_examined{};
+  std::uint64_t initialization_candidate_evaluations{};
+  std::uint64_t move_candidate_evaluations{};
+  std::uint64_t swap_candidate_evaluations{};
+  std::uint64_t three_function_move_candidate_evaluations{};
+  std::uint64_t improving_moves{};
+  std::uint64_t improving_swaps{};
+  std::uint64_t improving_three_function_moves{};
+  ScenarioAwareSearchStatus termination{
+      ScenarioAwareSearchStatus::InvalidInput};
+  bool initialization_completed{};
+  bool locally_optimal{};
+  std::optional<MappingSolverObjectiveValue> initial_objective;
+  std::optional<MappingSolverObjectiveValue> objective;
+};
+
 struct ScenarioAwareSearchProfile {
   std::uint64_t initial_objective_numerator{};
   std::uint64_t initial_objective_denominator{};
@@ -166,6 +195,14 @@ struct ScenarioAwareSearchProfile {
   std::uint64_t candidate_evaluation_elapsed_ns{};
   std::uint64_t incremental_objective_initializations{};
   std::uint64_t incremental_objective_initialization_elapsed_ns{};
+  std::uint64_t initialization_elapsed_ns{};
+  std::uint64_t improvement_elapsed_ns{};
+  std::uint64_t move_elapsed_ns{};
+  std::uint64_t swap_elapsed_ns{};
+  std::uint64_t three_function_move_elapsed_ns{};
+  std::uint64_t first_quota_elapsed_ns{};
+  std::uint64_t redistribution_elapsed_ns{};
+  std::vector<ScenarioAwareStartProfile> start_profiles;
 };
 
 struct ScenarioAwareStartTelemetry {
