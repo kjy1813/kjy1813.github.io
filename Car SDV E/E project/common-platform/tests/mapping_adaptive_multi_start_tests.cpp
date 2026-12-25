@@ -153,6 +153,33 @@ void test_adaptive_invalid_start_cannot_leak_or_restart_incumbent() {
         "adaptive invalid start preserves but never restarts prior incumbent");
 }
 
+void test_adaptive_profile_separates_first_quota_and_redistribution() {
+  const auto input = mapping_solver_test::make_tradeoff_input(
+      SolverObjectiveKind::NominalWeightedMean);
+  const auto result = scenario_aware_multi_start_search(
+      input, {20, 6, 60'000'000'000, true},
+      config(ScenarioAwareMultiStartAllocation::AdaptiveBalanced));
+  const auto& leader = result.profile->start_profiles[*result.winning_start_index];
+
+  check(result.profile.has_value() &&
+            result.profile->start_profiles.size() == 2 &&
+            leader.redistribution_elapsed_ns <= leader.elapsed_ns &&
+            leader.first_quota_elapsed_ns <= leader.elapsed_ns &&
+            result.profile->redistribution_elapsed_ns ==
+                leader.redistribution_elapsed_ns &&
+            result.profile->first_quota_elapsed_ns >=
+                leader.first_quota_elapsed_ns,
+        "adaptive profile nests first-quota and redistribution timings");
+  check(leader.candidate_evaluations ==
+                result.start_telemetry[*result.winning_start_index]
+                    .candidate_evaluations &&
+            leader.local_search_iterations ==
+                result.start_telemetry[*result.winning_start_index]
+                    .local_search_iterations &&
+            leader.initial_objective.has_value() && leader.objective.has_value(),
+        "adaptive winner profile records actual work and objective trajectory");
+}
+
 }
 
 int main() {
@@ -162,5 +189,6 @@ int main() {
   test_adaptive_profile_uses_winning_start_baseline();
   test_adaptive_uses_one_zero_deadline();
   test_adaptive_invalid_start_cannot_leak_or_restart_incumbent();
+  test_adaptive_profile_separates_first_quota_and_redistribution();
   return failures == 0 ? 0 : 1;
 }
