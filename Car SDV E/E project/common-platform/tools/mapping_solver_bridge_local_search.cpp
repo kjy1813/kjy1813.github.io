@@ -84,16 +84,22 @@ void print_profile(const ScenarioAwareSearchResult& result) {
   const auto& profile = *result.profile;
   std::cout << ",\"profile\":{\"timing_clock\":\"steady_clock\""
             << ",\"timing_perturbs_profiled_run\":true"
+            << ",\"phase_timing_scope\":\"inclusive_nested\""
+            << ",\"wall_limit_may_change_profiled_termination\":true"
             << ",\"candidate_timing_scope\":\"validator_plus_objective\""
          << ",\"objective_timing_includes_internal_validation\":false"
             << ",\"termination_reason\":\""
-            << local_search_status_name(result.status)
-            << '"' << ",\"initial_objective_numerator\":"
-            << profile.initial_objective_numerator
-            << ",\"initial_objective_denominator\":"
-            << profile.initial_objective_denominator
-            << ",\"objective_improvement_numerator\":"
-            << profile.objective_improvement_numerator
+             << local_search_status_name(result.status)
+             << '"' << ",\"initial_objective_numerator\":";
+  if (profile.initial_objective_denominator != 0) {
+    std::cout << profile.initial_objective_numerator
+              << ",\"initial_objective_denominator\":"
+              << profile.initial_objective_denominator;
+  } else {
+    std::cout << "null,\"initial_objective_denominator\":null";
+  }
+  std::cout << ",\"objective_improvement_numerator\":"
+             << profile.objective_improvement_numerator
             << ",\"initialization_candidate_evaluations\":"
             << profile.initialization_candidate_evaluations
             << ",\"move_neighbors_examined\":"
@@ -120,7 +126,82 @@ void print_profile(const ScenarioAwareSearchResult& result) {
             << ",\"incremental_objective_initializations\":"
             << profile.incremental_objective_initializations
             << ",\"incremental_objective_initialization_elapsed_ns\":"
-            << profile.incremental_objective_initialization_elapsed_ns << '}';
+            << profile.incremental_objective_initialization_elapsed_ns
+            << ",\"initialization_elapsed_ns\":"
+            << profile.initialization_elapsed_ns
+            << ",\"improvement_elapsed_ns\":"
+            << profile.improvement_elapsed_ns
+            << ",\"move_elapsed_ns\":" << profile.move_elapsed_ns
+            << ",\"swap_elapsed_ns\":" << profile.swap_elapsed_ns
+            << ",\"three_function_move_elapsed_ns\":"
+            << profile.three_function_move_elapsed_ns
+            << ",\"first_quota_elapsed_ns\":"
+            << profile.first_quota_elapsed_ns
+            << ",\"redistribution_elapsed_ns\":"
+            << profile.redistribution_elapsed_ns
+            << ",\"starts\":[";
+  for (std::size_t index = 0; index < profile.start_profiles.size(); ++index) {
+    if (index != 0) std::cout << ',';
+    const auto& start = profile.start_profiles[index];
+    std::cout << "{\"start_index\":" << start.start_index
+              << ",\"timing_attribution_known\":"
+              << (start.timing_attribution_known ? "true" : "false")
+              << ",\"elapsed_ns\":" << start.elapsed_ns
+              << ",\"first_quota_elapsed_ns\":"
+              << start.first_quota_elapsed_ns
+              << ",\"redistribution_elapsed_ns\":"
+              << start.redistribution_elapsed_ns
+              << ",\"initialization_elapsed_ns\":"
+              << start.initialization_elapsed_ns
+              << ",\"improvement_elapsed_ns\":"
+              << start.improvement_elapsed_ns
+              << ",\"move_elapsed_ns\":" << start.move_elapsed_ns
+              << ",\"swap_elapsed_ns\":" << start.swap_elapsed_ns
+              << ",\"three_function_move_elapsed_ns\":"
+              << start.three_function_move_elapsed_ns
+              << ",\"candidate_evaluations\":"
+              << start.candidate_evaluations
+              << ",\"local_search_iterations\":"
+              << start.local_search_iterations
+              << ",\"three_function_move_combinations_examined\":"
+              << start.three_function_move_combinations_examined
+              << ",\"initialization_candidate_evaluations\":"
+              << start.initialization_candidate_evaluations
+              << ",\"move_candidate_evaluations\":"
+              << start.move_candidate_evaluations
+              << ",\"swap_candidate_evaluations\":"
+              << start.swap_candidate_evaluations
+              << ",\"three_function_move_candidate_evaluations\":"
+              << start.three_function_move_candidate_evaluations
+              << ",\"improving_moves\":" << start.improving_moves
+              << ",\"improving_swaps\":" << start.improving_swaps
+              << ",\"improving_three_function_moves\":"
+              << start.improving_three_function_moves
+              << ",\"termination\":\""
+              << local_search_status_name(start.termination)
+              << "\",\"initialization_completed\":"
+              << (start.initialization_completed ? "true" : "false")
+              << ",\"locally_optimal\":"
+              << (start.locally_optimal ? "true" : "false")
+              << ",\"initial_objective_numerator\":";
+    if (start.initial_objective.has_value()) {
+      std::cout << start.initial_objective->numerator
+                << ",\"initial_objective_denominator\":"
+                << start.initial_objective->denominator;
+    } else {
+      std::cout << "null,\"initial_objective_denominator\":null";
+    }
+    std::cout << ",\"objective_numerator\":";
+    if (start.objective.has_value()) {
+      std::cout << start.objective->numerator
+                << ",\"objective_denominator\":"
+                << start.objective->denominator;
+    } else {
+      std::cout << "null,\"objective_denominator\":null";
+    }
+    std::cout << '}';
+  }
+  std::cout << "]}";
 }
 
 }

@@ -440,6 +440,16 @@ set_tests_properties(mapping_solver_bridge_adaptive_multi_start_cli PROPERTIES
   PASS_REGULAR_EXPRESSION
     "\"search_policy\":\"deterministic_two_start_adaptive_balanced\".*\"winning_start_index\":0.*\"redistributed_candidate_evaluation_quota\":7.*\"reinitializations\":1.*\"initial_objective_numerator\":"
 )
+add_test(NAME mapping_solver_bridge_profile_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
+    --local-search --adaptive-balanced-deterministic-multi-start
+    --profile-local-search --max-candidate-evaluations 20
+    --max-local-search-iterations 6 --max-wall-time-ms 30000
+)
+set_tests_properties(mapping_solver_bridge_profile_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    [=["profile":\{"timing_clock":"steady_clock","timing_perturbs_profiled_run":true,"phase_timing_scope":"inclusive_nested","wall_limit_may_change_profiled_termination":true.*"initialization_elapsed_ns":[0-9]+.*"improvement_elapsed_ns":[0-9]+.*"move_elapsed_ns":[0-9]+.*"swap_elapsed_ns":[0-9]+.*"three_function_move_elapsed_ns":[0-9]+.*"first_quota_elapsed_ns":[0-9]+.*"redistribution_elapsed_ns":[0-9]+.*"starts":\[\{"start_index":0.*\{"start_index":1]=]
+)
 add_test(NAME mapping_solver_bridge_diversified_oracle_cli
   COMMAND mapping_solver_bridge --fixture diversified --objective nominal
     --functions 4 --ecus 3 --options-per-function 2 --scenario-count 2
