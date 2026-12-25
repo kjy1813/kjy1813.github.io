@@ -28,6 +28,9 @@ InitializedSearchStart initialize_local_search_start(
   const auto limits = execution.limits;
   auto& deadline = execution.deadline;
   const auto evaluations_before = result.candidate_evaluations;
+  ProfileElapsedTimer timer(result.profile.has_value()
+                                ? &result.profile->initialization_elapsed_ns
+                                : nullptr);
   const auto missing_routes_before =
       result.assignments_without_route_candidates;
   SearchAssignmentEvaluation initialization;
@@ -38,6 +41,10 @@ InitializedSearchStart initialize_local_search_start(
                                                 deadline, result);
   } else {
     initialization = construct_search_candidate(input, limits, deadline, result);
+  }
+  if (result.profile.has_value()) {
+    result.profile->initialization_candidate_evaluations +=
+        result.candidate_evaluations - evaluations_before;
   }
   if (initialization.status != SearchEvaluationStatus::Complete) {
     return {{map_search_evaluation_status(initialization.status),
@@ -51,8 +58,6 @@ InitializedSearchStart initialize_local_search_start(
             false};
   }
   if (result.profile.has_value()) {
-    result.profile->initialization_candidate_evaluations +=
-        result.candidate_evaluations - evaluations_before;
     if (execution.record_profile_baseline) {
       result.profile->initial_objective_numerator =
           initialization.best->candidate.objective->numerator;
@@ -73,8 +78,15 @@ SearchStartOutcome run_local_search_start(
       !initialized.outcome.incumbent.has_value()) {
     return std::move(initialized.outcome);
   }
-  return improve_local_search_start(
+  const auto initial_objective = execution.result.profile.has_value()
+                                     ? initialized.outcome.incumbent
+                                           ->candidate.objective
+                                     : std::optional<
+                                           MappingSolverObjectiveValue>{};
+  auto outcome = improve_local_search_start(
       input, execution, std::move(*initialized.outcome.incumbent));
+  outcome.initial_objective = initial_objective;
+  return outcome;
 }
 
 }

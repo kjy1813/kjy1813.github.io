@@ -21,18 +21,22 @@ SearchStartOutcome improve_local_search_start(
   auto& result = execution.result;
   const auto limits = execution.limits;
   auto& deadline = execution.deadline;
+  ProfileElapsedTimer improvement_timer(
+      result.profile.has_value() ? &result.profile->improvement_elapsed_ns
+                                 : nullptr);
   auto assignments = incumbent_value.assignments;
   std::optional<SearchCandidate> incumbent{std::move(incumbent_value)};
   std::optional<IncrementalObjectiveState> objective_state;
   if (limits.incremental_objective_enabled) {
-    const auto started = std::chrono::steady_clock::now();
-    objective_state = IncrementalObjectiveState::create(input, *incumbent);
     if (result.profile.has_value()) {
-      const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(
-          std::chrono::steady_clock::now() - started);
       ++result.profile->incremental_objective_initializations;
-      result.profile->incremental_objective_initialization_elapsed_ns +=
-          static_cast<std::uint64_t>(elapsed.count());
+    }
+    {
+      ProfileElapsedTimer timer(
+          result.profile.has_value()
+              ? &result.profile->incremental_objective_initialization_elapsed_ns
+              : nullptr);
+      objective_state = IncrementalObjectiveState::create(input, *incumbent);
     }
     if (!objective_state.has_value()) {
       return {ScenarioAwareSearchStatus::UnsupportedNumericRange,
@@ -52,82 +56,96 @@ SearchStartOutcome improve_local_search_start(
     }
     std::optional<SearchCandidate> best_neighbor;
     auto best_kind = NeighborKind::Move;
-    for (std::size_t function_index = 0;
-         function_index < assignments.size(); ++function_index) {
-      for (const auto& node_id :
-           input.problem.functions[function_index].allowed_nodes) {
-        if (result.profile.has_value()) {
-          ++result.profile->move_neighbors_examined;
-        }
-        auto neighbor = assignments;
-        neighbor[function_index] =
-            find_id_index(input.problem.nodes, node_id);
-        if (neighbor[function_index] == assignments[function_index]) continue;
-        const auto evaluations_before = result.candidate_evaluations;
-        if (result.profile.has_value()) {
-          ++result.profile->move_assignments_considered;
-        }
-        auto evaluation = evaluate_search_assignment(
-            input, neighbor, limits, deadline, result,
-            objective_state.has_value() ? &*objective_state : nullptr);
-        if (result.profile.has_value()) {
-          result.profile->move_candidate_evaluations +=
-              result.candidate_evaluations - evaluations_before;
-        }
-        if (evaluation.status != SearchEvaluationStatus::Complete) {
-          return {map_search_evaluation_status(evaluation.status),
-                  std::move(incumbent), false};
-        }
-        if (evaluation.best.has_value() &&
-            evaluation.best->candidate.objective->numerator <
-                incumbent->candidate.objective->numerator &&
-            (!best_neighbor.has_value() ||
-             evaluation.best->candidate.objective->numerator <
-                 best_neighbor->candidate.objective->numerator)) {
-          best_neighbor = std::move(evaluation.best);
-          best_kind = NeighborKind::Move;
+    {
+      ProfileElapsedTimer timer(result.profile.has_value()
+                                    ? &result.profile->move_elapsed_ns
+                                    : nullptr);
+      for (std::size_t function_index = 0;
+           function_index < assignments.size(); ++function_index) {
+        for (const auto& node_id :
+             input.problem.functions[function_index].allowed_nodes) {
+          if (result.profile.has_value()) {
+            ++result.profile->move_neighbors_examined;
+          }
+          auto neighbor = assignments;
+          neighbor[function_index] =
+              find_id_index(input.problem.nodes, node_id);
+          if (neighbor[function_index] == assignments[function_index]) continue;
+          const auto evaluations_before = result.candidate_evaluations;
+          if (result.profile.has_value()) {
+            ++result.profile->move_assignments_considered;
+          }
+          auto evaluation = evaluate_search_assignment(
+              input, neighbor, limits, deadline, result,
+              objective_state.has_value() ? &*objective_state : nullptr);
+          if (result.profile.has_value()) {
+            result.profile->move_candidate_evaluations +=
+                result.candidate_evaluations - evaluations_before;
+          }
+          if (evaluation.status != SearchEvaluationStatus::Complete) {
+            return {map_search_evaluation_status(evaluation.status),
+                    std::move(incumbent), false};
+          }
+          if (evaluation.best.has_value() &&
+              evaluation.best->candidate.objective->numerator <
+                  incumbent->candidate.objective->numerator &&
+              (!best_neighbor.has_value() ||
+               evaluation.best->candidate.objective->numerator <
+                   best_neighbor->candidate.objective->numerator)) {
+            best_neighbor = std::move(evaluation.best);
+            best_kind = NeighborKind::Move;
+          }
         }
       }
     }
-    for (std::size_t left = 0; left < assignments.size(); ++left) {
-      for (std::size_t right = left + 1; right < assignments.size(); ++right) {
-        if (result.profile.has_value()) {
-          ++result.profile->swap_pairs_examined;
-        }
-        if (assignments[left] == assignments[right] ||
-            !search_node_is_allowed(input, left, assignments[right]) ||
-            !search_node_is_allowed(input, right, assignments[left])) {
-          continue;
-        }
-        auto neighbor = assignments;
-        std::swap(neighbor[left], neighbor[right]);
-        const auto evaluations_before = result.candidate_evaluations;
-        if (result.profile.has_value()) {
-          ++result.profile->swap_assignments_considered;
-        }
-        auto evaluation = evaluate_search_assignment(
-            input, neighbor, limits, deadline, result,
-            objective_state.has_value() ? &*objective_state : nullptr);
-        if (result.profile.has_value()) {
-          result.profile->swap_candidate_evaluations +=
-              result.candidate_evaluations - evaluations_before;
-        }
-        if (evaluation.status != SearchEvaluationStatus::Complete) {
-          return {map_search_evaluation_status(evaluation.status),
-                  std::move(incumbent), false};
-        }
-        if (evaluation.best.has_value() &&
-            evaluation.best->candidate.objective->numerator <
-                incumbent->candidate.objective->numerator &&
-            (!best_neighbor.has_value() ||
-             evaluation.best->candidate.objective->numerator <
-                 best_neighbor->candidate.objective->numerator)) {
-          best_neighbor = std::move(evaluation.best);
-          best_kind = NeighborKind::Swap;
+    {
+      ProfileElapsedTimer timer(result.profile.has_value()
+                                    ? &result.profile->swap_elapsed_ns
+                                    : nullptr);
+      for (std::size_t left = 0; left < assignments.size(); ++left) {
+        for (std::size_t right = left + 1; right < assignments.size(); ++right) {
+          if (result.profile.has_value()) {
+            ++result.profile->swap_pairs_examined;
+          }
+          if (assignments[left] == assignments[right] ||
+              !search_node_is_allowed(input, left, assignments[right]) ||
+              !search_node_is_allowed(input, right, assignments[left])) {
+            continue;
+          }
+          auto neighbor = assignments;
+          std::swap(neighbor[left], neighbor[right]);
+          const auto evaluations_before = result.candidate_evaluations;
+          if (result.profile.has_value()) {
+            ++result.profile->swap_assignments_considered;
+          }
+          auto evaluation = evaluate_search_assignment(
+              input, neighbor, limits, deadline, result,
+              objective_state.has_value() ? &*objective_state : nullptr);
+          if (result.profile.has_value()) {
+            result.profile->swap_candidate_evaluations +=
+                result.candidate_evaluations - evaluations_before;
+          }
+          if (evaluation.status != SearchEvaluationStatus::Complete) {
+            return {map_search_evaluation_status(evaluation.status),
+                    std::move(incumbent), false};
+          }
+          if (evaluation.best.has_value() &&
+              evaluation.best->candidate.objective->numerator <
+                  incumbent->candidate.objective->numerator &&
+              (!best_neighbor.has_value() ||
+               evaluation.best->candidate.objective->numerator <
+                   best_neighbor->candidate.objective->numerator)) {
+            best_neighbor = std::move(evaluation.best);
+            best_kind = NeighborKind::Swap;
+          }
         }
       }
     }
     if (limits.maximum_three_function_move_combinations > 0) {
+      ProfileElapsedTimer timer(
+          result.profile.has_value()
+              ? &result.profile->three_function_move_elapsed_ns
+              : nullptr);
       for (std::size_t first = 0; first < assignments.size(); ++first) {
         for (std::size_t second = first + 1; second < assignments.size();
              ++second) {

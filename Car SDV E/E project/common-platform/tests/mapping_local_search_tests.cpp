@@ -282,6 +282,51 @@ void test_profiling_is_opt_in_and_accounts_for_search_work() {
                 profiled.profile->validator_elapsed_ns +
                     profiled.profile->objective_elapsed_ns,
         "profile separates neighborhood work and nested evaluation timings");
+  check(profiled.status == unprofiled.status &&
+            profiled.assignment_node_indices ==
+                unprofiled.assignment_node_indices &&
+            profiled.route_candidate_indices ==
+                unprofiled.route_candidate_indices &&
+            profiled.objective->numerator == unprofiled.objective->numerator &&
+            profiled.objective->denominator ==
+                unprofiled.objective->denominator &&
+            profiled.candidate_evaluations ==
+                unprofiled.candidate_evaluations &&
+            profiled.local_search_iterations ==
+                unprofiled.local_search_iterations &&
+            profiled.improving_moves == unprofiled.improving_moves &&
+            profiled.improving_swaps == unprofiled.improving_swaps,
+        "profiling preserves the search result and all policy counters");
+  check(profiled.profile->start_profiles.size() == 1 &&
+            profiled.profile->initialization_elapsed_ns <=
+                profiled.profile->start_profiles[0].elapsed_ns &&
+            profiled.profile->improvement_elapsed_ns <=
+                profiled.profile->start_profiles[0].elapsed_ns &&
+            profiled.profile->move_elapsed_ns <=
+                profiled.profile->improvement_elapsed_ns &&
+            profiled.profile->swap_elapsed_ns <=
+                profiled.profile->improvement_elapsed_ns &&
+            profiled.profile->three_function_move_elapsed_ns <=
+                profiled.profile->improvement_elapsed_ns,
+        "inclusive phase timings are nested without exact timestamp assertions");
+}
+
+void test_profile_accounts_early_stopped_initialization() {
+  const auto input = mapping_solver_test::make_tradeoff_input(
+      SolverObjectiveKind::NominalWeightedMean);
+  const auto result = scenario_aware_local_search(
+      input, {1, 100, 60'000'000'000, true}, start({0, 1, 0, 2}));
+
+  check(result.status == ScenarioAwareSearchStatus::SearchLimitReached &&
+            result.candidate_evaluations == 1 && result.profile.has_value() &&
+            result.profile->initialization_candidate_evaluations == 1 &&
+            result.profile->move_candidate_evaluations == 0 &&
+            result.profile->start_profiles.size() == 1 &&
+            result.profile->start_profiles[0]
+                    .initialization_candidate_evaluations == 1 &&
+            result.profile->start_profiles[0].candidate_evaluations == 1 &&
+            !result.profile->start_profiles[0].initialization_completed,
+        "profile attributes an early-stopped initialization evaluation exactly");
 }
 
 void test_incremental_objective_is_opt_in_and_exact() {
@@ -342,6 +387,7 @@ int main() {
   test_constructive_repairs_coordinated_separation();
   test_wall_time_bound_retains_completed_incumbent();
   test_profiling_is_opt_in_and_accounts_for_search_work();
+  test_profile_accounts_early_stopped_initialization();
   test_incremental_objective_is_opt_in_and_exact();
   return failures == 0 ? 0 : 1;
 }

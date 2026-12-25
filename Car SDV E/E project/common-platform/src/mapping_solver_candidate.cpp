@@ -1,5 +1,6 @@
 #include "mapping_solver_internal.hpp"
 #include "mapping_solver_incremental_objective.hpp"
+#include "mapping_cost_internal.hpp"
 #include "mapping_validator_internal.hpp"
 
 #include <chrono>
@@ -72,10 +73,10 @@ SolverCandidateResult make_candidate(
   if (profile != nullptr) {
     const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(
         std::chrono::steady_clock::now() - started);
-    profile->validator_elapsed_ns +=
-        static_cast<std::uint64_t>(elapsed.count());
-    profile->candidate_evaluation_elapsed_ns +=
-        static_cast<std::uint64_t>(elapsed.count());
+    detail::saturating_add(profile->validator_elapsed_ns,
+                           static_cast<std::uint64_t>(elapsed.count()));
+    detail::saturating_add(profile->candidate_evaluation_elapsed_ns,
+                           static_cast<std::uint64_t>(elapsed.count()));
   }
   if (!validation.feasible()) {
     return {SolverCandidateStatus::Infeasible, std::move(mapping),
@@ -94,10 +95,10 @@ SolverCandidateResult make_candidate(
   if (profile != nullptr) {
     const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(
         std::chrono::steady_clock::now() - started);
-    profile->objective_elapsed_ns +=
-        static_cast<std::uint64_t>(elapsed.count());
-    profile->candidate_evaluation_elapsed_ns +=
-        static_cast<std::uint64_t>(elapsed.count());
+    detail::saturating_add(profile->objective_elapsed_ns,
+                           static_cast<std::uint64_t>(elapsed.count()));
+    detail::saturating_add(profile->candidate_evaluation_elapsed_ns,
+                           static_cast<std::uint64_t>(elapsed.count()));
   }
   if (!objective.has_value()) {
     return {SolverCandidateStatus::UnsupportedNumericRange, std::move(mapping),
