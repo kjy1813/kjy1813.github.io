@@ -66,6 +66,10 @@ Initial D=T and zero phase offset are owner-approved starting settings. The cont
 
 The R-01 core in `include/cp02/workload.hpp` and `src/workload.cpp` generates run-scoped phase-offset releases, validates `0 < relative_deadline <= period` and TTL overflow, checks reason/timestamp consistency for all five terminal outcomes, and computes unique-job deadline misses separately from conserved outcome counts. The two test drivers cover the preserved behavior and negative contract cases.
 
+The EE-02 v0.1 candidate-mapping validator in `include/ee/mapping.hpp` and `src/mapping_*.cpp` checks a supplied mapping for model validity, exact assignments, affinity, CPU/RAM capacity, relation constraints, explicit directed edge routes and scenario bandwidth. EE-03 adds a public ppm cost evaluator, per-node/scenario CPU, per-node RAM, per-link/scenario traffic, per-edge logical/inter-node/routed traffic, per-scenario headroom, a manual wrapper, two deterministic greedy candidates and a caller-capped tiny exhaustive oracle without solver dependencies. Greedy and exhaustive APIs require an explicit global canonical-path exploration bound; results report inspected-link steps and whether that bound truncated the search. All generated candidates use the validator as authority. Greedy failure and any capped search are not global infeasibility. Exact units, overflow/UNKNOWN behavior, objective/routing/search semantics and synthetic fixtures are in [the mapping baseline contract](../ee-architecture/MAPPING-BASELINES.md).
+
+R-04 adds a separate optional [finite-route general MILP adapter](../ee-architecture/GENERAL-MAPPING-MILP.md). Typed C++ callers supply arbitrary small `MappingProblem` values, explicit endpoint-specific route candidates, scenario weights, objective weights and fixed scales. The SciPy model covers assignment, affinity, deadline, scenario CPU, RAM, relation, directed routing and link-capacity constraints; every incumbent is reconstructed and accepted only by the actual C++ validator. Solver status, configured limit/gap, lower bound, MIP gap and feasible incumbent are separate fields. Exact candidate-route optimality additionally requires zero reported gap and exact agreement between the reduced SciPy objective and C++ rational numerator; positive-gap, unproven and inconsistent solver states remain distinct. Hard coefficients and C++ objective intermediates are range-checked independently of zero objective weights. Optimality or infeasibility applies only to the supplied finite candidate routes and is never a full routing-space claim. The original four-part lexicographic objective remains unchanged.
+
 `generate_releases` accepts at most `max_generated_releases` (1,000,000) per call. It checks the final scheduled release, deadline, and optional TTL for `uint64_t` overflow before reserving the output vector; oversized or out-of-range requests return a `ContractError` without materializing the schedule.
 
 Local CLI run IDs are limited to 128 ASCII bytes, must begin with an alphanumeric character, and may then contain alphanumerics, `-` or `_`; this keeps CSV rows literal and bounds per-release copies.
@@ -78,7 +82,7 @@ g++ -std=c++17 -Wall -Wextra -Werror -pedantic -I include src/workload.cpp tests
 rm workload_tests
 ```
 
-The workspace-local CMake/CTest path builds both test drivers without a system install:
+The workspace-local CMake/CTest path builds the R-01 and E/E libraries, test drivers and mapping CLIs without a system install:
 
 ```sh
 TOOLS_ROOT="$(realpath ../../../..)/.tools/root/usr"
@@ -89,7 +93,121 @@ PATH="$TOOLS_ROOT/bin:$PATH" LD_LIBRARY_PATH="$TOOLS_ROOT/lib/aarch64-linux-gnu$
 
 The environment prefixes apply only to each command; they do not change persistent PATH or system packages.
 
-These are host correctness tests, not an integrated Virtual ECU or AGX performance run. Contract-approved directions are implemented incrementally; workload values and measured timing uncertainty remain experiment inputs or unmeasured.
+The small deterministic placement fixture can be run after the build:
+
+```sh
+/tmp/zonal-sdv-r01-build/mapping_benchmark > mapping-results.jsonl
+```
+
+The JSONL records contain metadata, matched topology resources, candidate status, validation status, actual assignments/routes, the fixed lexicographic ppm cost, raw detailed metrics, search bounds and observed per-call host elapsed nanoseconds. Build metadata regenerates before each benchmark target build and reports the current Git `HEAD` plus `-dirty` when tracked, staged or untracked files under the `common-platform` source tree differ; it reports `unknown` when Git or either query is unavailable. The emitted `source_revision_capture` and `source_revision_scope` fields make that build-time capture and source-tree-only limit explicit. The fixture uses no RNG and emits `seed: null`. Its five-node Distributed/Domain/Zonal models each contain the same four functions and three scenarios, two allowed nodes per function, 4,000,000 total microcores, 1,000 modeled RAM bytes, eight directed links and 1,600,000 aggregate modeled link bytes/s. Topology descriptions and caveats are emitted with the data.
+
+These are host correctness tests and modeled placement records, not an integrated Virtual ECU or controlled performance run. The CLI timing fields are single-call observations, not timing comparisons. The EE-03 bounded path-search regression is a functional work-limit check. No AGX performance comparison was run. Contract-approved directions are implemented incrementally; workload values and measured timing uncertainty remain experiment inputs or unmeasured.
+
+The standalone `mapping_path_compare` correctness/performance-data driver compares the current bounded greedy BFS with an explicitly labeled, verbatim copy of `canonical_paths` from immutable source commit `0d66168d8acc9e0388e8987b454da70905ad1b87`. It supports seeded sparse, dense equal-hop-tie and unreachable fixtures, configurable fixture size, explicit reference path/guard-step/BFS-step limits and either method order:
+
+```sh
+/tmp/zonal-sdv-r01-build/mapping_path_compare --fixture all --middle-nodes 4 --seed 7 --order reference-first
+```
+
+Before invoking the recursive historical copy, a separate bounded visitor preflight must completely count the fixture's simple paths. A path or step guard result leaves the historical method `NotRun`, reports `routes_equivalent: null` and sets `search_truncated: true`; a partial reference result is never compared as complete. JSONL metadata identifies both current and historical source versions, graph configuration, seed, limits, order, raw guard/reference/BFS elapsed nanoseconds, route equivalence and truncation. The memory proxy `materialized_completed_path_count` is the number of completed `LinkPath` vectors retained by each selected-route method; it excludes vector capacity, allocator overhead, guard traversal and all other working storage, so it is not process RSS or allocated bytes. Raw one-shot fields are inputs for a later controlled paired experiment, not a performance-gain claim.
+
+`mapping_greedy_compare` extends that guarded reference into the existing communication-aware greedy mapper without copying its placement algorithm. A private route-lookup callback is the only switched operation; function order, eligibility and relation checks, capacity calculations, incremental traffic score, node-index tie, final `validate_mapping`, `evaluate_mapping_cost`, and the fixed lexicographic objective remain shared code. The deterministic full fixture has four functions and five dependency edges over seeded sparse or dense topologies with 4-8 middle nodes:
+
+```sh
+/tmp/zonal-sdv-r01-build/mapping_greedy_compare --fixture all --middle-nodes 4 --seed 7 --order reference-first
+```
+
+Before any recursive historical call, a bounded preflight completely visits every ordered node pair. If its global path or link-inspection bound is reached, the historical full mapping is `NotRun`, all equivalence fields are `null`, `comparison_complete` is false and `search_truncated` is true. BFS truncation has the same no-proof interpretation. Each completed method reports one full mapping wall observation, accumulated route-lookup time, and combined final validator/evaluator time. Both methods use the same callback and evaluation timing boundaries; the guard is explicitly excluded from mapping wall time. Output also includes assignments, routes, candidate/validation status, the four objective components, detailed-metric availability and exact equivalence booleans. Historical path inspections are `null` because the immutable implementation has no such instrumentation. These are individual host observations for a downstream controlled experiment, not an AGX measurement or performance claim.
+
+The finite-route solver bridge also exposes a deterministic `sized-v1` provider for 4/8/16/32/64 functions. Each invocation accepts only its selected partition and seed plus objective weights/scales; a training invocation therefore neither requires nor emits a future holdout seed. The four-node/12-link/ordered candidate topology remains fixed while scenario CPU/rate data changes with the supplied seed. The 64-function generation boundary has 63 edges and 252 route candidates; exhaustive oracle tests stop at 8 functions.
+
+The same bridge exposes the deterministic scenario-aware constructive and best-improvement move/swap search over those finite endpoint-route candidates. The constructive pass scans functions and each function's allowed nodes in input order. For each node it scans suffix assignments in ordered Cartesian order until the first fully validated feasible rollout, allowing coordinated relation/route repair instead of pinning every suffix to its first node. It compares those rollouts with the exact configured solver objective, then exhaustively scans each enabled neighborhood before applying its strict best improvement. Every route combination considered is reconstructed through the C++ validator. Incremental objective evaluation and bounded three-function moves are disabled by default and require `--incremental-objective` and a nonzero `--max-three-function-move-combinations`; the result and frozen candidate record those controls. The three-function cap is one invocation-global budget across every improvement iteration and every start, and output reports the exact consumed total. Exhausting it retains the last fully applied validated improvement but cannot establish local optimality. Candidate-evaluation, local-iteration and monotonic wall-time budgets are explicit, and count truncation, timeout, validator infeasibility, and missing compatible route candidates remain distinct outcomes.
+
+```sh
+/tmp/zonal-sdv-r01-build/mapping_solver_bridge \
+  --fixture sized --functions 8 --partition train --seed 101 \
+  --scenario-weight 1 --cpu-weight 10 --traffic-weight 1 \
+  --cpu-scale-ppm 1000000 --traffic-scale-bytes-per-second 1000000 \
+  --objective robust --local-search \
+  --max-candidate-evaluations 10000 --max-local-search-iterations 100 \
+  --max-wall-time-ms 30000
+```
+
+The result is only a local optimum within the supplied finite route candidates, never a global routing or performance claim. Candidate-count, iteration and monotonic wall-time limits are separate outcomes. Wall time is checked between atomic full validator/objective evaluations, so one evaluation can cross the bound; the completed validated incumbent is retained and the result reports `wall_time_limit_reached`. The bridge rejects local-search optimization on the holdout partition, which remains evaluation-only.
+
+`--deterministic-multi-start` is a disabled-by-default candidate policy. It runs the unchanged constructive policy first, then one alternate vector that selects each function's second allowed node when present (otherwise its first), in fixed function order. Both starts share one candidate-evaluation, local-iteration and monotonic wall-time budget; limits are not reset between starts. Only fully reconstructed and validator-accepted candidates can replace the global incumbent, and objective ties retain the earlier start. JSON adds the policy, attempted/completed-start counts and winning index only when this option is enabled. The option cannot be combined with an explicit `--search-start-node` vector and remains forbidden on holdout. This implementation has not been benchmarked and does not establish better quality or speed; a later controlled comparison must hold the total end-to-end budget constant.
+
+`--balanced-deterministic-multi-start` selects a distinct opt-in allocation strategy while leaving `--deterministic-multi-start` as the greedy-share baseline. The public API selects the same behavior with `ScenarioAwareMultiStartAllocation::Balanced`. Candidate-evaluation and complete-iteration quotas are divided as evenly as possible across starts and sum to their global limits; remainder slots go to earlier starts. Every admitted start receives its initialization phase before any start enters neighborhood expansion, and a quota-truncated neighbor scan is never reported as locally optimal. All starts still observe one non-resetting monotonic deadline and one invocation-global three-function combination budget. JSON includes each attempted start's quotas, actual counts, three-function count, termination, initialization state, local-optimum state and final feasible objective. Fatal status reduction covers every initialized start, so a later untouched state cannot hide an earlier invalid or unsupported improvement outcome. If a start's constructive feasibility search needs more candidates than its quota, initialization may remain incomplete even though slots were reserved; equal quotas do not guarantee equal wall time because candidate costs can differ.
+
+`--adaptive-balanced-deterministic-multi-start` is a separate disabled-by-default strategy, also available as `ScenarioAwareMultiStartAllocation::AdaptiveBalanced`. It completes the same balanced initialization and first quota before reclaiming unused candidate and iteration capacity for the earliest start holding the best feasible objective. The local search has no resumable neighborhood cursor, so redistributed work is explicitly a restart from that start's retained assignment: initialization is evaluated again, `reinitializations` is incremented, and every repeated candidate evaluation and iteration is charged to the same invocation-global limits. JSON separates first-quota and redistributed quotas, actual work, termination, initial objective and final objective; it never labels the restart as a resumed scan. A partially scanned restart is not reported locally optimal, a later failure cannot erase the earlier validated incumbent, and hitting local optimality may leave redistributed capacity unused. The fixed balanced strategy and the default single-start path are unchanged. This policy has no quality or performance guarantee and has not been benchmarked or evaluated on holdout.
+
+The bridge also provides opt-in local-search profiling with `--profile-local-search`. Profile output separates initialization, eligible move and eligible swap candidate evaluations; examined and eligible neighbor counts; initial and final exact objective; termination; and `steady_clock` time around the top-level validator and indexed objective evaluation. An initial objective is reported only after initialization completes; a retained partial incumbent does not create a baseline. Each start reports `timing_attribution_known`; it is false when saturation of an earlier cumulative timing value makes subtraction-based per-start attribution ambiguous. Objective timing excludes the separately timed validator call. Clock reads perturb only profiled runs, so use an otherwise identical unprofiled invocation as the behavioral/timing baseline. Repeated `--search-start-node INDEX` selects an explicit complete start vector for train/validation sensitivity checks. Neither option permits holdout optimization. `tools/profile_mapping_local_search.sh PROVIDER NEW_OUTPUT_DIRECTORY` runs the fixed train-only 8/16/32/64, seed-101/202, nominal/robust matrix serially, refuses existing output and active solver processes, and writes KST/source hashes plus raw commands/stdout/stderr/exit records.
+
+`mapping_local_search.py` adapts that result to the same frozen artifact used by SciPy. It revalidates the exact index vectors and objective through the provider before writing, retains a valid incumbent on search/time limits, and reports no artifact for a missing or rejected incumbent. The resulting artifact is evaluated only through the unchanged `mapping_holdout.py` path.
+
+`mapping_comparator_outer_harness.py` is the public fixture-only observation entry point. It runs `mapping_comparator_supervisor.py` as a subprocess and measures until that process has published, flushed captured stdout and exited. The supervisor controls `mapping_comparator_launcher.py`, which controls the `mapping_comparator.py` worker. The worker covers provider model generation, the complete Greedy/SciPy/local method process, independent C++ validation, record construction, byte serialization, unique read-only staging and whole-file SHA-256. The controller validates staging without canonical publication. The supervisor rechecks provenance and staged bytes, samples only its approval interval, exclusively publishes and emits `eligibility: approval_within_budget`; this is deliberately not strict E2E eligibility.
+
+The outer harness classifies the complete supervisor subprocess after exit. Over-target completion is `posthoc_ineligible`; the canonical artifact is preserved and labelled `posthoc_ineligible_preserved`, never silently removed. Within-target partial or unavailable provenance is `within_target_provenance_partial|unavailable`, not `eligible`. Even a future complete manifest would be only `within_target_posthoc_observed`. Every outer record has `trusted_production_claim: false`. The harness refuses pre-existing canonical or legacy `.late.raw` entries, including dangling symlinks, before spawning the supervisor.
+
+The harness hashes the canonical path after supervisor exit and records whether it matches the supervisor digest, but explicitly reports `same_inode_guaranteed: false`: same-user path replacement between approval, hard-link publication and post-exit observation remains possible. Thus the harness provides complete supervisor-subprocess elapsed, including its publication/output/exit tail, but not a strict trusted-production artifact identity. Its own JSON serialization/stdout/exit is outside that interval. No layer claims a hard interrupt or deletes/overwrites pre-existing user artifacts.
+
+Within-target comparator artifacts require a separate, no-replace `.receipt.json` containing the observed artifact digest and classification. Replay checks the receipt against the exact artifact bytes it consumes; missing, inconsistent or untrusted pairs are rejected. The receipt creation, post-exit hashing and outer output are outside the supervisor-subprocess timing interval, and neither receipt authenticity nor protection against replacement by the same user is claimed. Outer records omit private paths, but worker and supervisor records may still contain them and must be kept private. Files produced by earlier versions without receipts are not automatically promoted to current comparator observations.
+
+Schema-v3 receipts expose a `comparison_sha256` commitment to the held-constant fixture, objective, private fixture arguments and target budget, independent of method, plus a separate `method_attribution_sha256` binding that comparison key to the selected method. Study admission must recompute and preregister the expected comparison digest from the planned inputs, then run `python3 tools/mapping_comparator_receipt.py --artifact ARTIFACT --expected-comparison-sha256 EXPECTED_DIGEST`; a mismatch exits nonzero. Verification without that option never reports `study_eligible: true`. A matching digest establishes input equality only: `authenticity_proven` and `same_uid_replacement_prevented` remain false. Schema-v1/v2 and earlier single-digest schema-v3 receipts remain readable but cannot pass this study-admission check.
+
+On 2026-12-23 KST, a Release build with the optional SciPy tests enabled passed 72/72 CTest tests on the local, uncommitted worktree based on `1f04789`. After subsequent receipt and admission fixes, a further Release build passed 75/75 on 2026-12-25 KST. These are functional regression results, not a performance comparison or proof that a later committed source produces identical binaries.
+
+The manifest hashes the resolved interpreter, provider, command file operands, loaded parent modules, explicit project modules and, for the current SciPy interpreter, discoverable NumPy/SciPy package trees including bundled native files. Distribution metadata gaps, an alternate interpreter, undisclosed dynamic imports and system dynamic-loader dependencies produce `dependency_proof_status: partial|unavailable`; they are never called complete. `--benchmark-mode` returns `benchmark_proof_unavailable` until complete dependency proof exists. Hash/recheck and read-only unique staging reduce but do not eliminate filesystem TOCTOU; immutable/content-addressed inputs or OS-level isolation remain necessary for a stronger claim.
+
+```sh
+python3 tools/mapping_comparator_outer_harness.py \
+  --provider /tmp/zonal-sdv-r01-build/mapping_solver_bridge \
+  --method greedy --budget-ms 30000 \
+  --artifact /tmp/frozen-greedy.json \
+  --fixture sized --objective nominal \
+  --fixture-arguments-json '["--functions","4","--partition","train","--seed","101","--scenario-weight","1","--cpu-weight","10","--traffic-weight","1","--cpu-scale-ppm","1000000","--traffic-scale-bytes-per-second","1000000"]'
+```
+
+This harness is correctness infrastructure only. It has not run a performance matrix or holdout. Completion can exceed the target because there is intentionally no hard interruption; that case preserves the artifact with `posthoc_ineligible` classification rather than rewriting history or deleting evidence.
+
+```sh
+python3 tools/mapping_local_search.py \
+  --provider /tmp/zonal-sdv-r01-build/mapping_solver_bridge \
+  --fixture sized --functions 8 --partition train --seed 101 \
+  --scenario-weight 1 --cpu-weight 10 --traffic-weight 1 \
+  --cpu-scale-ppm 1000000 --traffic-scale-bytes-per-second 1000000 \
+  --objective robust --max-candidate-evaluations 1000000 \
+  --max-local-search-iterations 1000 --max-wall-time-ms 30000 \
+  --freeze-candidate /tmp/frozen-local-search.json
+```
+
+Phase 1 solves train or validation, requires successful C++ source validation, and writes an explicit frozen artifact:
+
+```sh
+python3 tools/mapping_milp.py \
+  --provider /tmp/zonal-sdv-r01-build/mapping_solver_bridge \
+  --fixture sized --functions 4 --partition train --seed 101 \
+  --scenario-weight 1 --cpu-weight 10 --traffic-weight 1 \
+  --cpu-scale-ppm 1000000 --traffic-scale-bytes-per-second 1000000 \
+  --objective nominal --compare-oracle \
+  --freeze-candidate /tmp/frozen-mapping.json
+```
+
+The artifact contains the exact assignment-node and route-candidate vectors, source C++ validation record, and SHA-256 identities for the complete source model, topology projection, objective configuration, partition-invariant fixture configuration, source configuration, candidate vectors and source validation. Hash inputs use UTF-8-compatible ASCII JSON with sorted keys and compact separators. The topology projection omits only per-partition `cpu_execution_ns` and edge `rates`; the fixture identity omits only `partition` and `seed`. Additive build provenance fields are excluded from these semantic identities, so adding the revision does not invalidate the canonical model digest.
+
+Every successful bridge result reports the build-time `source_revision`: the full Git `HEAD`, the same value with `-dirty`, or `unknown` when it cannot be established. Python adapters propagate that value and frozen artifacts retain it as additive metadata. These fields make generic development CLI output inspectable but do not make dirty or unknown binaries publishable. An external benchmark/publication runner must reject `unknown` and `*-dirty`, compute and record a SHA-256 digest of the exact executable bytes before execution, and bind that binary digest to the raw result. The in-process revision cannot substitute for the external binary digest or detect replacement after build.
+
+Phase 2 is a separate evaluator. It requires the artifact and a holdout seed different from the frozen source seed, regenerates and hash-checks the source model, revalidates the frozen source candidate, verifies holdout topology/objective/fixture compatibility, and only then validates the same vectors on holdout:
+
+```sh
+python3 tools/mapping_holdout.py \
+  --provider /tmp/zonal-sdv-r01-build/mapping_solver_bridge \
+  --artifact /tmp/frozen-mapping.json --holdout-seed 303
+```
+
+Seed 303 is a published, previously used validation example and must not be described as a fresh or untouched holdout in a later study. A future holdout study requires a separately preregistered seed that has not already been exposed or used during development; no such new holdout is created here.
+
+Duplicate singleton options, source/holdout seed reuse, direct holdout optimization in `mapping_milp.py`, and holdout oracle requests are rejected. A completed feasible or infeasible candidate validation is an evaluated holdout and exits zero; invalid/unsupported validation states and provider failures are operational errors and exit nonzero. Schema-v2 search-contract hashes establish only internal self-consistency and are reported as `self_consistent_unverified`; they are not signatures, external anchors, or proof of authenticity. Schema-v1 artifacts remain readable as `legacy_unverifiable` and are never promoted to a trusted integrity claim. Distinct seed values prevent identical replay through this generator, but do not establish statistical independence. This is an auditable workflow and experimental policy, not seed secrecy, cryptographic authentication, or prevention of a user invoking the local provider outside the workflow. All generated values are synthetic model inputs, not AGX calibration or performance evidence.
 
 The read-only `clock_calibration` utility reports `CLOCK_MONOTONIC` resolution, back-to-back read intervals and local cross-process marker round-trip/midpoint discrepancy. The midpoint discrepancy includes IPC and scheduler asymmetry; it is an observed diagnostic, not a clock-error bound. It does not configure clocks or power modes. `realtime_baseline RUN_ID DURATION_MS WORK_ITERATIONS SEED` runs the six periodic task classes on one thread with an explicitly synthetic CPU loop and reports measured release lateness/response times; it is not a complete SDV runtime or calibrated task-cost baseline.
 

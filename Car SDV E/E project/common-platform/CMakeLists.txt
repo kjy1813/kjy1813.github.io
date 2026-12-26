@@ -25,8 +25,714 @@ add_executable(realtime_baseline
 )
 target_link_libraries(realtime_baseline PRIVATE cp02_workload)
 
+add_library(ee_mapping_validator
+  src/mapping_baselines.cpp
+  src/mapping_benchmark.cpp
+  src/mapping_candidate.cpp
+  src/mapping_evaluator.cpp
+  src/mapping_exhaustive.cpp
+  src/mapping_feasibility.cpp
+  src/mapping_greedy.cpp
+  src/mapping_model.cpp
+  src/mapping_objective_fixture.cpp
+  src/mapping_routing.cpp
+  src/mapping_solver_bridge.cpp
+  src/mapping_solver_adaptive_multi_start.cpp
+  src/mapping_solver_balanced_multi_start.cpp
+  src/mapping_solver_candidate.cpp
+  src/mapping_solver_constructive.cpp
+  src/mapping_solver_input.cpp
+  src/mapping_solver_index_objective.cpp
+  src/mapping_solver_incremental_data.cpp
+  src/mapping_solver_incremental_objective.cpp
+  src/mapping_solver_json_model.cpp
+  src/mapping_solver_local_search.cpp
+  src/mapping_solver_multi_start.cpp
+  src/mapping_solver_numeric.cpp
+  src/mapping_solver_objective.cpp
+  src/mapping_solver_oracle.cpp
+  src/mapping_solver_profile.cpp
+  src/mapping_solver_search_evaluation.cpp
+  src/mapping_solver_start_initialization.cpp
+  src/mapping_validator.cpp
+)
+target_include_directories(ee_mapping_validator PUBLIC include PRIVATE src)
+target_compile_features(ee_mapping_validator PUBLIC cxx_std_17)
+
+add_executable(mapping_validator_tests tests/mapping_validator_tests.cpp)
+target_link_libraries(mapping_validator_tests PRIVATE ee_mapping_validator)
+add_test(NAME mapping_validator_tests COMMAND mapping_validator_tests)
+
+add_executable(mapping_evaluator_tests tests/mapping_evaluator_tests.cpp)
+target_link_libraries(mapping_evaluator_tests PRIVATE ee_mapping_validator)
+add_test(NAME mapping_evaluator_tests COMMAND mapping_evaluator_tests)
+
+add_executable(mapping_baseline_tests tests/mapping_baseline_tests.cpp)
+target_link_libraries(mapping_baseline_tests PRIVATE ee_mapping_validator)
+add_test(NAME mapping_baseline_tests COMMAND mapping_baseline_tests)
+
+add_executable(mapping_search_budget_tests tests/mapping_search_budget_tests.cpp)
+target_link_libraries(mapping_search_budget_tests PRIVATE ee_mapping_validator)
+add_test(NAME mapping_search_budget_tests COMMAND mapping_search_budget_tests)
+
+add_executable(mapping_canonical_path_tests tests/mapping_canonical_path_tests.cpp)
+target_include_directories(mapping_canonical_path_tests PRIVATE src)
+target_link_libraries(mapping_canonical_path_tests PRIVATE ee_mapping_validator)
+add_test(NAME mapping_canonical_path_tests COMMAND mapping_canonical_path_tests)
+
+add_executable(mapping_path_comparison_tests
+  tests/mapping_path_comparison_tests.cpp
+)
+add_library(mapping_path_comparison
+  tools/mapping_path_comparison.cpp
+  tools/mapping_path_fixture.cpp
+)
+target_include_directories(mapping_path_comparison PUBLIC tools PRIVATE src)
+target_link_libraries(mapping_path_comparison PUBLIC ee_mapping_validator)
+target_compile_features(mapping_path_comparison PUBLIC cxx_std_17)
+target_link_libraries(mapping_path_comparison_tests PRIVATE
+  mapping_path_comparison
+)
+add_test(NAME mapping_path_comparison_tests COMMAND mapping_path_comparison_tests)
+
+add_executable(mapping_greedy_comparison_tests
+  tests/mapping_greedy_comparison_tests.cpp
+)
+add_library(mapping_greedy_comparison
+  tools/mapping_greedy_comparison.cpp
+  tools/mapping_greedy_equivalence.cpp
+  tools/mapping_greedy_fixture.cpp
+)
+target_include_directories(mapping_greedy_comparison PUBLIC tools PRIVATE src)
+target_link_libraries(mapping_greedy_comparison PUBLIC
+  mapping_path_comparison
+)
+target_compile_features(mapping_greedy_comparison PUBLIC cxx_std_17)
+target_link_libraries(mapping_greedy_comparison_tests PRIVATE
+  mapping_greedy_comparison
+)
+add_test(NAME mapping_greedy_comparison_tests
+  COMMAND mapping_greedy_comparison_tests
+)
+
+add_executable(mapping_greedy_compare
+  tools/mapping_greedy_compare_cli.cpp
+)
+target_link_libraries(mapping_greedy_compare PRIVATE
+  mapping_greedy_comparison
+)
+add_test(NAME mapping_greedy_compare_cli_equivalence
+  COMMAND mapping_greedy_compare --fixture dense --middle-nodes 4 --seed 19
+)
+set_tests_properties(mapping_greedy_compare_cli_equivalence PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"candidate_equivalent\":true.*\"assignments_equivalent\":true.*\"routes_equivalent\":true.*\"validation_equivalent\":true.*\"objective_equivalent\":true.*\"metrics_equivalent\":true.*\"comparison_complete\":true.*\"search_truncated\":false"
+)
+add_test(NAME mapping_greedy_compare_cli_guard
+  COMMAND mapping_greedy_compare --fixture dense --middle-nodes 4
+    --max-reference-paths 1
+)
+set_tests_properties(mapping_greedy_compare_cli_guard PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"reference_guard\":\{\"status\":\"PathLimitReached\".*\"original_reference\":\{\"method_status\":\"NotRun\".*\"candidate_equivalent\":null.*\"comparison_complete\":false.*\"search_truncated\":true"
+)
+
+add_executable(mapping_path_compare tools/mapping_path_compare_cli.cpp)
+target_link_libraries(mapping_path_compare PRIVATE mapping_path_comparison)
+add_test(NAME mapping_path_compare_cli_guard
+  COMMAND mapping_path_compare --fixture dense --max-reference-paths 1
+)
+set_tests_properties(mapping_path_compare_cli_guard PROPERTIES
+  PASS_REGULAR_EXPRESSION "\"search_truncated\":true"
+)
+
+add_executable(mapping_benchmark tools/mapping_benchmark.cpp)
+target_link_libraries(mapping_benchmark PRIVATE ee_mapping_validator)
+
+add_executable(mapping_benchmark_tests tests/mapping_benchmark_tests.cpp)
+target_link_libraries(mapping_benchmark_tests PRIVATE ee_mapping_validator)
+add_test(NAME mapping_benchmark_tests COMMAND mapping_benchmark_tests)
+
+add_executable(mapping_objective_fixture_tests
+  tests/mapping_objective_fixture_tests.cpp
+)
+target_link_libraries(mapping_objective_fixture_tests PRIVATE
+  ee_mapping_validator
+)
+add_test(NAME mapping_objective_fixture_tests
+  COMMAND mapping_objective_fixture_tests
+)
+
+add_executable(mapping_objective_fixture
+  tools/mapping_objective_fixture.cpp
+)
+target_link_libraries(mapping_objective_fixture PRIVATE ee_mapping_validator)
+add_test(NAME mapping_objective_fixture_nominal_cli
+  COMMAND mapping_objective_fixture --objective nominal
+)
+set_tests_properties(mapping_objective_fixture_nominal_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"x_node\":\"ecu-2\".*\"nominal_peak_sum_ppm\":1850000"
+)
+add_test(NAME mapping_objective_fixture_robust_cli
+  COMMAND mapping_objective_fixture --objective robust
+)
+set_tests_properties(mapping_objective_fixture_robust_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"x_node\":\"ecu-1\".*\"worst_scenario_peak_ppm\":700000"
+)
+
+add_executable(mapping_solver_tests tests/mapping_solver_tests.cpp)
+target_include_directories(mapping_solver_tests PRIVATE tests)
+target_link_libraries(mapping_solver_tests PRIVATE ee_mapping_validator)
+add_test(NAME mapping_solver_tests COMMAND mapping_solver_tests)
+
+add_executable(mapping_index_objective_tests
+  tests/mapping_index_objective_tests.cpp
+  tests/diagnostic/mapping_cycle_trap_fixture.cpp
+)
+target_include_directories(mapping_index_objective_tests PRIVATE
+  src
+  tests
+  tests/diagnostic
+)
+target_link_libraries(mapping_index_objective_tests PRIVATE ee_mapping_validator)
+add_test(NAME mapping_index_objective_tests COMMAND mapping_index_objective_tests)
+
+add_executable(mapping_incremental_objective_tests
+  tests/mapping_incremental_objective_tests.cpp
+)
+target_include_directories(mapping_incremental_objective_tests PRIVATE src tests)
+target_link_libraries(mapping_incremental_objective_tests PRIVATE
+  ee_mapping_validator)
+add_test(NAME mapping_incremental_objective_tests
+  COMMAND mapping_incremental_objective_tests)
+
+add_executable(mapping_local_search_tests
+  tests/mapping_local_search_tests.cpp
+)
+target_include_directories(mapping_local_search_tests PRIVATE tests)
+target_link_libraries(mapping_local_search_tests PRIVATE ee_mapping_validator)
+add_test(NAME mapping_local_search_tests COMMAND mapping_local_search_tests)
+
+add_executable(mapping_local_search_boundary_tests
+  tests/mapping_local_search_boundary_tests.cpp
+)
+target_include_directories(mapping_local_search_boundary_tests PRIVATE tests)
+target_link_libraries(mapping_local_search_boundary_tests PRIVATE
+  ee_mapping_validator)
+add_test(NAME mapping_local_search_boundary_tests
+  COMMAND mapping_local_search_boundary_tests)
+
+add_executable(mapping_cycle_trap_diagnostic_tests
+  tests/diagnostic/mapping_cycle_trap_fixture.cpp
+  tests/diagnostic/mapping_cycle_trap_tests.cpp
+)
+target_include_directories(mapping_cycle_trap_diagnostic_tests PRIVATE
+  tests/diagnostic)
+target_link_libraries(mapping_cycle_trap_diagnostic_tests PRIVATE
+  ee_mapping_validator)
+add_test(NAME mapping_cycle_trap_diagnostic_tests
+  COMMAND mapping_cycle_trap_diagnostic_tests)
+
+add_executable(mapping_multi_start_tests
+  tests/mapping_multi_start_tests.cpp
+)
+target_include_directories(mapping_multi_start_tests PRIVATE src tests)
+target_link_libraries(mapping_multi_start_tests PRIVATE ee_mapping_validator)
+add_test(NAME mapping_multi_start_tests COMMAND mapping_multi_start_tests)
+
+add_executable(mapping_adaptive_multi_start_tests
+  tests/mapping_adaptive_multi_start_tests.cpp
+)
+target_include_directories(mapping_adaptive_multi_start_tests PRIVATE tests)
+target_link_libraries(mapping_adaptive_multi_start_tests PRIVATE
+  ee_mapping_validator
+)
+add_test(NAME mapping_adaptive_multi_start_tests
+  COMMAND mapping_adaptive_multi_start_tests
+)
+
+add_library(mapping_solver_fixture
+  tools/mapping_diverse_fixture.cpp
+  tools/mapping_size_fixture.cpp
+  tools/mapping_solver_fixture.cpp
+)
+target_include_directories(mapping_solver_fixture PUBLIC tools)
+target_link_libraries(mapping_solver_fixture PUBLIC ee_mapping_validator)
+target_compile_features(mapping_solver_fixture PUBLIC cxx_std_17)
+
+add_executable(mapping_solver_fixture_tests
+  tests/mapping_solver_fixture_tests.cpp
+)
+target_link_libraries(mapping_solver_fixture_tests PRIVATE
+  mapping_solver_fixture
+)
+add_test(NAME mapping_solver_fixture_tests
+  COMMAND mapping_solver_fixture_tests
+)
+
+add_executable(mapping_diverse_fixture_tests
+  tests/mapping_diverse_fixture_tests.cpp
+)
+target_link_libraries(mapping_diverse_fixture_tests PRIVATE
+  mapping_solver_fixture
+)
+add_test(NAME mapping_diverse_fixture_tests
+  COMMAND mapping_diverse_fixture_tests
+)
+
+add_executable(mapping_solver_bridge
+  tools/mapping_solver_bridge.cpp
+  tools/mapping_solver_bridge_context.cpp
+  tools/mapping_solver_bridge_generated.cpp
+  tools/mapping_solver_bridge_greedy.cpp
+  tools/mapping_solver_bridge_greedy_output.cpp
+  tools/mapping_solver_bridge_local_search.cpp
+  tools/mapping_solver_bridge_multi_start_options.cpp
+  tools/mapping_solver_bridge_multi_start_output.cpp
+  tools/mapping_solver_bridge_options.cpp
+  tools/mapping_solver_bridge_timing.cpp
+)
+target_link_libraries(mapping_solver_bridge PRIVATE mapping_solver_fixture)
+add_executable(mapping_solver_bridge_greedy_tests
+  tests/mapping_solver_bridge_greedy_tests.cpp
+  tools/mapping_solver_bridge_context.cpp
+  tools/mapping_solver_bridge_generated.cpp
+  tools/mapping_solver_bridge_greedy.cpp
+  tools/mapping_solver_bridge_greedy_output.cpp
+  tools/mapping_solver_bridge_multi_start_options.cpp
+  tools/mapping_solver_bridge_options.cpp
+  tools/mapping_solver_bridge_timing.cpp
+)
+target_include_directories(mapping_solver_bridge_greedy_tests PRIVATE tools)
+target_link_libraries(mapping_solver_bridge_greedy_tests PRIVATE
+  mapping_solver_fixture
+)
+add_test(NAME mapping_solver_bridge_greedy_tests
+  COMMAND mapping_solver_bridge_greedy_tests
+)
+add_executable(mapping_solver_bridge_options_tests
+  tests/mapping_solver_bridge_options_tests.cpp
+  tools/mapping_solver_bridge_generated.cpp
+  tools/mapping_solver_bridge_multi_start_options.cpp
+  tools/mapping_solver_bridge_options.cpp
+)
+target_include_directories(mapping_solver_bridge_options_tests PRIVATE tools)
+target_link_libraries(mapping_solver_bridge_options_tests PRIVATE
+  mapping_solver_fixture
+)
+add_test(NAME mapping_solver_bridge_options_tests
+  COMMAND mapping_solver_bridge_options_tests
+)
+add_executable(mapping_solver_bridge_timing_tests
+  tests/mapping_solver_bridge_timing_tests.cpp
+  tools/mapping_solver_bridge_timing.cpp
+)
+target_include_directories(mapping_solver_bridge_timing_tests PRIVATE tools)
+add_test(NAME mapping_solver_bridge_timing_tests
+  COMMAND mapping_solver_bridge_timing_tests
+)
+add_executable(mapping_diverse_cli_tests
+  tests/mapping_diverse_cli_tests.cpp
+  tools/mapping_solver_bridge_generated.cpp
+  tools/mapping_solver_bridge_multi_start_options.cpp
+  tools/mapping_solver_bridge_options.cpp
+)
+target_include_directories(mapping_diverse_cli_tests PRIVATE tools)
+target_link_libraries(mapping_diverse_cli_tests PRIVATE mapping_solver_fixture)
+add_test(NAME mapping_diverse_cli_tests COMMAND mapping_diverse_cli_tests)
+add_test(NAME mapping_solver_bridge_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective robust --oracle
+)
+add_test(NAME mapping_solver_bridge_e2e_expired_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective robust --oracle
+    --max-end-to-end-time-ms 0
+)
+set_tests_properties(mapping_solver_bridge_e2e_expired_cli PROPERTIES
+  WILL_FAIL TRUE
+)
+add_test(NAME mapping_solver_bridge_greedy_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective robust
+    --greedy --max-path-exploration-steps 1000
+)
+set_tests_properties(mapping_solver_bridge_greedy_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    [=["status":"candidate_found".*"projection_status":"exact".*"candidate_status":"feasible".*"validation_status":"feasible".*"objective_numerator":2112000000.*"assignment_node_indices":\[0,1,0,2\].*"route_candidate_indices":\[0\]]=]
+)
+add_test(NAME mapping_solver_bridge_greedy_limit_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
+    --greedy --max-path-exploration-steps 0
+)
+set_tests_properties(mapping_solver_bridge_greedy_limit_cli PROPERTIES
+  WILL_FAIL TRUE
+)
+add_test(NAME mapping_solver_bridge_diversified_greedy_cli
+  COMMAND mapping_solver_bridge --fixture diversified --objective nominal
+    --functions 4 --ecus 3 --options-per-function 2 --scenario-count 2
+    --max-fan-out 1 --colocate-pairs 0 --separate-node-pairs 0
+    --separate-domain-pairs 0 --node-cpu-capacity-microcores 1000000
+    --node-memory-capacity-bytes 256
+    --link-capacity-bytes-per-second 1000000 --partition train --seed 101
+    --scenario-weight 1 --cpu-weight 10 --traffic-weight 1
+    --cpu-scale-ppm 1000000 --traffic-scale-bytes-per-second 1000000
+    --greedy --max-path-exploration-steps 10000
+)
+set_tests_properties(mapping_solver_bridge_diversified_greedy_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    [=["candidate_status":"feasible".*"validation_status":"feasible".*"objective_numerator":498344000000.*"objective_denominator":2000000000000.*"assignment_node_indices":\[0,1,2,1\].*"route_candidate_indices":\[0,0,1\].*"name":"diversified-v1".*"route_generation":"direct-endpoint-candidates-v1"]=]
+)
+set_tests_properties(mapping_solver_bridge_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"status\":\"optimal_within_candidates\".*\"objective_numerator\":2112000000"
+)
+add_test(NAME mapping_solver_bridge_sized_cli
+  COMMAND mapping_solver_bridge --fixture sized --objective nominal
+    --functions 4 --partition train --seed 101 --scenario-weight 1
+    --cpu-weight 10 --traffic-weight 1 --cpu-scale-ppm 1000000
+    --traffic-scale-bytes-per-second 1000000 --oracle
+    --max-assignments 16 --max-routes 16
+)
+set_tests_properties(mapping_solver_bridge_sized_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"status\":\"optimal_within_candidates\".*\"search_space_complete\":true.*\"limits\":\{\"maximum_assignments\":16,\"maximum_routes\":16\}.*\"name\":\"sized-v1\".*\"function_count\":4.*\"route_candidate_count\":12.*\"partition\":\"train\".*\"seed\":101"
+)
+add_test(NAME mapping_solver_bridge_sized_local_search_cli
+  COMMAND mapping_solver_bridge --fixture sized --objective robust
+    --functions 8 --partition train --seed 101 --scenario-weight 1
+    --cpu-weight 10 --traffic-weight 1 --cpu-scale-ppm 1000000
+    --traffic-scale-bytes-per-second 1000000 --local-search
+    --max-candidate-evaluations 10000 --max-local-search-iterations 100
+    --max-wall-time-ms 30000
+)
+set_tests_properties(mapping_solver_bridge_sized_local_search_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"status\":\"candidate_found\".*\"locally_optimal\":true.*\"maximum_three_function_move_combinations\":0,\"incremental_objective_enabled\":false.*\"function_count\":8.*\"partition\":\"train\".*\"seed\":101"
+)
+add_test(NAME mapping_solver_bridge_multi_start_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
+    --local-search --deterministic-multi-start
+    --max-candidate-evaluations 1000 --max-local-search-iterations 100
+    --max-wall-time-ms 30000
+)
+set_tests_properties(mapping_solver_bridge_multi_start_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"status\":\"candidate_found\".*\"search_policy\":\"deterministic_two_start\".*\"starts_attempted\":2.*\"starts_completed\":2"
+)
+add_test(NAME mapping_solver_bridge_balanced_multi_start_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
+    --local-search --balanced-deterministic-multi-start
+    --incremental-objective --max-three-function-move-combinations 8
+    --max-candidate-evaluations 1000 --max-local-search-iterations 100
+    --max-wall-time-ms 30000
+)
+set_tests_properties(mapping_solver_bridge_balanced_multi_start_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"search_policy\":\"deterministic_two_start_balanced\".*\"starts\":\\[\\{\"start_index\":0,\"candidate_evaluation_quota\":500.*\\{\"start_index\":1,\"candidate_evaluation_quota\":500.*\"maximum_three_function_move_combinations\":8,\"incremental_objective_enabled\":true"
+)
+add_test(NAME mapping_solver_bridge_adaptive_multi_start_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
+    --local-search --adaptive-balanced-deterministic-multi-start
+    --max-candidate-evaluations 20 --max-local-search-iterations 6
+    --max-wall-time-ms 30000
+)
+set_tests_properties(mapping_solver_bridge_adaptive_multi_start_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"search_policy\":\"deterministic_two_start_adaptive_balanced\".*\"winning_start_index\":0.*\"redistributed_candidate_evaluation_quota\":7.*\"reinitializations\":1.*\"initial_objective_numerator\":"
+)
+add_test(NAME mapping_solver_bridge_profile_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
+    --local-search --adaptive-balanced-deterministic-multi-start
+    --profile-local-search --max-candidate-evaluations 20
+    --max-local-search-iterations 6 --max-wall-time-ms 30000
+)
+set_tests_properties(mapping_solver_bridge_profile_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    [=["profile":\{"timing_clock":"steady_clock","timing_perturbs_profiled_run":true,"phase_timing_scope":"inclusive_nested","wall_limit_may_change_profiled_termination":true.*"initialization_elapsed_ns":[0-9]+.*"improvement_elapsed_ns":[0-9]+.*"move_elapsed_ns":[0-9]+.*"swap_elapsed_ns":[0-9]+.*"three_function_move_elapsed_ns":[0-9]+.*"first_quota_elapsed_ns":[0-9]+.*"redistribution_elapsed_ns":[0-9]+.*"starts":\[\{"start_index":0.*\{"start_index":1]=]
+)
+add_test(NAME mapping_solver_bridge_diversified_oracle_cli
+  COMMAND mapping_solver_bridge --fixture diversified --objective nominal
+    --functions 4 --ecus 3 --options-per-function 2 --scenario-count 2
+    --max-fan-out 1 --colocate-pairs 0 --separate-node-pairs 0
+    --separate-domain-pairs 0 --node-cpu-capacity-microcores 1000000
+    --node-memory-capacity-bytes 256
+    --link-capacity-bytes-per-second 1000000 --partition train --seed 101
+    --scenario-weight 1 --cpu-weight 10 --traffic-weight 1
+    --cpu-scale-ppm 1000000 --traffic-scale-bytes-per-second 1000000
+    --oracle --max-assignments 16 --max-routes 16
+)
+set_tests_properties(mapping_solver_bridge_diversified_oracle_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"status\":\"optimal_within_candidates\".*\"search_space_complete\":true.*\"name\":\"diversified-v1\".*\"options_per_function\":2.*\"maximum_fan_out\":1.*\"partition\":\"train\".*\"seed\":101"
+)
+add_test(NAME mapping_solver_bridge_diversified_multi_start_cli
+  COMMAND mapping_solver_bridge --fixture diversified --objective nominal
+    --functions 4 --ecus 3 --options-per-function 2 --scenario-count 2
+    --max-fan-out 1 --colocate-pairs 0 --separate-node-pairs 0
+    --separate-domain-pairs 0 --node-cpu-capacity-microcores 1000000
+    --node-memory-capacity-bytes 256
+    --link-capacity-bytes-per-second 1000000 --partition train --seed 101
+    --scenario-weight 1 --cpu-weight 10 --traffic-weight 1
+    --cpu-scale-ppm 1000000 --traffic-scale-bytes-per-second 1000000
+    --local-search --deterministic-multi-start
+    --max-candidate-evaluations 1000 --max-local-search-iterations 100
+    --max-wall-time-ms 1000
+)
+set_tests_properties(mapping_solver_bridge_diversified_multi_start_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    "\"status\":\"candidate_found\".*\"search_policy\":\"deterministic_two_start\".*\"maximum_wall_time_ms\":1000.*\"name\":\"diversified-v1\""
+)
+add_test(NAME mapping_solver_bridge_diversified_single_scenario_cli
+  COMMAND mapping_solver_bridge --fixture diversified --objective nominal
+    --functions 4 --ecus 3 --options-per-function 2 --scenario-count 1
+    --max-fan-out 1 --colocate-pairs 0 --separate-node-pairs 0
+    --separate-domain-pairs 0 --node-cpu-capacity-microcores 1000000
+    --node-memory-capacity-bytes 256
+    --link-capacity-bytes-per-second 1000000 --partition train --seed 9101
+    --scenario-weight 1 --cpu-weight 10 --traffic-weight 1
+    --cpu-scale-ppm 1000000 --traffic-scale-bytes-per-second 1000000
+    --emit-model
+)
+set_tests_properties(mapping_solver_bridge_diversified_single_scenario_cli
+  PROPERTIES PASS_REGULAR_EXPRESSION
+    "\"scenario_generation\":\"single-scenario-v1\".*\"comparison_eligibility\":\"excluded-single-scenario-v1\""
+)
+add_test(NAME mapping_solver_bridge_diversified_single_option_cli
+  COMMAND mapping_solver_bridge --fixture diversified --objective nominal
+    --functions 4 --ecus 3 --options-per-function 1 --scenario-count 2
+    --max-fan-out 1 --colocate-pairs 0 --separate-node-pairs 1
+    --separate-domain-pairs 0 --node-cpu-capacity-microcores 1000000
+    --node-memory-capacity-bytes 256
+    --link-capacity-bytes-per-second 1000000 --partition train --seed 9103
+    --scenario-weight 1 --cpu-weight 10 --traffic-weight 1
+    --cpu-scale-ppm 1000000 --traffic-scale-bytes-per-second 1000000
+    --emit-model
+)
+set_tests_properties(mapping_solver_bridge_diversified_single_option_cli
+  PROPERTIES PASS_REGULAR_EXPRESSION
+    "\"placement_choice\":\"fixed-single-option-v1\".*\"comparison_eligibility\":\"excluded-fixed-placement-v1\""
+)
+
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME mapping_objective_milp_status_tests
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_objective_milp.py"
+  )
+  add_test(NAME mapping_milp_status_tests
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_milp.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_e2e_budget_tests
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_e2e_budget.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_e2e_budget_milp_validation
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_e2e_budget.py"
+      "$<TARGET_FILE:mapping_solver_bridge>" --real-milp-validation
+  )
+  set_tests_properties(mapping_e2e_budget_milp_validation PROPERTIES
+    SKIP_RETURN_CODE 77)
+  add_test(NAME mapping_holdout_tests
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_holdout.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_local_search_freeze_tests
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_local_search_freeze.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_adaptive_freeze_tests
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_adaptive_freeze.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_comparator_integration
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_comparator_policy_integration
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_policies.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_comparator_hardening_integration
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_hardening.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_comparator_supervisor_integration
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_supervisor.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_comparator_boundary_contracts
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_boundaries.py"
+  )
+  add_test(NAME mapping_comparator_receipt_contracts
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_receipt.py"
+  )
+  add_test(NAME mapping_comparator_receipt_review_contracts
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_receipt_review.py"
+  )
+  add_test(NAME mapping_comparator_final_reliability
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_final_reliability.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_comparator_contract_privacy
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_contract_privacy.py"
+  )
+  add_test(NAME mapping_comparator_study_admission
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_study_admission.py"
+  )
+  add_test(NAME mapping_comparator_rejection_cleanup
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_rejection_cleanup.py"
+  )
+  add_test(NAME mapping_comparator_publication_safety
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_publication_safety.py"
+  )
+  add_test(NAME mapping_comparator_independent_publish
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_independent_publish.py"
+  )
+  add_test(NAME mapping_comparator_outer_harness_integration
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_outer_harness.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_diverse_multi_start_replay
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_diverse_replay.py"
+      "$<TARGET_FILE:mapping_solver_bridge>" multi-start
+  )
+endif()
+
+option(ZONALSDV_ENABLE_SCIPY_MILP_TESTS
+  "Run optional SciPy MILP objective-fixture comparisons" OFF
+)
+if(Python3_Interpreter_FOUND AND ZONALSDV_ENABLE_SCIPY_MILP_TESTS)
+  foreach(objective nominal robust)
+    add_test(NAME mapping_objective_milp_${objective}
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/mapping_objective_milp.py"
+        --objective "${objective}"
+        --cpp-validator "$<TARGET_FILE:mapping_objective_fixture>"
+    )
+    set_tests_properties(mapping_objective_milp_${objective} PROPERTIES
+      PASS_REGULAR_EXPRESSION "\"comparison_match\":true"
+      SKIP_RETURN_CODE 77
+    )
+  endforeach()
+  add_test(NAME mapping_milp_integration
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_milp_integration.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_milp_provenance_integration
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_milp_provenance.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  set_tests_properties(mapping_milp_provenance_integration PROPERTIES
+    SKIP_RETURN_CODE 77)
+  add_test(NAME mapping_comparator_scipy_integration
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator.py"
+      "$<TARGET_FILE:mapping_solver_bridge>" --scipy
+  )
+  add_test(NAME mapping_diverse_integration
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_diverse_integration.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_diverse_full_replay_matrix
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_diverse_replay.py"
+      "$<TARGET_FILE:mapping_solver_bridge>" all
+  )
+  set_tests_properties(mapping_diverse_full_replay_matrix PROPERTIES
+    SKIP_RETURN_CODE 77)
+endif()
+add_test(NAME mapping_benchmark_cli COMMAND mapping_benchmark)
+set_tests_properties(mapping_benchmark_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION "\\\"record_type\\\":\\\"metadata\\\""
+)
+
+find_package(Git QUIET)
+if(Git_FOUND)
+  add_test(NAME mapping_benchmark_provenance
+    COMMAND "${CMAKE_COMMAND}"
+      "-DTEST_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+      "-DTEST_GENERATOR=${CMAKE_GENERATOR}"
+      "-DTEST_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+      "-DTEST_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
+      "-DTEST_GIT_EXECUTABLE=${GIT_EXECUTABLE}"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/mapping_benchmark_provenance_test.cmake"
+  )
+  set_tests_properties(mapping_benchmark_provenance PROPERTIES TIMEOUT 180)
+endif()
+
+if(NOT Git_FOUND)
+  set(GIT_EXECUTABLE "")
+endif()
+
+set(ZONALSDV_SOURCE_REVISION_HEADER
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/mapping_benchmark_source_revision.hpp")
+add_custom_target(mapping_benchmark_source_revision
+  COMMAND "${CMAKE_COMMAND}"
+    "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+    "-DOUTPUT_FILE=${ZONALSDV_SOURCE_REVISION_HEADER}"
+    "-DGIT_EXECUTABLE=${GIT_EXECUTABLE}"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/GenerateSourceRevision.cmake"
+  BYPRODUCTS "${ZONALSDV_SOURCE_REVISION_HEADER}"
+  VERBATIM
+)
+set_source_files_properties("${ZONALSDV_SOURCE_REVISION_HEADER}"
+                            PROPERTIES GENERATED TRUE)
+add_dependencies(mapping_benchmark mapping_benchmark_source_revision)
+target_sources(mapping_benchmark PRIVATE "${ZONALSDV_SOURCE_REVISION_HEADER}")
+target_include_directories(mapping_benchmark PRIVATE
+                           "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_compile_definitions(mapping_benchmark PRIVATE
+  ZONALSDV_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
+)
+add_dependencies(mapping_path_compare mapping_benchmark_source_revision)
+target_sources(mapping_path_compare PRIVATE
+  "${ZONALSDV_SOURCE_REVISION_HEADER}"
+)
+target_include_directories(mapping_path_compare PRIVATE
+  "${CMAKE_CURRENT_BINARY_DIR}/generated"
+)
+add_dependencies(mapping_greedy_compare mapping_benchmark_source_revision)
+target_sources(mapping_greedy_compare PRIVATE
+  "${ZONALSDV_SOURCE_REVISION_HEADER}"
+)
+target_include_directories(mapping_greedy_compare PRIVATE
+  "${CMAKE_CURRENT_BINARY_DIR}/generated"
+)
+foreach(target mapping_solver_bridge mapping_solver_bridge_greedy_tests)
+  add_dependencies(${target} mapping_benchmark_source_revision)
+  target_sources(${target} PRIVATE "${ZONALSDV_SOURCE_REVISION_HEADER}")
+  target_include_directories(${target} PRIVATE
+    "${CMAKE_CURRENT_BINARY_DIR}/generated"
+  )
+endforeach()
+
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  foreach(target cp02_workload workload_tests workload_contract_tests workload_runner clock_calibration realtime_baseline)
+foreach(target cp02_workload workload_tests workload_contract_tests workload_runner clock_calibration realtime_baseline ee_mapping_validator mapping_validator_tests mapping_evaluator_tests mapping_baseline_tests mapping_search_budget_tests mapping_canonical_path_tests mapping_path_comparison mapping_path_comparison_tests mapping_path_compare mapping_greedy_comparison mapping_greedy_comparison_tests mapping_greedy_compare mapping_benchmark mapping_benchmark_tests mapping_objective_fixture_tests mapping_objective_fixture mapping_solver_tests mapping_index_objective_tests mapping_incremental_objective_tests mapping_local_search_tests mapping_local_search_boundary_tests mapping_cycle_trap_diagnostic_tests mapping_multi_start_tests mapping_adaptive_multi_start_tests mapping_solver_fixture mapping_solver_fixture_tests mapping_diverse_fixture_tests mapping_solver_bridge mapping_solver_bridge_greedy_tests mapping_solver_bridge_options_tests mapping_solver_bridge_timing_tests mapping_diverse_cli_tests)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -pedantic)
   endforeach()
 endif()

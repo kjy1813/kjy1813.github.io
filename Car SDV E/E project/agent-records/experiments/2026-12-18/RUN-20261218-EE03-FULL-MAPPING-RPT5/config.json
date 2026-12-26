@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "config_version": "ee03-agx-full-mapping-v1",
+  "run_id": "RUN-20261218-EE03-FULL-MAPPING-RPT5",
+  "successful_run_count": 30,
+  "failed_attempt_count": 1,
+  "execution": {
+    "platform": "Jetson AGX Orin",
+    "compiler": "GCC 13.3.0",
+    "build_type": "Release",
+    "cpu_affinity": "taskset -c 8-11",
+    "source_revision_emitted": "4b3e5791a8c47aecce6ba08aad0791f72b7d4a11-dirty",
+    "source_commit": "4b3e5791a8c47aecce6ba08aad0791f72b7d4a11",
+    "source_dirty": true,
+    "source_capture": "build metadata emitted by the executable",
+    "dirty_scope_at_build": null,
+    "post_build_worktree_observation": "A later git status showed only untracked common-platform/tests/__pycache__/; this does not prove the exact build-time dirty diff.",
+    "start_relative_to_build": "approximately 60 seconds after build",
+    "process_start_timestamps": null,
+    "source_file_mtimes": null,
+    "power_mode_at_run": null,
+    "prior_power_observation": "MODE_50W was observed at a different timestamp and is not attributed to these runs.",
+    "continuous_thermal_frequency_monitoring": false,
+    "clock_uncertainty_monitored": false,
+    "fixed_clocks_proven": false,
+    "host_isolation_proven": false
+  },
+  "comparison": {
+    "binary": "mapping_greedy_compare",
+    "changed_variable": "route_lookup_strategy_only",
+    "greedy_strategy": "communication-aware",
+    "fixtures": ["sparse", "dense"],
+    "middle_nodes": [4, 5, 6],
+    "repetitions_per_condition": 5,
+    "seed": "repetition number 1 through 5",
+    "order": "odd repetitions reference-first; even repetitions bfs-first",
+    "limits": {
+      "maximum_reference_paths": 100000,
+      "maximum_guard_steps": 50000000,
+      "maximum_bfs_steps": 50000000
+    },
+    "reference": {
+      "algorithm": "canonical_paths",
+      "source_commit": "0d66168d8acc9e0388e8987b454da70905ad1b87",
+      "guard_scope": "all ordered node pairs before any historical generation",
+      "guard_timing": "outside the timed reference mapping call"
+    },
+    "objective": {
+      "kind": "existing_fixed_lexicographic",
+      "order": [
+        "worst_cpu_utilization_ppm",
+        "worst_memory_utilization_ppm",
+        "worst_link_utilization_ppm",
+        "aggregate_routed_traffic_utilization_ppm"
+      ]
+    },
+    "clock": "std::chrono::steady_clock",
+    "timings": {
+      "mapping_wall_elapsed_ns": "complete communication-aware greedy mapping call",
+      "routing_elapsed_ns": "accumulated shared route callback timing inside the mapping call",
+      "validator_evaluator_elapsed_ns": "shared final validate_mapping and evaluate_mapping_cost boundary inside the mapping call"
+    },
+    "path_count": "materialized completed LinkPath vectors retained; not bytes, allocations, vector capacity, or RSS"
+  },
+  "failed_attempt": {
+    "fixture": "sparse",
+    "middle_nodes": 2,
+    "repetition": 1,
+    "seed": 1,
+    "order": "reference-first",
+    "exit_code": 2,
+    "reason": "CLI accepts middle_nodes only in the inclusive range [4,8]",
+    "stdout_file": "failed/ee-fullmap-sparse-n2-r1-20261218.jsonl",
+    "stdout_bytes": 0,
+    "stderr_was_observed_by_lead": true,
+    "stderr_archived": false,
+    "stderr_text_retained": null
+  },
+  "command_record": {
+    "path": "commands.txt",
+    "scope": "Exact argv, order, seed, limits, affinity, and output basename are retained. Private executable and original output directory prefixes are replaced by placeholders.",
+    "literal_shell_history_retained": false
+  }
+}

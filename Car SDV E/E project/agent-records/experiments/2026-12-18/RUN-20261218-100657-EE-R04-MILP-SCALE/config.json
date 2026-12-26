@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "run_id": "RUN-20261218-100657-EE-R04-MILP-SCALE",
+  "source_commit": "51cb1da9cbb36baf2534d830a184da3407cf8654",
+  "platform": "NVIDIA Jetson AGX Orin",
+  "execution": {
+    "serial": true,
+    "cpu_affinity": "8-11",
+    "solver_time_limit_seconds": 30,
+    "mip_relative_gap": 0.0,
+    "repetitions_per_condition": 1,
+    "rerun_policy": "none; preserve every outcome"
+  },
+  "fixture": {
+    "name": "sized-v1",
+    "partition": "train",
+    "train_seed": 101,
+    "function_counts": [4, 8, 16, 32, 64],
+    "objectives": ["nominal", "robust"],
+    "scenario_weight": 1,
+    "cpu_weight": 10,
+    "traffic_weight": 1,
+    "cpu_scale_ppm": 1000000,
+    "traffic_scale_bytes_per_second": 1000000
+  },
+  "run_order": [
+    "nominal-4",
+    "nominal-8",
+    "nominal-16",
+    "nominal-32",
+    "nominal-64",
+    "robust-4",
+    "robust-8",
+    "robust-16",
+    "robust-32",
+    "robust-64"
+  ],
+  "oracle_function_counts": [4, 8],
+  "holdout": {
+    "commitment_scheme": "sha256(ASCII 'holdout-seed-v1:<seed>')",
+    "commitment_sha256": "07726e9ed02657e8845450039234a154a5c29b58e34ac3e2c28efb0db10d05b4",
+    "reveal_after_all_train_freezes": true,
+    "one_replay_per_existing_candidate": true,
+    "post_reveal_tuning": false
+  },
+  "evidence_scope": "MEASURED_SINGLE_PROCESS_WALL_AND_RESOURCE_OBSERVATION_WITH_MODELED_SYNTHETIC_MILP",
+  "global_claim": false
+}

@@ -1,0 +1,21 @@
+Candidate commitment recorded 2026-12-19 03:40:18 KST.
+All 16 preregistered train commands completed and all 16 validated artifacts existed before this record.
+No new holdout seed had been selected, generated, inspected or recorded when this commitment was written.
+No candidate, objective, constraint, route set, source seed or algorithm setting may change after this record.
+
+5fed6e9f559fedf6636dadd93330bbb582a54c0dbb7ed488f9762b2dcd8777a5  candidates/heuristic-nominal-16.json
+83fb1530786391bff6c059862845d8839de33f4efcb0754c2c492da8b3fd7780  candidates/heuristic-nominal-32.json
+30ca393e6b816f6d277d26cdb5686fe94c32b43b7a8138bdabe10c546f2886eb  candidates/heuristic-nominal-64.json
+953654114ad3a96e072c63ad34faeb06fd562a76fa4ccbf9080b60f29848849d  candidates/heuristic-nominal-8.json
+fa9d33bb0072b5387d2b9736ec7b34225bde0b7e8730753b76d9191652367162  candidates/heuristic-robust-16.json
+99dc3af90f583adeb8f77e592ee2a4a514a6e2d72434a5f8dfc05b93613fa74c  candidates/heuristic-robust-32.json
+8b9ccf153fa71d8f72e78ae5f435c24382a73d989f7577bffd6563a0783baeec  candidates/heuristic-robust-64.json
+46ea4d54639a9b9a9ba7aa7d56ef62d84c78483e80f0eabf1f5740607e1e2012  candidates/heuristic-robust-8.json
+35d74e00d6621850b0247d3283ae5f5398466d256f00b301305b4bc02c5cd4d0  candidates/scipy-nominal-16.json
+00e7bf786821f805dd25e604923af024316e631588dc6c5c47a6cf2ad52eb08e  candidates/scipy-nominal-32.json
+7c46df0b8a86cdae5347c6f6e3a2029a03d5749c9c9477bf36c5b98b831656d6  candidates/scipy-nominal-64.json
+aa0e06edddc1befbbb5831a5c3f54d924b18cd437fb9b7a6d34342c37029c502  candidates/scipy-nominal-8.json
+5916be13444396739e13e05144002170f5e48d13ebb72f99368df86c4e9493b9  candidates/scipy-robust-16.json
+82e3e4a38d6a351e774d4459994f8f76013b45418146dc236784cd8005c028a3  candidates/scipy-robust-32.json
+bf627cb50be38a9444471064e40b70adb1e660c8186ad5582ddb9e91da14a9b6  candidates/scipy-robust-64.json
+33ed63d7cbe2965d8fdd9c68c746ddf69767e3f71d1bffe6e13f351219766869  candidates/scipy-robust-8.json

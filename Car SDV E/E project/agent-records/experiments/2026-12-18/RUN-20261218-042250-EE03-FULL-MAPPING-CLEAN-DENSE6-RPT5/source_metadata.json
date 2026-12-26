@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "source_file_count": 5,
+  "successful_byte_matches": 5,
+  "private_source_paths_retained": false,
+  "source_mtimes_retained": false,
+  "files": [
+    {
+      "source_name": "ee-clean-dense6-r1-20261218.jsonl",
+      "archived_path": "raw/ee-clean-dense6-r1-20261218.jsonl",
+      "size_bytes": 3635,
+      "source_sha256": "2f091b4670230ec4b5cacebd32f205cb9be0b5c994806c5eea251bc612a2284e",
+      "archive_sha256": "2f091b4670230ec4b5cacebd32f205cb9be0b5c994806c5eea251bc612a2284e",
+      "source_archive_byte_match": true
+    },
+    {
+      "source_name": "ee-clean-dense6-r2-20261218.jsonl",
+      "archived_path": "raw/ee-clean-dense6-r2-20261218.jsonl",
+      "size_bytes": 3629,
+      "source_sha256": "ef9e3e297c5cf25a8a510e746d58ba030c6aa6f54af519beebbbdab31eedee8d",
+      "archive_sha256": "ef9e3e297c5cf25a8a510e746d58ba030c6aa6f54af519beebbbdab31eedee8d",
+      "source_archive_byte_match": true
+    },
+    {
+      "source_name": "ee-clean-dense6-r3-20261218.jsonl",
+      "archived_path": "raw/ee-clean-dense6-r3-20261218.jsonl",
+      "size_bytes": 3635,
+      "source_sha256": "69ccdb646df606b666c6592f5233a47543b17a0e86bf0b95dd70515cecc56e2c",
+      "archive_sha256": "69ccdb646df606b666c6592f5233a47543b17a0e86bf0b95dd70515cecc56e2c",
+      "source_archive_byte_match": true
+    },
+    {
+      "source_name": "ee-clean-dense6-r4-20261218.jsonl",
+      "archived_path": "raw/ee-clean-dense6-r4-20261218.jsonl",
+      "size_bytes": 3629,
+      "source_sha256": "1360d013feaccf7c7beccd8fc1d4c8722b0bc6da83227f9a283e65ea5b3a8c86",
+      "archive_sha256": "1360d013feaccf7c7beccd8fc1d4c8722b0bc6da83227f9a283e65ea5b3a8c86",
+      "source_archive_byte_match": true
+    },
+    {
+      "source_name": "ee-clean-dense6-r5-20261218.jsonl",
+      "archived_path": "raw/ee-clean-dense6-r5-20261218.jsonl",
+      "size_bytes": 3634,
+      "source_sha256": "9f408a8dc82c81af68a604ad181282eb220fdc7e0157cfe695a5532fbfa2fc29",
+      "archive_sha256": "9f408a8dc82c81af68a604ad181282eb220fdc7e0157cfe695a5532fbfa2fc29",
+      "source_archive_byte_match": true
+    }
+  ]
+}
