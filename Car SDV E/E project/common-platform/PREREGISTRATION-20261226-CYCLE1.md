@@ -27,3 +27,21 @@ claim. The previously exposed holdout is diagnostic-only. A genuinely new
 holdout must be fixed separately after the selected policy and its five
 artifact hashes are externally recorded. At most three improvement cycles are
 permitted. No policy workload had run when this commitment was prepared.
+
+## Direct-CLI execution amendment, before policy evaluation
+
+The anchored V7 sequencing attempt stopped before any policy process because
+of a path-comparison error. Its files and failure evidence remain unchanged.
+The owner subsequently approved a simpler direct-CLI development evaluation:
+use the published outer comparator and receipt verifier without the rejected
+V7 sequencing wrapper. Keep the same five previously committed development
+inputs, paired policy order, candidate/iteration/time caps, model identities,
+one-policy selection rule, failure retention, and no-rerun policy.
+
+The comparator's published supervisor-subprocess timing and its declared
+exclusions must be reported as such. A separately bounded outer CLI invocation
+is an observational guard, not a hard-real-time guarantee or a measurement of
+optimization-only runtime. Profile runs are separate replays after the global
+policy and five primary artifact hashes are fixed; they do not supply the
+actual search counters of the primary invocations and cannot change selection.
+All development inputs and prior holdouts are excluded from any new holdout.
