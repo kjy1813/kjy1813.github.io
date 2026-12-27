@@ -16,6 +16,7 @@ RECEIPT_CLI = TOOLS / "mapping_comparator_receipt.py"
 sys.path.insert(0, str(TOOLS))
 
 import mapping_comparator_outer_harness as outer  # noqa: E402
+from mapping_comparator_public import public_supervisor  # noqa: E402
 
 
 JsonValue: TypeAlias = (
@@ -173,6 +174,15 @@ def main() -> int:
         assert isinstance(contract, dict)
         comparison_digest = contract.get("comparison_sha256")
         assert isinstance(comparison_digest, str)
+        public_four = public_supervisor({
+            "schema_version": 3,
+            "record_type": "mapping_comparator_result",
+            "eligibility": "approval_within_budget",
+            "method": "four",
+            "method_identity": "configured_builtin",
+            "trusted_method_claim": True,
+            "provenance": {"dependency_proof_status": "partial"},
+        }, {"status": "written"})
         checks = [
             check(outer_code == 0 and sensitive not in public_text
                   and sensitive not in persisted_text
@@ -198,6 +208,8 @@ def main() -> int:
                   and legacy_record.get("usable_observation") is False
                   and legacy_record.get("comparison_contract") is None,
                   "legacy raw-contract receipt is compatible but safely unusable"),
+            check(public_four.get("method") == "four",
+                  "public privacy projection preserves the explicit four method"),
         ]
     return 1 if any(checks) else 0
 

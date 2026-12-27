@@ -53,7 +53,7 @@ def public_supervisor(record: Record, artifact: Record) -> Record:
     method = record.get("method")
     allowed_methods = {
         "greedy", "local", "multi", "balanced", "adaptive",
-        "incremental", "cycle", "scipy",
+        "incremental", "cycle", "four", "four_incremental", "scipy",
     }
     identity = record.get("method_identity")
     return {
