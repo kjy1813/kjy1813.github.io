@@ -188,7 +188,9 @@ void test_search_policy_controls_are_explicit_and_default_off() {
   auto configured = defaults;
   configured.insert(configured.end(), {"--incremental-objective",
                                        "--max-three-function-move-combinations",
-                                       "18446744073709551615"});
+                                       "18446744073709551615",
+                                       "--max-four-function-move-combinations",
+                                       "2"});
   std::vector<char*> configured_argv;
   for (auto& argument : configured) configured_argv.push_back(argument.data());
   const auto configured_options = parse_options(
@@ -198,19 +200,32 @@ void test_search_policy_controls_are_explicit_and_default_off() {
   wrong_mode.push_back("--incremental-objective");
   auto zero_wrong_mode = sized_arguments();
   zero_wrong_mode.insert(zero_wrong_mode.end(),
-                         {"--max-three-function-move-combinations", "0"});
+                          {"--max-three-function-move-combinations", "0"});
+  auto four_wrong_mode = sized_arguments();
+  four_wrong_mode.insert(four_wrong_mode.end(),
+                         {"--max-four-function-move-combinations", "0"});
   auto overflow = defaults;
   overflow.insert(overflow.end(),
-                  {"--max-three-function-move-combinations",
-                   "18446744073709551616"});
+                   {"--max-three-function-move-combinations",
+                    "18446744073709551616"});
+  auto negative = defaults;
+  negative.insert(negative.end(),
+                  {"--max-four-function-move-combinations", "-1"});
+  auto negative_seed = defaults;
+  negative_seed[11] = "-1";
   check(!default_options.incremental_objective_enabled &&
             default_options.maximum_three_function_move_combinations == 0 &&
+            default_options.maximum_four_function_move_combinations == 0 &&
             configured_options.incremental_objective_enabled &&
             configured_options.maximum_three_function_move_combinations ==
                 18'446'744'073'709'551'615ULL &&
+            configured_options.maximum_four_function_move_combinations == 2 &&
             rejects_with(std::move(wrong_mode), "require --local-search") &&
             rejects_with(std::move(zero_wrong_mode), "require --local-search") &&
-            rejects_out_of_range(std::move(overflow)),
+             rejects_with(std::move(four_wrong_mode), "require --local-search") &&
+             rejects_out_of_range(std::move(overflow)) &&
+             rejects_with(std::move(negative), "invalid integer") &&
+             rejects_with(std::move(negative_seed), "invalid integer"),
         "C++ bridge defaults search-policy controls off and parses opt-in values");
 }
 

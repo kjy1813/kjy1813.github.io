@@ -9,6 +9,10 @@ namespace zonalsdv::ee::solver_bridge {
 namespace {
 
 std::uint64_t parse_unsigned(const std::string& text) {
+  if (text.empty() || text.find_first_not_of("0123456789") !=
+                          std::string::npos) {
+    throw std::invalid_argument("invalid integer");
+  }
   std::size_t parsed = 0;
   const auto value = std::stoull(text, &parsed);
   if (parsed != text.size()) throw std::invalid_argument("invalid integer");

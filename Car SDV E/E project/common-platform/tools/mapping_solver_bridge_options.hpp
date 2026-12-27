@@ -26,6 +26,7 @@ struct Options {
   std::optional<std::uint64_t> maximum_end_to_end_time_ms;
   std::uint64_t maximum_path_exploration_steps{1'000'000};
   std::uint64_t maximum_three_function_move_combinations{};
+  std::uint64_t maximum_four_function_move_combinations{};
   bool profile_local_search{};
   bool incremental_objective_enabled{};
   bool deterministic_multi_start{};

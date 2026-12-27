@@ -16,6 +16,10 @@ namespace zonalsdv::ee::solver_bridge {
 namespace {
 
 std::uint64_t parse_unsigned(const std::string& text) {
+  if (text.empty() || text.find_first_not_of("0123456789") !=
+                          std::string::npos) {
+    throw std::invalid_argument("invalid integer");
+  }
   std::size_t parsed = 0;
   const auto value = std::stoull(text, &parsed);
   if (parsed != text.size()) throw std::invalid_argument("invalid integer");
@@ -57,7 +61,8 @@ void usage(std::ostream& output) {
                  "[--max-local-search-iterations N] [--max-wall-time-ms N] "
                  "[--max-end-to-end-time-ms N] "
                 "[--max-path-exploration-steps N] "
-                "[--max-three-function-move-combinations N] "
+                 "[--max-three-function-move-combinations N] "
+                 "[--max-four-function-move-combinations N] "
                 "[--incremental-objective] [--profile-local-search] "
                  "[--deterministic-multi-start | "
                "--balanced-deterministic-multi-start | "
@@ -145,6 +150,8 @@ Options parse_options(const int argc, char** argv) {
       options.maximum_path_exploration_steps = parse_unsigned(value);
     else if (option == "--max-three-function-move-combinations")
       options.maximum_three_function_move_combinations = parse_unsigned(value);
+    else if (option == "--max-four-function-move-combinations")
+      options.maximum_four_function_move_combinations = parse_unsigned(value);
     else if (option == "--max-wall-time-ms") {
       options.maximum_wall_time_ms = parse_unsigned(value);
       if (options.maximum_wall_time_ms >
@@ -170,6 +177,7 @@ Options parse_options(const int argc, char** argv) {
   options.mode = *mode;
   if ((options.profile_local_search || options.incremental_objective_enabled ||
        seen.count("--max-three-function-move-combinations") != 0 ||
+       seen.count("--max-four-function-move-combinations") != 0 ||
         options.deterministic_multi_start ||
         options.balanced_deterministic_multi_start ||
         options.adaptive_balanced_deterministic_multi_start ||
