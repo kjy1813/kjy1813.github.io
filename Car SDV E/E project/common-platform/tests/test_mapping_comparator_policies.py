@@ -212,7 +212,8 @@ def main() -> int:
             ),
             check(
                 outer_help.returncode == 0
-                and "multi|balanced|adaptive|incremental" in outer_help.stdout
+                and "multi|balanced|adaptive|incremental|cycle|four"
+                in outer_help.stdout
                 and "--algorithm-command-json" in outer_help.stdout,
                 "outer comparator help exposes current methods and controls",
             ),

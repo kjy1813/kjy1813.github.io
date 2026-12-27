@@ -207,7 +207,7 @@ def _method_record_matches(options: ComparatorOptions, record: Record | None,
             )
             return budget_matches and (candidate_matches or no_candidate_matches)
         case "local" | "multi" | "balanced" | "adaptive" | \
-                "incremental" | "cycle":
+                "incremental" | "cycle" | "four" | "four_incremental":
             candidate_matches = status == "candidate_found" and \
                 return_code == 0 and has_candidate and \
                 record.get("wall_time_limit_reached") is False

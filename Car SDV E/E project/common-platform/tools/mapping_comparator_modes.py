@@ -59,6 +59,14 @@ def algorithm_command(options: ComparatorOptions) -> list[str]:
             return [*base, "--local-search", "--incremental-objective",
                     "--max-three-function-move-combinations", "10000",
                     *common_limits]
+        case "four":
+            return [*base, "--local-search",
+                    "--max-four-function-move-combinations", "10000",
+                    *common_limits]
+        case "four_incremental":
+            return [*base, "--local-search", "--incremental-objective",
+                    "--max-four-function-move-combinations", "10000",
+                    *common_limits]
         case "scipy":
             return [str(options.python_executable), str(options.scipy_runner),
                     "--provider", str(options.provider),
@@ -107,22 +115,28 @@ def search_policy(method: Method, budget_ms: int) -> FrozenSearchPolicy | None:
             return None
         case "local":
             return FrozenSearchPolicy(False, 1000000, 1000, budget_ms,
-                                      budget_ms, 0, "single")
+                                       budget_ms, 0, 0, "single")
         case "multi":
             return FrozenSearchPolicy(False, 1000000, 1000, budget_ms,
-                                      budget_ms, 0, "greedy_share")
+                                       budget_ms, 0, 0, "greedy_share")
         case "balanced":
             return FrozenSearchPolicy(False, 1000000, 1000, budget_ms,
-                                      budget_ms, 0, "balanced")
+                                       budget_ms, 0, 0, "balanced")
         case "adaptive":
             return FrozenSearchPolicy(False, 1000000, 1000, budget_ms,
-                                      budget_ms, 0, "adaptive_balanced")
+                                       budget_ms, 0, 0, "adaptive_balanced")
         case "incremental":
             return FrozenSearchPolicy(True, 1000000, 1000, budget_ms,
-                                      budget_ms, 0, "single")
+                                       budget_ms, 0, 0, "single")
         case "cycle":
             return FrozenSearchPolicy(True, 1000000, 1000, budget_ms,
-                                      budget_ms, 10000, "single")
+                                       budget_ms, 10000, 0, "single")
+        case "four":
+            return FrozenSearchPolicy(False, 1000000, 1000, budget_ms,
+                                       budget_ms, 0, 10000, "single")
+        case "four_incremental":
+            return FrozenSearchPolicy(True, 1000000, 1000, budget_ms,
+                                       budget_ms, 0, 10000, "single")
         case unreachable:
             assert_never(unreachable)
 
@@ -135,7 +149,8 @@ def emitted_search_policy(method: Method) -> str | None:
             return "deterministic_two_start_balanced"
         case "adaptive":
             return "deterministic_two_start_adaptive_balanced"
-        case "greedy" | "local" | "incremental" | "cycle" | "scipy":
+        case "greedy" | "local" | "incremental" | "cycle" | "four" | \
+                "four_incremental" | "scipy":
             return None
         case unreachable:
             assert_never(unreachable)

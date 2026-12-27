@@ -12,7 +12,7 @@ from mapping_milp_model import JsonValue
 ValueOptions: TypeAlias = dict[str, str]
 Method: TypeAlias = Literal[
     "greedy", "local", "multi", "balanced", "adaptive", "incremental",
-    "cycle", "scipy"]
+    "cycle", "four", "four_incremental", "scipy"]
 METHOD_BY_NAME: dict[str, Method] = {
     "greedy": "greedy",
     "local": "local",
@@ -21,6 +21,8 @@ METHOD_BY_NAME: dict[str, Method] = {
     "adaptive": "adaptive",
     "incremental": "incremental",
     "cycle": "cycle",
+    "four": "four",
+    "four_incremental": "four_incremental",
     "scipy": "scipy",
 }
 
@@ -56,7 +58,8 @@ class ComparatorOptions:
 def usage() -> str:
     return (
         "mapping_comparator_supervisor.py --provider PATH --method "
-        "greedy|local|multi|balanced|adaptive|incremental|cycle|scipy "
+        "greedy|local|multi|balanced|adaptive|incremental|cycle|four|"
+        "four_incremental|scipy "
         "--budget-ms N "
         "--artifact PATH --fixture NAME --objective nominal|robust "
         "[--fixture-arguments-json JSON_ARRAY] [--benchmark-mode] "
