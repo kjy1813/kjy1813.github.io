@@ -11,11 +11,27 @@ from mapping_milp_model import JsonValue
 
 METHODS = {
     "greedy", "local", "multi", "balanced", "adaptive", "incremental",
-    "cycle", "scipy",
+    "cycle", "four", "four_incremental", "scipy",
 }
-COMPARABILITY = {
+LEGACY_METHODS = frozenset({
+    "greedy", "local", "multi", "balanced", "adaptive", "incremental",
+    "cycle", "scipy",
+})
+FOUR_METHODS = LEGACY_METHODS | {"four"}
+LEGACY_COMPARABILITY = {
     "comparable_methods": [
         "local", "multi", "balanced", "adaptive", "incremental", "cycle"],
+    "excluded_methods": ["greedy", "scipy"],
+}
+FOUR_COMPARABILITY = {
+    "comparable_methods": [
+        "local", "multi", "balanced", "adaptive", "incremental", "cycle",
+        "four"],
+    "excluded_methods": ["greedy", "scipy"],
+}
+COMPARABILITY = {
+    "comparable_methods": [*FOUR_COMPARABILITY["comparable_methods"],
+                           "four_incremental"],
     "excluded_methods": ["greedy", "scipy"],
 }
 
@@ -100,14 +116,23 @@ def validated_comparison_contract(
                 "child_budget_forwarding":
                     "full_requested_budget_without_setup_subtraction",
                 "optimization_runtime_claimed": False,
-            } or value.get("candidate_evaluation_budget_comparability") != \
-            COMPARABILITY:
+            } or value.get("candidate_evaluation_budget_comparability") not in \
+            (LEGACY_COMPARABILITY, FOUR_COMPARABILITY, COMPARABILITY):
         raise ComparisonContractError("invalid_comparison_contract")
+    observed_comparability = value.get(
+        "candidate_evaluation_budget_comparability")
+    assert isinstance(observed_comparability, dict)
+    if observed_comparability == LEGACY_COMPARABILITY and \
+            method not in LEGACY_METHODS:
+        raise ComparisonContractError("legacy_comparison_method_mismatch")
+    if observed_comparability == FOUR_COMPARABILITY and \
+            method not in FOUR_METHODS:
+        raise ComparisonContractError("legacy_comparison_method_mismatch")
     common: Record = {
         "fixture": fixture,
         "objective": objective,
         "deadline": deadline,
-        "candidate_evaluation_budget_comparability": COMPARABILITY,
+        "candidate_evaluation_budget_comparability": observed_comparability,
     }
     if legacy:
         return {"sha256": comparison_digest, **common}
@@ -138,5 +163,5 @@ def validate_legacy_comparison_contract(
                     "full_requested_budget_without_setup_subtraction",
                 "optimization_runtime_claimed": False,
             } or value.get("candidate_evaluation_budget_comparability") != \
-            COMPARABILITY:
+            LEGACY_COMPARABILITY:
         raise ComparisonContractError("invalid_legacy_comparison_contract")

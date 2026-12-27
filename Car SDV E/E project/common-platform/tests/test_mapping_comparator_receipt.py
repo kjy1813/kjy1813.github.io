@@ -66,6 +66,32 @@ def main() -> int:
         committed = publish(valid_path, valid_digest)
         verified = receipt.verify_receipt(valid_path)
 
+        four_path = root / "four.json"
+        four_digest = artifact(four_path)
+        receipt.publish_receipt(
+            four_path,
+            {"sha256": four_digest, "file_sha256": four_digest},
+            "within_target_provenance_partial", "partial",
+            "configured_builtin", 123, 5_000, method="four",
+            comparison_contract=receipt.comparison_contract(
+                "four", "sized", "nominal", (), 5_000),
+        )
+        verified_four = receipt.verify_receipt(four_path)
+
+        four_incremental_path = root / "four-incremental.json"
+        four_incremental_digest = artifact(four_incremental_path)
+        receipt.publish_receipt(
+            four_incremental_path,
+            {"sha256": four_incremental_digest,
+             "file_sha256": four_incremental_digest},
+            "within_target_provenance_partial", "partial",
+            "configured_builtin", 123, 5_000, method="four_incremental",
+            comparison_contract=receipt.comparison_contract(
+                "four_incremental", "sized", "nominal", (), 5_000),
+        )
+        verified_four_incremental = receipt.verify_receipt(
+            four_incremental_path)
+
         artifact_only = root / "artifact-only.json"
         artifact(artifact_only)
 
@@ -189,6 +215,12 @@ def main() -> int:
         consumer_record = json.loads(consumer.stdout)
 
         checks = [
+            check(verified_four.method == "four"
+                  and verified_four.comparison_contract is not None,
+                  "schema-v3 receipt parses the explicit four method"),
+            check(verified_four_incremental.method == "four_incremental"
+                  and verified_four_incremental.comparison_contract is not None,
+                  "schema-v3 receipt attributes the four_incremental ablation"),
             check(committed == verified
                   and verified.classification
                   == "within_target_provenance_partial"
