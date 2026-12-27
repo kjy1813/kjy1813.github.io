@@ -309,6 +309,11 @@ void test_profiling_is_opt_in_and_accounts_for_search_work() {
             profiled.profile->three_function_move_elapsed_ns <=
                 profiled.profile->improvement_elapsed_ns,
         "inclusive phase timings are nested without exact timestamp assertions");
+  check(profiled.profile->three_function_move_elapsed_ns == 0 &&
+            profiled.profile->four_function_move_elapsed_ns == 0 &&
+            profiled.profile->three_function_move_combinations_examined == 0 &&
+            profiled.profile->four_function_move_combinations_examined == 0,
+        "disabled exact neighborhoods perform no timed or counted work");
 }
 
 void test_profile_accounts_early_stopped_initialization() {

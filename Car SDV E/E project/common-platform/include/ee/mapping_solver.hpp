@@ -118,6 +118,7 @@ struct ScenarioAwareSearchLimits {
   bool profiling_enabled{};
   std::uint64_t maximum_three_function_move_combinations{};
   bool incremental_objective_enabled{};
+  std::uint64_t maximum_four_function_move_combinations{};
 };
 
 struct ScenarioAwareSearchStart {
@@ -157,16 +158,20 @@ struct ScenarioAwareStartProfile {
   std::uint64_t move_elapsed_ns{};
   std::uint64_t swap_elapsed_ns{};
   std::uint64_t three_function_move_elapsed_ns{};
+  std::uint64_t four_function_move_elapsed_ns{};
   std::uint64_t candidate_evaluations{};
   std::uint64_t local_search_iterations{};
   std::uint64_t three_function_move_combinations_examined{};
+  std::uint64_t four_function_move_combinations_examined{};
   std::uint64_t initialization_candidate_evaluations{};
   std::uint64_t move_candidate_evaluations{};
   std::uint64_t swap_candidate_evaluations{};
   std::uint64_t three_function_move_candidate_evaluations{};
+  std::uint64_t four_function_move_candidate_evaluations{};
   std::uint64_t improving_moves{};
   std::uint64_t improving_swaps{};
   std::uint64_t improving_three_function_moves{};
+  std::uint64_t improving_four_function_moves{};
   ScenarioAwareSearchStatus termination{
       ScenarioAwareSearchStatus::InvalidInput};
   bool initialization_completed{};
@@ -188,6 +193,8 @@ struct ScenarioAwareSearchProfile {
   std::uint64_t swap_candidate_evaluations{};
   std::uint64_t three_function_move_combinations_examined{};
   std::uint64_t three_function_move_candidate_evaluations{};
+  std::uint64_t four_function_move_combinations_examined{};
+  std::uint64_t four_function_move_candidate_evaluations{};
   std::uint64_t validator_calls{};
   std::uint64_t validator_elapsed_ns{};
   std::uint64_t objective_calls{};
@@ -200,6 +207,7 @@ struct ScenarioAwareSearchProfile {
   std::uint64_t move_elapsed_ns{};
   std::uint64_t swap_elapsed_ns{};
   std::uint64_t three_function_move_elapsed_ns{};
+  std::uint64_t four_function_move_elapsed_ns{};
   std::uint64_t first_quota_elapsed_ns{};
   std::uint64_t redistribution_elapsed_ns{};
   std::vector<ScenarioAwareStartProfile> start_profiles;
@@ -221,6 +229,7 @@ struct ScenarioAwareStartTelemetry {
   std::uint64_t candidate_evaluations{};
   std::uint64_t local_search_iterations{};
   std::uint64_t three_function_move_combinations_examined{};
+  std::uint64_t four_function_move_combinations_examined{};
   ScenarioAwareSearchStatus termination{
       ScenarioAwareSearchStatus::InvalidInput};
   bool initialization_completed{};
@@ -239,9 +248,11 @@ struct ScenarioAwareSearchResult {
   std::uint64_t candidate_evaluations{};
   std::uint64_t local_search_iterations{};
   std::uint64_t three_function_move_combinations_examined{};
+  std::uint64_t four_function_move_combinations_examined{};
   std::uint64_t improving_moves{};
   std::uint64_t improving_swaps{};
   std::uint64_t improving_three_function_moves{};
+  std::uint64_t improving_four_function_moves{};
   std::uint64_t infeasible_candidates{};
   std::uint64_t assignments_without_route_candidates{};
   std::uint64_t wall_elapsed_ns{};

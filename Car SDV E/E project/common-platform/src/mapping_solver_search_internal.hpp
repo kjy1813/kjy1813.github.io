@@ -65,6 +65,7 @@ class SearchDeadline {
 
 struct SearchBudget {
   std::uint64_t three_function_move_combinations_examined{};
+  std::uint64_t four_function_move_combinations_examined{};
 };
 
 struct SearchExecution {
@@ -73,6 +74,31 @@ struct SearchExecution {
   ScenarioAwareSearchResult& result;
   SearchBudget& budget;
   bool record_profile_baseline;
+};
+
+struct ExactReassignmentCounters {
+  std::uint64_t& budget_combinations_examined;
+  std::uint64_t& result_combinations_examined;
+  std::uint64_t* profile_combinations_examined;
+  std::uint64_t* profile_candidate_evaluations;
+};
+
+struct ExactReassignmentScan {
+  const MappingSolverInput& input;
+  const std::vector<std::size_t>& assignments;
+  const SearchCandidate& incumbent;
+  ScenarioAwareSearchLimits limits;
+  SearchDeadline& deadline;
+  ScenarioAwareSearchResult& result;
+  IncrementalObjectiveState* objective_state;
+  std::size_t changed_function_count;
+  std::uint64_t maximum_combinations;
+  ExactReassignmentCounters counters;
+};
+
+struct ExactReassignmentOutcome {
+  std::optional<SearchCandidate> best;
+  std::optional<ScenarioAwareSearchStatus> stopped;
 };
 
 class ProfileElapsedTimer {
@@ -125,6 +151,9 @@ void finalize_search_profile_objective(ScenarioAwareSearchResult& result);
 [[nodiscard]] SearchStartOutcome improve_local_search_start(
     const MappingSolverInput& input, SearchExecution execution,
     SearchCandidate incumbent);
+
+[[nodiscard]] ExactReassignmentOutcome scan_exact_reassignments(
+    ExactReassignmentScan scan);
 
 [[nodiscard]] ScenarioAwareSearchResult run_balanced_multi_start_search(
     const MappingSolverInput& input, ScenarioAwareSearchLimits limits,
