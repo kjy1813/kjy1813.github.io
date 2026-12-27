@@ -2,6 +2,7 @@
 #include "mapping_solver_incremental_objective.hpp"
 #include "mapping_solver_internal.hpp"
 #include "mapping_solver_search_internal.hpp"
+#include "diagnostic/mapping_cycle_trap_fixture.hpp"
 
 #include <iostream>
 #include <limits>
@@ -143,6 +144,25 @@ void test_transactional_moves_routes_and_rollback() {
         "repeated cycle commit restores exact original rational");
 }
 
+void test_four_function_change_and_rollback_match_full_objective() {
+  const auto fixture =
+      mapping_cycle_trap_fixture::make_four_function_fixture();
+  auto accepted = accepted_candidate(
+      fixture.input, fixture.initial_assignment, {0, 0, 0, 0});
+  auto state = IncrementalObjectiveState::create(fixture.input, accepted);
+  check(state.has_value(), "four-change incremental state initializes");
+  const auto initial = state->objective();
+  check_state(*state, fixture.input, fixture.improved_assignment, {2, 1, 1, 1},
+              "four-function speculative change matches full objective");
+  check(state->commit(fixture.improved_assignment, {2, 1, 1, 1}),
+        "four-function change commits");
+  check_state(*state, fixture.input, fixture.initial_assignment, {0, 0, 0, 0},
+              "four-function rollback candidate matches full objective");
+  check(state->commit(fixture.initial_assignment, {0, 0, 0, 0}) &&
+            equal(state->objective(), initial),
+        "four-function rollback restores exact original objective");
+}
+
 void test_route_alternatives_shared_link_and_same_edge() {
   const auto input = make_delta_input();
   const auto accepted = accepted_candidate(input, {0, 0, 2, 2}, {0, 0});
@@ -251,6 +271,7 @@ void test_initialization_is_accounted_and_deadline_checked_before_neighbors() {
 
 int main() {
   test_transactional_moves_routes_and_rollback();
+  test_four_function_change_and_rollback_match_full_objective();
   test_route_alternatives_shared_link_and_same_edge();
   test_peak_transfer_ties_and_repeated_commits();
   test_overflow_rejection_does_not_create_state();

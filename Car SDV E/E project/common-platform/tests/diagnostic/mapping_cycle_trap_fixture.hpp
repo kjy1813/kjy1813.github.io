@@ -14,7 +14,16 @@ struct Fixture {
   std::vector<std::size_t> cycle_assignment;
 };
 
+struct FourFunctionFixture {
+  MappingSolverInput input;
+  std::vector<std::vector<std::size_t>> assignments;
+  std::vector<std::size_t> initial_assignment;
+  std::vector<std::size_t> improved_assignment;
+};
+
 [[nodiscard]] Fixture make_fixture();
+
+[[nodiscard]] FourFunctionFixture make_four_function_fixture();
 
 [[nodiscard]] SolverCandidateResult evaluate_assignment(
     const MappingSolverInput& input,
