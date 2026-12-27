@@ -55,6 +55,8 @@ void print_start_telemetry(const ScenarioAwareSearchResult& result) {
               << start.local_search_iterations
               << ",\"three_function_move_combinations_examined\":"
               << start.three_function_move_combinations_examined
+              << ",\"four_function_move_combinations_examined\":"
+              << start.four_function_move_combinations_examined
               << ",\"termination\":\""
               << local_search_status_name(start.termination)
               << "\",\"initialization_completed\":"

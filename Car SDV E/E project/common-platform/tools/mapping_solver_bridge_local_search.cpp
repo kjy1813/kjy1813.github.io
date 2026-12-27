@@ -60,7 +60,8 @@ ScenarioAwareSearchResult run_search(const MappingSolverInput& input,
       wall_time_ns,
       options.profile_local_search,
       options.maximum_three_function_move_combinations,
-      options.incremental_objective_enabled};
+      options.incremental_objective_enabled,
+      options.maximum_four_function_move_combinations};
   if (options.deterministic_multi_start ||
       options.balanced_deterministic_multi_start ||
       options.adaptive_balanced_deterministic_multi_start) {
@@ -117,6 +118,10 @@ void print_profile(const ScenarioAwareSearchResult& result) {
             << profile.three_function_move_combinations_examined
             << ",\"three_function_move_candidate_evaluations\":"
             << profile.three_function_move_candidate_evaluations
+            << ",\"four_function_move_combinations_examined\":"
+            << profile.four_function_move_combinations_examined
+            << ",\"four_function_move_candidate_evaluations\":"
+            << profile.four_function_move_candidate_evaluations
             << ",\"validator_calls\":" << profile.validator_calls
             << ",\"validator_elapsed_ns\":" << profile.validator_elapsed_ns
             << ",\"objective_calls\":" << profile.objective_calls
@@ -135,6 +140,8 @@ void print_profile(const ScenarioAwareSearchResult& result) {
             << ",\"swap_elapsed_ns\":" << profile.swap_elapsed_ns
             << ",\"three_function_move_elapsed_ns\":"
             << profile.three_function_move_elapsed_ns
+            << ",\"four_function_move_elapsed_ns\":"
+            << profile.four_function_move_elapsed_ns
             << ",\"first_quota_elapsed_ns\":"
             << profile.first_quota_elapsed_ns
             << ",\"redistribution_elapsed_ns\":"
@@ -157,26 +164,34 @@ void print_profile(const ScenarioAwareSearchResult& result) {
               << start.improvement_elapsed_ns
               << ",\"move_elapsed_ns\":" << start.move_elapsed_ns
               << ",\"swap_elapsed_ns\":" << start.swap_elapsed_ns
-              << ",\"three_function_move_elapsed_ns\":"
-              << start.three_function_move_elapsed_ns
+               << ",\"three_function_move_elapsed_ns\":"
+               << start.three_function_move_elapsed_ns
+               << ",\"four_function_move_elapsed_ns\":"
+               << start.four_function_move_elapsed_ns
               << ",\"candidate_evaluations\":"
               << start.candidate_evaluations
               << ",\"local_search_iterations\":"
               << start.local_search_iterations
-              << ",\"three_function_move_combinations_examined\":"
-              << start.three_function_move_combinations_examined
+               << ",\"three_function_move_combinations_examined\":"
+               << start.three_function_move_combinations_examined
+               << ",\"four_function_move_combinations_examined\":"
+               << start.four_function_move_combinations_examined
               << ",\"initialization_candidate_evaluations\":"
               << start.initialization_candidate_evaluations
               << ",\"move_candidate_evaluations\":"
               << start.move_candidate_evaluations
               << ",\"swap_candidate_evaluations\":"
               << start.swap_candidate_evaluations
-              << ",\"three_function_move_candidate_evaluations\":"
-              << start.three_function_move_candidate_evaluations
+               << ",\"three_function_move_candidate_evaluations\":"
+               << start.three_function_move_candidate_evaluations
+               << ",\"four_function_move_candidate_evaluations\":"
+               << start.four_function_move_candidate_evaluations
               << ",\"improving_moves\":" << start.improving_moves
               << ",\"improving_swaps\":" << start.improving_swaps
-              << ",\"improving_three_function_moves\":"
-              << start.improving_three_function_moves
+               << ",\"improving_three_function_moves\":"
+               << start.improving_three_function_moves
+               << ",\"improving_four_function_moves\":"
+               << start.improving_four_function_moves
               << ",\"termination\":\""
               << local_search_status_name(start.termination)
               << "\",\"initialization_completed\":"
@@ -230,11 +245,15 @@ int print_local_search(const MappingSolverInput& input, const Options& options,
             << result.local_search_iterations
             << ",\"three_function_move_combinations_examined\":"
             << result.three_function_move_combinations_examined
+            << ",\"four_function_move_combinations_examined\":"
+            << result.four_function_move_combinations_examined
             << ",\"improving_moves\":" << result.improving_moves
             << ",\"improving_swaps\":"
             << result.improving_swaps
             << ",\"improving_three_function_moves\":"
             << result.improving_three_function_moves
+            << ",\"improving_four_function_moves\":"
+            << result.improving_four_function_moves
             << ",\"infeasible_candidates\":"
             << result.infeasible_candidates
             << ",\"assignments_without_route_candidates\":"
@@ -274,6 +293,8 @@ int print_local_search(const MappingSolverInput& input, const Options& options,
             << options.maximum_wall_time_ms
             << ",\"maximum_three_function_move_combinations\":"
             << options.maximum_three_function_move_combinations
+            << ",\"maximum_four_function_move_combinations\":"
+            << options.maximum_four_function_move_combinations
             << ",\"incremental_objective_enabled\":"
             << (options.incremental_objective_enabled ? "true" : "false")
             << "},";
