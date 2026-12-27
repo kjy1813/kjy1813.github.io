@@ -11,6 +11,7 @@ LOCAL_LIMIT_OPTIONS = frozenset({
     "--max-local-search-iterations",
     "--max-wall-time-ms",
     "--max-three-function-move-combinations",
+    "--max-four-function-move-combinations",
 })
 REQUIRED_LOCAL_LIMIT_OPTIONS = frozenset({
     "--max-candidate-evaluations",
@@ -31,6 +32,7 @@ class LocalOptions:
     maximum_local_search_iterations: int
     maximum_wall_time_ms: int
     maximum_three_function_move_combinations: int
+    maximum_four_function_move_combinations: int
     incremental_objective_enabled: bool
     deterministic_multi_start: bool
     balanced_deterministic_multi_start: bool
@@ -51,6 +53,7 @@ class LocalOptions:
             None if end_to_end_seconds is None else
             round(end_to_end_seconds * 1_000),
             self.maximum_three_function_move_combinations,
+            self.maximum_four_function_move_combinations,
             allocation,
         )
 
@@ -61,6 +64,7 @@ def usage() -> str:
         "--objective nominal|robust [generated fixture options] "
         "--max-candidate-evaluations N --max-local-search-iterations N "
         "--max-wall-time-ms N [--max-three-function-move-combinations N] "
+        "[--max-four-function-move-combinations N] "
         "[--incremental-objective] [--deterministic-multi-start | "
         "--balanced-deterministic-multi-start | "
         "--adaptive-balanced-deterministic-multi-start] "
@@ -147,6 +151,7 @@ def parse(argv: list[str]) -> LocalOptions:
         limits["--max-local-search-iterations"],
         limits["--max-wall-time-ms"],
         limits.get("--max-three-function-move-combinations", 0),
+        limits.get("--max-four-function-move-combinations", 0),
         incremental_objective_enabled,
         deterministic_multi_start,
         balanced_deterministic_multi_start,

@@ -113,6 +113,8 @@ def run(options: LocalOptions) -> int:
         "--max-wall-time-ms", str(options.maximum_wall_time_ms),
         "--max-three-function-move-combinations",
         str(options.maximum_three_function_move_combinations),
+        "--max-four-function-move-combinations",
+        str(options.maximum_four_function_move_combinations),
     ]
     if options.incremental_objective_enabled:
         search_command.append(INCREMENTAL_OBJECTIVE)
@@ -231,7 +233,12 @@ def main() -> int:
     except CliInputError as error:
         print(f"mapping_local_search: {error}", file=sys.stderr)
         return 2
-    except (ArtifactError, ProviderError, ModelParseError) as error:
+    except ArtifactError as error:
+        print(json.dumps({"schema_version": 1,
+                          "result_status": "adapter_error",
+                          **error.record()}, separators=(",", ":")))
+        return 2
+    except (ProviderError, ModelParseError) as error:
         print(json.dumps({"schema_version": 1,
                           "result_status": "adapter_error",
                           "detail": str(error)}, separators=(",", ":")))

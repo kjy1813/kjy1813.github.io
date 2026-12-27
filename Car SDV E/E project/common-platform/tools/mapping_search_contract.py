@@ -17,6 +17,7 @@ class SearchContract:
     maximum_wall_time_ms: int | None
     maximum_end_to_end_time_ms: int | None
     maximum_three_function_move_combinations: int
+    maximum_four_function_move_combinations: int
     multi_start_allocation: str
 
     def record(self) -> Record:
@@ -28,6 +29,8 @@ class SearchContract:
                 self.maximum_local_search_iterations,
             "maximum_three_function_move_combinations":
                 self.maximum_three_function_move_combinations,
+            "maximum_four_function_move_combinations":
+                self.maximum_four_function_move_combinations,
             "maximum_wall_time_ms": self.maximum_wall_time_ms,
             "multi_start_allocation": self.multi_start_allocation,
         }
@@ -51,6 +54,8 @@ class SearchContract:
                 self.maximum_local_search_iterations,
             "maximum_three_function_move_combinations":
                 self.maximum_three_function_move_combinations,
+            "maximum_four_function_move_combinations":
+                self.maximum_four_function_move_combinations,
             "maximum_wall_time_ms": self.maximum_wall_time_ms,
         }
         timing = record.get("timing")
