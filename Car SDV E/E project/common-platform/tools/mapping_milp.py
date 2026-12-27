@@ -270,7 +270,7 @@ def main() -> int:
     except ArtifactError as error:
         print(json.dumps({"schema_version": 1,
                           "result_status": "artifact_error",
-                          "detail": str(error)}, separators=(",", ":")))
+                          **error.record()}, separators=(",", ":")))
         return 2
     except (ProviderError, ModelParseError) as error:
         print(json.dumps({"schema_version": 1,
