@@ -48,6 +48,7 @@ def command(provider: Path, artifact: Path) -> list[str]:
         "--adaptive-balanced-deterministic-multi-start",
         "--incremental-objective",
         "--max-three-function-move-combinations", "8",
+        "--max-four-function-move-combinations", "2",
         "--max-candidate-evaluations", "1000",
         "--max-local-search-iterations", "100",
         "--max-wall-time-ms", "30000",
@@ -176,6 +177,7 @@ def main() -> int:
         legacy["schema_version"] = 1
         legacy.pop("search_contract_integrity", None)
         legacy_policy = dict(legacy["search_policy_controls"])
+        legacy_policy.pop("maximum_four_function_move_combinations", None)
         for key in (
                 "maximum_candidate_evaluations",
                 "maximum_local_search_iterations", "maximum_wall_time_ms",
@@ -188,6 +190,33 @@ def main() -> int:
         write_artifact(legacy_roundtrip_path, load_artifact(legacy_path))
         legacy_roundtrip = load_artifact(legacy_roundtrip_path)
         legacy_roundtrip_record = record(legacy_roundtrip_path.read_text())
+
+        legacy_v3 = dict(frozen)
+        legacy_v3["schema_version"] = 3
+        legacy_v3_policy = dict(legacy_v3["search_policy_controls"])
+        legacy_v3_policy.pop("maximum_four_function_move_combinations")
+        legacy_v3["search_policy_controls"] = legacy_v3_policy
+        legacy_v3["search_contract_integrity"] = {
+            "sha256": canonical_sha256(legacy_v3_policy),
+        }
+        legacy_v3_path = root / "legacy-v3.json"
+        legacy_v3_path.write_text(json.dumps(legacy_v3))
+        legacy_v3_artifact = load_artifact(legacy_v3_path)
+
+        missing_four = dict(frozen)
+        missing_four_policy = dict(missing_four["search_policy_controls"])
+        missing_four_policy.pop("maximum_four_function_move_combinations")
+        missing_four["search_policy_controls"] = missing_four_policy
+        missing_four["search_contract_integrity"] = {
+            "sha256": canonical_sha256(missing_four_policy),
+        }
+        missing_four_path = root / "missing-four.json"
+        missing_four_path.write_text(json.dumps(missing_four))
+        missing_four_result = run([
+            sys.executable, str(HOLDOUT), "--provider",
+            str(root / "provider-must-not-run"), "--artifact",
+            str(missing_four_path), "--holdout-seed", str(HOLDOUT_SEED),
+        ])
 
         duplicate = run([
             *command(provider, root / "duplicate.json"),
@@ -210,6 +239,7 @@ def main() -> int:
             "incremental_objective_enabled": True,
             "maximum_candidate_evaluations": 1000,
             "maximum_end_to_end_time_ms": None,
+            "maximum_four_function_move_combinations": 2,
             "maximum_local_search_iterations": 100,
             "maximum_three_function_move_combinations": 8,
             "maximum_wall_time_ms": 30000,
@@ -275,6 +305,16 @@ def main() -> int:
                 and legacy_roundtrip_record["schema_version"] == 1
                 and "search_contract_integrity" not in legacy_roundtrip_record,
                 "legacy load and reserialize preserves unverifiable schema",
+            ),
+            check(
+                legacy_v3_artifact.search_policy is not None
+                and legacy_v3_artifact.search_policy
+                    .maximum_four_function_move_combinations == 0,
+                "pre-four schema interprets the missing four-function cap as zero",
+            ),
+            check(
+                missing_four_result.returncode == 2,
+                "current schema requires an explicit bound for the four-function neighborhood",
             ),
             check(
                 replayed.returncode == 0

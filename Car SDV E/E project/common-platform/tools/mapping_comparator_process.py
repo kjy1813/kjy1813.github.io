@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import StrEnum
 from hashlib import sha256
 import json
 import os
@@ -51,9 +52,15 @@ class FileIdentity:
 @dataclass(frozen=True, slots=True)
 class ComparatorProcessError(Exception):
     detail: str
+    publication_status: ArtifactPublicationStatus | None = None
 
     def __str__(self) -> str:
         return self.detail
+
+
+class ArtifactPublicationStatus(StrEnum):
+    NOT_PUBLISHED = "not_published"
+    MAY_EXIST = "may_exist"
 
 
 def timed(stages: list[Stage], name: str,
@@ -141,7 +148,10 @@ def atomic_write(path: Path, content: bytes) -> None:
     except OSError as error:
         detail = "artifact may exist" if linked else \
             "cannot atomically write artifact"
-        raise ComparatorProcessError(detail=detail) from error
+        status = ArtifactPublicationStatus.MAY_EXIST if linked else \
+            ArtifactPublicationStatus.NOT_PUBLISHED
+        raise ComparatorProcessError(
+            detail=detail, publication_status=status) from error
     finally:
         for descriptor in (temporary, parent):
             if descriptor >= 0:
@@ -150,8 +160,12 @@ def atomic_write(path: Path, content: bytes) -> None:
                 except OSError:
                     close_failed = True
     if close_failed:
-        raise ComparatorProcessError(detail=(
-            "artifact may exist" if linked else "artifact descriptor close failed"))
+        detail = "artifact may exist" if linked else \
+            "artifact descriptor close failed"
+        status = ArtifactPublicationStatus.MAY_EXIST if linked else \
+            ArtifactPublicationStatus.NOT_PUBLISHED
+        raise ComparatorProcessError(
+            detail=detail, publication_status=status)
 
 
 def late_path(path: Path) -> Path:

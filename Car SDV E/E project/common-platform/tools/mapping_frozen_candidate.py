@@ -7,8 +7,13 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from string import hexdigits
-from typing import TypeAlias
+from typing import TypeAlias, assert_never
 
+from mapping_comparator_process import (
+    ArtifactPublicationStatus,
+    ComparatorProcessError,
+    atomic_write,
+)
 from mapping_milp_model import JsonValue
 from mapping_search_contract import SearchContract as FrozenSearchPolicy
 from mapping_frozen_config import (
@@ -30,9 +35,16 @@ SOURCE_VALIDATION_FIELDS = frozenset({
 @dataclass(frozen=True, slots=True)
 class ArtifactError(Exception):
     detail: str
+    publication_status: ArtifactPublicationStatus | None = None
 
     def __str__(self) -> str:
         return self.detail
+
+    def record(self) -> ProviderRecord:
+        record: ProviderRecord = {"detail": self.detail}
+        if self.publication_status is not None:
+            record["artifact_publication_status"] = self.publication_status.value
+        return record
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,7 +88,7 @@ class FrozenCandidate:
     source_revision: str | None = None
     search_contract_integrity: str = "self_consistent_unverified"
     search_contract_sha256: str | None = None
-    artifact_schema_version: int = 3
+    artifact_schema_version: int = 4
 
     def candidate_record(self) -> ProviderRecord:
         return {
@@ -87,8 +99,9 @@ class FrozenCandidate:
     def record(self) -> ProviderRecord:
         policy_record = None if self.search_policy is None else \
             self.search_policy.record()
-        if self.search_contract_integrity == "legacy_unverifiable" and \
-                policy_record is not None:
+        if self.artifact_schema_version < 4 and policy_record is not None:
+            policy_record.pop("maximum_four_function_move_combinations")
+        if self.artifact_schema_version == 1 and policy_record is not None:
             policy_record = {
                 key: policy_record[key] for key in (
                     "incremental_objective_enabled",
@@ -160,9 +173,11 @@ def _search_policy(value: JsonValue, schema_version: int
               "maximum_three_function_move_combinations",
               "multi_start_allocation"}
     current = {*legacy, "maximum_candidate_evaluations",
-               "maximum_local_search_iterations", "maximum_wall_time_ms",
-               "maximum_end_to_end_time_ms"}
-    expected = legacy if schema_version == 1 else current
+                "maximum_local_search_iterations", "maximum_wall_time_ms",
+                "maximum_end_to_end_time_ms"}
+    newest = {*current, "maximum_four_function_move_combinations"}
+    expected = legacy if schema_version == 1 else \
+        current if schema_version < 4 else newest
     if set(record) != expected:
         raise ArtifactError(detail="invalid search policy controls")
     allocation = _string(
@@ -186,7 +201,10 @@ def _search_policy(value: JsonValue, schema_version: int
             record.get("maximum_end_to_end_time_ms"),
             "maximum_end_to_end_time_ms"),
         _integer(record.get("maximum_three_function_move_combinations"),
-                  "maximum_three_function_move_combinations"),
+                   "maximum_three_function_move_combinations"),
+        0 if schema_version < 4 else _integer(
+            record.get("maximum_four_function_move_combinations"),
+            "maximum_four_function_move_combinations"),
         allocation,
     )
 
@@ -309,11 +327,27 @@ def create_artifact(model: ProviderRecord, validation: ProviderRecord,
 
 
 def write_artifact(path: Path, artifact: FrozenCandidate) -> None:
+    content = (json.dumps(artifact.record(), sort_keys=True,
+                          separators=(",", ":")) + "\n").encode("utf-8")
     try:
-        path.write_text(json.dumps(artifact.record(), sort_keys=True,
-                                   separators=(",", ":")) + "\n")
-    except OSError as error:
-        raise ArtifactError(detail="cannot write frozen candidate artifact") from error
+        atomic_write(path, content)
+    except ComparatorProcessError as error:
+        match error.publication_status:
+            case ArtifactPublicationStatus.MAY_EXIST:
+                raise ArtifactError(
+                    detail="frozen candidate artifact may exist",
+                    publication_status=ArtifactPublicationStatus.MAY_EXIST,
+                ) from error
+            case ArtifactPublicationStatus.NOT_PUBLISHED:
+                raise ArtifactError(
+                    detail="cannot write frozen candidate artifact",
+                    publication_status=ArtifactPublicationStatus.NOT_PUBLISHED,
+                ) from error
+            case None:
+                raise ArtifactError(
+                    detail="cannot write frozen candidate artifact") from error
+            case unreachable:
+                assert_never(unreachable)
 
 
 def load_artifact_bytes(content: bytes) -> FrozenCandidate:
@@ -323,7 +357,7 @@ def load_artifact_bytes(content: bytes) -> FrozenCandidate:
         raise ArtifactError(detail="cannot read frozen candidate artifact") from error
     raw = _mapping(decoded, "artifact")
     schema_version = raw.get("schema_version")
-    if schema_version not in {1, 2, 3} or raw.get("record_type") != \
+    if schema_version not in {1, 2, 3, 4} or raw.get("record_type") != \
             "frozen_mapping_candidate":
         raise ArtifactError(detail="unsupported frozen candidate schema")
     source = _mapping(raw.get("source_config"), "source_config")
@@ -353,7 +387,7 @@ def load_artifact_bytes(content: bytes) -> FrozenCandidate:
         raw.get("search_policy_controls"), schema_version)
     integrity_status = "legacy_unverifiable"
     contract_sha256 = None
-    if schema_version in {2, 3}:
+    if schema_version in {2, 3, 4}:
         integrity = _mapping(
             raw.get("search_contract_integrity"),
             "search_contract_integrity")
@@ -362,6 +396,8 @@ def load_artifact_bytes(content: bytes) -> FrozenCandidate:
         contract_sha256 = _hash(
             integrity.get("sha256"), "search contract sha256")
         contract_record = None if search_policy is None else search_policy.record()
+        if schema_version < 4 and contract_record is not None:
+            contract_record.pop("maximum_four_function_move_combinations")
         if canonical_sha256(contract_record) != contract_sha256:
             raise ArtifactError(detail="search contract self-hash mismatch")
         integrity_status = "self_consistent_unverified"
@@ -372,7 +408,7 @@ def load_artifact_bytes(content: bytes) -> FrozenCandidate:
         raw.get("source_validation"), "source_validation")
     source_validation = (
         validated_source_validation(source_validation_raw)
-        if schema_version == 3 else source_validation_raw
+        if schema_version >= 3 else source_validation_raw
     )
     artifact = FrozenCandidate(
         config, assignments, routes,
@@ -385,7 +421,7 @@ def load_artifact_bytes(content: bytes) -> FrozenCandidate:
             canonical_sha256(artifact.candidate_record()) != \
             hashes.candidate_sha256 or (
                 source_validation_sha256(artifact.source_validation)
-                if schema_version == 3 or source_validation_is_constrained(
+                if schema_version >= 3 or source_validation_is_constrained(
                     artifact.source_validation) else provider_record_sha256(
                     artifact.source_validation)
             ) != hashes.source_validation_sha256:

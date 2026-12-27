@@ -74,6 +74,7 @@ def producer_command(provider: Path, producer: Producer, objective: str,
                 *common, "--balanced-deterministic-multi-start",
                 "--incremental-objective",
                 "--max-three-function-move-combinations", "8",
+                "--max-four-function-move-combinations", "2",
                 "--max-candidate-evaluations", "1000",
                 "--max-local-search-iterations", "100",
                 "--max-wall-time-ms", "30000",
@@ -126,10 +127,12 @@ def verify_case(provider: Path, root: Path, producer: Producer,
                     "deterministic_two_start_balanced"
                 and limits["incremental_objective_enabled"] is True
                 and limits["maximum_three_function_move_combinations"] == 8
+                and limits["maximum_four_function_move_combinations"] == 2
                 and produced_record["search_policy_controls"] == {
                     "incremental_objective_enabled": True,
                     "maximum_candidate_evaluations": 1000,
                     "maximum_end_to_end_time_ms": None,
+                    "maximum_four_function_move_combinations": 2,
                     "maximum_local_search_iterations": 100,
                     "maximum_three_function_move_combinations": 8,
                     "maximum_wall_time_ms": 30000,
