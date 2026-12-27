@@ -79,9 +79,12 @@ ScenarioAwareSearchResult run_search(
     const auto evaluations_before = result.candidate_evaluations;
     const auto iterations_before = result.local_search_iterations;
     const auto cycles_before = result.three_function_move_combinations_examined;
+    const auto four_moves_examined_before =
+        result.four_function_move_combinations_examined;
     const auto moves_before = result.improving_moves;
     const auto swaps_before = result.improving_swaps;
     const auto three_moves_before = result.improving_three_function_moves;
+    const auto four_moves_before = result.improving_four_function_moves;
     std::optional<ScenarioAwareSearchProfile> profile_before;
     if (result.profile.has_value()) profile_before = *result.profile;
     std::uint64_t start_elapsed_ns = 0;
@@ -100,10 +103,15 @@ ScenarioAwareSearchResult run_search(
           result.local_search_iterations - iterations_before;
       start_result.three_function_move_combinations_examined =
           result.three_function_move_combinations_examined - cycles_before;
+      start_result.four_function_move_combinations_examined =
+          result.four_function_move_combinations_examined -
+          four_moves_examined_before;
       start_result.improving_moves = result.improving_moves - moves_before;
       start_result.improving_swaps = result.improving_swaps - swaps_before;
       start_result.improving_three_function_moves =
           result.improving_three_function_moves - three_moves_before;
+      start_result.improving_four_function_moves =
+          result.improving_four_function_moves - four_moves_before;
       const auto work = detail::subtract_search_profile(
           *result.profile, *profile_before);
       result.profile->start_profiles.push_back(detail::make_start_profile(

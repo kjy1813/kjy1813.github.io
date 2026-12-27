@@ -59,6 +59,10 @@ void accumulate_search_profile(ScenarioAwareSearchProfile& total,
       part.three_function_move_combinations_examined;
   total.three_function_move_candidate_evaluations +=
       part.three_function_move_candidate_evaluations;
+  total.four_function_move_combinations_examined +=
+      part.four_function_move_combinations_examined;
+  total.four_function_move_candidate_evaluations +=
+      part.four_function_move_candidate_evaluations;
   total.validator_calls += part.validator_calls;
   total.objective_calls += part.objective_calls;
   total.incremental_objective_initializations +=
@@ -75,7 +79,9 @@ void accumulate_search_profile(ScenarioAwareSearchProfile& total,
   saturating_add(total.move_elapsed_ns, part.move_elapsed_ns);
   saturating_add(total.swap_elapsed_ns, part.swap_elapsed_ns);
   saturating_add(total.three_function_move_elapsed_ns,
-                 part.three_function_move_elapsed_ns);
+                  part.three_function_move_elapsed_ns);
+  saturating_add(total.four_function_move_elapsed_ns,
+                 part.four_function_move_elapsed_ns);
 }
 
 ScenarioAwareSearchProfile subtract_search_profile(
@@ -103,6 +109,12 @@ ScenarioAwareSearchProfile subtract_search_profile(
   result.three_function_move_candidate_evaluations = exact_difference(
       after.three_function_move_candidate_evaluations,
       before.three_function_move_candidate_evaluations);
+  result.four_function_move_combinations_examined = exact_difference(
+      after.four_function_move_combinations_examined,
+      before.four_function_move_combinations_examined);
+  result.four_function_move_candidate_evaluations = exact_difference(
+      after.four_function_move_candidate_evaluations,
+      before.four_function_move_candidate_evaluations);
   result.validator_calls =
       exact_difference(after.validator_calls, before.validator_calls);
   result.validator_elapsed_ns =
@@ -131,6 +143,9 @@ ScenarioAwareSearchProfile subtract_search_profile(
   result.three_function_move_elapsed_ns = timing_difference(
       after.three_function_move_elapsed_ns,
       before.three_function_move_elapsed_ns);
+  result.four_function_move_elapsed_ns = timing_difference(
+      after.four_function_move_elapsed_ns,
+      before.four_function_move_elapsed_ns);
   return result;
 }
 
@@ -155,8 +170,10 @@ bool search_profile_timing_attribution_known(
                                      before.move_elapsed_ns) &&
          !saturated_after_prior_work(after.swap_elapsed_ns,
                                      before.swap_elapsed_ns) &&
-         !saturated_after_prior_work(after.three_function_move_elapsed_ns,
-                                     before.three_function_move_elapsed_ns);
+          !saturated_after_prior_work(after.three_function_move_elapsed_ns,
+                                      before.three_function_move_elapsed_ns) &&
+          !saturated_after_prior_work(after.four_function_move_elapsed_ns,
+                                      before.four_function_move_elapsed_ns);
 }
 
 void finalize_search_profile_objective(ScenarioAwareSearchResult& result) {
@@ -205,20 +222,26 @@ ScenarioAwareStartProfile make_start_profile(
   profile.swap_elapsed_ns = work.swap_elapsed_ns;
   profile.three_function_move_elapsed_ns =
       work.three_function_move_elapsed_ns;
+  profile.four_function_move_elapsed_ns = work.four_function_move_elapsed_ns;
   profile.candidate_evaluations = result.candidate_evaluations;
   profile.local_search_iterations = result.local_search_iterations;
   profile.three_function_move_combinations_examined =
       result.three_function_move_combinations_examined;
+  profile.four_function_move_combinations_examined =
+      result.four_function_move_combinations_examined;
   profile.initialization_candidate_evaluations =
       work.initialization_candidate_evaluations;
   profile.move_candidate_evaluations = work.move_candidate_evaluations;
   profile.swap_candidate_evaluations = work.swap_candidate_evaluations;
   profile.three_function_move_candidate_evaluations =
       work.three_function_move_candidate_evaluations;
+  profile.four_function_move_candidate_evaluations =
+      work.four_function_move_candidate_evaluations;
   profile.improving_moves = result.improving_moves;
   profile.improving_swaps = result.improving_swaps;
   profile.improving_three_function_moves =
       result.improving_three_function_moves;
+  profile.improving_four_function_moves = result.improving_four_function_moves;
   profile.termination = termination;
   profile.initialization_completed = initialization_completed;
   profile.locally_optimal = locally_optimal;
