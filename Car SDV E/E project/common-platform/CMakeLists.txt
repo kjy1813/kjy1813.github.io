@@ -41,6 +41,7 @@ add_library(ee_mapping_validator
   src/mapping_solver_balanced_multi_start.cpp
   src/mapping_solver_candidate.cpp
   src/mapping_solver_constructive.cpp
+  src/mapping_solver_exact_reassignment.cpp
   src/mapping_solver_input.cpp
   src/mapping_solver_index_objective.cpp
   src/mapping_solver_incremental_data.cpp
@@ -201,6 +202,7 @@ add_test(NAME mapping_index_objective_tests COMMAND mapping_index_objective_test
 
 add_executable(mapping_incremental_objective_tests
   tests/mapping_incremental_objective_tests.cpp
+  tests/diagnostic/mapping_cycle_trap_fixture.cpp
 )
 target_include_directories(mapping_incremental_objective_tests PRIVATE src tests)
 target_link_libraries(mapping_incremental_objective_tests PRIVATE
@@ -234,6 +236,17 @@ target_link_libraries(mapping_cycle_trap_diagnostic_tests PRIVATE
   ee_mapping_validator)
 add_test(NAME mapping_cycle_trap_diagnostic_tests
   COMMAND mapping_cycle_trap_diagnostic_tests)
+
+add_executable(mapping_four_function_move_tests
+  tests/diagnostic/mapping_cycle_trap_fixture.cpp
+  tests/diagnostic/mapping_four_function_move_tests.cpp
+)
+target_include_directories(mapping_four_function_move_tests PRIVATE
+  src tests/diagnostic)
+target_link_libraries(mapping_four_function_move_tests PRIVATE
+  ee_mapping_validator)
+add_test(NAME mapping_four_function_move_tests
+  COMMAND mapping_four_function_move_tests)
 
 add_executable(mapping_multi_start_tests
   tests/mapping_multi_start_tests.cpp
@@ -407,7 +420,7 @@ add_test(NAME mapping_solver_bridge_sized_local_search_cli
 )
 set_tests_properties(mapping_solver_bridge_sized_local_search_cli PROPERTIES
   PASS_REGULAR_EXPRESSION
-    "\"status\":\"candidate_found\".*\"locally_optimal\":true.*\"maximum_three_function_move_combinations\":0,\"incremental_objective_enabled\":false.*\"function_count\":8.*\"partition\":\"train\".*\"seed\":101"
+    "\"status\":\"candidate_found\".*\"locally_optimal\":true.*\"maximum_three_function_move_combinations\":0,\"maximum_four_function_move_combinations\":0,\"incremental_objective_enabled\":false.*\"function_count\":8.*\"partition\":\"train\".*\"seed\":101"
 )
 add_test(NAME mapping_solver_bridge_multi_start_cli
   COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
@@ -428,7 +441,7 @@ add_test(NAME mapping_solver_bridge_balanced_multi_start_cli
 )
 set_tests_properties(mapping_solver_bridge_balanced_multi_start_cli PROPERTIES
   PASS_REGULAR_EXPRESSION
-    "\"search_policy\":\"deterministic_two_start_balanced\".*\"starts\":\\[\\{\"start_index\":0,\"candidate_evaluation_quota\":500.*\\{\"start_index\":1,\"candidate_evaluation_quota\":500.*\"maximum_three_function_move_combinations\":8,\"incremental_objective_enabled\":true"
+    "\"search_policy\":\"deterministic_two_start_balanced\".*\"starts\":\\[\\{\"start_index\":0,\"candidate_evaluation_quota\":500.*\\{\"start_index\":1,\"candidate_evaluation_quota\":500.*\"maximum_three_function_move_combinations\":8,\"maximum_four_function_move_combinations\":0,\"incremental_objective_enabled\":true"
 )
 add_test(NAME mapping_solver_bridge_adaptive_multi_start_cli
   COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
@@ -448,7 +461,7 @@ add_test(NAME mapping_solver_bridge_profile_cli
 )
 set_tests_properties(mapping_solver_bridge_profile_cli PROPERTIES
   PASS_REGULAR_EXPRESSION
-    [=["profile":\{"timing_clock":"steady_clock","timing_perturbs_profiled_run":true,"phase_timing_scope":"inclusive_nested","wall_limit_may_change_profiled_termination":true.*"initialization_elapsed_ns":[0-9]+.*"improvement_elapsed_ns":[0-9]+.*"move_elapsed_ns":[0-9]+.*"swap_elapsed_ns":[0-9]+.*"three_function_move_elapsed_ns":[0-9]+.*"first_quota_elapsed_ns":[0-9]+.*"redistribution_elapsed_ns":[0-9]+.*"starts":\[\{"start_index":0.*\{"start_index":1]=]
+    [=["profile":\{"timing_clock":"steady_clock","timing_perturbs_profiled_run":true,"phase_timing_scope":"inclusive_nested","wall_limit_may_change_profiled_termination":true.*"initialization_elapsed_ns":[0-9]+.*"improvement_elapsed_ns":[0-9]+.*"move_elapsed_ns":[0-9]+.*"swap_elapsed_ns":[0-9]+.*"three_function_move_elapsed_ns":[0-9]+.*"four_function_move_elapsed_ns":[0-9]+.*"first_quota_elapsed_ns":[0-9]+.*"redistribution_elapsed_ns":[0-9]+.*"starts":\[\{"start_index":0.*\{"start_index":1]=]
 )
 add_test(NAME mapping_solver_bridge_diversified_oracle_cli
   COMMAND mapping_solver_bridge --fixture diversified --objective nominal
@@ -546,6 +559,11 @@ if(Python3_Interpreter_FOUND)
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_local_search_freeze.py"
       "$<TARGET_FILE:mapping_solver_bridge>"
   )
+  add_test(NAME mapping_frozen_candidate_safety_tests
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_frozen_candidate_safety.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
   add_test(NAME mapping_adaptive_freeze_tests
     COMMAND "${Python3_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_adaptive_freeze.py"
@@ -559,6 +577,11 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME mapping_comparator_policy_integration
     COMMAND "${Python3_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_policies.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
+  add_test(NAME mapping_comparator_four_integration
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_comparator_four.py"
       "$<TARGET_FILE:mapping_solver_bridge>"
   )
   add_test(NAME mapping_comparator_hardening_integration
@@ -732,7 +755,7 @@ foreach(target mapping_solver_bridge mapping_solver_bridge_greedy_tests)
 endforeach()
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-foreach(target cp02_workload workload_tests workload_contract_tests workload_runner clock_calibration realtime_baseline ee_mapping_validator mapping_validator_tests mapping_evaluator_tests mapping_baseline_tests mapping_search_budget_tests mapping_canonical_path_tests mapping_path_comparison mapping_path_comparison_tests mapping_path_compare mapping_greedy_comparison mapping_greedy_comparison_tests mapping_greedy_compare mapping_benchmark mapping_benchmark_tests mapping_objective_fixture_tests mapping_objective_fixture mapping_solver_tests mapping_index_objective_tests mapping_incremental_objective_tests mapping_local_search_tests mapping_local_search_boundary_tests mapping_cycle_trap_diagnostic_tests mapping_multi_start_tests mapping_adaptive_multi_start_tests mapping_solver_fixture mapping_solver_fixture_tests mapping_diverse_fixture_tests mapping_solver_bridge mapping_solver_bridge_greedy_tests mapping_solver_bridge_options_tests mapping_solver_bridge_timing_tests mapping_diverse_cli_tests)
+foreach(target cp02_workload workload_tests workload_contract_tests workload_runner clock_calibration realtime_baseline ee_mapping_validator mapping_validator_tests mapping_evaluator_tests mapping_baseline_tests mapping_search_budget_tests mapping_canonical_path_tests mapping_path_comparison mapping_path_comparison_tests mapping_path_compare mapping_greedy_comparison mapping_greedy_comparison_tests mapping_greedy_compare mapping_benchmark mapping_benchmark_tests mapping_objective_fixture_tests mapping_objective_fixture mapping_solver_tests mapping_index_objective_tests mapping_incremental_objective_tests mapping_local_search_tests mapping_local_search_boundary_tests mapping_cycle_trap_diagnostic_tests mapping_four_function_move_tests mapping_multi_start_tests mapping_adaptive_multi_start_tests mapping_solver_fixture mapping_solver_fixture_tests mapping_diverse_fixture_tests mapping_solver_bridge mapping_solver_bridge_greedy_tests mapping_solver_bridge_options_tests mapping_solver_bridge_timing_tests mapping_diverse_cli_tests)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -pedantic)
   endforeach()
 endif()
