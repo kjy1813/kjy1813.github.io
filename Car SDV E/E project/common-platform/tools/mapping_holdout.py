@@ -25,6 +25,7 @@ from mapping_frozen_candidate import (
 )
 from mapping_frozen_config import provider_arguments
 from mapping_holdout_receipt import load_replay_artifact
+from mapping_holdout_public import public_candidate
 from mapping_milp_model import JsonValue, ModelParseError, parse_model
 
 
@@ -196,7 +197,7 @@ def run(options: ReplayOptions) -> int:
             "result_status": "not_run",
             "reason": "source_candidate_rejected",
             "checks": source_checks,
-            "source_candidate": source_candidate,
+            "source_candidate": public_candidate(source_candidate),
             "holdout_candidate": None,
         })
         return 1
@@ -226,7 +227,7 @@ def run(options: ReplayOptions) -> int:
             "result_status": "not_run",
             "reason": "holdout_model_identity_mismatch",
             "checks": checks,
-            "source_candidate": source_candidate,
+            "source_candidate": public_candidate(source_candidate),
             "holdout_candidate": None,
         })
         return 1
@@ -252,8 +253,8 @@ def run(options: ReplayOptions) -> int:
         "source_search_contract_integrity":
             artifact.search_contract_integrity,
         "checks": checks,
-        "source_candidate": source_candidate,
-        "holdout_candidate": holdout_candidate,
+        "source_candidate": public_candidate(source_candidate),
+        "holdout_candidate": public_candidate(holdout_candidate),
         "holdout_feasible": _is_feasible(holdout_candidate),
     })
     return 0
@@ -265,22 +266,22 @@ def main() -> int:
     except ReplayInputError as error:
         print(f"mapping_holdout: {error}\n{usage()}", file=sys.stderr)
         return 2
-    except ArtifactError as error:
+    except ArtifactError:
         _print({
             "schema_version": 1,
             "record_type": "frozen_candidate_replay",
             "result_status": "artifact_error",
-            "reason": str(error),
+            "reason": "artifact_rejected",
             "source_candidate": None,
             "holdout_candidate": None,
         })
         return 2
-    except (ProviderError, ModelParseError) as error:
+    except (ProviderError, ModelParseError):
         _print({
             "schema_version": 1,
             "record_type": "frozen_candidate_replay",
             "result_status": "provider_error",
-            "reason": str(error),
+            "reason": "provider_or_model_rejected",
             "source_candidate": None,
             "holdout_candidate": None,
         })

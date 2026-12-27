@@ -120,6 +120,42 @@ def write_failing_provider(path: Path, provider: Path) -> None:
     path.chmod(0o755)
 
 
+def write_private_provider(path: Path, provider: Path, sensitive: str) -> None:
+    path.write_text(
+        "#!/usr/bin/env python3\n"
+        "import json\nimport subprocess\nimport sys\n"
+        f"provider = {str(provider)!r}\n"
+        f"sensitive = {sensitive!r}\n"
+        "completed = subprocess.run([provider, *sys.argv[1:]], "
+        "check=False, capture_output=True, text=True)\n"
+        "record = json.loads(completed.stdout)\n"
+        "if '--validate-candidate' in sys.argv:\n"
+        "    record['provider_payload'] = sensitive\n"
+        "    if sys.argv[sys.argv.index('--partition') + 1] == 'holdout':\n"
+        "        record['record_type'] = sensitive\n"
+        "print(json.dumps(record, separators=(',', ':')))\n"
+        "raise SystemExit(completed.returncode)\n"
+    )
+    path.chmod(0o755)
+
+
+def write_unhashable_status_provider(path: Path, provider: Path) -> None:
+    path.write_text(
+        "#!/usr/bin/env python3\n"
+        "import json\nimport subprocess\nimport sys\n"
+        f"provider = {str(provider)!r}\n"
+        "completed = subprocess.run([provider, *sys.argv[1:]], "
+        "check=False, capture_output=True, text=True)\n"
+        "record = json.loads(completed.stdout)\n"
+        "if '--validate-candidate' in sys.argv:\n"
+        "    record['candidate_status'] = []\n"
+        "    record['validation_status'] = {}\n"
+        "print(json.dumps(record, separators=(',', ':')))\n"
+        "raise SystemExit(completed.returncode)\n"
+    )
+    path.chmod(0o755)
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("test_mapping_holdout.py PROVIDER", file=sys.stderr)
@@ -147,6 +183,24 @@ def main() -> int:
         feasible = replay(provider, feasible_artifact, 303)
         feasible_record = decoded_stdout(feasible)
 
+        sensitive = "/private/provider/raw-record"
+        private_provider = root / "private-provider"
+        write_private_provider(private_provider, provider, sensitive)
+        private_replay = replay(private_provider, feasible_artifact, 303)
+        private_record = decoded_stdout(private_replay)
+        missing_provider = root / "private-provider-path-must-not-leak"
+        missing_replay = replay(missing_provider, feasible_artifact, 303)
+        missing_record = decoded_stdout(missing_replay)
+        unhashable_provider = root / "unhashable-status-provider"
+        write_unhashable_status_provider(unhashable_provider, provider)
+        unhashable_replay = replay(
+            unhashable_provider, feasible_artifact, 303)
+        unhashable_record = decoded_stdout(unhashable_replay) \
+            if unhashable_replay.stdout else {}
+        unhashable_source = unhashable_record.get("source_candidate")
+        if not isinstance(unhashable_source, dict):
+            unhashable_source = {}
+
         assignments, routes = overloaded_candidate()
         infeasible_artifact = root / "infeasible.json"
         freeze(provider, infeasible_artifact, 64, 1, assignments, routes)
@@ -166,6 +220,30 @@ def main() -> int:
               and feasible_record["result_status"] == "evaluated"
               and feasible_record["holdout_feasible"] is True,
               "real feasible holdout is an evaluated outcome"),
+        check(private_replay.returncode == 0
+              and sensitive not in private_replay.stdout
+              and "provider_payload" not in private_replay.stdout
+              and private_record["source_candidate"]["record_type"]
+                  == "candidate_validation"
+              and private_record["holdout_candidate"]["record_type"]
+                  == "unrecognized",
+              "public holdout output projects provider records through a safe allowlist"),
+        check(missing_replay.returncode == 2
+              and str(missing_provider) not in missing_replay.stdout
+              and missing_record.get("reason") == "provider_or_model_rejected",
+              "public holdout errors do not expose provider paths"),
+        check(unhashable_replay.returncode == 1
+              and unhashable_replay.stderr == ""
+              and unhashable_record.get("reason")
+                  == "source_candidate_rejected"
+              and unhashable_source.get("record_type")
+                  == "candidate_validation"
+              and unhashable_source.get("candidate_status")
+                  == "unrecognized"
+              and unhashable_source.get("validation_status")
+                  == "unrecognized"
+              and unhashable_source.get("provider_return_code") == 0,
+              "unhashable provider statuses sanitize without a traceback"),
         check(infeasible.returncode == 0
               and infeasible_record["result_status"] == "evaluated"
               and infeasible_record["holdout_feasible"] is False
