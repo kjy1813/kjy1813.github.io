@@ -62,9 +62,12 @@ void add_result(ScenarioAwareSearchResult& total,
   total.local_search_iterations += part.local_search_iterations;
   total.three_function_move_combinations_examined +=
       part.three_function_move_combinations_examined;
+  total.four_function_move_combinations_examined +=
+      part.four_function_move_combinations_examined;
   total.improving_moves += part.improving_moves;
   total.improving_swaps += part.improving_swaps;
   total.improving_three_function_moves += part.improving_three_function_moves;
+  total.improving_four_function_moves += part.improving_four_function_moves;
   total.infeasible_candidates += part.infeasible_candidates;
   total.assignments_without_route_candidates +=
       part.assignments_without_route_candidates;
@@ -107,7 +110,8 @@ ScenarioAwareSearchResult run_adaptive_multi_start_search(
         state.evaluation_quota, state.iteration_quota,
         limits.maximum_wall_time_ns, limits.profiling_enabled,
         limits.maximum_three_function_move_combinations,
-        limits.incremental_objective_enabled};
+        limits.incremental_objective_enabled,
+        limits.maximum_four_function_move_combinations};
     InitializedSearchStart initialized;
     {
       ProfileElapsedTimer timer(
@@ -140,7 +144,8 @@ ScenarioAwareSearchResult run_adaptive_multi_start_search(
           state.evaluation_quota, state.iteration_quota,
           limits.maximum_wall_time_ns, limits.profiling_enabled,
           limits.maximum_three_function_move_combinations,
-          limits.incremental_objective_enabled};
+          limits.incremental_objective_enabled,
+          limits.maximum_four_function_move_combinations};
       SearchStartOutcome outcome;
       {
         ProfileElapsedTimer timer(
@@ -193,7 +198,8 @@ ScenarioAwareSearchResult run_adaptive_multi_start_search(
         remaining_evaluations, remaining_iterations,
         limits.maximum_wall_time_ns, limits.profiling_enabled,
         limits.maximum_three_function_move_combinations,
-        limits.incremental_objective_enabled};
+        limits.incremental_objective_enabled,
+        limits.maximum_four_function_move_combinations};
     ++state.reinitializations;
     SearchStartOutcome outcome;
     {
@@ -249,8 +255,9 @@ ScenarioAwareSearchResult run_adaptive_multi_start_search(
          state.redistributed_iterations, state.reinitializations,
          state.result.candidate_evaluations,
          state.result.local_search_iterations,
-         state.result.three_function_move_combinations_examined,
-         state.termination, state.initialization_completed,
+          state.result.three_function_move_combinations_examined,
+          state.result.four_function_move_combinations_examined,
+          state.termination, state.initialization_completed,
          state.locally_optimal, state.initial_objective,
          state.incumbent.has_value()
              ? state.incumbent->candidate.objective
