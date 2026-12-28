@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "record_type": "sanitized_v7_corrected_successor_preseed_anchor",
+  "anchor_status": "PRESEED_READY_FOR_INDEPENDENT_REVIEW_NOT_AUTHORIZED_NOT_RUN",
+  "study_id": "EE-R05-V7-SELECTED-TRIPLET-HOLDOUT-CORRECTED-20261229-a6e24c5",
+  "selection_anchor_sha256": "d7ccfbcfe1e8d52caee05f12d0652b756c84f1700215dc3434cf59849e02d5e2",
+  "source_commit": "a6e24c5bd69a903e9f2aee32315543f5f2d2e6a1",
+  "source_tree_git_oid": "5de5aa1d4bbfb69b5fd087803508f1f729ad9f0f",
+  "preregistration_sha256": "0612f1ec5db25e85589a2d33b4f524160986024b0969ea3e035671eb8a367c64",
+  "launcher_sha256": "461f2931cc7c79dc685c09958166ad3acfb1c1093178cb1e21021ae0adc9bfa7",
+  "test_sha256": "7da3ca069fa5cb19f2f68d0b2ac015fe61bccc2c511b1f7970e5240aa200d58c",
+  "inventory_sha256": "a4c5e944a9cbb8617ca6e42c4920634c4f64d007c63c578ea2af4d261ea5a6c6",
+  "inventory_total_occurrences": 16,
+  "inventory_unique_count": 16,
+  "inventory_duplicate_count": 0,
+  "seedless_template_sha256": "851401f605a3d9323d630f20d12618612cb2927807c1115b54f08c5448c21ef4",
+  "row_count": 5,
+  "row_order": ["b01", "b02", "b03", "b04", "b05"],
+  "holdout_seed_values_disclosed": false,
+  "holdout_master_generated": false,
+  "holdout_models_generated": false,
+  "provider_invocations": 0,
+  "sanitization": {
+    "absolute_private_paths_included": false,
+    "seed_values_included": false,
+    "model_values_included": false,
+    "private_raw_contents_included": false,
+    "historical_raw_modified": false
+  }
+}
