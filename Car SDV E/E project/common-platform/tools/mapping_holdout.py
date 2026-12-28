@@ -2,7 +2,8 @@
 
 # --- How to run ---
 # python3 tools/mapping_holdout.py --provider BUILD/mapping_solver_bridge \
-#   --artifact frozen-candidate.json --holdout-seed 303
+#   --artifact frozen-candidate.json --holdout-seed 303 \
+#   --private-execution-evidence private-evidence.json
 # ------------------
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ from mapping_frozen_candidate import (
     source_validation_is_constrained,
 )
 from mapping_frozen_config import provider_arguments
+from mapping_holdout_cli import ReplayInputError, ReplayOptions, parse, usage
 from mapping_holdout_receipt import load_replay_artifact
 from mapping_holdout_public import public_candidate
 from mapping_milp_model import JsonValue, ModelParseError, parse_model
@@ -33,61 +35,11 @@ ProviderRecord: TypeAlias = dict[str, JsonValue]
 
 
 @dataclass(frozen=True, slots=True)
-class ReplayOptions:
-    provider: Path
-    artifact: Path
-    holdout_seed: int
-
-
-@dataclass(frozen=True, slots=True)
-class ReplayInputError(Exception):
-    detail: str
-
-    def __str__(self) -> str:
-        return self.detail
-
-
-@dataclass(frozen=True, slots=True)
 class ProviderError(Exception):
     detail: str
 
     def __str__(self) -> str:
         return self.detail
-
-
-def usage() -> str:
-    return (
-        "mapping_holdout.py --provider PATH --artifact PATH "
-        "--holdout-seed UINT64"
-    )
-
-
-def parse(argv: list[str]) -> ReplayOptions:
-    values: dict[str, str] = {}
-    index = 0
-    while index < len(argv):
-        option = argv[index]
-        if option == "--help":
-            print(usage())
-            raise SystemExit(0)
-        if option not in {"--provider", "--artifact", "--holdout-seed"}:
-            raise ReplayInputError(detail=f"unknown option: {option}")
-        if option in values:
-            raise ReplayInputError(detail=f"duplicate option: {option}")
-        if index + 1 >= len(argv):
-            raise ReplayInputError(detail=f"{option} requires a value")
-        values[option] = argv[index + 1]
-        index += 2
-    if set(values) != {"--provider", "--artifact", "--holdout-seed"}:
-        raise ReplayInputError(detail="provider, artifact, and holdout seed are required")
-    try:
-        holdout_seed = int(values["--holdout-seed"])
-    except ValueError as error:
-        raise ReplayInputError(detail="holdout seed must be an integer") from error
-    if not 0 <= holdout_seed <= 2**64 - 1:
-        raise ReplayInputError(detail="holdout seed is outside uint64 range")
-    return ReplayOptions(
-        Path(values["--provider"]), Path(values["--artifact"]), holdout_seed)
 
 
 def _provider_record(command: list[str], *, successful: bool) -> ProviderRecord:
@@ -156,7 +108,8 @@ def _print(record: ProviderRecord) -> None:
 
 
 def run(options: ReplayOptions) -> int:
-    artifact = load_replay_artifact(options.artifact)
+    artifact = load_replay_artifact(
+        options.artifact, options.private_execution_evidence)
     if options.holdout_seed == artifact.config.seed:
         raise ReplayInputError(
             detail="holdout seed must differ from source seed")
