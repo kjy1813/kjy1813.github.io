@@ -60,11 +60,12 @@ material, and private raw contents are intentionally not published.
 
 ## Preserved negative history and review gate
 
-- V4 remains the seedless minimal-capture/state-path correction record.
+- The V4 fresh study remains permanently stopped before its first row after a
+  pre-row environment capture mismatch; no performance row was attempted.
 - V5 remains permanently stopped after its first-row supervisor/protocol
   failure, with no usable observation.
-- V6 remains a stage-A review-ready record with selection, holdout, and
-  performance execution all false.
+- V6 remains permanently stopped before fresh seed generation because its
+  Stage B output-directory precondition failed; no performance row was attempted.
 - The current V7 development result is available for independent review only.
   No merge is authorized before independent approval.
 
