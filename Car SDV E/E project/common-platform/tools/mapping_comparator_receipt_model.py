@@ -62,6 +62,7 @@ class VerifiedReceipt:
     schema_version: int = 1
     method: str | None = None
     comparison_contract: Record | None = None
+    private_execution_evidence_sha256: str | None = None
 
 
 def comparison_contract(
@@ -98,6 +99,9 @@ def validate_receipt_contract(receipt: VerifiedReceipt) -> VerifiedReceipt:
     accepted = RECEIPT_MATRIX.get(receipt.classification, set())
     if (receipt.dependency_proof_status, receipt.method_identity) not in accepted:
         raise ReceiptError("invalid_receipt_classification_matrix")
+    if receipt.schema_version in {1, 2, 3} and \
+            receipt.private_execution_evidence_sha256 is not None:
+        raise ReceiptError("invalid_legacy_receipt_execution_evidence")
     if receipt.schema_version == 1:
         if receipt.method is not None or receipt.comparison_contract is not None:
             raise ReceiptError("invalid_legacy_receipt_attribution")
@@ -106,9 +110,12 @@ def validate_receipt_contract(receipt: VerifiedReceipt) -> VerifiedReceipt:
         if receipt.method not in METHODS or receipt.comparison_contract is not None:
             raise ReceiptError("invalid_legacy_receipt_attribution")
         return receipt
-    if receipt.schema_version != 3 or receipt.method not in METHODS or \
+    if receipt.schema_version not in {3, 4} or receipt.method not in METHODS or \
             receipt.comparison_contract is None:
         raise ReceiptError("invalid_receipt_attribution")
+    if receipt.schema_version == 4 and \
+            digest(receipt.private_execution_evidence_sha256) is None:
+        raise ReceiptError("invalid_receipt_execution_evidence")
     _validated_comparison_contract(
         receipt.comparison_contract, receipt.target_ms, receipt.method)
     return receipt
@@ -133,7 +140,9 @@ def parse_receipt(content: bytes) -> VerifiedReceipt:
             "limitations"}
     expected_fields = common_fields if schema_version == 1 else \
         common_fields | {"method", "comparison_contract"}
-    if schema_version not in {1, 2, 3} or set(decoded) != expected_fields:
+    if schema_version == 4:
+        expected_fields |= {"private_execution_evidence_sha256"}
+    if schema_version not in {1, 2, 3, 4} or set(decoded) != expected_fields:
         raise ReceiptError("invalid_receipt_schema")
     canonical = (json.dumps(
         decoded, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
@@ -182,14 +191,17 @@ def parse_receipt(content: bytes) -> VerifiedReceipt:
         schema_version, parsed_method,
         _validated_comparison_contract(
             decoded.get("comparison_contract"), target, parsed_method)
-        if schema_version == 3 and parsed_method in METHODS else None))
+        if schema_version in {3, 4} and parsed_method in METHODS else None,
+        digest(decoded.get("private_execution_evidence_sha256"))))
 
 
 def receipt_record(artifact_digest: str, classification: str, proof: str,
                    identity: str, elapsed_ns: int, target_ms: int,
-                   method: str, contract: Record) -> Record:
-    return {
-        "schema_version": 3,
+                   method: str, contract: Record,
+                   private_execution_evidence_sha256: str | None = None) -> Record:
+    record: Record = {
+        "schema_version": 4
+        if private_execution_evidence_sha256 is not None else 3,
         "record_type": "mapping_comparator_receipt",
         "commit_status": "committed",
         "artifact_sha256": artifact_digest,
@@ -216,14 +228,22 @@ def receipt_record(artifact_digest: str, classification: str, proof: str,
             "same_uid_replacement_prevented": False,
         },
     }
+    if private_execution_evidence_sha256 is not None:
+        record["private_execution_evidence_sha256"] = \
+            private_execution_evidence_sha256
+    return record
 
 
-def usable_observation(receipt: VerifiedReceipt) -> bool:
+def usable_observation(
+        receipt: VerifiedReceipt, *,
+        private_execution_evidence_verified: bool = False) -> bool:
     try:
         validated = validate_receipt_contract(receipt)
     except ReceiptError:
         return False
-    return validated.schema_version == 3 and validated.classification in {
+    evidence_sufficient = validated.schema_version == 3 or \
+        validated.schema_version == 4 and private_execution_evidence_verified
+    return evidence_sufficient and validated.classification in {
         "within_target_posthoc_observed",
         "within_target_provenance_partial",
     }

@@ -110,6 +110,7 @@ def contradictory_supervisor_result(
             "schema_version": 3,
             "record_type": "mapping_comparator_result",
             "eligibility": "approval_within_budget",
+            "method": "greedy",
             "method_identity": "caller_override",
             "trusted_method_claim": True,
             "artifact": {

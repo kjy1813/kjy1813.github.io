@@ -92,10 +92,13 @@ def verify_receipt(artifact: Path) -> VerifiedReceipt:
 def publish_receipt(artifact: Path, supervisor_artifact: Record,
                     classification: str, proof: str, identity: str,
                     elapsed_ns: int, target_ms: int, *, method: str,
-                    comparison_contract: Record) -> VerifiedReceipt:
+                    comparison_contract: Record,
+                    private_execution_evidence_sha256: str | None = None
+                    ) -> VerifiedReceipt:
     receipt = validate_receipt_contract(VerifiedReceipt(
         "0" * 64, classification, proof, identity, elapsed_ns, target_ms,
-        3, method, comparison_contract))
+        4 if private_execution_evidence_sha256 is not None else 3,
+        method, comparison_contract, private_execution_evidence_sha256))
     parent = open_parent(artifact)
     artifact_descriptor = temporary = -1
     linked = False
@@ -109,7 +112,8 @@ def publish_receipt(artifact: Path, supervisor_artifact: Record,
         content = (json.dumps(
             receipt_record(artifact_digest, classification, proof, identity,
                            elapsed_ns, target_ms, method,
-                           comparison_contract),
+                           comparison_contract,
+                           private_execution_evidence_sha256),
             sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
         try:
             temporary = os.open(
@@ -153,7 +157,8 @@ def publish_receipt(artifact: Path, supervisor_artifact: Record,
         artifact_digest, receipt.classification,
         receipt.dependency_proof_status, receipt.method_identity,
         receipt.elapsed_ns, receipt.target_ms, receipt.schema_version,
-        receipt.method, receipt.comparison_contract)
+        receipt.method, receipt.comparison_contract,
+        receipt.private_execution_evidence_sha256)
 
 
 def read_declared_artifact(
@@ -210,52 +215,9 @@ def verify_declared_receipt(artifact: Path) -> VerifiedReceipt | None:
 
 
 def main() -> int:
-    if len(sys.argv) == 3 and sys.argv[1] == "--artifact":
-        expected_comparison = None
-    elif len(sys.argv) == 5 and sys.argv[1] == "--artifact" and \
-            sys.argv[3] == "--expected-comparison-sha256":
-        expected_comparison = digest(sys.argv[4])
-        if expected_comparison is None:
-            print(json.dumps({"status": "invalid", "reason": "invalid_arguments"}))
-            return 2
-    else:
-        print(json.dumps({"status": "invalid", "reason": "invalid_arguments"}))
-        return 2
-    try:
-        verified = verify_declared_receipt(Path(sys.argv[2]))
-    except ReceiptError as error:
-        print(json.dumps({"status": "invalid", "reason": error.reason},
-                         separators=(",", ":")))
-        return 1
-    if verified is None:
-        print(json.dumps({
-            "status": "invalid", "reason": "comparator_marker_missing",
-        }, separators=(",", ":")))
-        return 1
-    contract = verified.comparison_contract
-    observed_comparison = digest(contract.get("comparison_sha256")) \
-        if isinstance(contract, dict) else None
-    if expected_comparison is not None and \
-            observed_comparison != expected_comparison:
-        print(json.dumps({
-            "status": "invalid", "reason": "comparison_digest_mismatch",
-            "authenticity_proven": False,
-            "same_uid_replacement_prevented": False,
-        }, separators=(",", ":")))
-        return 1
-    usable = usable_observation(verified)
-    print(json.dumps({
-        "status": "valid", "classification": verified.classification,
-        "artifact_sha256": verified.artifact_sha256,
-        "receipt_schema_version": verified.schema_version,
-        "method": verified.method,
-        "comparison_contract": verified.comparison_contract,
-        "usable_observation": usable,
-        "study_eligible": expected_comparison is not None and usable,
-        "authenticity_proven": False,
-        "same_uid_replacement_prevented": False,
-    }, separators=(",", ":")))
-    return 0
+    from mapping_comparator_receipt_command import run
+
+    return run(sys.argv[1:])
 
 
 if __name__ == "__main__":
