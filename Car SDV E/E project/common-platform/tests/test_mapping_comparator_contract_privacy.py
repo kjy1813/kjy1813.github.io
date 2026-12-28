@@ -95,8 +95,8 @@ def legacy_v2_receipt(artifact_digest: str, sensitive: str) -> bytes:
             + "\n").encode("ascii")
 
 
-def run_outer(root: Path, sensitive: str) -> tuple[int, Record, Path]:
-    target = root / "private-contract.json"
+def run_outer(root: Path, sensitive: str) -> tuple[int, Record, Path, Path]:
+    target, evidence = root / "private-contract.json", root / "operator-private-execution.json"
     original_run = outer.subprocess.run
 
     def fake_run(
@@ -109,17 +109,14 @@ def run_outer(root: Path, sensitive: str) -> tuple[int, Record, Path]:
         artifact.chmod(0o400)
         digest = sha256(content).hexdigest()
         record: Record = {
-            "schema_version": 3,
-            "record_type": "mapping_comparator_result",
-            "eligibility": "approval_within_budget",
-            "method_identity": "configured_builtin",
-            "trusted_method_claim": True,
-            "artifact": {
-                "status": "written", "path": str(artifact),
-                "sha256": digest, "file_sha256": digest,
-            },
-            "provenance": {"dependency_proof_status": "partial"},
-        }
+            "schema_version": 3, "record_type": "mapping_comparator_result",
+            "eligibility": "approval_within_budget", "method": "greedy",
+            "method_identity": "configured_builtin", "trusted_method_claim": True,
+            "method_status": "candidate_found", "child_return_code": 0,
+            "child_command": ["/private/provider", "--secret", sensitive],
+            "artifact": {"status": "written", "path": str(artifact),
+                         "sha256": digest, "file_sha256": digest},
+            "provenance": {"dependency_proof_status": "partial"}}
         return subprocess.CompletedProcess(
             arguments, 0, json.dumps(record, separators=(",", ":")), "")
 
@@ -128,6 +125,7 @@ def run_outer(root: Path, sensitive: str) -> tuple[int, Record, Path]:
         code, record = outer.run([
             "--provider", "/bin/false", "--method", "greedy",
             "--budget-ms", "5000", "--artifact", str(target),
+            "--private-execution-evidence", str(evidence),
             "--fixture", "sized", "--objective", "nominal",
             "--fixture-arguments-json", json.dumps([
                 "--functions", "4", "--private-path", sensitive,
@@ -135,13 +133,46 @@ def run_outer(root: Path, sensitive: str) -> tuple[int, Record, Path]:
         ])
     finally:
         outer.subprocess.run = original_run
-    return code, record, target
+    return code, record, target, evidence
 
 
-def verify(path: Path) -> tuple[int, Record]:
-    completed = subprocess.run([
-        sys.executable, str(RECEIPT_CLI), "--artifact", str(path),
-    ], check=False, capture_output=True, text=True)
+def run_rejected_outer(root: Path, sensitive: str) -> tuple[int, Record, Path]:
+    target, evidence = root / "rejected-contract.json", root / "operator-private-rejection.json"
+    original_run = outer.subprocess.run
+
+    def fake_run(
+            arguments: list[str], *, check: bool, capture_output: bool,
+            text: bool) -> subprocess.CompletedProcess[str]:
+        del check, capture_output, text
+        record: Record = {
+            "schema_version": 3, "record_type": "mapping_comparator_result",
+            "eligibility": "ineligible_method_status", "method": "greedy",
+            "method_status": "search_limit_reached", "child_return_code": 1,
+            "child_command": ["/private/provider", "--license", sensitive],
+            "artifact": {"status": "not_created"},
+            "provenance": {"dependency_proof_status": "partial"}}
+        return subprocess.CompletedProcess(
+            arguments, 1, json.dumps(record, separators=(",", ":")), "")
+
+    outer.subprocess.run = fake_run
+    try:
+        code, record = outer.run([
+            "--provider", "/bin/false", "--method", "greedy",
+            "--budget-ms", "5000", "--artifact", str(target),
+            "--private-execution-evidence", str(evidence),
+            "--fixture", "sized", "--objective", "nominal",
+        ])
+    finally:
+        outer.subprocess.run = original_run
+    return code, record, evidence
+
+
+def verify(path: Path, evidence: Path | None = None) -> tuple[int, Record]:
+    command = [sys.executable, str(RECEIPT_CLI), "--artifact", str(path)]
+    if evidence is not None:
+        command.extend(("--private-execution-evidence", str(evidence)))
+    completed = subprocess.run(
+        command, check=False, capture_output=True, text=True)
     decoded: JsonValue = json.loads(completed.stdout)
     assert isinstance(decoded, dict)
     return completed.returncode, decoded
@@ -151,36 +182,37 @@ def main() -> int:
     sensitive = "/private/vehicle/token-DO-NOT-LEAK"
     with TemporaryDirectory() as directory:
         root = Path(directory)
-        outer_code, public_record, target = run_outer(root, sensitive)
-        persisted: JsonValue = json.loads(
-            target.with_name(f"{target.name}.receipt.json").read_text())
+        outer_code, public_record, target, evidence_path = run_outer(root, sensitive)
+        rejected_code, rejected_public, rejected_evidence_path = run_rejected_outer(
+            root, sensitive)
+        receipt_file = target.with_name(f"{target.name}.receipt.json")
+        persisted: JsonValue = json.loads(receipt_file.read_text())
         assert isinstance(persisted, dict)
-        verify_code, verify_record = verify(target)
+        private_evidence: JsonValue = json.loads(evidence_path.read_text())
+        assert isinstance(private_evidence, dict)
+        rejected_evidence: JsonValue = json.loads(rejected_evidence_path.read_text())
+        assert isinstance(rejected_evidence, dict)
+        verify_code, verify_record = verify(target, evidence_path)
 
         legacy = root / "legacy-v2.json"
         content = marker_content()
         legacy.write_bytes(content)
         legacy.chmod(0o400)
         legacy_receipt = legacy.with_name(f"{legacy.name}.receipt.json")
-        legacy_receipt.write_bytes(
-            legacy_v2_receipt(sha256(content).hexdigest(), sensitive))
+        legacy_receipt.write_bytes(legacy_v2_receipt(sha256(content).hexdigest(), sensitive))
         legacy_receipt.chmod(0o400)
         legacy_code, legacy_record = verify(legacy)
 
-        public_text = json.dumps(public_record, sort_keys=True)
-        persisted_text = json.dumps(persisted, sort_keys=True)
-        verify_text = json.dumps(verify_record, sort_keys=True)
+        texts = (public_record, persisted, verify_record)
+        public_text, persisted_text, verify_text = map(json.dumps, texts)
         contract = persisted.get("comparison_contract")
         assert isinstance(contract, dict)
         comparison_digest = contract.get("comparison_sha256")
         assert isinstance(comparison_digest, str)
         public_four = public_supervisor({
-            "schema_version": 3,
-            "record_type": "mapping_comparator_result",
-            "eligibility": "approval_within_budget",
-            "method": "four",
-            "method_identity": "configured_builtin",
-            "trusted_method_claim": True,
+            "schema_version": 3, "record_type": "mapping_comparator_result",
+            "eligibility": "approval_within_budget", "method": "four",
+            "method_identity": "configured_builtin", "trusted_method_claim": True,
             "provenance": {"dependency_proof_status": "partial"},
         }, {"status": "written"})
         checks = [
@@ -204,6 +236,36 @@ def main() -> int:
             check(verify_code == 0
                   and verify_record.get("usable_observation") is True,
                   "new private-safe receipt remains usable"),
+            check(private_evidence.get("child_reported_method_status")
+                  == "candidate_found"
+                  and private_evidence.get("observed_child_return_code") == 0
+                  and private_evidence.get("invoked_argv")
+                  == ["/private/provider", "--secret", sensitive]
+                  and private_evidence.get("supervisor_eligibility")
+                  == "approval_within_budget"
+                  and private_evidence.get("pre_publication_execution_classification")
+                  == "within_target_provenance_partial"
+                  and evidence_path.stat().st_mode & 0o222 == 0,
+                  "operator-private evidence retains exact actual execution"),
+            check(persisted.get("private_execution_evidence_sha256")
+                  == public_record.get("private_execution_evidence", {}).get(
+                      "sha256")
+                  == sha256(evidence_path.read_bytes()).hexdigest()
+                  and sensitive not in public_text
+                  and sensitive not in persisted_text,
+                  "public receipt binds private evidence without disclosing it"),
+            check(rejected_code == 1
+                  and rejected_evidence.get("child_reported_method_status")
+                  == "search_limit_reached"
+                  and rejected_evidence.get("observed_child_return_code") == 1
+                  and rejected_evidence.get("invoked_argv")
+                  == ["/private/provider", "--license", sensitive]
+                  and rejected_evidence.get("supervisor_eligibility")
+                  == "ineligible_method_status"
+                  and rejected_evidence.get("pre_publication_execution_classification")
+                  == "supervisor_rejected"
+                  and sensitive not in json.dumps(rejected_public),
+                  "rejected execution retains exact private failure evidence"),
             check(legacy_code == 0 and sensitive not in json.dumps(legacy_record)
                   and legacy_record.get("usable_observation") is False
                   and legacy_record.get("comparison_contract") is None,
