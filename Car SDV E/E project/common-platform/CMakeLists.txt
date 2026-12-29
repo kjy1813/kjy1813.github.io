@@ -40,6 +40,7 @@ add_library(ee_mapping_validator
   src/mapping_solver_adaptive_multi_start.cpp
   src/mapping_solver_balanced_multi_start.cpp
   src/mapping_solver_candidate.cpp
+  src/mapping_solver_cfgr.cpp
   src/mapping_solver_constructive.cpp
   src/mapping_solver_exact_reassignment.cpp
   src/mapping_solver_input.cpp
@@ -216,6 +217,10 @@ add_executable(mapping_local_search_tests
 target_include_directories(mapping_local_search_tests PRIVATE tests)
 target_link_libraries(mapping_local_search_tests PRIVATE ee_mapping_validator)
 add_test(NAME mapping_local_search_tests COMMAND mapping_local_search_tests)
+
+add_executable(mapping_cfgr_tests tests/mapping_cfgr_tests.cpp)
+target_link_libraries(mapping_cfgr_tests PRIVATE ee_mapping_validator)
+add_test(NAME mapping_cfgr_tests COMMAND mapping_cfgr_tests)
 
 add_executable(mapping_local_search_boundary_tests
   tests/mapping_local_search_boundary_tests.cpp

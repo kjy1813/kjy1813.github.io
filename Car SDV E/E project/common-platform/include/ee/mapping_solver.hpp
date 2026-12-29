@@ -265,6 +265,31 @@ struct ScenarioAwareSearchResult {
   std::optional<ScenarioAwareSearchProfile> profile;
 };
 
+struct CfgrSearchLimits {
+  std::uint64_t maximum_neighbors;
+  std::uint64_t maximum_route_candidate_evaluations;
+};
+
+enum class CfgrSearchStatus {
+  CandidateFound,
+  NoFeasibleCandidate,
+  NoRouteCandidate,
+  SearchLimitReached,
+  InvalidInput,
+  UnsupportedNumericRange,
+};
+
+struct CfgrSearchResult {
+  CfgrSearchStatus status{CfgrSearchStatus::InvalidInput};
+  std::optional<SolverCandidateResult> candidate;
+  std::vector<std::size_t> function_order;
+  std::vector<std::vector<std::size_t>> node_orders;
+  std::uint64_t neighbors_examined{};
+  std::uint64_t route_candidate_evaluations{};
+  std::uint64_t infeasible_candidates{};
+  std::uint64_t assignments_without_route_candidates{};
+};
+
 [[nodiscard]] MappingSolverInputValidation validate_mapping_solver_input(
     const MappingSolverInput& input);
 
@@ -283,6 +308,11 @@ struct ScenarioAwareSearchResult {
 [[nodiscard]] ScenarioAwareSearchResult scenario_aware_multi_start_search(
     const MappingSolverInput& input, ScenarioAwareSearchLimits limits,
     const ScenarioAwareMultiStartConfig& config);
+
+[[nodiscard]] CfgrSearchResult cfgr_conflict_guided_reallocation(
+    const MappingSolverInput& input,
+    const ScenarioAwareSearchStart& seed,
+    CfgrSearchLimits limits);
 
 [[nodiscard]] MappingSolverInputValidation write_mapping_solver_json(
     const MappingSolverInput& input, std::ostream& output);
