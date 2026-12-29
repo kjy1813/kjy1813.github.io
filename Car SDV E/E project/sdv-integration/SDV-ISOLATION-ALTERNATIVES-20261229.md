@@ -72,10 +72,11 @@ vehicle, actuator, production service, or external target remains out of scope.
 
 The strict dedicated-UID path remains blocked until an administrator has made
 the required staging accessible and a fresh non-workload scan has actually
-passed under that UID. The existence of a dedicated account alone is not
-evidence of a passed scan or host isolation. The weaker path is only a user
-decision point; this report does not choose it and does not alter the prior
-frozen run.
+passed under that UID. The current session cannot access the exact dedicated-UID
+staging privileges needed to perform that verification. The existence of a
+dedicated account alone is not evidence of a passed scan or host isolation. The
+weaker path is only a user decision point; this report does not choose it and
+does not alter the prior frozen run.
 
 ## Evidence boundary
 
