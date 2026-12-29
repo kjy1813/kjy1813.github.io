@@ -200,3 +200,53 @@ intervention first identifies a bottleneck and the independent holdout shows a
 predeclared benefit after decision cost and failure outcomes are included. If
 standard baselines are equivalent or better, retain the standard baseline and
 stop PCAS expansion.
+
+## 8. R04 developmental follow-up
+
+The single R04 follow-up was selected after observing R03 and is not an
+independent holdout. It used six balanced EDF/fixed-guard pairs, the same input
+within each pair, `n=48` jobs per run, `210000` iterations per job, a `6 ms`
+period, and a `4.5 ms` deadline. All 12 runs completed, for `576` terminal rows;
+every row was on time and `VALID`. Deadline misses, drops, stale/unknown
+results, and observed trace/dispatch/no-ready losses were all zero. No new
+tuning was performed.
+
+The six-run arm medians were:
+
+| Arm | CPU one-core % | Latency p50 / p95 / p99 ms | Decision mean / p50 / p95 / p99 ns | Queue high-water | POLICY_ALL | SELECTED / WAIT |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| EDF | 44.837 | 1.351 / 1.970 / 2.004 | 261.3 / 240 / 336 / 480 | 1 | 48 | 48 / 0 |
+| fixed-guard | 44.525 | 1.349 / 2.396 / 2.671 | 1659.8 / 1312 / 2624 / 6288 | 2 | 50.5 | 48 / 2.5 |
+
+The fixed-guard-minus-EDF p99 latency deltas by pair were `0.358819, 0.597958,
+0.775720, 0.649318, 0.007168, 0.589638 ms`, with median `+0.593798 ms` and
+range `+0.007168` to `+0.775720 ms`. Fixed-guard WAIT counts were `1, 3, 3,
+2, 0, 6`; EDF had no WAIT rows. Fixed-guard WAIT duration per-run mean median
+was `514645 ns` among the five runs with observed WAIT rows. WAIT is a guard
+behavior and is distinct from decision cost; EDF WAIT-only metrics are
+undefined, not zero. These are descriptive associations, not causal effects or
+statistical significance tests.
+
+R04 did not establish actual high load. The child-CPU percentage's wall-time
+denominator includes observation and startup; the governor was observed, not controlled:
+zero of six pairs had both arms at least 60% (`0/6`, criterion `4/6`). The
+owner confirmed an approved isolated research testbed, while operator mode
+does not establish CPU/GPU reservation or exclude noncooperating processes.
+R04 therefore does not establish a bottleneck,
+an intervention need, a PCAS benefit, or that PCAS is implemented. See the
+sanitized [R04 result record](SDV-R04-RESULT-20261230.md) for the full numeric
+summary and scope limitations.
+
+R04 updates the counterhypotheses as follows:
+
+- The underload explanation remains supported: the high-load criterion was not
+  met, and all arms observed zero loss and zero deadline misses.
+- Worker or runner overhead may dominate the measured tail; the CPU denominator
+  includes runner elapsed time, so it is not controlled host utilization.
+- Fixed-guard WAIT behavior and decision cost are separate mechanisms; a WAIT
+  count does not by itself identify a policy bottleneck or a PCAS opportunity.
+- The observed fixed-guard latency and decision-cost associations do not show
+  causality or superiority; matched higher-load and independent-holdout
+  evidence would still be required before any intervention claim.
+- The existing counterhypotheses about tuned standard baselines, incomplete
+  chain metadata, and fallback/defer harm remain open and are not tested by R04.
