@@ -56,6 +56,56 @@ runtime_baseline RUN_ID REPEATS JOBS WORK_ITERATIONS WORKERS QUEUE_CAPACITY \
 Service API/interface doc, C++ framework/runtime code, deterministic test scripts, baseline/proposed measurements, ablation analysis, CI/CT result records, regression report, demo, P2-specific portfolio.
 Implemented prototype paths are `include/sdv/`, `src/`, `tests/` and `tools/`; resource-manager integration, middleware adapters and AI admission are future work.
 
+## Operator-controlled cooperative study mode
+
+`tools/operator_study.py` is a separate opt-in executor. Invoke it only with
+`--mode operator-controlled` and an operator-authored immutable JSON manifest.
+The manifest supplies the exact allowlisted environment, argv order, run IDs,
+binary digest, CPU affinity, timeout and empty bundle paths. Every argv must
+contain the exact `--bundle-output PATH` declared for that row, and each path
+must be a unique direct child of the private output root. The executor runs
+serially with no shell, retries, or OS-setting changes; it uses the persistent
+digest-keyed `fcntl.flock` lease shared by the strict launcher and never
+unlinks an existing lease file. It freezes and rechecks the manifest and
+binary before every launch.
+
+The manifest must declare at least five pairs in an alternating, fixed policy
+order. Pair members must use the same actual runtime arguments except for the
+run ID, policy and bundle path, and their declared controls must match those
+arguments and the executor settings. The separately hashed preregistration JSON
+must contain a matching `study_spec` with the ordered run IDs, policy order,
+controls, six denominator definitions and normalized argument template. The
+functional fixtures in `tests/operator_study_test.py` illustrate this schema;
+their synthetic values are not recommended performance-study parameters.
+
+Each row is journaled with a durable `STARTED` record before spawn and a
+durable terminal record immediately after completion. The journal preserves
+interrupted `STARTED` rows. A successful process must emit the runtime's
+private `config.json`, `manifest.json`, `result.csv`, `decisions.csv`, and
+`source_samples.csv` bundle artifacts plus the complete `key=value` summary on
+stderr. The executor derives latency samples from `result.csv`
+`actual_response_ns`, valid completion from `completed_on_time_count +
+late_count`, drops from `dropped_count`, and keeps freshness valid/stale/unknown
+counts separate. Freshness violation rate uses only the valid-plus-stale
+denominator; unknown and not-evaluated outcomes are not silently converted to
+zero. Missing artifacts, incomplete summaries, invalid counts, or zero
+offered-work denominators become `metrics_unavailable`, never fabricated
+zeroes; process CPU is captured from child `rusage` and elapsed time. Inputs
+are sanitized synthetic data only. Raw stdout/stderr and bundles are not
+automatically redacted and must never be published.
+
+The executor also checks bundle invocation and configuration, artifact hashes,
+unique result identities and terminal-count conservation. A small actual
+runtime exercise has verified the execution path, but is functional QA rather
+than a policy performance comparison. Availability of an isolated local
+testbed must be established separately before a research experiment.
+
+This mode takes the digest-keyed cooperative lock but does not perform the
+strict same-UID scan and does not claim foreign-UID exclusion, CPU/GPU
+isolation, reservation, security, causality, or performance equivalence. Its
+evidence is not pooled with strict-mode evidence. A first launch/error stops
+the sequence and records later runs as `unattempted`.
+
 ## Performance-first target
 Primary candidate: critical service P99 completion latency and deadline miss rate at fixed offered workload, with output equivalence and AI throughput guardrail. Strong comparisons include static priority and EDF, not just FIFO. Secondary: jitter, gateway processing delay, equivalent-coverage regression test duration and recovery time. Profile scheduling, queuing, execution and resource contention separately before choosing optimization. Target ranges and evidence rules: [performance plan](../docs/performance-plan.md). Record actual issues and failed approaches in [troubleshooting](../troubleshooting/README.md).
 
