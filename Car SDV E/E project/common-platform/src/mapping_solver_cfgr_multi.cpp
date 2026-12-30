@@ -22,13 +22,12 @@ std::size_t index_of(const std::vector<T>& values, const std::string& id) {
 }
 
 std::vector<std::vector<std::size_t>> routes_for(
-    const MappingSolverInput& input, const std::vector<std::size_t>& assignment) {
+    const MappingSolverInput& input, const std::vector<std::size_t>& assignment,
+    const std::vector<std::pair<std::size_t, std::size_t>>& endpoints) {
   std::vector<std::vector<std::size_t>> choices;
   choices.reserve(input.problem.edges.size());
   for (std::size_t edge = 0; edge < input.problem.edges.size(); ++edge) {
-    const auto& model_edge = input.problem.edges[edge];
-    const auto source = index_of(input.problem.functions, model_edge.source_function_id);
-    const auto destination = index_of(input.problem.functions, model_edge.destination_function_id);
+    const auto [source, destination] = endpoints[edge];
     std::vector<std::size_t> matches;
     for (std::size_t route = 0; route < input.route_candidates[edge].candidates.size(); ++route) {
       const auto& candidate = input.route_candidates[edge].candidates[route];
@@ -276,13 +275,20 @@ CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_reallocation(
     return result;
   }
 
+  std::vector<std::pair<std::size_t, std::size_t>> endpoints;
+  endpoints.reserve(input.problem.edges.size());
+  for (const auto& edge : input.problem.edges) {
+    endpoints.emplace_back(index_of(input.problem.functions, edge.source_function_id),
+                           index_of(input.problem.functions, edge.destination_function_id));
+  }
+
   std::vector<ValidationFeedback> feedback;
   std::vector<std::size_t> seed_routes;
   std::vector<std::size_t> best_seed_routes;
   const auto record_initialization_elapsed = [&] {
     result.initialization_elapsed_ns = clock_now() - started;
   };
-  const auto seed_choices = routes_for(input, seed.assignment_node_indices);
+  const auto seed_choices = routes_for(input, seed.assignment_node_indices, endpoints);
   if (result.assignment_candidates_examined >= limits.maximum_assignment_candidates) {
     result.status = CfgrSearchStatus::SearchLimitReached;
     return result;
@@ -403,7 +409,7 @@ CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_reallocation(
           for (std::size_t index = 0; index < group_size; ++index)
             assignment[functions[index]] = choices[index][node_positions[index]];
           ++result.assignment_candidates_examined;
-          const auto route_choices = routes_for(input, assignment);
+          const auto route_choices = routes_for(input, assignment, endpoints);
           if (!empty_choice(route_choices)) {
             saw_route_candidate = true;
             std::vector<std::size_t> route_positions(route_choices.size());
