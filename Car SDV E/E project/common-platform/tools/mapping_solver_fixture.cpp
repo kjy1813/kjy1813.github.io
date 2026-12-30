@@ -110,6 +110,39 @@ MappingSolverInput constrained(const SolverObjectiveKind kind,
           std::move(objective)};
 }
 
+MappingSolverInput control_character_ids(const SolverObjectiveKind kind) {
+  auto input = constrained(kind, true);
+  const std::string old_id = "fusion";
+  const std::string control_id = "fusion\n\t\"\\";
+  for (auto& function : input.problem.functions) {
+    if (function.id == old_id) function.id = control_id;
+  }
+  for (auto& edge : input.problem.edges) {
+    if (edge.source_function_id == old_id) edge.source_function_id = control_id;
+    if (edge.destination_function_id == old_id) edge.destination_function_id = control_id;
+  }
+  for (auto& relation : input.problem.relations) {
+    for (auto& function_id : relation.function_ids)
+      if (function_id == old_id) function_id = control_id;
+  }
+  return input;
+}
+
+MappingSolverInput chained(const SolverObjectiveKind kind) {
+  MappingProblem problem;
+  problem.scenarios = {{"scenario"}};
+  problem.nodes = {{"n0", 4'000'000, 10'000'000, {}, {}, "d0"},
+                  {"n1", 100'000'000, 10'000'000, {}, {}, "d1"}};
+  const std::vector<FunctionPeriod> periods = {{"scenario", 1'000'000}};
+  for (const char* id : {"F0", "F1", "F2", "F3"}) {
+    problem.functions.push_back(
+        {id, 1'000'000, 1, {"n0", "n1"}, {}, "", periods,
+         {{"scenario", "n0", 1'000'000}, {"scenario", "n1", 1'000'000}}});
+  }
+  auto objective = objective_config(kind, problem.scenarios);
+  return {std::move(problem), {}, std::move(objective)};
+}
+
 }
 
 MappingSolverInput make_input(const std::string_view fixture_name,
@@ -117,6 +150,8 @@ MappingSolverInput make_input(const std::string_view fixture_name,
   if (fixture_name == "tradeoff") return tradeoff(objective);
   if (fixture_name == "constraints") return constrained(objective, false);
   if (fixture_name == "infeasible") return constrained(objective, true);
+  if (fixture_name == "control-ids") return control_character_ids(objective);
+  if (fixture_name == "chained") return chained(objective);
   throw std::invalid_argument("unknown mapping solver fixture");
 }
 
