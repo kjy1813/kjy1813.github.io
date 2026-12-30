@@ -38,7 +38,9 @@ std::size_t VehicleServiceFramework::choose_forecast_position(
                ? left
                : right;
   }
-  const auto guard_ns = options_.release_aware->guard_ns;
+  const auto guard_ns = options_.policy == SchedulingPolicy::Pcas
+      ? options_.pcas->release_aware.guard_ns
+      : options_.release_aware->guard_ns;
   const auto left_latest = guarded_latest_start(left_forecast, guard_ns);
   const auto right_latest = guarded_latest_start(right_forecast, guard_ns);
   if (left_latest != right_latest) {
@@ -81,7 +83,8 @@ std::optional<ReleaseForecast>
 VehicleServiceFramework::most_constrained_forecast(
     const std::uint64_t now_ns) {
   if (options_.release_forecasts.empty()) return std::nullopt;
-  const auto& release_options = *options_.release_aware;
+  const auto& release_options = options_.policy == SchedulingPolicy::Pcas
+      ? options_.pcas->release_aware : *options_.release_aware;
   const auto horizon_end = saturating_add(now_ns, release_options.lookahead_ns);
   const auto minimum_release = now_ns >= release_options.release_jitter_ns
       ? saturating_add(now_ns - release_options.release_jitter_ns, 1)

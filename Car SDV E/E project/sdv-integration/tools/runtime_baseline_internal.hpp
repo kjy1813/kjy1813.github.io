@@ -43,11 +43,18 @@ struct Options {
   std::uint64_t period_ns{};
   std::uint64_t relative_deadline_ns{};
   SchedulingPolicy policy{SchedulingPolicy::Fifo};
+  std::string policy_name;
+  zonalsdv::sdv::PolicyIntervention intervention{
+      zonalsdv::sdv::PolicyIntervention::None};
   AdmissionMode admission_mode{AdmissionMode::PerJob};
   std::uint64_t lookahead_ns{};
   std::uint64_t release_jitter_ns{};
   std::uint64_t guard_ns{};
   std::uint64_t max_defer_ns{};
+  std::uint64_t pcas_budget{3};
+  std::uint64_t pcas_prediction_step_budget{10'000};
+  std::uint64_t pcas_stale_after_ns{};
+  std::optional<std::uint16_t> pcas_confidence_milli;
   bool tracing_enabled{false};
   std::uint64_t trace_capacity{};
   std::uint64_t seed{};
@@ -115,6 +122,14 @@ struct RunSummary {
   std::uint64_t checksum;
   std::optional<std::size_t> observed_queue_depth_high_water;
   std::string telemetry_status;
+  std::optional<std::uint64_t> active_window_start_ns;
+  std::optional<std::uint64_t> active_window_end_ns;
+  std::optional<std::uint64_t> active_wall_ns;
+  std::optional<std::uint64_t> active_process_cpu_ns;
+  std::optional<double> active_process_cpu_utilization;
+  std::optional<std::uint64_t> active_start_bracket_ns;
+  std::optional<std::uint64_t> active_end_bracket_ns;
+  std::optional<std::uint64_t> active_total_bracket_skew_ns;
 };
 
 enum class TraceCollectionStatus {
@@ -149,14 +164,29 @@ struct ExecutionResult {
   std::optional<std::size_t> observed_queue_depth_high_water;
   std::string telemetry_status{"NOT_STARTED"};
   TraceCollectionStatus trace_collection_status{TraceCollectionStatus::NotStarted};
+  std::uint64_t active_window_count{};
+  std::optional<std::uint64_t> active_first_window_start_ns;
+  std::optional<std::uint64_t> active_last_window_end_ns;
+  std::uint64_t active_wall_ns{};
+  std::uint64_t active_wall_known_count{};
+  std::uint64_t active_start_bracket_ns{};
+  std::uint64_t active_end_bracket_ns{};
+  std::uint64_t active_total_bracket_skew_ns{};
+  std::uint64_t active_bracket_known_count{};
+  std::uint64_t active_process_cpu_ns{};
+  std::uint64_t active_process_cpu_known_count{};
+  std::uint64_t active_process_cpu_clock_unavailable_count{};
 };
 
 ExecutionResult run(const Options& options, std::ostream& csv_output,
                     std::ostream& dispatch_output,
+                    std::ostream& pcas_dispatch_output,
                     std::ostream& source_output);
 bool write_csv_records(const RunSummary& summary, std::ostream& csv_output);
 bool write_dispatch_records(const RunSummary& summary,
                             std::ostream& dispatch_output);
+bool write_pcas_dispatch_records(const RunSummary& summary,
+                                 std::ostream& pcas_dispatch_output);
 bool write_source_records(const RunSummary& summary,
                           std::ostream& source_output);
 void print_summary(const RunSummary& summary, bool tracing_enabled);

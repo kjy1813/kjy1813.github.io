@@ -28,6 +28,14 @@ using zonalsdv::sdv::TraceEvent;
 using zonalsdv::sdv::TraceStage;
 using zonalsdv::sdv::VehicleServiceFramework;
 using zonalsdv::sdv::monotonic_now_ns;
+using zonalsdv::sdv::DispatchCandidate;
+using zonalsdv::sdv::PcasAction;
+using zonalsdv::sdv::PcasFallbackReason;
+using zonalsdv::sdv::PcasOptions;
+using zonalsdv::sdv::PolicyIntervention;
+using zonalsdv::sdv::ReleaseAwareOptions;
+using zonalsdv::sdv::ReleaseForecast;
+using zonalsdv::sdv::select_pcas;
 
 int failures = 0;
 
@@ -135,6 +143,320 @@ void test_fifo_priority_and_edf_baselines() {
         "static-priority chooses B first from the priority/deadline conflict");
   check(edf.order == edf_expected,
         "EDF chooses C first from the priority/deadline conflict");
+}
+
+void test_pcas_bounded_counterfactuals_and_fallbacks() {
+  const std::vector<DispatchCandidate> candidates{
+      {0, 100, 80, 0, 0, 0}, {0, 200, 10, 1, 0, 1}};
+  const PcasOptions options{ReleaseAwareOptions{1'000, 0, 0, 500}, 3, 1'000};
+  const std::vector<ReleaseForecast> forecasts{
+      {50, 500, 1, 0, {}, std::uint64_t{0}, std::uint16_t{1000}}};
+  const auto fast = select_pcas(0, candidates, forecasts, options);
+  check(fast.selected_index == 0 && fast.pcas_action == PcasAction::EdfFastPath,
+        "PCAS low-risk path selects EDF without counterfactual diversion");
+
+  const std::vector<DispatchCandidate> risky{
+      {0, 50, 80, 0, 0, 0}, {0, 200, 10, 1, 0, 1}};
+  const auto alternative = select_pcas(
+      0, std::vector<DispatchCandidate>{{0, 50, 80, 0, 0, 0},
+                                        {0, 200, 10, 1, 0, 1}},
+      std::vector<ReleaseForecast>{{50, 500, 1, 0, {}, std::uint64_t{0},
+                                    std::uint16_t{1000}}}, options);
+  check(alternative.selected_index == 0 &&
+            alternative.pcas_alternative_loss_ns &&
+            alternative.pcas_execute_loss_ns &&
+            *alternative.pcas_alternative_loss_ns >=
+                *alternative.pcas_execute_loss_ns,
+        "PCAS high-risk path includes displaced baseline loss in alternative evaluation");
+
+  const auto missing = select_pcas(0, risky, {}, options);
+  check(missing.selected_index == 0 &&
+            missing.pcas_fallback_reason == PcasFallbackReason::MissingForecast,
+        "PCAS missing forecast explicitly falls back to EDF");
+  auto low_confidence = risky;
+  low_confidence[0].estimated_cost_ns = 0;
+  const auto low_confidence_decision = select_pcas(0, low_confidence, forecasts,
+                                                   options);
+  check(low_confidence_decision.selected_index == 0 &&
+            low_confidence_decision.pcas_fallback_reason ==
+                PcasFallbackReason::LowConfidenceCost,
+        "PCAS missing cost confidence explicitly falls back to EDF");
+  const auto stale = select_pcas(
+      2'000, risky,
+      std::vector<ReleaseForecast>{{2'050, 2'500, 1, 0, {},
+                                    std::uint64_t{0}, std::uint16_t{1000}}},
+      PcasOptions{ReleaseAwareOptions{1'000, 0, 0, 10'000}, 3, 1'000});
+  check(stale.selected_index == 0 &&
+            stale.pcas_fallback_reason == PcasFallbackReason::ForecastStale,
+        "PCAS stale forecast explicitly falls back to EDF");
+  const auto uncertain = select_pcas(
+      0, risky, std::vector<ReleaseForecast>{{50, 500, 1, 0, {}}}, options);
+  check(uncertain.pcas_fallback_reason == PcasFallbackReason::ForecastUncertain,
+        "PCAS missing observation/confidence metadata is explicitly unknown");
+  const auto budget = select_pcas(0, risky, forecasts,
+                                 PcasOptions{options.release_aware, 0, 1'000});
+  check(budget.selected_index == 0 &&
+            budget.pcas_fallback_reason == PcasFallbackReason::BudgetExhausted,
+        "PCAS exhausted counterfactual budget explicitly falls back to EDF");
+  const auto wait = select_pcas(
+      0, std::vector<DispatchCandidate>{{0, 100, 80, 0, 0, 0}},
+      std::vector<ReleaseForecast>{{10, 30, 10, 0, {}, std::uint64_t{0},
+                                    std::uint16_t{1000}}},
+      PcasOptions{ReleaseAwareOptions{1'000, 0, 0, 1'000}, 3, 1'000});
+  check(!wait.selected_index && wait.wake_ns &&
+            *wait.wake_ns <= 10 &&
+            wait.pcas_action == PcasAction::Wait &&
+            wait.pcas_wait_loss_ns && wait.pcas_execute_loss_ns &&
+            *wait.pcas_wait_loss_ns < *wait.pcas_execute_loss_ns,
+        "PCAS selects WAIT only when bounded wait loss improves execute loss");
+  const auto harmful_wait = select_pcas(
+      0, std::vector<DispatchCandidate>{{0, 50, 80, 0, 0, 0}},
+      std::vector<ReleaseForecast>{{10, 55, 10, 0, {}, std::uint64_t{0},
+                                    std::uint16_t{1000}}},
+      PcasOptions{ReleaseAwareOptions{1'000, 0, 0, 1'000}, 3, 1'000});
+  check(harmful_wait.pcas_action != PcasAction::Wait &&
+            harmful_wait.pcas_wait_loss_ns && harmful_wait.pcas_execute_loss_ns &&
+            *harmful_wait.pcas_wait_loss_ns > *harmful_wait.pcas_execute_loss_ns,
+         "PCAS rejects WAIT when its bounded wait loss is harmful");
+  const auto forecast_release_counterexample = select_pcas(
+      0, std::vector<DispatchCandidate>{{0, 1'000, 100, 0, 0, 0}},
+      std::vector<ReleaseForecast>{{1, 12, 1, 0, {}, std::uint64_t{0},
+                                    std::uint16_t{1000}}},
+      PcasOptions{ReleaseAwareOptions{1'000, 0, 0, 1'000}, 3, 1'000});
+  check(!forecast_release_counterexample.selected_index &&
+            forecast_release_counterexample.wake_ns &&
+            *forecast_release_counterexample.wake_ns <= 1 &&
+            forecast_release_counterexample.pcas_execute_loss_ns &&
+            forecast_release_counterexample.pcas_wait_loss_ns &&
+            *forecast_release_counterexample.pcas_execute_loss_ns >
+                *forecast_release_counterexample.pcas_wait_loss_ns,
+        "PCAS models forecast release/service before selecting a bounded WAIT");
+  const auto fast_without_forecast = select_pcas(
+      0, candidates, {}, options);
+  check(fast_without_forecast.selected_index == 0 &&
+            fast_without_forecast.pcas_action == PcasAction::EdfFastPath,
+        "PCAS low-risk EDF path does not traverse unavailable forecasts");
+  const auto truncated_forecast = select_pcas(
+      0, risky,
+      std::vector<ReleaseForecast>{
+          {2'000, 2'100, 1, 0, {}, std::uint64_t{0}, std::uint16_t{1000}},
+          {50, 500, 1, 1, {}, std::uint64_t{0}, std::uint16_t{1000}}},
+      PcasOptions{options.release_aware, 1, 1'000});
+  check(truncated_forecast.pcas_fallback_reason ==
+            PcasFallbackReason::BudgetExhausted,
+        "PCAS does not treat a forecast beyond the operation cap as absent");
+  const auto truncated_candidates = select_pcas(
+      0, std::vector<DispatchCandidate>{{0, 50, 80, 0, 0, 0},
+                                        {0, 200, 10, 1, 0, 1},
+                                        {0, 300, 10, 2, 0, 2}},
+      forecasts, PcasOptions{options.release_aware, 1, 1'000});
+  check(truncated_candidates.pcas_fallback_reason ==
+            PcasFallbackReason::BudgetExhausted,
+        "PCAS candidate cap falls back explicitly instead of returning WAIT");
+  const auto defer_elapsed = select_pcas(
+      500, std::vector<DispatchCandidate>{{0, 1000, 80, 0, 0, 0}}, forecasts,
+      options);
+  check(defer_elapsed.selected_index == 0 && !defer_elapsed.wake_ns &&
+            defer_elapsed.pcas_action == PcasAction::ForcedDefer,
+         "PCAS max-defer cap selects work instead of returning an expired WAIT");
+
+  auto no_counterfactual = options;
+  no_counterfactual.intervention = PolicyIntervention::PcasNoCounterfactual;
+  const auto no_prediction = select_pcas(0, risky, forecasts, no_counterfactual);
+  check(no_prediction.selected_index == 0 &&
+            no_prediction.pcas_fallback_reason ==
+                PcasFallbackReason::CounterfactualDisabled,
+        "PCAS no-counterfactual intervention uses the safe EDF fallback");
+  auto no_prediction_low_confidence = no_counterfactual;
+  auto low_confidence_candidate = risky;
+  low_confidence_candidate.front().estimated_cost_ns = 0;
+  const auto no_prediction_low_confidence_decision = select_pcas(
+      0, low_confidence_candidate, forecasts, no_prediction_low_confidence);
+  check(no_prediction_low_confidence_decision.pcas_fallback_reason ==
+            PcasFallbackReason::LowConfidenceCost,
+        "PCAS no-counterfactual keeps low-confidence fallback active");
+  auto no_prediction_budget = no_counterfactual;
+  no_prediction_budget.counterfactual_budget = 0;
+  const auto no_prediction_budget_decision = select_pcas(
+      0, risky, forecasts, no_prediction_budget);
+  check(no_prediction_budget_decision.pcas_fallback_reason ==
+            PcasFallbackReason::BudgetExhausted,
+        "PCAS no-counterfactual keeps budget fallback active");
+
+  auto no_risk_gate = options;
+  no_risk_gate.intervention = PolicyIntervention::PcasNoRiskGate;
+  const auto no_fast_path = select_pcas(0, candidates, forecasts, no_risk_gate);
+  check(no_fast_path.selected_index == 0 &&
+            no_fast_path.pcas_fallback_reason == PcasFallbackReason::RiskGateDisabled,
+        "PCAS no-risk-gate intervention bypasses only the EDF fast path");
+
+  auto no_alternative = options;
+  no_alternative.intervention = PolicyIntervention::PcasNoAlternative;
+  const auto no_alt = select_pcas(0, risky, forecasts, no_alternative);
+  check(no_alt.selected_index == 0 &&
+            no_alt.pcas_fallback_reason == PcasFallbackReason::AlternativeDisabled,
+        "PCAS no-alternative intervention retains EDF without alternative selection");
+
+  auto no_wait = PcasOptions{ReleaseAwareOptions{1'000, 0, 0, 1'000}, 3,
+                             1'000, 1000, PolicyIntervention::PcasNoWait};
+  const auto no_wait_decision = select_pcas(
+      0, std::vector<DispatchCandidate>{{0, 100, 80, 0, 0, 0}},
+      std::vector<ReleaseForecast>{{10, 30, 10, 0, {}, std::uint64_t{0},
+                                    std::uint16_t{1000}}}, no_wait);
+  check(no_wait_decision.selected_index == 0 &&
+            no_wait_decision.pcas_fallback_reason == PcasFallbackReason::WaitDisabled,
+        "PCAS no-wait intervention suppresses WAIT while retaining loss evaluation");
+
+  const auto fixed_no_wait = select_release_aware(
+      SchedulingPolicy::FixedLookaheadGuard, 0,
+      std::vector<DispatchCandidate>{{0, 100, 80, 0, 0, 1}},
+      std::vector<ReleaseForecast>{{10, 30, 10, 0, {}, std::uint64_t{0},
+                                    std::uint16_t{1000}}},
+      ReleaseAwareOptions{1'000, 0, 20, 1'000},
+      PolicyIntervention::FixedGuardSuppressWait);
+  check(fixed_no_wait.selected_index == 0 &&
+            fixed_no_wait.pcas_action == PcasAction::WaitSuppressed &&
+            fixed_no_wait.pcas_fallback_reason == PcasFallbackReason::WaitDisabled &&
+            fixed_no_wait.forecasts_examined > 0,
+        "fixed-guard no-wait preserves forecast inspection and selects EDF");
+  const auto fixed_no_wait_without_guard = select_release_aware(
+      SchedulingPolicy::FixedLookaheadGuard, 0,
+      std::vector<DispatchCandidate>{{0, 100, 80, 0, 0, 0}}, {},
+      ReleaseAwareOptions{1'000, 0, 0, 1'000},
+      PolicyIntervention::FixedGuardSuppressWait);
+  check(fixed_no_wait_without_guard.selected_index == 0 &&
+            fixed_no_wait_without_guard.pcas_action == PcasAction::NotApplicable &&
+            fixed_no_wait_without_guard.pcas_fallback_reason ==
+                PcasFallbackReason::None &&
+            fixed_no_wait_without_guard.forecasts_examined == 0,
+        "fixed-guard no-wait leaves the unguarded EDF path unchanged");
+}
+
+void test_pcas_direct_batch_dispatch_preserves_admission_contract() {
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 1;
+  options.policy = SchedulingPolicy::Pcas;
+  options.pcas = PcasOptions{ReleaseAwareOptions{1'000'000, 0, 0, 1'000'000},
+                             2, 1'000'000'000};
+  VehicleServiceFramework runtime(options);
+  check(runtime.register_service("control", [](const RuntimeRequest&) {}) &&
+            runtime.start_paused(),
+        "PCAS direct-dispatch fixture starts paused");
+  const auto now = monotonic_now_ns();
+  check(runtime.configure_release_forecasts({
+            {now, now + 1'000'000, 1, 0,
+             JobId{"control", 0, "run-1"}}}),
+        "PCAS direct-dispatch fixture configures forecast index");
+  check(runtime.release_workers(), "PCAS direct-dispatch fixture releases worker");
+  RuntimeRequest item{JobRelease{JobId{"control", 0, "run-1"}, now,
+                                 now + 1'000'000, std::nullopt},
+                      now, 0, 1, 0};
+  check(runtime.dispatch("control", item) == DispatchResult::InvalidRequest,
+        "PCAS keeps per-job dispatch rejected in favor of batch admission");
+  const auto batch_result =
+      runtime.dispatch_same_release_batch({{"control", std::move(item)}});
+  check(batch_result == std::vector<DispatchResult>{DispatchResult::Accepted},
+        "PCAS direct batch dispatch accepts a valid request");
+  check(runtime.wait_idle(std::chrono::seconds(2)),
+        "PCAS direct batch dispatch drains admitted work");
+  runtime.stop();
+}
+
+void test_pcas_prediction_step_budget_is_shared_and_exact() {
+  const std::vector<DispatchCandidate> candidates{
+      {0, 50, 80, 0, 0, 0}, {0, 200, 10, 1, 0, 1}};
+  const std::vector<ReleaseForecast> forecasts{
+      {50, 500, 1, 0, {}, std::uint64_t{0}, std::uint16_t{1000}}};
+  PcasOptions options{ReleaseAwareOptions{1'000, 0, 0, 500}, 3, 1'000};
+
+  options.counterfactual_budget = 100'000;
+  options.prediction_step_budget = 1;
+  const auto exhausted = select_pcas(0, candidates, forecasts, options);
+  check(exhausted.selected_index == 0 &&
+            exhausted.pcas_fallback_reason == PcasFallbackReason::BudgetExhausted &&
+            exhausted.pcas_prediction_steps == 1 &&
+            exhausted.pcas_prediction_steps <= exhausted.pcas_prediction_step_budget,
+        "PCAS small prediction budget aborts before the next simulation step");
+
+  options.prediction_step_budget = 10'000;
+  const auto complete = select_pcas(0, candidates, forecasts, options);
+  check(complete.pcas_prediction_steps > 1 &&
+            complete.pcas_prediction_steps <= options.prediction_step_budget,
+        "PCAS shares one step counter across baseline, alternative, and WAIT predictors");
+
+  options.prediction_step_budget = complete.pcas_prediction_steps;
+  const auto exact = select_pcas(0, candidates, forecasts, options);
+  check(exact.pcas_fallback_reason != PcasFallbackReason::BudgetExhausted &&
+            exact.pcas_prediction_steps == options.prediction_step_budget,
+        "PCAS exact step boundary completes without exceeding the cap");
+
+  options.prediction_step_budget = complete.pcas_prediction_steps - 1;
+  const auto one_step_short = select_pcas(0, candidates, forecasts, options);
+  check(one_step_short.pcas_fallback_reason == PcasFallbackReason::BudgetExhausted &&
+            one_step_short.pcas_prediction_steps <= options.prediction_step_budget,
+        "PCAS one step below the boundary falls back without overrun");
+
+  std::vector<DispatchCandidate> large_candidates;
+  std::vector<ReleaseForecast> large_forecasts;
+  for (std::uint64_t index = 0; index < 1'000; ++index) {
+    large_candidates.push_back({0, 10'000 + index, 1, index, 0, index});
+    large_forecasts.push_back({100 + index, 20'000 + index, 1, index,
+                               {}, std::uint64_t{0}, std::uint16_t{1000}});
+  }
+  options.counterfactual_budget = 100'000;
+  options.prediction_step_budget = 7;
+  large_candidates.front().deadline_ns = 0;
+  const auto large = select_pcas(0, large_candidates, large_forecasts, options);
+  check(large.pcas_fallback_reason == PcasFallbackReason::BudgetExhausted &&
+            large.pcas_prediction_steps <= options.prediction_step_budget,
+        "PCAS large candidate and forecast sets cannot overrun the step cap");
+}
+
+void test_pcas_framework_indexes_multiple_forecasts_for_actual_decision() {
+  const auto origin = monotonic_now_ns();
+  RuntimeOptions options;
+  options.worker_count = 1;
+  options.queue_capacity = 2;
+  options.policy = SchedulingPolicy::Pcas;
+  options.tracing_enabled = true;
+  options.trace_capacity = 32;
+  options.pcas = PcasOptions{ReleaseAwareOptions{100'000'000, 0, 0, 1'000'000'000},
+                             8, 1'000'000'000, 1000};
+  options.release_forecasts = {
+      {origin, origin + 100'000'000, 20'000'000, 0,
+       JobId{"control", 0, "run-1"}, origin, 1000},
+      {origin, origin + 200'000'000, 1'000'000, 1,
+       JobId{"control", 1, "run-1"}, origin, 1000},
+      {origin + 10'000'000, origin + 11'000'000, 1'000'000, 2,
+       JobId{"future", 0, "run-1"}, origin, 1000},
+  };
+  VehicleServiceFramework runtime(options);
+  check(runtime.register_service("control", [](const RuntimeRequest&) {}) &&
+            runtime.start(),
+        "PCAS multi-forecast framework fixture starts");
+  const auto actual_release = monotonic_now_ns();
+  const auto make_request = [&](const std::uint64_t sequence,
+                               const std::uint64_t deadline,
+                               const std::uint64_t cost) {
+    return RuntimeRequest{JobRelease{JobId{"control", sequence, "run-1"},
+                                     origin, deadline, std::nullopt},
+                          actual_release, 0, cost, sequence};
+  };
+  const auto results = runtime.dispatch_same_release_batch({
+      {"control", make_request(0, origin + 100'000'000, 20'000'000)},
+      {"control", make_request(1, origin + 200'000'000, 1'000'000)}});
+  check(results == std::vector<DispatchResult>{DispatchResult::Accepted,
+                                               DispatchResult::Accepted} &&
+            runtime.wait_idle(std::chrono::seconds(2)),
+        "PCAS multi-forecast framework fixture drains admitted candidates");
+  runtime.stop();
+  const auto events = runtime.dispatch_telemetry_snapshot();
+  const auto selected = std::find_if(events.begin(), events.end(), [](const auto& event) {
+    return event.outcome == DispatchTelemetryOutcome::Selected;
+  });
+  check(selected != events.end() && events.size() >= 3,
+        "PCAS indexed three-forecast path drains through the real runtime");
 }
 
 std::vector<std::uint64_t> tied_order(const SchedulingPolicy policy) {
@@ -860,6 +1182,10 @@ void test_wait_resume_clock_failure_is_explicit_without_fake_timestamp() {
 
 int main() {
   test_fifo_priority_and_edf_baselines();
+  test_pcas_bounded_counterfactuals_and_fallbacks();
+  test_pcas_direct_batch_dispatch_preserves_admission_contract();
+  test_pcas_prediction_step_budget_is_shared_and_exact();
+  test_pcas_framework_indexes_multiple_forecasts_for_actual_decision();
   test_policy_ties_preserve_enqueue_order();
   test_multiworker_service_dispatch();
   test_trace_toggle_and_deterministic_cpu_work();

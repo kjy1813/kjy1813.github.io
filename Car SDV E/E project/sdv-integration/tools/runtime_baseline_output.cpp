@@ -36,6 +36,36 @@ const char* wake_reason_label(const DispatchWakeReason reason) {
   return "INVALID";
 }
 
+const char* pcas_action_label(const PcasAction action) {
+  switch (action) {
+    case PcasAction::NotApplicable: return "NOT_APPLICABLE";
+    case PcasAction::EdfFastPath: return "EDF_FAST_PATH";
+    case PcasAction::Alternative: return "ALTERNATIVE";
+    case PcasAction::Wait: return "WAIT";
+    case PcasAction::FallbackEdf: return "FALLBACK_EDF";
+    case PcasAction::ForcedDefer: return "FORCED_DEFER";
+    case PcasAction::WaitSuppressed: return "WAIT_SUPPRESSED";
+  }
+  return "INVALID";
+}
+
+const char* pcas_reason_label(const PcasFallbackReason reason) {
+  switch (reason) {
+    case PcasFallbackReason::None: return "NONE";
+    case PcasFallbackReason::MissingForecast: return "MISSING_FORECAST";
+    case PcasFallbackReason::LowConfidenceCost: return "LOW_CONFIDENCE_COST";
+    case PcasFallbackReason::ForecastStale: return "FORECAST_STALE";
+    case PcasFallbackReason::BudgetExhausted: return "BUDGET_EXHAUSTED";
+    case PcasFallbackReason::ConstraintUncertain: return "CONSTRAINT_UNCERTAIN";
+    case PcasFallbackReason::ForecastUncertain: return "FORECAST_UNCERTAIN";
+    case PcasFallbackReason::CounterfactualDisabled: return "COUNTERFACTUAL_DISABLED";
+    case PcasFallbackReason::RiskGateDisabled: return "RISK_GATE_DISABLED";
+    case PcasFallbackReason::AlternativeDisabled: return "ALTERNATIVE_DISABLED";
+    case PcasFallbackReason::WaitDisabled: return "WAIT_DISABLED";
+  }
+  return "INVALID";
+}
+
 const char* comparison_label(const ClockComparisonStatus status) {
   switch (status) {
     case ClockComparisonStatus::SameDomain: return "SAME_DOMAIN";
@@ -232,10 +262,56 @@ bool write_dispatch_records(const RunSummary& summary,
         event.idle_started_ns && event.actual_resume_ns) {
       dispatch_output << *event.actual_resume_ns - *event.idle_started_ns;
     }
-    dispatch_output << ','
-                    << (event.wake_reason == DispatchWakeReason::ClockUnavailable
-                            ? "CLOCK_UNAVAILABLE" : "COMPLETE")
-                    << '\n';
+     dispatch_output << ','
+                     << (event.wake_reason == DispatchWakeReason::ClockUnavailable
+                             ? "CLOCK_UNAVAILABLE" : "COMPLETE")
+                     << '\n';
+    if (!dispatch_output) return false;
+  }
+  return true;
+}
+
+bool write_pcas_dispatch_records(const RunSummary& summary,
+                                 std::ostream& dispatch_output) {
+  for (const auto& event : summary.dispatch_events) {
+    dispatch_output << summary.run_id << ',' << event.event_sequence << ','
+                    << event.worker_index << ',' << outcome_label(event.outcome)
+                    << ',';
+    if (event.selected_id) dispatch_output << event.selected_id->task_id;
+    dispatch_output << ',';
+    if (event.selected_id) dispatch_output << event.selected_id->sequence;
+    dispatch_output << ',';
+    if (event.selected_enqueue_order) dispatch_output << *event.selected_enqueue_order;
+    dispatch_output << ',';
+    if (event.decision_started_ns) dispatch_output << *event.decision_started_ns;
+    dispatch_output << ',';
+    if (event.decision_completed_ns) dispatch_output << *event.decision_completed_ns;
+    dispatch_output << ',';
+    if (event.decision_started_ns && event.decision_completed_ns) dispatch_output << *event.decision_completed_ns - *event.decision_started_ns;
+    dispatch_output << ',';
+    if (event.requested_wake_ns) dispatch_output << *event.requested_wake_ns;
+    dispatch_output << ',';
+    if (event.actual_resume_ns) dispatch_output << *event.actual_resume_ns;
+    dispatch_output << ',';
+    if (event.outcome == DispatchTelemetryOutcome::Wait && event.actual_resume_ns && event.decision_completed_ns) dispatch_output << *event.actual_resume_ns - *event.decision_completed_ns;
+    dispatch_output << ',' << wake_reason_label(event.wake_reason) << ',';
+    if (event.idle_started_ns) dispatch_output << *event.idle_started_ns;
+    dispatch_output << ',';
+    if (event.outcome == DispatchTelemetryOutcome::NoReadyIdle && event.idle_started_ns && event.actual_resume_ns) dispatch_output << *event.actual_resume_ns - *event.idle_started_ns;
+    dispatch_output << ',' << (event.wake_reason == DispatchWakeReason::ClockUnavailable ? "CLOCK_UNAVAILABLE" : "COMPLETE")
+                    << ',' << pcas_action_label(event.pcas_action)
+                    << ',' << pcas_reason_label(event.pcas_fallback_reason)
+                    << ',' << event.pcas_candidates_evaluated
+                    << ',' << event.pcas_baseline_loss_ns
+                    << ',' << event.pcas_selected_loss_ns << ',';
+    if (event.pcas_execute_loss_ns) dispatch_output << *event.pcas_execute_loss_ns;
+    dispatch_output << ',';
+     if (event.pcas_alternative_loss_ns) dispatch_output << *event.pcas_alternative_loss_ns;
+     dispatch_output << ',';
+     if (event.pcas_wait_loss_ns) dispatch_output << *event.pcas_wait_loss_ns;
+     dispatch_output << ',' << event.pcas_prediction_steps << ','
+                     << event.pcas_prediction_step_budget;
+     dispatch_output << '\n';
     if (!dispatch_output) return false;
   }
   return true;
@@ -407,9 +483,46 @@ void print_summary(const RunSummary& summary, const bool tracing_enabled) {
             << "\nrelease_lateness_ns_p95=" << percentile(release_lateness, 95)
             << "\nrelease_lateness_ns_p99=" << percentile(release_lateness, 99)
             << "\nrelease_lateness_ns_max_observed=" << release_lateness.back()
-      << "\nmeasured_duration_ns=" << summary.measured_duration_ns
-      << "\nmeasured_duration_semantics=timeline_anchor_to_successful_wait_idle_observation"
-      << "\nvalid_result_delivery_throughput_per_second="
+             << "\nmeasured_duration_ns=" << summary.measured_duration_ns
+             << "\nmeasured_duration_semantics=timeline_anchor_to_successful_wait_idle_observation"
+             << "\nactive_window_start_ns=";
+   if (summary.active_window_start_ns) std::cerr << *summary.active_window_start_ns;
+   else std::cerr << "UNKNOWN";
+   std::cerr << "\nactive_window_end_ns=";
+   if (summary.active_window_end_ns) std::cerr << *summary.active_window_end_ns;
+   else std::cerr << "UNKNOWN";
+   std::cerr << "\nactive_wall_ns=";
+   if (summary.active_wall_ns) std::cerr << *summary.active_wall_ns;
+   else std::cerr << "UNKNOWN";
+   std::cerr
+             << "\nactive_window_semantics=outer_MONOTONIC_bracket_before_start_CPU_call_through_after_end_CPU_call"
+             << "\nactive_scope=all_threads_in_this_process_from_after_release_workers_to_after_successful_wait_idle; excludes_stop_and_serialization"
+             << "\nactive_clock_alignment=CPU_and_wall_endpoints_are_not_simultaneous; bracket_skew_is_reported"
+             << "\nactive_start_bracket_ns=";
+   if (summary.active_start_bracket_ns) std::cerr << *summary.active_start_bracket_ns;
+   else std::cerr << "UNKNOWN";
+   std::cerr << "\nactive_end_bracket_ns=";
+   if (summary.active_end_bracket_ns) std::cerr << *summary.active_end_bracket_ns;
+   else std::cerr << "UNKNOWN";
+   std::cerr << "\nactive_total_bracket_skew_ns=";
+   if (summary.active_total_bracket_skew_ns) {
+     std::cerr << *summary.active_total_bracket_skew_ns;
+   } else {
+     std::cerr << "UNKNOWN";
+   }
+    std::cerr << "\nactive_process_cpu_clock=CLOCK_PROCESS_CPUTIME_ID"
+              << "\nactive_process_cpu_ns=";
+   if (summary.active_process_cpu_ns) std::cerr << *summary.active_process_cpu_ns;
+   else std::cerr << "UNKNOWN";
+   std::cerr << "\nactive_process_cpu_utilization=";
+   if (summary.active_process_cpu_utilization) {
+     std::cerr << *summary.active_process_cpu_utilization;
+   } else {
+     std::cerr << "UNKNOWN";
+   }
+   std::cerr
+             << "\nwhole_process_rusage_semantics=unchanged_external_RUSAGE_CHILDREN_runner_interval"
+       << "\nvalid_result_delivery_throughput_per_second="
              << static_cast<double>(counts.completed_on_time + counts.late) /
                     measured_seconds
              << "\nsource_generated_event_count="

@@ -1,6 +1,7 @@
 #include "runtime_baseline_collection.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <set>
 #include <tuple>
 #include <utility>
@@ -373,6 +374,43 @@ bool attach_trace(RunCollection& collection) {
 
 }
 
+std::optional<ActiveExecutionMetrics> make_active_execution_metrics(
+    const RunCollection::ProcessCpuEndpoint& start,
+    const RunCollection::ProcessCpuEndpoint& end) {
+  ActiveExecutionMetrics metrics{};
+  if (start.wall_before_ns && end.wall_after_ns &&
+      *end.wall_after_ns >= *start.wall_before_ns) {
+    metrics.wall_start_ns = *start.wall_before_ns;
+    metrics.wall_end_ns = *end.wall_after_ns;
+    metrics.wall_ns = *end.wall_after_ns - *start.wall_before_ns;
+  }
+  if (start.wall_before_ns && start.wall_after_ns &&
+      *start.wall_after_ns >= *start.wall_before_ns) {
+    metrics.start_bracket_ns =
+        *start.wall_after_ns - *start.wall_before_ns;
+  }
+  if (end.wall_before_ns && end.wall_after_ns &&
+      *end.wall_after_ns >= *end.wall_before_ns) {
+    metrics.end_bracket_ns = *end.wall_after_ns - *end.wall_before_ns;
+  }
+  if (metrics.start_bracket_ns && metrics.end_bracket_ns &&
+      *metrics.start_bracket_ns <=
+          std::numeric_limits<std::uint64_t>::max() - *metrics.end_bracket_ns) {
+    metrics.total_bracket_skew_ns =
+        *metrics.start_bracket_ns + *metrics.end_bracket_ns;
+  }
+  if (start.process_cpu_ns && end.process_cpu_ns &&
+      *end.process_cpu_ns >= *start.process_cpu_ns) {
+    metrics.process_cpu_ns = *end.process_cpu_ns - *start.process_cpu_ns;
+  }
+  if (metrics.wall_ns && *metrics.wall_ns > 0 && metrics.process_cpu_ns) {
+    metrics.process_cpu_utilization =
+        static_cast<double>(*metrics.process_cpu_ns) /
+        static_cast<double>(*metrics.wall_ns);
+  }
+  return metrics;
+}
+
 std::optional<RunSummary> finalize_run(RunCollection collection,
                                        const std::uint64_t drain_end_ns) {
   if (!attach_outcomes(collection) || !attach_freshness_checks(collection) ||
@@ -380,6 +418,9 @@ std::optional<RunSummary> finalize_run(RunCollection collection,
       !attach_dispatch_events(collection) ||
       !attach_trace(collection)) return std::nullopt;
   if (drain_end_ns <= collection.start_ns) return std::nullopt;
+  const auto active_metrics = make_active_execution_metrics(
+      collection.active_start_endpoint, collection.active_end_endpoint);
+  if (!active_metrics) return std::nullopt;
   std::vector<CompletionRecord> records;
   records.reserve(collection.records.size());
   std::uint64_t checksum = 0;
@@ -407,7 +448,12 @@ std::optional<RunSummary> finalize_run(RunCollection collection,
         collection.runtime_counts, std::move(records),
         std::move(collection.dispatch_events),
         std::move(collection.source_events), collection.trace.size(),
-       drain_end_ns - collection.start_ns, checksum, high_water, telemetry};
+        drain_end_ns - collection.start_ns, checksum, high_water, telemetry,
+        active_metrics->wall_start_ns, active_metrics->wall_end_ns,
+        active_metrics->wall_ns, active_metrics->process_cpu_ns,
+        active_metrics->process_cpu_utilization,
+        active_metrics->start_bracket_ns, active_metrics->end_bracket_ns,
+        active_metrics->total_bracket_skew_ns};
 }
 
 }

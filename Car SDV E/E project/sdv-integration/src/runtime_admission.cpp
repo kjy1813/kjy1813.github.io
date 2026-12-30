@@ -24,7 +24,8 @@ bool valid_request(const RuntimeRequest& request, const std::uint64_t now_ns) {
 bool release_aware_policy(const SchedulingPolicy policy) {
   return policy == SchedulingPolicy::FixedLookaheadGuard ||
          policy == SchedulingPolicy::ReleaseAwareEdf ||
-         policy == SchedulingPolicy::ReleaseAwareCostSlack;
+         policy == SchedulingPolicy::ReleaseAwareCostSlack ||
+         policy == SchedulingPolicy::Pcas;
 }
 
 bool same_job_id(const zonalsdv::common::JobId& left,
@@ -36,18 +37,27 @@ bool same_job_id(const zonalsdv::common::JobId& left,
 bool valid_release_aware_options(const RuntimeOptions& options) {
   if (!release_aware_policy(options.policy)) {
     return !options.release_aware.has_value() &&
+           !options.pcas.has_value() &&
            options.release_forecasts.empty();
   }
-  if (options.worker_count != 1 || !options.release_aware.has_value() ||
+  const auto* release_options = options.policy == SchedulingPolicy::Pcas
+      ? (options.pcas ? &options.pcas->release_aware : nullptr)
+      : (options.release_aware ? &*options.release_aware : nullptr);
+  if (options.worker_count != 1 || release_options == nullptr ||
+      (options.policy == SchedulingPolicy::Pcas &&
+       (options.pcas->counterfactual_budget == 0 ||
+        options.pcas->counterfactual_budget > max_release_forecast_count ||
+        options.pcas->forecast_stale_after_ns == 0 ||
+        options.pcas->forecast_stale_after_ns > max_release_aware_interval_ns)) ||
       options.release_forecasts.size() > max_release_forecast_count ||
-      options.release_aware->lookahead_ns == 0 ||
-      options.release_aware->max_defer_ns == 0 ||
+      release_options->lookahead_ns == 0 ||
+      release_options->max_defer_ns == 0 ||
       (options.policy == SchedulingPolicy::FixedLookaheadGuard &&
-       options.release_aware->lookahead_ns < options.release_aware->guard_ns) ||
-      options.release_aware->lookahead_ns > max_release_aware_interval_ns ||
-      options.release_aware->release_jitter_ns > max_release_aware_interval_ns ||
-      options.release_aware->guard_ns > max_release_aware_interval_ns ||
-      options.release_aware->max_defer_ns > max_release_aware_interval_ns) {
+       release_options->lookahead_ns < release_options->guard_ns) ||
+      release_options->lookahead_ns > max_release_aware_interval_ns ||
+      release_options->release_jitter_ns > max_release_aware_interval_ns ||
+      release_options->guard_ns > max_release_aware_interval_ns ||
+      release_options->max_defer_ns > max_release_aware_interval_ns) {
     return false;
   }
   std::unordered_set<std::uint64_t> forecast_indices;
@@ -72,8 +82,8 @@ bool valid_release_aware_options(const RuntimeOptions& options) {
     if (cost_aware) {
       const auto interval_ns = forecast.deadline_ns - forecast.release_ns;
       if (forecast.estimated_cost_ns > interval_ns ||
-          options.release_aware->guard_ns >
-              interval_ns - forecast.estimated_cost_ns) {
+          release_options->guard_ns >
+               interval_ns - forecast.estimated_cost_ns) {
         return false;
       }
     }

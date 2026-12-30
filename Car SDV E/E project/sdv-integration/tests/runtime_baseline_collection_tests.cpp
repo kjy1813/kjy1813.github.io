@@ -26,6 +26,9 @@ using zonalsdv::sdv::baseline::RunCollection;
 using zonalsdv::sdv::baseline::SourceEventStatus;
 using zonalsdv::sdv::baseline::SourceGenerationEvent;
 using zonalsdv::sdv::baseline::finalize_run;
+using zonalsdv::sdv::baseline::make_active_execution_metrics;
+using ProcessCpuEndpoint =
+    zonalsdv::sdv::baseline::RunCollection::ProcessCpuEndpoint;
 
 int failures = 0;
 
@@ -136,6 +139,51 @@ void test_duplicate_terminal_identity_fails_closed() {
         "duplicate terminal identity fails collection closed");
 }
 
+void test_active_metrics_math_and_utilization() {
+  const auto metrics = make_active_execution_metrics(
+      ProcessCpuEndpoint{100, 1'000, 110},
+      ProcessCpuEndpoint{290, 1'200, 300});
+  check(metrics.has_value() && metrics->wall_ns == 200 &&
+            metrics->wall_start_ns == 100 && metrics->wall_end_ns == 300 &&
+            metrics->process_cpu_ns == 200 &&
+            metrics->process_cpu_utilization == 1.0 &&
+            metrics->start_bracket_ns == 10 && metrics->end_bracket_ns == 10 &&
+            metrics->total_bracket_skew_ns == 20,
+        "active metrics use checked outer wall bracket and CPU deltas");
+}
+
+void test_active_metrics_clock_unavailable_is_unknown() {
+  const auto metrics = make_active_execution_metrics(
+      ProcessCpuEndpoint{100, std::nullopt, 110},
+      ProcessCpuEndpoint{290, 1'200, 300});
+  check(metrics.has_value() && metrics->wall_ns == 200 &&
+            !metrics->process_cpu_ns.has_value() &&
+            !metrics->process_cpu_utilization.has_value(),
+        "active process CPU is unknown when an endpoint is unavailable");
+}
+
+void test_active_metrics_negative_delta_is_rejected_or_unknown() {
+  const auto wall_invalid = make_active_execution_metrics(
+      ProcessCpuEndpoint{300, 1'000, 310},
+      ProcessCpuEndpoint{100, 1'200, 110});
+  const auto cpu_invalid = make_active_execution_metrics(
+      ProcessCpuEndpoint{100, 1'200, 110},
+      ProcessCpuEndpoint{290, 1'000, 300});
+  check(wall_invalid.has_value() && !wall_invalid->wall_ns,
+        "active wall clock reversal becomes unknown");
+  check(cpu_invalid.has_value() && !cpu_invalid->process_cpu_ns.has_value(),
+        "active process CPU reversal is retained as unknown");
+}
+
+void test_active_metrics_missing_wall_endpoint_is_unknown() {
+  const auto metrics = make_active_execution_metrics(
+      ProcessCpuEndpoint{std::nullopt, 1'000, 110},
+      ProcessCpuEndpoint{290, 1'200, 300});
+  check(metrics.has_value() && !metrics->wall_ns.has_value() &&
+            !metrics->process_cpu_utilization.has_value(),
+        "active utilization is unknown when a monotonic bracket endpoint is missing");
+}
+
 void test_invalid_clock_interval_fails_closed() {
   std::vector<std::optional<CompletionRecord>> records;
   records.emplace_back(record(0));
@@ -221,6 +269,10 @@ void test_source_observations_must_be_monotonic() {
 }
 
 int main() {
+  test_active_metrics_math_and_utilization();
+  test_active_metrics_clock_unavailable_is_unknown();
+  test_active_metrics_negative_delta_is_rejected_or_unknown();
+  test_active_metrics_missing_wall_endpoint_is_unknown();
   test_duplicate_terminal_identity_fails_closed();
   test_invalid_clock_interval_fails_closed();
   test_invalid_terminal_clock_fails_closed();

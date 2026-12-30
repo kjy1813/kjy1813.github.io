@@ -86,11 +86,26 @@ int main(const int argc, char** argv) {
     std::cerr << failure << '\n';
     return 2;
   }
+  auto pcas_dispatch_csv = DurableOutputFile::open(
+      bundle->pcas_dispatch_result_path, output_error);
+  if (!pcas_dispatch_csv) {
+    bundle_csv->finish(output_error);
+    dispatch_csv->finish(output_error);
+    const std::string failure{"unable to open PCAS dispatch result path"};
+    ExecutionResult execution;
+    execution.exit_code = 2;
+    execution.failure = failure;
+    zonalsdv::sdv::baseline::finalize_run_bundle(*bundle, execution,
+                                                  bundle_error);
+    std::cerr << failure << '\n';
+    return 2;
+  }
   auto source_csv = DurableOutputFile::open(bundle->source_samples_path,
                                              output_error);
   if (!source_csv) {
     bundle_csv->finish(output_error);
     dispatch_csv->finish(output_error);
+    pcas_dispatch_csv->finish(output_error);
     const std::string failure{"unable to open source sample result path"};
     ExecutionResult execution;
     execution.exit_code = 2;
@@ -108,6 +123,7 @@ int main(const int argc, char** argv) {
     if (!requested_csv) {
       bundle_csv->finish(output_error);
       dispatch_csv->finish(output_error);
+      pcas_dispatch_csv->finish(output_error);
       source_csv->finish(output_error);
       const std::string failure{"unable to open CSV output path"};
       ExecutionResult execution;
@@ -122,17 +138,20 @@ int main(const int argc, char** argv) {
   }
   TeeBuffer tee_buffer{bundle_csv->stream().rdbuf(), mirror_output->rdbuf()};
   std::ostream csv_output{&tee_buffer};
-  auto execution = run(options, csv_output, dispatch_csv->stream(),
-                       source_csv->stream());
+   auto execution = run(options, csv_output, dispatch_csv->stream(),
+                        pcas_dispatch_csv->stream(),
+                        source_csv->stream());
   csv_output.flush();
   dispatch_csv->stream().flush();
+  pcas_dispatch_csv->stream().flush();
   source_csv->stream().flush();
   const bool bundle_finished = bundle_csv->finish(output_error);
   const bool dispatch_finished = dispatch_csv->finish(output_error);
+  const bool pcas_dispatch_finished = pcas_dispatch_csv->finish(output_error);
   const bool source_finished = source_csv->finish(output_error);
   const bool requested_finished = !requested_csv ||
                                   requested_csv->finish(output_error);
-  if (!csv_output || !dispatch_finished || !source_finished || !bundle_finished ||
+  if (!csv_output || !dispatch_finished || !pcas_dispatch_finished || !source_finished || !bundle_finished ||
       !requested_finished) {
     execution.exit_code = 2;
     execution.failure = "CSV output write, flush or sync failed";

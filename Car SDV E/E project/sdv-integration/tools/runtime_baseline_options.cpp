@@ -24,13 +24,32 @@ bool parse_unsigned(const std::string_view text, std::uint64_t& value) {
   return result.ec == std::errc{} && result.ptr == text.data() + text.size();
 }
 
-bool parse_policy(const std::string_view text, SchedulingPolicy& policy) {
+bool parse_policy(const std::string_view text, SchedulingPolicy& policy,
+                  zonalsdv::sdv::PolicyIntervention& intervention) {
+  intervention = zonalsdv::sdv::PolicyIntervention::None;
   if (text == "fifo") policy = SchedulingPolicy::Fifo;
   else if (text == "static-priority") policy = SchedulingPolicy::StaticPriority;
   else if (text == "edf") policy = SchedulingPolicy::EarliestDeadlineFirst;
   else if (text == "fixed-guard") policy = SchedulingPolicy::FixedLookaheadGuard;
   else if (text == "release-edf") policy = SchedulingPolicy::ReleaseAwareEdf;
   else if (text == "cost-slack") policy = SchedulingPolicy::ReleaseAwareCostSlack;
+  else if (text == "pcas") policy = SchedulingPolicy::Pcas;
+  else if (text == "pcas-no-counterfactual") {
+    policy = SchedulingPolicy::Pcas;
+    intervention = zonalsdv::sdv::PolicyIntervention::PcasNoCounterfactual;
+  } else if (text == "pcas-no-risk-gate") {
+    policy = SchedulingPolicy::Pcas;
+    intervention = zonalsdv::sdv::PolicyIntervention::PcasNoRiskGate;
+  } else if (text == "pcas-no-alternative") {
+    policy = SchedulingPolicy::Pcas;
+    intervention = zonalsdv::sdv::PolicyIntervention::PcasNoAlternative;
+  } else if (text == "pcas-no-wait") {
+    policy = SchedulingPolicy::Pcas;
+    intervention = zonalsdv::sdv::PolicyIntervention::PcasNoWait;
+  } else if (text == "fixed-guard-no-wait") {
+    policy = SchedulingPolicy::FixedLookaheadGuard;
+    intervention = zonalsdv::sdv::PolicyIntervention::FixedGuardSuppressWait;
+  }
   else return false;
   return true;
 }
@@ -101,6 +120,10 @@ bool parse_optional_flags(const int argc, char** argv, Options& options,
   bool source_sample_period_seen = false;
   bool clock_uncertainty_seen = false;
   bool freshness_uncertainty_seen = false;
+  bool pcas_budget_seen = false;
+  bool pcas_prediction_step_budget_seen = false;
+  bool pcas_stale_seen = false;
+  bool pcas_confidence_seen = false;
   for (int index = 11; index < argc; index += 2) {
     const std::string_view flag{argv[index]};
     const std::string_view value{argv[index + 1]};
@@ -154,6 +177,25 @@ bool parse_optional_flags(const int argc, char** argv, Options& options,
       if (!parse_unsigned(value, parsed)) return false;
       options.freshness_uncertainty_limit_ns = parsed;
       freshness_uncertainty_seen = true;
+    } else if (flag == "--pcas-budget" && !pcas_budget_seen) {
+      if (!parse_unsigned(value, options.pcas_budget) || options.pcas_budget == 0) {
+        return false;
+      }
+      pcas_budget_seen = true;
+    } else if (flag == "--pcas-prediction-step-budget" &&
+               !pcas_prediction_step_budget_seen) {
+      if (!parse_unsigned(value, options.pcas_prediction_step_budget) ||
+          options.pcas_prediction_step_budget == 0) return false;
+      pcas_prediction_step_budget_seen = true;
+    } else if (flag == "--pcas-stale-after-ns" && !pcas_stale_seen) {
+      if (!parse_unsigned(value, options.pcas_stale_after_ns) ||
+          options.pcas_stale_after_ns == 0) return false;
+      pcas_stale_seen = true;
+    } else if (flag == "--pcas-confidence-milli" && !pcas_confidence_seen) {
+      std::uint64_t parsed = 0;
+      if (!parse_unsigned(value, parsed) || parsed > 1000) return false;
+      options.pcas_confidence_milli = static_cast<std::uint16_t>(parsed);
+      pcas_confidence_seen = true;
     } else if (flag == "--task") {
       TaskConfig task;
       if (!parse_task(value, task)) return false;
@@ -173,7 +215,7 @@ bool parse_optional_flags(const int argc, char** argv, Options& options,
 
 void print_usage() {
   std::cerr << "Usage: runtime_baseline RUN_ID REPEATS JOBS WORK_ITERATIONS WORKERS "
-               "QUEUE_CAPACITY fifo|static-priority|edf|fixed-guard|release-edf|cost-slack "
+               "QUEUE_CAPACITY fifo|static-priority|edf|fixed-guard|fixed-guard-no-wait|release-edf|cost-slack|pcas|pcas-no-counterfactual|pcas-no-risk-gate|pcas-no-alternative|pcas-no-wait "
                "on|off PERIOD_NS RELATIVE_DEADLINE_NS [--csv-output PATH] "
                "[--bundle-output PATH] [--seed N] [--trace-capacity N] "
                "[--admission-mode per-job|same-release-batch] [--lookahead-ns N] "
@@ -181,10 +223,13 @@ void print_usage() {
                  "[--result-freshness-limit-ns N] "
                  "[--source-sample-period-ns N] "
                  "[--configured-clock-offset-uncertainty-ns N] "
-                "[--freshness-uncertainty-limit-ns N] "
+                  "[--freshness-uncertainty-limit-ns N] [--pcas-budget N] "
+                  "[--pcas-prediction-step-budget N] "
+                  "[--pcas-stale-after-ns N] "
+                  "[--pcas-confidence-milli 0..1000] "
                "[--task ID,JOBS,PERIOD_NS,DEADLINE_NS,PHASE_NS,PRIORITY,"
                "BURST_SIZE,WORK_ITERATIONS[,ESTIMATED_COST_NS]]...\n"
-                "fixed-guard, release-edf, and cost-slack require one worker, "
+                 "fixed-guard, release-edf, cost-slack, and pcas require one worker, "
                 "same-release-batch, and all four bounded-policy options; "
                 "fixed-guard requires lookahead-ns greater than or equal to guard-ns; "
                "release-edf and cost-slack also require per-task cost estimates; "
@@ -200,7 +245,8 @@ bool parse_options(const int argc, char** argv, Options& options) {
       !parse_unsigned(argv[4], options.work_iterations) ||
       !parse_unsigned(argv[5], options.workers) ||
       !parse_unsigned(argv[6], options.queue_capacity) ||
-      !parse_policy(argv[7], options.policy)) return false;
+       !parse_policy(argv[7], options.policy, options.intervention)) return false;
+  options.policy_name = argv[7];
   const std::string_view trace{argv[8]};
   if (trace != "on" && trace != "off") return false;
   options.tracing_enabled = trace == "on";
@@ -234,10 +280,12 @@ bool parse_options(const int argc, char** argv, Options& options) {
   }
   const bool release_aware = options.policy == SchedulingPolicy::FixedLookaheadGuard ||
        options.policy == SchedulingPolicy::ReleaseAwareEdf ||
-       options.policy == SchedulingPolicy::ReleaseAwareCostSlack;
+       options.policy == SchedulingPolicy::ReleaseAwareCostSlack ||
+       options.policy == SchedulingPolicy::Pcas;
   const bool estimates_required =
-      options.policy == SchedulingPolicy::ReleaseAwareEdf ||
-      options.policy == SchedulingPolicy::ReleaseAwareCostSlack;
+       options.policy == SchedulingPolicy::ReleaseAwareEdf ||
+       options.policy == SchedulingPolicy::ReleaseAwareCostSlack ||
+       options.policy == SchedulingPolicy::Pcas;
   const bool estimates_present = std::all_of(
       options.tasks.begin(), options.tasks.end(),
       [](const auto& task) { return task.estimated_cost_ns > 0; });
@@ -250,8 +298,14 @@ bool parse_options(const int argc, char** argv, Options& options) {
        options.release_jitter_ns <= max_release_aware_interval_ns &&
        options.guard_ns <= max_release_aware_interval_ns &&
        options.max_defer_ns <= max_release_aware_interval_ns &&
-        options.admission_mode == AdmissionMode::SameReleaseBatch &&
-         (!estimates_required || estimates_present));
+         options.admission_mode == AdmissionMode::SameReleaseBatch &&
+          (!estimates_required || estimates_present));
+  const bool pcas_options_valid = options.policy != SchedulingPolicy::Pcas ||
+       (options.pcas_budget > 0 && options.pcas_budget <= 100'000 &&
+        options.pcas_prediction_step_budget > 0 &&
+        options.pcas_prediction_step_budget <= 10'000'000 &&
+       options.pcas_stale_after_ns > 0 &&
+       options.pcas_stale_after_ns <= max_release_aware_interval_ns);
   const bool freshness_options_valid =
       (options.result_freshness_limit_ns.has_value() &&
        options.source_sample_period_ns.has_value() &&
@@ -273,7 +327,7 @@ bool parse_options(const int argc, char** argv, Options& options) {
                           options.jobs - options.repetitions + 1 &&
       options.period_ns <= maximum_run_duration_ns &&
       (options.jobs - 1) <= maximum_run_duration_ns / options.period_ns &&
-       release_options_valid && freshness_options_valid;
+        release_options_valid && pcas_options_valid && freshness_options_valid;
 }
 
 }

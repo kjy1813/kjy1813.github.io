@@ -168,6 +168,18 @@ add_test(NAME runtime_baseline_release_policy
           -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
           -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_release_policy.cmake"
 )
+add_test(NAME runtime_baseline_pcas
+  COMMAND "${CMAKE_COMMAND}"
+          -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>
+          -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_pcas.cmake"
+)
+add_test(NAME runtime_baseline_pcas_ablations
+  COMMAND "${CMAKE_COMMAND}"
+          -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>
+          -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_pcas_ablations.cmake"
+)
 add_test(NAME runtime_baseline_contention
   COMMAND "${CMAKE_COMMAND}"
           -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>

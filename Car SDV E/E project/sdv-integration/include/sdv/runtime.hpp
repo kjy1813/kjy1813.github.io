@@ -28,6 +28,7 @@ enum class SchedulingPolicy {
   FixedLookaheadGuard,
   ReleaseAwareEdf,
   ReleaseAwareCostSlack,
+  Pcas,
 };
 
 enum class DispatchResult {
@@ -72,6 +73,39 @@ enum class DispatchWakeReason {
   ClockUnavailable,
 };
 
+enum class PcasAction {
+  NotApplicable,
+  EdfFastPath,
+  Alternative,
+  Wait,
+  FallbackEdf,
+  ForcedDefer,
+  WaitSuppressed,
+};
+
+enum class PcasFallbackReason {
+  None,
+  MissingForecast,
+  LowConfidenceCost,
+  ForecastStale,
+  BudgetExhausted,
+  ConstraintUncertain,
+  ForecastUncertain,
+  CounterfactualDisabled,
+  RiskGateDisabled,
+  AlternativeDisabled,
+  WaitDisabled,
+};
+
+enum class PolicyIntervention {
+  None,
+  PcasNoCounterfactual,
+  PcasNoRiskGate,
+  PcasNoAlternative,
+  PcasNoWait,
+  FixedGuardSuppressWait,
+};
+
 inline constexpr std::size_t max_worker_count = 64;
 inline constexpr std::size_t max_queue_capacity = 100'000;
 inline constexpr std::size_t max_trace_capacity = 100'000;
@@ -98,12 +132,23 @@ struct ReleaseAwareOptions {
   std::uint64_t max_defer_ns;
 };
 
+struct PcasOptions {
+  ReleaseAwareOptions release_aware;
+  std::size_t counterfactual_budget{3};
+  std::uint64_t forecast_stale_after_ns{0};
+  std::uint16_t minimum_confidence_milli{1000};
+  PolicyIntervention intervention{PolicyIntervention::None};
+  std::uint64_t prediction_step_budget{10'000};
+};
+
 struct ReleaseForecast {
   std::uint64_t release_ns;
   std::uint64_t deadline_ns;
   std::uint64_t estimated_cost_ns;
   std::uint64_t forecast_index{0};
   zonalsdv::common::JobId id{};
+  std::optional<std::uint64_t> observed_at_ns{};
+  std::optional<std::uint16_t> confidence_milli{};
 };
 
 struct DispatchCandidate {
@@ -119,13 +164,28 @@ struct DispatchDecision {
   std::optional<std::size_t> selected_index;
   std::optional<std::uint64_t> wake_ns;
   std::size_t forecasts_examined{0};
+  PcasAction pcas_action{PcasAction::NotApplicable};
+  PcasFallbackReason pcas_fallback_reason{PcasFallbackReason::None};
+  std::size_t pcas_candidates_evaluated{0};
+  std::uint64_t pcas_baseline_loss_ns{0};
+  std::uint64_t pcas_selected_loss_ns{0};
+  std::optional<std::uint64_t> pcas_execute_loss_ns{std::nullopt};
+  std::optional<std::uint64_t> pcas_alternative_loss_ns{std::nullopt};
+  std::optional<std::uint64_t> pcas_wait_loss_ns{std::nullopt};
+  std::uint64_t pcas_prediction_steps{0};
+  std::uint64_t pcas_prediction_step_budget{0};
 };
 
 [[nodiscard]] DispatchDecision select_release_aware(
     SchedulingPolicy policy, std::uint64_t now_ns,
     const std::vector<DispatchCandidate>& candidates,
     const std::vector<ReleaseForecast>& forecasts,
-    const ReleaseAwareOptions& options);
+    const ReleaseAwareOptions& options,
+    PolicyIntervention intervention = PolicyIntervention::None);
+
+[[nodiscard]] DispatchDecision select_pcas(
+    std::uint64_t now_ns, const std::vector<DispatchCandidate>& candidates,
+    const std::vector<ReleaseForecast>& forecasts, const PcasOptions& options);
 
 struct BatchDispatchItem {
   std::string service_id;
@@ -139,6 +199,8 @@ struct RuntimeOptions {
   bool tracing_enabled{false};
   std::size_t trace_capacity{4096};
   std::optional<ReleaseAwareOptions> release_aware;
+  std::optional<PcasOptions> pcas;
+  PolicyIntervention intervention{PolicyIntervention::None};
   std::vector<ReleaseForecast> release_forecasts;
   std::function<std::uint64_t()> monotonic_clock{monotonic_now_ns};
   std::function<std::optional<std::uint64_t>()> thread_cpu_clock{
@@ -171,6 +233,16 @@ struct DispatchTelemetryEvent {
   std::optional<std::uint64_t> actual_resume_ns;
   DispatchWakeReason wake_reason;
   std::optional<std::uint64_t> idle_started_ns;
+  PcasAction pcas_action{PcasAction::NotApplicable};
+  PcasFallbackReason pcas_fallback_reason{PcasFallbackReason::None};
+  std::size_t pcas_candidates_evaluated{0};
+  std::uint64_t pcas_baseline_loss_ns{0};
+  std::uint64_t pcas_selected_loss_ns{0};
+  std::optional<std::uint64_t> pcas_execute_loss_ns{std::nullopt};
+  std::optional<std::uint64_t> pcas_alternative_loss_ns{std::nullopt};
+  std::optional<std::uint64_t> pcas_wait_loss_ns{std::nullopt};
+  std::uint64_t pcas_prediction_steps{0};
+  std::uint64_t pcas_prediction_step_budget{0};
 };
 
 struct RuntimeCounts {

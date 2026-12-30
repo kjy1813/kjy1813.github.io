@@ -41,7 +41,7 @@ void VehicleServiceFramework::initialize_release_forecasts() {
     release_forecast_positions_.emplace(forecast.forecast_index, position);
     release_forecast_tree_[release_forecast_tree_leaves_ + position] = position;
   }
-  if (options_.release_aware.has_value()) {
+  if (options_.release_aware.has_value() || options_.pcas.has_value()) {
     for (auto node = release_forecast_tree_leaves_; node-- > 1;) {
       release_forecast_tree_[node] = choose_forecast_position(
           release_forecast_tree_[node * 2],
@@ -201,9 +201,14 @@ void VehicleServiceFramework::worker_loop(const std::size_t worker_index) {
             actual_resume_ns < decision_completed_ns) {
           record_dispatch_telemetry(DispatchTelemetryEvent{
               0, worker_index, DispatchTelemetryOutcome::Wait, std::nullopt,
-              std::nullopt, decision_started_ns, decision_completed_ns, wake_ns,
-              std::nullopt, DispatchWakeReason::ClockUnavailable,
-              std::nullopt});
+               std::nullopt, decision_started_ns, decision_completed_ns, wake_ns,
+               std::nullopt, DispatchWakeReason::ClockUnavailable,
+               std::nullopt, decision.pcas_action, decision.pcas_fallback_reason,
+               decision.pcas_candidates_evaluated, decision.pcas_baseline_loss_ns,
+                decision.pcas_selected_loss_ns, decision.pcas_execute_loss_ns,
+                 decision.pcas_alternative_loss_ns, decision.pcas_wait_loss_ns,
+                 decision.pcas_prediction_steps,
+                 decision.pcas_prediction_step_budget});
           ++counts_.dispatch_clock_unavailable;
           invalidate_clock_locked();
           active_worker_runtime = nullptr;
@@ -217,7 +222,12 @@ void VehicleServiceFramework::worker_loop(const std::size_t worker_index) {
         record_dispatch_telemetry(DispatchTelemetryEvent{
             0, worker_index, DispatchTelemetryOutcome::Wait, std::nullopt,
             std::nullopt, decision_started_ns, decision_completed_ns, wake_ns,
-            actual_resume_ns, wake_reason, std::nullopt});
+            actual_resume_ns, wake_reason, std::nullopt, decision.pcas_action,
+            decision.pcas_fallback_reason, decision.pcas_candidates_evaluated,
+              decision.pcas_baseline_loss_ns, decision.pcas_selected_loss_ns,
+              decision.pcas_execute_loss_ns, decision.pcas_alternative_loss_ns,
+              decision.pcas_wait_loss_ns, decision.pcas_prediction_steps,
+              decision.pcas_prediction_step_budget});
         continue;
       }
       const auto selected = queue_.begin() +
@@ -228,10 +238,15 @@ void VehicleServiceFramework::worker_loop(const std::size_t worker_index) {
           0, worker_index, DispatchTelemetryOutcome::Selected, selected_id,
           selected_enqueue_order, decision_started_ns, decision_completed_ns,
           std::nullopt, std::nullopt, DispatchWakeReason::NotApplicable,
-          std::nullopt});
+           std::nullopt, decision.pcas_action, decision.pcas_fallback_reason,
+           decision.pcas_candidates_evaluated, decision.pcas_baseline_loss_ns,
+             decision.pcas_selected_loss_ns, decision.pcas_execute_loss_ns,
+             decision.pcas_alternative_loss_ns, decision.pcas_wait_loss_ns,
+             decision.pcas_prediction_steps,
+             decision.pcas_prediction_step_budget});
       queued = std::move(*selected);
       queue_.erase(selected);
-      if (options_.release_aware.has_value()) {
+      if (options_.release_aware.has_value() || options_.pcas.has_value()) {
         observe_forecast_locked(queued.request.forecast_index);
       }
       const auto dequeued_ns = current_time_ns();

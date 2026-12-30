@@ -84,7 +84,7 @@ if(no_overwrite_result EQUAL 0 OR
    NOT csv_before_no_overwrite STREQUAL csv_after_no_overwrite)
   message(FATAL_ERROR "existing external CSV was overwritten")
 endif()
-foreach(protected_artifact manifest.json config.json result.csv decisions.csv source_samples.csv)
+foreach(protected_artifact manifest.json config.json result.csv decisions.csv decisions.pcas.v2.csv source_samples.csv)
   string(REPLACE "." "-" protected_id "${protected_artifact}")
   set(protected_path "${bundle_path}/${protected_artifact}")
   set(protected_bundle "${TEST_ROOT}/runtime-baseline-protected-${protected_id}")

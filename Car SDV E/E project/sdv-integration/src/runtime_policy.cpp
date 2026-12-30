@@ -23,6 +23,8 @@ std::uint64_t guarded_latest_start(const ReleaseForecast& forecast,
 }
 
 std::size_t edf_index(const std::vector<DispatchCandidate>& candidates) {
+  // Mandatory EDF ordering is bounded by the runtime queue capacity, not the
+  // PCAS prediction-step budget, and is not part of counterfactual simulation.
   std::size_t selected = 0;
   for (std::size_t index = 1; index < candidates.size(); ++index) {
     if (candidates[index].deadline_ns < candidates[selected].deadline_ns ||
@@ -34,13 +36,117 @@ std::size_t edf_index(const std::vector<DispatchCandidate>& candidates) {
   return selected;
 }
 
+struct PredictedJob {
+  std::uint64_t release_ns;
+  std::uint64_t deadline_ns;
+  std::uint64_t cost_ns;
+  std::uint64_t enqueue_order;
+  bool completed{false};
+};
+
+struct PredictionStepBudget {
+  explicit PredictionStepBudget(const std::uint64_t limit) : limit(limit) {}
+
+  bool charge() {
+    if (used >= limit) {
+      exhausted = true;
+      return false;
+    }
+    ++used;
+    return true;
+  }
+
+  std::uint64_t limit;
+  std::uint64_t used{0};
+  bool exhausted{false};
+};
+
+std::optional<std::uint64_t> predicted_edf_loss(
+    const std::uint64_t now_ns, const std::uint64_t start_ns,
+    const std::vector<DispatchCandidate>& candidates,
+    const std::optional<std::size_t> forced_first,
+    const std::vector<ReleaseForecast>& forecasts,
+    const std::uint64_t guard_ns, PredictionStepBudget& step_budget) {
+  if (start_ns < now_ns || candidates.empty()) return std::nullopt;
+  std::vector<PredictedJob> jobs;
+  // Do not reserve from raw input sizes: charged pushes bound capacity by the
+  // remaining prediction budget without making an allocator-size assumption.
+  for (const auto& candidate : candidates) {
+    if (!step_budget.charge()) return std::nullopt;
+    jobs.push_back(PredictedJob{start_ns, candidate.deadline_ns,
+                                candidate.estimated_cost_ns,
+                                candidate.enqueue_order});
+  }
+  for (const auto& forecast : forecasts) {
+    if (!step_budget.charge()) return std::nullopt;
+    if (forecast.estimated_cost_ns == 0 ||
+        forecast.deadline_ns < forecast.release_ns) {
+      return std::nullopt;
+    }
+    jobs.push_back(PredictedJob{forecast.release_ns, forecast.deadline_ns,
+                                forecast.estimated_cost_ns,
+                                forecast.forecast_index});
+  }
+
+  std::uint64_t time_ns = start_ns;
+  std::uint64_t loss_ns = 0;
+  bool forced_first_pending = forced_first.has_value();
+  std::size_t completed_count = 0;
+  while (completed_count < jobs.size()) {
+    if (!step_budget.charge()) return std::nullopt;
+    std::optional<std::size_t> selected;
+    if (forced_first_pending) {
+      selected = forced_first;
+      forced_first_pending = false;
+    } else {
+      for (std::size_t index = 0; index < jobs.size(); ++index) {
+        if (!step_budget.charge()) return std::nullopt;
+        if (jobs[index].completed || jobs[index].release_ns > time_ns) {
+          continue;
+        }
+        if (!selected.has_value() ||
+            jobs[index].deadline_ns < jobs[*selected].deadline_ns ||
+            (jobs[index].deadline_ns == jobs[*selected].deadline_ns &&
+             jobs[index].enqueue_order < jobs[*selected].enqueue_order)) {
+          selected = index;
+        }
+      }
+    }
+    if (!selected.has_value() || jobs[*selected].completed ||
+        jobs[*selected].release_ns > time_ns) {
+       std::optional<std::uint64_t> next_release;
+       for (const auto& job : jobs) {
+         if (!step_budget.charge()) return std::nullopt;
+         if (!job.completed && job.release_ns > time_ns &&
+            (!next_release.has_value() || job.release_ns < *next_release)) {
+          next_release = job.release_ns;
+        }
+      }
+      if (!next_release.has_value()) return std::nullopt;
+      time_ns = *next_release;
+      continue;
+    }
+    const auto finish_ns = saturating_add(
+        time_ns, saturating_add(jobs[*selected].cost_ns, guard_ns));
+    if (finish_ns > jobs[*selected].deadline_ns) {
+      loss_ns = saturating_add(loss_ns,
+                               finish_ns - jobs[*selected].deadline_ns);
+    }
+    time_ns = finish_ns;
+    jobs[*selected].completed = true;
+    ++completed_count;
+  }
+  return saturating_add(loss_ns, start_ns - now_ns);
+}
+
 }
 
 DispatchDecision select_release_aware(
     const SchedulingPolicy policy, const std::uint64_t now_ns,
     const std::vector<DispatchCandidate>& candidates,
     const std::vector<ReleaseForecast>& forecasts,
-    const ReleaseAwareOptions& options) {
+    const ReleaseAwareOptions& options,
+    const PolicyIntervention intervention) {
   if (candidates.empty()) return {};
   const auto baseline = edf_index(candidates);
   std::size_t oldest = 0;
@@ -102,6 +208,10 @@ DispatchDecision select_release_aware(
     }
     if (guarded == nullptr) {
       return {baseline, std::nullopt, forecasts_examined};
+    }
+    if (intervention == PolicyIntervention::FixedGuardSuppressWait) {
+      return {baseline, std::nullopt, forecasts_examined,
+              PcasAction::WaitSuppressed, PcasFallbackReason::WaitDisabled};
     }
     return {std::nullopt,
             std::min(earliest_defer_deadline,
@@ -174,6 +284,245 @@ DispatchDecision select_release_aware(
           forecasts_examined};
 }
 
+DispatchDecision select_pcas(
+    const std::uint64_t now_ns, const std::vector<DispatchCandidate>& candidates,
+    const std::vector<ReleaseForecast>& forecasts, const PcasOptions& options) {
+  if (candidates.empty()) return {};
+  const auto baseline = edf_index(candidates);
+  PredictionStepBudget prediction_budget(options.prediction_step_budget);
+  const auto make_decision = [&](const std::optional<std::size_t> selected,
+                                 const std::optional<std::uint64_t> wake,
+                                 const PcasAction action,
+                                 const PcasFallbackReason reason,
+                                 const std::size_t evaluated,
+                                 const std::optional<std::uint64_t> execute_loss,
+                                 const std::optional<std::uint64_t> alternative_loss,
+                                 const std::optional<std::uint64_t> wait_loss,
+                                 const std::uint64_t selected_loss) {
+     DispatchDecision result{selected, wake, 0, action, reason, evaluated,
+                             execute_loss.value_or(0), selected_loss};
+    result.pcas_execute_loss_ns = execute_loss;
+    result.pcas_alternative_loss_ns = alternative_loss;
+    result.pcas_wait_loss_ns = wait_loss;
+    result.pcas_prediction_steps = prediction_budget.used;
+    result.pcas_prediction_step_budget = prediction_budget.limit;
+    return result;
+  };
+  const auto fallback = [&](const PcasFallbackReason reason,
+                            const std::size_t evaluated = 0) {
+    return make_decision(baseline, std::nullopt, PcasAction::FallbackEdf,
+                         reason, evaluated, std::nullopt, std::nullopt,
+                          std::nullopt, 0);
+  };
+  for (const auto& candidate : candidates) {
+    if (candidate.estimated_cost_ns == 0) {
+      return fallback(PcasFallbackReason::LowConfidenceCost);
+    }
+  }
+  if (options.intervention == PolicyIntervention::PcasNoCounterfactual) {
+    if (options.counterfactual_budget == 0) {
+      return fallback(PcasFallbackReason::BudgetExhausted);
+    }
+    return fallback(PcasFallbackReason::CounterfactualDisabled);
+  }
+  const auto baseline_finish = saturating_add(
+      now_ns, saturating_add(candidates[baseline].estimated_cost_ns,
+                             options.release_aware.guard_ns));
+  std::optional<std::size_t> forced_defer;
+  for (std::size_t index = 0; index < candidates.size(); ++index) {
+    const auto defer_cap = saturating_add(
+        candidates[index].deferred_since_ns, options.release_aware.max_defer_ns);
+    if (defer_cap <= now_ns &&
+        (!forced_defer.has_value() ||
+         candidates[index].deferred_since_ns <
+             candidates[*forced_defer].deferred_since_ns)) {
+      forced_defer = index;
+    }
+  }
+  if (forced_defer.has_value()) {
+    return make_decision(forced_defer, std::nullopt, PcasAction::ForcedDefer,
+                         PcasFallbackReason::ConstraintUncertain, 0,
+                         std::nullopt, std::nullopt, std::nullopt, 0);
+  }
+  const bool baseline_safe = baseline_finish <= candidates[baseline].deadline_ns;
+  if (baseline_safe && forecasts.empty() &&
+      options.intervention != PolicyIntervention::PcasNoRiskGate) {
+    return make_decision(baseline, std::nullopt, PcasAction::EdfFastPath,
+                         PcasFallbackReason::None, 0, std::nullopt,
+                         std::nullopt, std::nullopt, 0);
+  }
+  if (forecasts.empty()) return fallback(PcasFallbackReason::MissingForecast);
+  if (options.counterfactual_budget == 0 ||
+      candidates.size() - 1 > options.counterfactual_budget) {
+    return fallback(PcasFallbackReason::BudgetExhausted);
+  }
+
+  const auto horizon_end = saturating_add(now_ns, options.release_aware.lookahead_ns);
+  const ReleaseForecast* threat = nullptr;
+  std::uint64_t threat_latest_start = std::numeric_limits<std::uint64_t>::max();
+  std::size_t forecasts_examined = 0;
+  bool stale_forecast = false;
+  bool uncertain_forecast = false;
+  std::vector<ReleaseForecast> modeled_forecasts;
+  for (const auto& forecast : forecasts) {
+    // Forecast preparation is prediction work and must precede validation or
+    // copying so configured forecast counts cannot bypass the shared cap.
+    if (!prediction_budget.charge()) {
+      return fallback(PcasFallbackReason::BudgetExhausted, forecasts_examined);
+    }
+    if (++forecasts_examined > options.counterfactual_budget) {
+      return fallback(PcasFallbackReason::BudgetExhausted, forecasts_examined);
+    }
+    if (forecast.release_ns > horizon_end || forecast.release_ns <= now_ns) {
+      continue;
+    }
+    if (!forecast.observed_at_ns.has_value() ||
+        !forecast.confidence_milli.has_value() ||
+        *forecast.observed_at_ns > now_ns ||
+        *forecast.confidence_milli < options.minimum_confidence_milli) {
+      uncertain_forecast = true;
+      continue;
+    }
+    if (options.forecast_stale_after_ns == 0 ||
+        now_ns > saturating_add(*forecast.observed_at_ns,
+                                options.forecast_stale_after_ns)) {
+      stale_forecast = true;
+      continue;
+    }
+    if (forecast.estimated_cost_ns == 0 ||
+        forecast.deadline_ns < forecast.release_ns) {
+      uncertain_forecast = true;
+      continue;
+    }
+    modeled_forecasts.push_back(forecast);
+    const auto latest_start = guarded_latest_start(
+        forecast, options.release_aware.guard_ns);
+    if (baseline_finish > latest_start &&
+        (threat == nullptr || latest_start < threat_latest_start)) {
+      threat = &forecast;
+      threat_latest_start = latest_start;
+    }
+  }
+  if (stale_forecast) {
+    return fallback(PcasFallbackReason::ForecastStale, forecasts_examined);
+  }
+  if (uncertain_forecast) {
+    return fallback(PcasFallbackReason::ForecastUncertain, forecasts_examined);
+  }
+  if (threat == nullptr && baseline_safe) {
+    if (options.intervention == PolicyIntervention::PcasNoRiskGate) {
+      return make_decision(baseline, std::nullopt, PcasAction::FallbackEdf,
+                           PcasFallbackReason::RiskGateDisabled,
+                           forecasts_examined, std::nullopt, std::nullopt,
+                           std::nullopt, 0);
+    }
+    return make_decision(baseline, std::nullopt, PcasAction::EdfFastPath,
+                         PcasFallbackReason::None, forecasts_examined,
+                         std::nullopt, std::nullopt, std::nullopt, 0);
+  }
+
+  std::optional<std::size_t> alternative;
+  std::size_t evaluated = 0;
+  const auto baseline_loss = predicted_edf_loss(
+      now_ns, now_ns, candidates, baseline, modeled_forecasts,
+      options.release_aware.guard_ns, prediction_budget);
+  if (!baseline_loss.has_value()) {
+    return fallback(prediction_budget.exhausted
+                        ? PcasFallbackReason::BudgetExhausted
+                        : PcasFallbackReason::ForecastUncertain,
+                    forecasts_examined);
+  }
+  const auto baseline_loss_value = *baseline_loss;
+  std::optional<std::uint64_t> alternative_loss;
+  for (std::size_t index = 0;
+       index < candidates.size() &&
+       options.intervention != PolicyIntervention::PcasNoAlternative; ++index) {
+    ++evaluated;
+    if (index == baseline) continue;
+    const auto candidate_loss = predicted_edf_loss(
+        now_ns, now_ns, candidates, index, modeled_forecasts,
+        options.release_aware.guard_ns, prediction_budget);
+    if (!candidate_loss.has_value()) {
+      return fallback(prediction_budget.exhausted
+                          ? PcasFallbackReason::BudgetExhausted
+                          : PcasFallbackReason::ForecastUncertain,
+                      forecasts_examined);
+    }
+    if (!alternative_loss.has_value() || *candidate_loss < *alternative_loss ||
+        (*candidate_loss == *alternative_loss && alternative.has_value() &&
+         candidates[index].enqueue_order <
+               candidates[*alternative].enqueue_order)) {
+      alternative = index;
+      alternative_loss = *candidate_loss;
+    }
+  }
+  const auto defer_cap = saturating_add(candidates[baseline].deferred_since_ns,
+                                        options.release_aware.max_defer_ns);
+  const auto wake = threat == nullptr
+      ? std::optional<std::uint64_t>{}
+      : std::optional<std::uint64_t>{std::min(defer_cap, threat->release_ns)};
+  std::optional<std::uint64_t> wait_loss;
+  if (wake.has_value() && *wake > now_ns) {
+    wait_loss = predicted_edf_loss(
+        now_ns, *wake, candidates, std::nullopt, modeled_forecasts,
+        options.release_aware.guard_ns, prediction_budget);
+    if (!wait_loss.has_value()) {
+      return fallback(prediction_budget.exhausted
+                          ? PcasFallbackReason::BudgetExhausted
+                          : PcasFallbackReason::ForecastUncertain,
+                      forecasts_examined);
+    }
+  }
+  const bool alternative_wins = alternative_loss.has_value() &&
+                                *alternative_loss < baseline_loss_value;
+  if (alternative_wins &&
+      (!wait_loss.has_value() || *alternative_loss <= *wait_loss)) {
+    return make_decision(alternative, std::nullopt, PcasAction::Alternative,
+                          PcasFallbackReason::None, evaluated, baseline_loss_value,
+                         alternative_loss, wait_loss, *alternative_loss);
+  }
+  if (wait_loss.has_value() && *wait_loss < baseline_loss_value &&
+      options.intervention != PolicyIntervention::PcasNoWait &&
+      (!alternative_loss.has_value() || *wait_loss < *alternative_loss)) {
+    const auto wait_reason =
+        options.intervention == PolicyIntervention::PcasNoAlternative
+            ? PcasFallbackReason::AlternativeDisabled
+            : PcasFallbackReason::ConstraintUncertain;
+    return make_decision(std::nullopt, wake, PcasAction::Wait,
+                         wait_reason, evaluated,
+                          baseline_loss_value, alternative_loss, wait_loss,
+                         *wait_loss);
+  }
+  if (!wake.has_value() || *wake <= now_ns) {
+    std::optional<std::size_t> forced;
+    for (std::size_t index = 0; index < candidates.size(); ++index) {
+      const auto cap = saturating_add(candidates[index].deferred_since_ns,
+                                      options.release_aware.max_defer_ns);
+      if (cap <= now_ns &&
+          (!forced.has_value() || candidates[index].deferred_since_ns <
+                                      candidates[*forced].deferred_since_ns)) {
+        forced = index;
+      }
+    }
+    if (forced.has_value()) {
+      return make_decision(forced, std::nullopt, PcasAction::ForcedDefer,
+                           PcasFallbackReason::ConstraintUncertain,
+                            evaluated, baseline_loss_value, alternative_loss,
+                            wait_loss, baseline_loss_value);
+    }
+  }
+  const auto fallback_reason =
+      options.intervention == PolicyIntervention::PcasNoWait
+          ? PcasFallbackReason::WaitDisabled
+          : options.intervention == PolicyIntervention::PcasNoAlternative
+              ? PcasFallbackReason::AlternativeDisabled
+              : PcasFallbackReason::ConstraintUncertain;
+  return make_decision(baseline, std::nullopt, PcasAction::FallbackEdf,
+                       fallback_reason, evaluated,
+                        baseline_loss_value, alternative_loss, wait_loss,
+                        baseline_loss_value);
+}
+
 bool VehicleServiceFramework::precedes(const QueuedRequest& left,
                                        const QueuedRequest& right) const {
   switch (options_.policy) {
@@ -188,6 +537,11 @@ bool VehicleServiceFramework::precedes(const QueuedRequest& left,
     case SchedulingPolicy::FixedLookaheadGuard:
     case SchedulingPolicy::ReleaseAwareEdf:
     case SchedulingPolicy::ReleaseAwareCostSlack:
+      if (left.request.release.deadline_ns != right.request.release.deadline_ns) {
+        return left.request.release.deadline_ns < right.request.release.deadline_ns;
+      }
+      return left.enqueue_order < right.enqueue_order;
+    case SchedulingPolicy::Pcas:
       if (left.request.release.deadline_ns != right.request.release.deadline_ns) {
         return left.request.release.deadline_ns < right.request.release.deadline_ns;
       }
@@ -212,7 +566,8 @@ DispatchDecision VehicleServiceFramework::next_dispatch(
   }
   if (earliest_expired.has_value()) return {*earliest_expired, std::nullopt};
 
-  if (!options_.release_aware.has_value() || stopping_) {
+  if ((!options_.release_aware.has_value() && !options_.pcas.has_value()) ||
+      stopping_) {
     auto selected = queue_.cbegin();
     for (auto current = std::next(queue_.cbegin()); current != queue_.cend();
          ++current) {
@@ -233,9 +588,12 @@ DispatchDecision VehicleServiceFramework::next_dispatch(
   if (const auto threat = most_constrained_forecast(now_ns)) {
     unseen_forecasts.push_back(*threat);
   }
-  auto decision = select_release_aware(options_.policy, now_ns, candidates,
-                                       unseen_forecasts,
-                                       *options_.release_aware);
+  auto decision = options_.policy == SchedulingPolicy::Pcas
+      ? select_pcas(now_ns, candidates, unseen_forecasts,
+                    *options_.pcas)
+      : select_release_aware(options_.policy, now_ns, candidates,
+                             unseen_forecasts, *options_.release_aware,
+                             options_.intervention);
   if (!decision.selected_index.has_value() && earliest_ttl.has_value() &&
       (!decision.wake_ns.has_value() || *earliest_ttl < *decision.wake_ns)) {
     decision.wake_ns = earliest_ttl;

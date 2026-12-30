@@ -41,6 +41,20 @@ std::string policy_name(const SchedulingPolicy policy) {
     case SchedulingPolicy::FixedLookaheadGuard: return "fixed-guard";
     case SchedulingPolicy::ReleaseAwareEdf: return "release-edf";
     case SchedulingPolicy::ReleaseAwareCostSlack: return "cost-slack";
+    case SchedulingPolicy::Pcas: return "pcas";
+  }
+  return "UNKNOWN";
+}
+
+std::string intervention_name(const zonalsdv::sdv::PolicyIntervention intervention) {
+  using zonalsdv::sdv::PolicyIntervention;
+  switch (intervention) {
+    case PolicyIntervention::None: return "none";
+    case PolicyIntervention::PcasNoCounterfactual: return "pcas-no-counterfactual";
+    case PolicyIntervention::PcasNoRiskGate: return "pcas-no-risk-gate";
+    case PolicyIntervention::PcasNoAlternative: return "pcas-no-alternative";
+    case PolicyIntervention::PcasNoWait: return "pcas-no-wait";
+    case PolicyIntervention::FixedGuardSuppressWait: return "fixed-guard-no-wait";
   }
   return "UNKNOWN";
 }
@@ -127,20 +141,35 @@ std::string render_normalized_config(const RunBundle& bundle) {
          << "  \"work_iterations\": " << options.work_iterations << ",\n"
          << "  \"workers\": " << options.workers << ",\n"
          << "  \"queue_capacity\": " << options.queue_capacity << ",\n"
-         << "  \"policy\": " << json_string(policy_name(options.policy)) << ",\n"
+          << "  \"policy\": " << json_string(policy_name(options.policy)) << ",\n"
+          << "  \"policy_name\": " << json_string(options.policy_name) << ",\n"
+          << "  \"policy_intervention\": "
+          << json_string(intervention_name(options.intervention)) << ",\n"
           << "  \"admission_mode\": "
           << json_string(admission_mode_name(options.admission_mode)) << ",\n"
           << "  \"lookahead_ns\": " << options.lookahead_ns << ",\n"
           << "  \"release_jitter_ns\": " << options.release_jitter_ns << ",\n"
           << "  \"guard_ns\": " << options.guard_ns << ",\n"
-           << "  \"max_defer_ns\": " << options.max_defer_ns << ",\n"
+          << "  \"max_defer_ns\": " << options.max_defer_ns << ",\n"
+           << "  \"pcas_counterfactual_budget\": " << options.pcas_budget << ",\n"
+           << "  \"pcas_prediction_step_budget\": "
+           << options.pcas_prediction_step_budget << ",\n"
+          << "  \"pcas_forecast_stale_after_ns\": " << options.pcas_stale_after_ns << ",\n"
+          << "  \"pcas_confidence_milli\": "
+          << (options.pcas_confidence_milli
+                  ? std::to_string(*options.pcas_confidence_milli)
+                  : std::string{"null"}) << ",\n"
+          << "  \"pcas_confidence_semantics\": \"CONFIGURED_UNVERIFIED; no measured calibration evidence is implied\",\n"
+          << "  \"pcas_minimum_confidence_milli\": 1000,\n"
+          << "  \"pcas_confidence_gate_semantics\": \"fixed runtime acceptance threshold; configured confidence below 1000 is FORECAST_UNCERTAIN\",\n"
            << "  \"estimated_cost_semantics\": \"configured_not_measured_execution\",\n"
            << "  \"policy_cost_basis\": "
            << json_string(options.policy == SchedulingPolicy::FixedLookaheadGuard
                               ? "fixed_release_guard_without_cost_estimates"
                               : "configured_estimated_cost") << ",\n"
              << "  \"decision_duration_semantics\": \"under_lock_next_dispatch_only\",\n"
-             << "  \"measurement_window\": \"timeline anchor to monotonic sample immediately after successful wait_idle; excludes stop, snapshots, collection validation, and serialization\",\n"
+           << "  \"measurement_window\": \"timeline anchor to monotonic sample immediately after successful wait_idle; excludes stop, snapshots, collection validation, and serialization\",\n"
+           << "  \"active_process_cpu_window\": \"CLOCK_PROCESS_CPUTIME_ID delta paired with an outer CLOCK_MONOTONIC bracket: monotonic immediately before and after each CPU endpoint; bracket widths are skew, endpoints are not simultaneous; UNKNOWN on missing endpoint\",\n"
              << "  \"worker_interval_boundaries\": \"wall and CLOCK_THREAD_CPUTIME_ID endpoints are paired at handler entry and immediately after handler return before freshness and terminal bookkeeping\",\n"
              << "  \"decision_duration_boundaries\": \"start after worker wait reacquires runtime mutex; end immediately after next_dispatch; excludes pre-lock wait, dequeue mutation, tracing, and handler\",\n"
              << "  \"dispatch_wait_semantics\": \"WAIT is a policy decision with candidates and a requested wake; it is not no-ready worker idle\",\n"
@@ -197,9 +226,12 @@ std::string render_manifest(const RunBundle& bundle,
   output << "{\n"
          << "  \"schema_version\": 2,\n"
          << "  \"template\": false,\n"
-         << "  \"run_id\": " << json_string(options.run_id) << ",\n"
-         << "  \"admission_mode\": "
-         << json_string(admission_mode_name(options.admission_mode)) << ",\n"
+          << "  \"run_id\": " << json_string(options.run_id) << ",\n"
+          << "  \"admission_mode\": "
+          << json_string(admission_mode_name(options.admission_mode)) << ",\n"
+          << "  \"policy_name\": " << json_string(options.policy_name) << ",\n"
+          << "  \"policy_intervention\": "
+          << json_string(intervention_name(options.intervention)) << ",\n"
          << "  \"status\": " << json_string(completion.status) << ",\n"
          << "  \"exit_code\": ";
   if (completion.exit_code.has_value()) output << *completion.exit_code;
@@ -214,10 +246,10 @@ std::string render_manifest(const RunBundle& bundle,
          << "  },\n"
          << "  \"normalized_config\": " << normalized_config << ",\n"
          << "  \"normalized_config_path\": " << json_string(bundle.config_path) << ",\n"
-         << "  \"normalized_config_sha256\": "
+          << "  \"normalized_config_sha256\": "
          << (bundle.config_sha256 ? json_string(*bundle.config_sha256) : "null") << ",\n"
          << "  \"normalized_config_checksum_status\": "
-         << json_string(bundle.config_checksum_status) << ",\n"
+          << json_string(bundle.config_checksum_status) << ",\n"
          << "  \"source_commit\": "
          << (build_provenance::source_commit_known
                  ? json_string(build_provenance::source_commit)
@@ -291,6 +323,70 @@ std::string render_manifest(const RunBundle& bundle,
   if (completion.execution != nullptr && options.tracing_enabled) {
     output << completion.execution->no_ready_idle_clock_unavailable_count;
   } else output << "null";
+  output << ",\n  \"active_window_count\": ";
+  if (completion.execution != nullptr) output << completion.execution->active_window_count;
+  else output << "null";
+  output << ",\n  \"active_first_window_start_ns\": ";
+  if (completion.execution != nullptr && completion.execution->active_first_window_start_ns) {
+    output << *completion.execution->active_first_window_start_ns;
+  } else output << "null";
+  output << ",\n  \"active_last_window_end_ns\": ";
+  if (completion.execution != nullptr && completion.execution->active_last_window_end_ns) {
+    output << *completion.execution->active_last_window_end_ns;
+  } else output << "null";
+  output << ",\n  \"active_wall_ns\": ";
+  if (completion.execution != nullptr) output << completion.execution->active_wall_ns;
+  else output << "null";
+  output << ",\n  \"active_wall_known_count\": ";
+  if (completion.execution != nullptr) {
+    output << completion.execution->active_wall_known_count;
+  } else output << "null";
+  output << ",\n  \"active_start_bracket_ns\": ";
+  if (completion.execution != nullptr && completion.execution->active_bracket_known_count ==
+          completion.execution->active_window_count) {
+    output << completion.execution->active_start_bracket_ns;
+  } else output << "null";
+  output << ",\n  \"active_end_bracket_ns\": ";
+  if (completion.execution != nullptr && completion.execution->active_bracket_known_count ==
+          completion.execution->active_window_count) {
+    output << completion.execution->active_end_bracket_ns;
+  } else output << "null";
+  output << ",\n  \"active_total_bracket_skew_ns\": ";
+  if (completion.execution != nullptr && completion.execution->active_bracket_known_count ==
+          completion.execution->active_window_count) {
+    output << completion.execution->active_total_bracket_skew_ns;
+  } else output << "null";
+  output << ",\n  \"active_bracket_known_count\": ";
+  if (completion.execution != nullptr) output << completion.execution->active_bracket_known_count;
+  else output << "null";
+  output << ",\n  \"active_process_cpu_ns\": ";
+  if (completion.execution != nullptr &&
+      completion.execution->active_process_cpu_known_count ==
+          completion.execution->active_window_count) {
+    output << completion.execution->active_process_cpu_ns;
+  } else output << "null";
+  output << ",\n  \"active_process_cpu_known_count\": ";
+  if (completion.execution != nullptr) {
+    output << completion.execution->active_process_cpu_known_count;
+  } else output << "null";
+  output << ",\n  \"active_process_cpu_clock_unavailable_count\": ";
+  if (completion.execution != nullptr) {
+    output << completion.execution->active_process_cpu_clock_unavailable_count;
+  } else output << "null";
+  output << ",\n  \"active_process_cpu_utilization\": ";
+  if (completion.execution != nullptr && completion.execution->active_wall_ns > 0 &&
+      completion.execution->active_wall_known_count ==
+          completion.execution->active_window_count &&
+      completion.execution->active_process_cpu_known_count ==
+          completion.execution->active_window_count) {
+    output << static_cast<double>(completion.execution->active_process_cpu_ns) /
+                 static_cast<double>(completion.execution->active_wall_ns);
+  } else output << "null";
+  output << ",\n  \"active_window_boundaries\": \"outer CLOCK_MONOTONIC bracket immediately before start CPU endpoint through immediately after end CPU endpoint; CPU and wall calls are not simultaneous\",\n"
+             "  \"active_scope\": \"all threads in this process after release_workers and through successful wait_idle; excludes stop and serialization\",\n"
+             "  \"active_endpoint_skew\": \"start and end monotonic bracket widths and their checked sum are reported in ns\",\n"
+             "  \"active_process_cpu_clock\": \"CLOCK_PROCESS_CPUTIME_ID; null on endpoint failure\",\n"
+             "  \"whole_process_rusage_semantics\": \"unchanged external RUSAGE_CHILDREN runner interval\"";
   output << ",\n  \"trace_collection_status\": " << json_string(trace_status) << ",\n"
          << "  \"observed_queue_depth_high_water\": ";
   if (completion.execution != nullptr &&
@@ -374,13 +470,20 @@ std::string render_manifest(const RunBundle& bundle,
          << "    \"result\": {\"path\": " << json_string(bundle.result_path)
          << ", \"sha256\": " << (completion.result_hash ? json_string(*completion.result_hash) : "null")
          << ", \"checksum_status\": " << json_string(completion.result_hash_status) << "},\n"
-         << "    \"dispatch_result\": {\"path\": "
+          << "    \"dispatch_result\": {\"path\": "
          << json_string(bundle.dispatch_result_path)
          << ", \"sha256\": "
          << (completion.dispatch_result_hash
                  ? json_string(*completion.dispatch_result_hash) : "null")
          << ", \"checksum_status\": "
-         << json_string(completion.dispatch_result_hash_status) << "},\n"
+          << json_string(completion.dispatch_result_hash_status) << "},\n"
+          << "    \"pcas_dispatch_result\": {\"path\": "
+          << json_string(bundle.pcas_dispatch_result_path)
+           << ", \"schema\": \"decisions.pcas.v2\", \"sha256\": "
+          << (completion.pcas_dispatch_result_hash
+                  ? json_string(*completion.pcas_dispatch_result_hash) : "null")
+          << ", \"checksum_status\": "
+          << json_string(completion.pcas_dispatch_result_hash_status) << "},\n"
          << "    \"source_samples\": {\"path\": "
          << json_string(bundle.source_samples_path)
          << ", \"sha256\": "
@@ -398,12 +501,18 @@ std::string render_manifest(const RunBundle& bundle,
          << "    {\"path\": " << json_string(bundle.result_path)
          << ", \"sha256\": " << (completion.result_hash ? json_string(*completion.result_hash) : "null")
          << ", \"checksum_status\": " << json_string(completion.result_hash_status) << "},\n"
-         << "    {\"path\": " << json_string(bundle.dispatch_result_path)
+          << "    {\"path\": " << json_string(bundle.dispatch_result_path)
          << ", \"sha256\": "
          << (completion.dispatch_result_hash
                  ? json_string(*completion.dispatch_result_hash) : "null")
          << ", \"checksum_status\": "
-         << json_string(completion.dispatch_result_hash_status) << "},\n"
+          << json_string(completion.dispatch_result_hash_status) << "},\n"
+          << "    {\"path\": " << json_string(bundle.pcas_dispatch_result_path)
+           << ", \"schema\": \"decisions.pcas.v2\", \"sha256\": "
+          << (completion.pcas_dispatch_result_hash
+                  ? json_string(*completion.pcas_dispatch_result_hash) : "null")
+          << ", \"checksum_status\": "
+          << json_string(completion.pcas_dispatch_result_hash_status) << "},\n"
          << "    {\"path\": " << json_string(bundle.source_samples_path)
          << ", \"sha256\": "
          << (completion.source_samples_hash
@@ -421,7 +530,9 @@ std::string render_manifest(const RunBundle& bundle,
          << "    \"Handler return is both work completion and result delivery; no independent delivery event exists\",\n"
           << "    \"Queue high-water is the maximum retained trace snapshot; TRACE_DISABLED or TRACE_LOSS means it is unavailable or a lower bound, not a complete runtime maximum\",\n"
            << "    \"Fixed-guard uses no cost estimate; release-edf and cost-slack use configured estimates that are not measured execution costs\",\n"
-           << "    \"Release-aware decisions provide no individual feasibility or hard-real-time guarantee\",\n"
+            << "    \"Release-aware and PCAS decisions provide no individual feasibility or hard-real-time guarantee; estimated costs are configured estimates, not WCET\",\n"
+            << "    \"PCAS has no chain metadata in this runtime; it uses only bounded forecast counterfactuals and falls back explicitly when inputs are unavailable\",\n"
+            << "    \"PCAS forecast confidence and observation age are optional explicit metadata; missing or stale metadata is UNKNOWN and never inferred from scheduled release timestamps\",\n"
            << "    \"NO_READY_IDLE measures only the empty-queue condition-variable wait through mutex reacquisition; it excludes handler execution and is separate from policy WAIT/defer\",\n"
          << "    \"manifest.json is excluded from artifact hashing because it contains artifact digest fields\"\n"
          << "  ]\n}\n";

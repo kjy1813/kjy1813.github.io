@@ -51,6 +51,35 @@ bool sleep_until(const Nanoseconds timestamp_ns) {
   return result == 0;
 }
 
+std::optional<std::uint64_t> process_cpu_now_ns() {
+  timespec timestamp{};
+  if (clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &timestamp) != 0 ||
+      timestamp.tv_sec < 0 || timestamp.tv_nsec < 0 ||
+      timestamp.tv_nsec >= 1'000'000'000L) {
+    return std::nullopt;
+  }
+  const auto seconds = static_cast<std::uint64_t>(timestamp.tv_sec);
+  const auto nanos = static_cast<std::uint64_t>(timestamp.tv_nsec);
+  if (seconds > std::numeric_limits<std::uint64_t>::max() / 1'000'000'000ULL ||
+      seconds * 1'000'000'000ULL >
+          std::numeric_limits<std::uint64_t>::max() - nanos) {
+    return std::nullopt;
+  }
+  return seconds * 1'000'000'000ULL + nanos;
+}
+
+RunCollection::ProcessCpuEndpoint sample_process_cpu_endpoint() {
+  const auto wall_before_ns = zonalsdv::sdv::monotonic_now_ns();
+  const auto process_cpu_ns = process_cpu_now_ns();
+  const auto wall_after_ns = zonalsdv::sdv::monotonic_now_ns();
+  return RunCollection::ProcessCpuEndpoint{
+      wall_before_ns == 0 ? std::nullopt
+                          : std::optional<std::uint64_t>{wall_before_ns},
+      process_cpu_ns,
+      wall_after_ns == 0 ? std::nullopt
+                         : std::optional<std::uint64_t>{wall_after_ns}};
+}
+
 std::optional<RunSummary> run_repetition(const Options& options,
                                          const std::uint64_t repetition) {
   auto run_id = options.run_id + "-r" + std::to_string(repetition + 1);
@@ -61,14 +90,24 @@ std::optional<RunSummary> run_repetition(const Options& options,
   runtime_options.worker_count = static_cast<std::size_t>(options.workers);
   runtime_options.queue_capacity = static_cast<std::size_t>(options.queue_capacity);
   runtime_options.policy = options.policy;
+  runtime_options.intervention = options.intervention;
   runtime_options.tracing_enabled = options.tracing_enabled;
   runtime_options.trace_capacity = static_cast<std::size_t>(options.trace_capacity);
-  if (options.policy == SchedulingPolicy::FixedLookaheadGuard ||
-      options.policy == SchedulingPolicy::ReleaseAwareEdf ||
-      options.policy == SchedulingPolicy::ReleaseAwareCostSlack) {
+   if (options.policy == SchedulingPolicy::FixedLookaheadGuard ||
+       options.policy == SchedulingPolicy::ReleaseAwareEdf ||
+       options.policy == SchedulingPolicy::ReleaseAwareCostSlack) {
     runtime_options.release_aware = ReleaseAwareOptions{
         options.lookahead_ns, options.release_jitter_ns, options.guard_ns,
-        options.max_defer_ns};
+         options.max_defer_ns};
+   } else if (options.policy == SchedulingPolicy::Pcas) {
+      runtime_options.pcas = PcasOptions{
+          ReleaseAwareOptions{options.lookahead_ns, options.release_jitter_ns,
+                              options.guard_ns, options.max_defer_ns},
+            static_cast<std::size_t>(options.pcas_budget),
+            options.pcas_stale_after_ns,
+            1000,
+            options.intervention,
+            options.pcas_prediction_step_budget};
   }
   VehicleServiceFramework runtime(runtime_options);
 
@@ -127,16 +166,24 @@ std::optional<RunSummary> run_repetition(const Options& options,
       return std::nullopt;
     }
   }
-  if (options.policy == SchedulingPolicy::FixedLookaheadGuard ||
-      options.policy == SchedulingPolicy::ReleaseAwareEdf ||
-      options.policy == SchedulingPolicy::ReleaseAwareCostSlack) {
+   if (options.policy == SchedulingPolicy::FixedLookaheadGuard ||
+       options.policy == SchedulingPolicy::ReleaseAwareEdf ||
+       options.policy == SchedulingPolicy::ReleaseAwareCostSlack ||
+       options.policy == SchedulingPolicy::Pcas) {
     std::vector<ReleaseForecast> forecasts;
     forecasts.reserve(plan.size());
-    for (std::size_t index = 0; index < plan.size(); ++index) {
-      const auto& planned = plan[index];
-      forecasts.push_back(ReleaseForecast{
-          planned.release.release_ns, planned.release.deadline_ns,
-          planned.estimated_cost_ns, index, planned.release.id});
+     const auto forecast_observed_at_ns = zonalsdv::sdv::monotonic_now_ns();
+     if (forecast_observed_at_ns == 0) {
+       runtime.stop();
+       return std::nullopt;
+     }
+     for (std::size_t index = 0; index < plan.size(); ++index) {
+       const auto& planned = plan[index];
+       forecasts.push_back(ReleaseForecast{
+           planned.release.release_ns, planned.release.deadline_ns,
+           planned.estimated_cost_ns, index, planned.release.id,
+           forecast_observed_at_ns,
+           options.pcas_confidence_milli});
     }
     if (!runtime.configure_release_forecasts(std::move(forecasts))) {
       runtime.stop();
@@ -183,6 +230,7 @@ std::optional<RunSummary> run_repetition(const Options& options,
     runtime.stop();
     return std::nullopt;
   }
+  const auto active_start_endpoint = sample_process_cpu_endpoint();
 
   const auto advance_sample_producer = [&](const std::uint64_t release_ns) {
     while (sample_producer.has_value() &&
@@ -294,6 +342,7 @@ std::optional<RunSummary> run_repetition(const Options& options,
     runtime.stop();
     return std::nullopt;
   }
+  const auto active_end_endpoint = sample_process_cpu_endpoint();
   runtime.stop();
   if (clock_failed.load()) return std::nullopt;
   auto source_events = sample_producer.has_value()
@@ -305,7 +354,8 @@ std::optional<RunSummary> run_repetition(const Options& options,
         std::move(records), std::move(record_indexes), runtime.terminal_outcomes(),
         runtime.trace_snapshot(), runtime.dispatch_telemetry_snapshot(),
         runtime.counts(), runtime.freshness_checks_snapshot(),
-        std::move(source_events), options.source_sample_period_ns},
+         std::move(source_events), options.source_sample_period_ns,
+         active_start_endpoint, active_end_endpoint},
       drain_end_ns);
 }
 
@@ -313,11 +363,13 @@ std::optional<RunSummary> run_repetition(const Options& options,
 
 ExecutionResult run(const Options& options, std::ostream& csv_output,
                     std::ostream& dispatch_output,
+                    std::ostream& pcas_dispatch_output,
                     std::ostream& source_output) {
   ExecutionResult execution;
   execution.trace_collection_status = TraceCollectionStatus::Partial;
   csv_output << "run_id,task_id,sequence,priority,work_iterations,release_ns,actual_release_ns,release_lateness_ns,enqueue_ns,dequeue_ns,worker_start_ns,deadline_ns,work_completion_ns,result_delivery_ns,terminal_ns,response_ns,actual_response_ns,handler_wall_ns,worker_wall_interval_ns,worker_thread_cpu_interval_ns,worker_index,stage_status,result_delivery_semantics,terminal_status,checksum,trace_terminal_ns,enqueue_event_sequence,dequeue_event_sequence,worker_start_event_sequence,terminal_event_sequence,enqueue_order,enqueue_queue_depth,dequeue_queue_depth,worker_start_queue_depth,terminal_queue_depth,enqueue_active_workers,dequeue_active_workers,worker_start_active_workers,terminal_active_workers,observed_queue_depth_high_water,telemetry_status,decision_started_ns,decision_completed_ns,decision_duration_ns,source_id,signal_id,source_sequence,source_timestamp_ns,source_clock_domain_id,result_freshness_limit_ns,result_check_timestamp_ns,result_check_clock_domain_id,clock_comparison_status,configured_clock_offset_uncertainty_ns,freshness_uncertainty_limit_ns,result_age_ns,result_freshness_outcome,result_freshness_reason\n";
   dispatch_output << "run_id,event_sequence,worker_index,outcome,selected_task_id,selected_sequence,selected_enqueue_order,decision_started_ns,decision_completed_ns,decision_duration_ns,requested_wake_ns,actual_resume_ns,wait_duration_ns,wake_reason,idle_started_ns,no_ready_idle_duration_ns,event_status\n";
+   pcas_dispatch_output << "run_id,event_sequence,worker_index,outcome,selected_task_id,selected_sequence,selected_enqueue_order,decision_started_ns,decision_completed_ns,decision_duration_ns,requested_wake_ns,actual_resume_ns,wait_duration_ns,wake_reason,idle_started_ns,no_ready_idle_duration_ns,event_status,pcas_action,pcas_fallback_reason,pcas_candidates_evaluated,pcas_baseline_loss_ns,pcas_selected_loss_ns,pcas_execute_loss_ns,pcas_alternative_loss_ns,pcas_wait_loss_ns,pcas_prediction_steps,pcas_prediction_step_budget\n";
   source_output << "run_id,event_sequence,source_id,signal_id,source_sequence,scheduled_generation_ns,observation_timestamp_ns,generation_timestamp_ns,generation_lateness_ns,event_status\n";
   for (std::uint64_t repetition = 0; repetition < options.repetitions; ++repetition) {
     const auto summary = run_repetition(options, repetition);
@@ -370,6 +422,31 @@ ExecutionResult run(const Options& options, std::ostream& csv_output,
       }
     }
     execution.offered_count += summary->offered;
+    ++execution.active_window_count;
+    if (summary->active_window_start_ns) {
+      if (!execution.active_first_window_start_ns) {
+        execution.active_first_window_start_ns = *summary->active_window_start_ns;
+      }
+      execution.active_last_window_end_ns = summary->active_window_end_ns;
+    }
+    if (summary->active_wall_ns) {
+      execution.active_wall_ns += *summary->active_wall_ns;
+      ++execution.active_wall_known_count;
+    }
+    if (summary->active_start_bracket_ns && summary->active_end_bracket_ns &&
+        summary->active_total_bracket_skew_ns) {
+      execution.active_start_bracket_ns += *summary->active_start_bracket_ns;
+      execution.active_end_bracket_ns += *summary->active_end_bracket_ns;
+      execution.active_total_bracket_skew_ns +=
+          *summary->active_total_bracket_skew_ns;
+      ++execution.active_bracket_known_count;
+    }
+    if (summary->active_process_cpu_ns) {
+      execution.active_process_cpu_ns += *summary->active_process_cpu_ns;
+      ++execution.active_process_cpu_known_count;
+    } else {
+      ++execution.active_process_cpu_clock_unavailable_count;
+    }
     execution.terminal_conservation_count +=
         summary->runtime_counts.completed_on_time +
         summary->runtime_counts.late + summary->runtime_counts.dropped +
@@ -404,6 +481,12 @@ ExecutionResult run(const Options& options, std::ostream& csv_output,
       execution.failure = "dispatch CSV output write failed";
       return execution;
     }
+    if (!write_pcas_dispatch_records(*summary, pcas_dispatch_output)) {
+      std::cerr << "PCAS dispatch CSV output write failed\n";
+      execution.exit_code = 2;
+      execution.failure = "PCAS dispatch CSV output write failed";
+      return execution;
+    }
     if (!write_source_records(*summary, source_output)) {
       std::cerr << "source sample CSV output write failed\n";
       execution.exit_code = 2;
@@ -414,8 +497,9 @@ ExecutionResult run(const Options& options, std::ostream& csv_output,
   }
   csv_output.flush();
   dispatch_output.flush();
+  pcas_dispatch_output.flush();
   source_output.flush();
-  if (!csv_output || !dispatch_output || !source_output) {
+  if (!csv_output || !dispatch_output || !pcas_dispatch_output || !source_output) {
     std::cerr << "CSV output flush failed\n";
     execution.exit_code = 2;
     execution.failure = "CSV output flush failed";
