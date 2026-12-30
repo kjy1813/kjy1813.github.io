@@ -10,6 +10,19 @@ from pathlib import Path
 from typing import Final
 
 REQUIRED_BUNDLE_FILES: Final = ("config.json", "manifest.json", "result.csv", "decisions.csv", "source_samples.csv")
+PCAS_V1_ARTIFACT_NAME: Final = "decisions.pcas.v1.csv"
+PCAS_V1_SCHEMA: Final = "decisions.pcas.v1"
+PCAS_V1_HEADER: Final = "run_id,event_sequence,worker_index,outcome,selected_task_id,selected_sequence,selected_enqueue_order,decision_started_ns,decision_completed_ns,decision_duration_ns,requested_wake_ns,actual_resume_ns,wait_duration_ns,wake_reason,idle_started_ns,no_ready_idle_duration_ns,event_status,pcas_action,pcas_fallback_reason,pcas_candidates_evaluated,pcas_baseline_loss_ns,pcas_selected_loss_ns,pcas_execute_loss_ns,pcas_alternative_loss_ns,pcas_wait_loss_ns"
+PCAS_V2_ARTIFACT_NAME: Final = "decisions.pcas.v2.csv"
+PCAS_V2_SCHEMA: Final = "decisions.pcas.v2"
+PCAS_V2_HEADER: Final = "run_id,event_sequence,worker_index,outcome,selected_task_id,selected_sequence,selected_enqueue_order,decision_started_ns,decision_completed_ns,decision_duration_ns,requested_wake_ns,actual_resume_ns,wait_duration_ns,wake_reason,idle_started_ns,no_ready_idle_duration_ns,event_status,pcas_action,pcas_fallback_reason,pcas_candidates_evaluated,pcas_baseline_loss_ns,pcas_selected_loss_ns,pcas_execute_loss_ns,pcas_alternative_loss_ns,pcas_wait_loss_ns,pcas_prediction_steps,pcas_prediction_step_budget"
+PCAS_ARTIFACTS: Final = {
+    PCAS_V1_ARTIFACT_NAME: (PCAS_V1_SCHEMA, PCAS_V1_HEADER),
+    PCAS_V2_ARTIFACT_NAME: (PCAS_V2_SCHEMA, PCAS_V2_HEADER),
+}
+PCAS_ARTIFACT_NAME: Final = PCAS_V2_ARTIFACT_NAME
+PCAS_ARTIFACT_SCHEMA: Final = PCAS_V2_SCHEMA
+PCAS_HEADER: Final = PCAS_V2_HEADER
 REQUIRED_SUMMARY_COUNTS: Final = (
     "offered_count",
     "deadline_miss_count",
@@ -26,6 +39,22 @@ REQUIRED_SUMMARY_COUNTS: Final = (
     "expired_after_work_count",
     "unfinished_after_drain_count",
 )
+KNOWN_POLICY_INTERVENTIONS: Final = {
+    "pcas-no-counterfactual": ("pcas", "pcas-no-counterfactual"),
+    "pcas-no-risk-gate": ("pcas", "pcas-no-risk-gate"),
+    "pcas-no-alternative": ("pcas", "pcas-no-alternative"),
+    "pcas-no-wait": ("pcas", "pcas-no-wait"),
+    "fixed-guard-no-wait": ("fixed-guard", "fixed-guard-no-wait"),
+}
+CANONICAL_POLICIES: Final = frozenset({
+    "fifo",
+    "static-priority",
+    "edf",
+    "fixed-guard",
+    "release-edf",
+    "cost-slack",
+    "pcas",
+})
 
 
 def append_journal(path: Path, row: dict[str, object]) -> None:
@@ -163,9 +192,29 @@ def bundle_invocation_and_config(bundle: Path, expected_argv: tuple[str, ...] | 
     expected_fields = dict(zip(fields, launched_argv[1:11], strict=False))
     expected_fields["tracing_enabled"] = launched_argv[8] == "on"
     for field, expected in expected_fields.items():
-        expected_value = expected if field in {"run_id", "policy", "tracing_enabled"} else int(expected)
+        if field == "policy":
+            continue
+        expected_value = expected if field in {"run_id", "tracing_enabled"} else int(expected)
         if config.get(field) != expected_value:
             return False, f"bundle normalized_config {field} does not match launched argv"
+    launched_policy = launched_argv[7]
+    config_policy = config.get("policy")
+    if launched_policy in KNOWN_POLICY_INTERVENTIONS:
+        expected_base, expected_intervention = KNOWN_POLICY_INTERVENTIONS[launched_policy]
+        if config_policy != expected_base:
+            return False, "bundle normalized_config base policy does not match launched intervention"
+        if config.get("policy_name") != launched_policy:
+            return False, "bundle normalized_config policy_name does not match launched intervention"
+        if config.get("policy_intervention") != expected_intervention:
+            return False, "bundle normalized_config policy_intervention does not match launched intervention"
+    elif launched_policy not in CANONICAL_POLICIES:
+        return False, "bundle normalized_config contains an unsupported policy intervention"
+    elif config_policy != launched_policy:
+        return False, "bundle normalized_config policy does not match launched argv"
+    elif "policy_name" in config and config.get("policy_name") != launched_policy:
+        return False, "bundle normalized_config policy_name does not match launched argv"
+    elif "policy_intervention" in config and config.get("policy_intervention") != "none":
+        return False, "bundle normalized_config policy_intervention does not match canonical policy"
     seed = _flag_value(launched_argv, "--seed")
     if seed is None or config.get("seed") != int(seed):
         return False, "bundle normalized_config seed does not match launched argv"
@@ -222,7 +271,9 @@ def _verify_artifact_hashes(bundle: Path, manifest: dict[str, object]) -> None:
     if not isinstance(artifacts, list):
         raise ValueError("manifest.json lacks artifact hashes")
     expected_names = {"config.json", "result.csv", "decisions.csv", "source_samples.csv"}
+    optional_names = set(PCAS_ARTIFACTS)
     seen: set[str] = set()
+    pcas_name: str | None = None
     for artifact in artifacts:
         if not isinstance(artifact, dict):
             raise ValueError("manifest artifact entry must be an object")
@@ -231,16 +282,31 @@ def _verify_artifact_hashes(bundle: Path, manifest: dict[str, object]) -> None:
         if not isinstance(raw_path, str) or not isinstance(digest, str):
             raise ValueError("manifest artifact entry lacks path or sha256")
         path = Path(raw_path)
-        if path.parent != bundle or path.name not in expected_names or path.name in seen:
+        if path.parent != bundle or path.name not in expected_names | optional_names or path.name in seen:
             raise ValueError("manifest artifact path is not a unique bundle artifact")
+        if path.name in PCAS_ARTIFACTS:
+            expected_schema, expected_header = PCAS_ARTIFACTS[path.name]
+            if pcas_name is not None:
+                raise ValueError("manifest contains multiple PCAS sidecar versions")
+            if artifact.get("schema") != expected_schema:
+                raise ValueError(f"manifest artifact {path.name} has invalid schema")
+            pcas_name = path.name
+        elif "schema" in artifact:
+            raise ValueError(f"manifest artifact {path.name} has an unexpected schema")
         if len(digest) != 64 or any(character not in "0123456789abcdef" for character in digest):
             raise ValueError(f"manifest artifact {path.name} has invalid sha256")
         if artifact.get("checksum_status") != "AVAILABLE":
             raise ValueError(f"manifest artifact {path.name} checksum is unavailable")
+        if path.name in PCAS_ARTIFACTS:
+            private_regular(path)
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError(f"manifest artifact {path.name} sha256 does not match file")
+        if path.name in PCAS_ARTIFACTS:
+            with path.open(encoding="utf-8", newline="") as pcas_file:
+                if pcas_file.readline().rstrip("\r\n") != expected_header:
+                    raise ValueError(f"manifest artifact {path.name} has an invalid schema header")
         seen.add(path.name)
-    if seen != expected_names:
+    if not expected_names <= seen:
         raise ValueError("manifest artifact hashes are incomplete")
 
 

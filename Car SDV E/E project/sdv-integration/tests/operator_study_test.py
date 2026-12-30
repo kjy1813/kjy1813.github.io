@@ -33,6 +33,12 @@ def make_fixture(root: Path, *, fail: bool = False, missing_metrics: bool = Fals
         " (bundle/'result.csv').write_text('run_id,task_id,sequence,terminal_status,actual_response_ns,source_id,signal_id,source_sequence,source_timestamp_ns,source_clock_domain_id,result_freshness_limit_ns,result_check_timestamp_ns,result_check_clock_domain_id,clock_comparison_status,configured_clock_offset_uncertainty_ns,freshness_uncertainty_limit_ns,result_age_ns,result_freshness_outcome,result_freshness_reason\\n' + result_rows + '\\n', encoding='utf-8')",
     ]
     fake.write_text("\n".join(fake_lines) + "\n", encoding="utf-8")
+    fake_text = fake.read_text(encoding="utf-8")
+    fake_text = fake_text.replace(
+        "'policy': args[7],",
+        "'policy': {'pcas-no-counterfactual': 'pcas', 'pcas-no-risk-gate': 'pcas', 'pcas-no-alternative': 'pcas', 'pcas-no-wait': 'pcas', 'fixed-guard-no-wait': 'fixed-guard'}.get(args[7], args[7]), 'policy_name': args[7], 'policy_intervention': {'pcas-no-counterfactual': 'pcas-no-counterfactual', 'pcas-no-risk-gate': 'pcas-no-risk-gate', 'pcas-no-alternative': 'pcas-no-alternative', 'pcas-no-wait': 'pcas-no-wait', 'fixed-guard-no-wait': 'fixed-guard-no-wait'}.get(args[7], 'none'),",
+    )
+    fake.write_text(fake_text, encoding="utf-8")
     fake.chmod(0o700)
     binary_hash = hashlib.sha256(fake.read_bytes()).hexdigest()
     bundle_root = root / "bundles"
@@ -84,6 +90,32 @@ def test_operator_runs_exact_argv_env_and_order(tmp_path: Path, monkeypatch) -> 
     assert (output / "manifest.json").read_bytes() == manifest.read_bytes()
     assert evidence["runs"][0]["requested_affinity"] == evidence["runs"][0]["observed_affinity"]
     assert "STUDY_TOKEN" not in (output / "evidence.json").read_text(encoding="utf-8")
+
+
+def test_operator_accepts_tagged_pcas_pair_with_identical_controls(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest, output, _ = make_fixture(tmp_path)
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    policies = ("pcas", "pcas-no-wait")
+    for index, run in enumerate(data["runs"]):
+        pair_index, arm_index = divmod(index, 2)
+        policy = policies[arm_index if pair_index % 2 == 0 else 1 - arm_index]
+        run["policy_arg"] = policy
+        run["argv"][7] = policy
+    data["comparison"]["policies"] = [{"policy_arg": policy} for policy in policies]
+    for pair in data["comparison"]["paired_rows"]:
+        pair["policy_args"] = list(policies)
+    preregistration = Path(data["preregistration_path"])
+    preregistration_data = json.loads(preregistration.read_text(encoding="utf-8"))
+    preregistration_data["study_spec"]["policy_order"] = list(policies)
+    preregistration.write_text(json.dumps(preregistration_data) + "\n", encoding="utf-8")
+    data["preregistration_sha256"] = hashlib.sha256(preregistration.read_bytes()).hexdigest()
+    manifest.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+    assert execute(manifest, output, "operator-controlled") == 0
+    evidence = json.loads((output / "evidence.json").read_text(encoding="utf-8"))
+    assert {run["argv"][7] for run in evidence["runs"]} == set(policies)
 
 
 def test_failure_stops_and_records_unattempted(tmp_path: Path, monkeypatch) -> None:
@@ -364,6 +396,14 @@ def test_policy_must_be_at_runtime_argv_position_seven(tmp_path: Path) -> None:
         operator_study.parse_manifest(json.dumps(data).encode())
 
 
+def test_pcas_runtime_flags_are_allowlisted(tmp_path: Path) -> None:
+    manifest, _, _ = make_fixture(tmp_path)
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    for run in data["runs"]:
+        run["argv"] += ["--pcas-budget", "3", "--pcas-prediction-step-budget", "10000", "--pcas-stale-after-ns", "1000000", "--pcas-confidence-milli", "1000"]
+    operator_study.parse_manifest(json.dumps(data).encode())
+
+
 def test_freshness_metadata_without_runtime_flags_is_rejected(tmp_path: Path) -> None:
     manifest, _, _ = make_fixture(tmp_path)
     data = json.loads(manifest.read_text(encoding="utf-8"))
@@ -537,6 +577,94 @@ def test_bundle_config_freshness_mismatch_is_rejected(tmp_path: Path, monkeypatc
     assert "freshness config" in error
 
 
+def _bind_policy_identity(bundle: Path, argv: list[str], *, policy: str, policy_name: str | None, intervention: str | None) -> None:
+    config_path = bundle / "config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config["policy"] = policy
+    if policy_name is None:
+        config.pop("policy_name", None)
+    else:
+        config["policy_name"] = policy_name
+    if intervention is None:
+        config.pop("policy_intervention", None)
+    else:
+        config["policy_intervention"] = intervention
+    config_path.write_text(json.dumps(config) + "\n", encoding="utf-8")
+    manifest_path = bundle / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["invocation"]["argv"] = argv
+    manifest["normalized_config"] = config
+    manifest["normalized_config_sha256"] = hashlib.sha256(config_path.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest) + "\n", encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("alias", "base", "intervention"),
+    (
+        ("pcas-no-counterfactual", "pcas", "pcas-no-counterfactual"),
+        ("pcas-no-risk-gate", "pcas", "pcas-no-risk-gate"),
+        ("pcas-no-alternative", "pcas", "pcas-no-alternative"),
+        ("pcas-no-wait", "pcas", "pcas-no-wait"),
+        ("fixed-guard-no-wait", "fixed-guard", "fixed-guard-no-wait"),
+    ),
+)
+def test_bundle_policy_alias_requires_exact_identity(
+    tmp_path: Path, monkeypatch, alias: str, base: str, intervention: str
+) -> None:
+    record, bundle = _executed_bundle(tmp_path, monkeypatch)
+    argv = list(record["argv"])
+    argv[7] = alias
+    _bind_policy_identity(bundle, argv, policy=base, policy_name=alias, intervention=intervention)
+    valid, error = operator_study_support.bundle_invocation_and_config(bundle, argv)
+    assert valid
+    assert error == ""
+
+
+def test_bundle_policy_alias_rejects_forged_identity(tmp_path: Path, monkeypatch) -> None:
+    record, bundle = _executed_bundle(tmp_path, monkeypatch)
+    argv = list(record["argv"])
+    argv[7] = "pcas-no-counterfactual"
+    _bind_policy_identity(bundle, argv, policy="fixed-guard", policy_name=argv[7], intervention="pcas-no-counterfactual")
+    valid, error = operator_study_support.bundle_invocation_and_config(bundle, argv)
+    assert not valid
+    assert "base policy" in error
+
+    _bind_policy_identity(bundle, argv, policy="pcas", policy_name="pcas-no-wait", intervention="pcas-no-counterfactual")
+    valid, error = operator_study_support.bundle_invocation_and_config(bundle, argv)
+    assert not valid
+    assert "policy_name" in error
+
+    _bind_policy_identity(bundle, argv, policy="pcas", policy_name=argv[7], intervention="pcas-no-wait")
+    valid, error = operator_study_support.bundle_invocation_and_config(bundle, argv)
+    assert not valid
+    assert "intervention" in error
+
+
+def test_bundle_policy_alias_rejects_unknown_name_even_when_argv_matches(tmp_path: Path, monkeypatch) -> None:
+    record, bundle = _executed_bundle(tmp_path, monkeypatch)
+    argv = list(record["argv"])
+    argv[7] = "pcas-no-unknown"
+    _bind_policy_identity(bundle, argv, policy="pcas", policy_name=argv[7], intervention="pcas-no-unknown")
+    valid, error = operator_study_support.bundle_invocation_and_config(bundle, argv)
+    assert not valid
+    assert "unsupported policy" in error
+
+
+def test_bundle_policy_legacy_config_requires_canonical_base_match(tmp_path: Path, monkeypatch) -> None:
+    record, bundle = _executed_bundle(tmp_path, monkeypatch)
+    argv = list(record["argv"])
+    argv[7] = "pcas"
+    _bind_policy_identity(bundle, argv, policy="pcas", policy_name=None, intervention=None)
+    valid, error = operator_study_support.bundle_invocation_and_config(bundle, argv)
+    assert valid
+    assert error == ""
+
+    _bind_policy_identity(bundle, argv, policy="fixed-guard", policy_name=None, intervention=None)
+    valid, error = operator_study_support.bundle_invocation_and_config(bundle, argv)
+    assert not valid
+    assert "policy" in error
+
+
 def test_real_runtime_bundle_binds_invocation_and_freshness() -> None:
     evidence_path = os.environ.get("SDV_OPERATOR_REAL_QA_ROOT")
     if evidence_path is None:
@@ -569,6 +697,149 @@ def _refresh_artifact_hash(bundle: Path, name: str) -> None:
     artifact = next(item for item in manifest["artifacts"] if Path(item["path"]).name == name)
     artifact["sha256"] = hashlib.sha256((bundle / name).read_bytes()).hexdigest()
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+
+def _add_pcas_sidecar(bundle: Path) -> None:
+    sidecar = bundle / "decisions.pcas.v1.csv"
+    sidecar.write_text(operator_study_support.PCAS_V1_HEADER + "\n", encoding="utf-8")
+    sidecar.chmod(0o600)
+    manifest_path = bundle / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["artifacts"].append({
+        "path": str(sidecar),
+        "schema": "decisions.pcas.v1",
+        "sha256": hashlib.sha256(sidecar.read_bytes()).hexdigest(),
+        "checksum_status": "AVAILABLE",
+    })
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+
+def _add_pcas_v2_sidecar(bundle: Path) -> None:
+    sidecar = bundle / "decisions.pcas.v2.csv"
+    sidecar.write_text(operator_study_support.PCAS_V2_HEADER + "\n", encoding="utf-8")
+    sidecar.chmod(0o600)
+    manifest_path = bundle / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["artifacts"].append({
+        "path": str(sidecar),
+        "schema": "decisions.pcas.v2",
+        "sha256": hashlib.sha256(sidecar.read_bytes()).hexdigest(),
+        "checksum_status": "AVAILABLE",
+    })
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+
+def test_valid_pcas_sidecar_is_accepted(tmp_path: Path, monkeypatch) -> None:
+    record, bundle = _executed_bundle(tmp_path, monkeypatch)
+    _add_pcas_sidecar(bundle)
+    metrics, error = validate_metrics(bundle, Path(record["stderr"]), 0.0)
+    assert error is None
+    assert metrics is not None
+
+
+def test_valid_pcas_v2_sidecar_is_accepted(tmp_path: Path, monkeypatch) -> None:
+    record, bundle = _executed_bundle(tmp_path, monkeypatch)
+    _add_pcas_v2_sidecar(bundle)
+    metrics, error = validate_metrics(bundle, Path(record["stderr"]), 0.0)
+    assert error is None
+    assert metrics is not None
+
+
+def test_saved_r14_v1_bundle_is_accepted_read_only() -> None:
+    bundle_path = os.environ.get("R14_PCAS_V1_BUNDLE")
+    if bundle_path is None:
+        pytest.skip("saved R14 v1 bundle path was not supplied")
+    bundle = Path(bundle_path)
+    if not bundle.is_dir():
+        pytest.skip("saved R14 v1 bundle is not present")
+    manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
+    operator_study_support._verify_artifact_hashes(bundle, manifest)
+    with (bundle / "decisions.pcas.v1.csv").open(
+        encoding="utf-8", newline=""
+    ) as sidecar:
+        assert sidecar.readline().rstrip("\r\n") == operator_study_support.PCAS_V1_HEADER
+
+
+def test_pcas_v1_and_v2_union_is_rejected(tmp_path: Path, monkeypatch) -> None:
+    record, bundle = _executed_bundle(tmp_path, monkeypatch)
+    _add_pcas_sidecar(bundle)
+    manifest_path = bundle / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    sidecar = bundle / "decisions.pcas.v2.csv"
+    sidecar.write_text(operator_study_support.PCAS_V2_HEADER + "\n", encoding="utf-8")
+    sidecar.chmod(0o600)
+    manifest["artifacts"].append({
+        "path": str(sidecar),
+        "schema": "decisions.pcas.v2",
+        "sha256": hashlib.sha256(sidecar.read_bytes()).hexdigest(),
+        "checksum_status": "AVAILABLE",
+    })
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    metrics, error = validate_metrics(bundle, Path(record["stderr"]), 0.0)
+    assert metrics is None
+    assert error is not None and "multiple PCAS sidecar versions" in error
+
+
+def test_pcas_version_name_schema_mismatch_is_rejected(tmp_path: Path, monkeypatch) -> None:
+    record, bundle = _executed_bundle(tmp_path, monkeypatch)
+    _add_pcas_v2_sidecar(bundle)
+    manifest_path = bundle / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    artifact = next(item for item in manifest["artifacts"] if item.get("schema") == "decisions.pcas.v2")
+    artifact["schema"] = "decisions.pcas.v1"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    metrics, error = validate_metrics(bundle, Path(record["stderr"]), 0.0)
+    assert metrics is None
+    assert error is not None and "invalid schema" in error
+
+
+def test_declared_pcas_sidecar_must_exist(tmp_path: Path, monkeypatch) -> None:
+    record, bundle = _executed_bundle(tmp_path, monkeypatch)
+    _add_pcas_sidecar(bundle)
+    (bundle / "decisions.pcas.v1.csv").unlink()
+    metrics, error = validate_metrics(bundle, Path(record["stderr"]), 0.0)
+    assert metrics is None
+    assert error is not None and "decisions.pcas.v1.csv" in error
+
+
+def test_pcas_sidecar_path_and_schema_are_strict(tmp_path: Path, monkeypatch) -> None:
+    record, bundle = _executed_bundle(tmp_path, monkeypatch)
+    _add_pcas_sidecar(bundle)
+    manifest_path = bundle / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    sidecar = next(item for item in manifest["artifacts"] if item.get("schema") == "decisions.pcas.v1")
+    sidecar["path"] = str(bundle.parent / "forged-decisions.pcas.v1.csv")
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    metrics, error = validate_metrics(bundle, Path(record["stderr"]), 0.0)
+    assert metrics is None
+    assert error is not None and "unique bundle artifact" in error
+
+
+def test_pcas_sidecar_schema_header_is_strict(tmp_path: Path, monkeypatch) -> None:
+    record, bundle = _executed_bundle(tmp_path, monkeypatch)
+    _add_pcas_sidecar(bundle)
+    sidecar = bundle / "decisions.pcas.v1.csv"
+    sidecar.write_text("wrong,header\n", encoding="utf-8")
+    sidecar.chmod(0o600)
+    manifest_path = bundle / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    artifact = next(item for item in manifest["artifacts"] if item.get("schema") == "decisions.pcas.v1")
+    artifact["sha256"] = hashlib.sha256(sidecar.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    metrics, error = validate_metrics(bundle, Path(record["stderr"]), 0.0)
+    assert metrics is None
+    assert error is not None and "invalid schema header" in error
+
+
+def test_tampered_pcas_sidecar_hash_is_rejected(tmp_path: Path, monkeypatch) -> None:
+    record, bundle = _executed_bundle(tmp_path, monkeypatch)
+    _add_pcas_sidecar(bundle)
+    sidecar = bundle / "decisions.pcas.v1.csv"
+    sidecar.write_text("forged\n", encoding="utf-8")
+    sidecar.chmod(0o600)
+    metrics, error = validate_metrics(bundle, Path(record["stderr"]), 0.0)
+    assert metrics is None
+    assert error is not None and "sha256" in error
 
 
 def test_altered_raw_artifact_hash_is_rejected(tmp_path: Path, monkeypatch) -> None:

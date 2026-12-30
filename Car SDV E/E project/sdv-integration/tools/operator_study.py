@@ -28,6 +28,11 @@ LOCK_ROOT_NAME: Final = "sw03-study-locks"
 ALLOWED_ENV_KEYS: Final = frozenset({"PATH", "PYTHONPATH", "HOME", "LANG", "LC_ALL", "TZ"})
 DENOMINATOR_KEYS: Final = frozenset({"deadline_miss_rate", "drop_rate", "completion_rate", "latency", "freshness_violation_rate", "freshness_known_coverage"})
 MAX_RUNTIME_INTERVAL_NS: Final = 3_600_000_000_000
+ALLOWED_POLICY_ARGS: Final = frozenset({
+    "fifo", "static-priority", "edf", "fixed-guard", "fixed-guard-no-wait",
+    "release-edf", "cost-slack", "pcas", "pcas-no-counterfactual",
+    "pcas-no-risk-gate", "pcas-no-alternative", "pcas-no-wait",
+})
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,6 +116,8 @@ def parse_manifest(raw: bytes) -> StudySpec:
         raise ValueError("comparison must explicitly specify exactly two policies")
     policy_order = tuple(policy["policy_arg"] for policy in policies)
     policy_args = set(policy_order)
+    if not policy_args <= ALLOWED_POLICY_ARGS:
+        raise ValueError("comparison contains an unsupported policy intervention")
     timeout = value.get("timeout_seconds", 60.0)
     if not isinstance(timeout, (int, float)) or timeout <= 0:
         raise ValueError("timeout_seconds must be positive")
@@ -207,7 +214,7 @@ def parse_manifest(raw: bytes) -> StudySpec:
         if actual_workload != expected_workload:
             raise ValueError(f"run {run_id} positional controls do not match canonical controls")
         optional_flags = {argv_value[index] for index in range(11, len(argv_value), 2)}
-        allowed_flags = {"--csv-output", "--bundle-output", "--seed", "--trace-capacity", "--admission-mode", "--lookahead-ns", "--release-jitter-ns", "--guard-ns", "--max-defer-ns", "--result-freshness-limit-ns", "--source-sample-period-ns", "--configured-clock-offset-uncertainty-ns", "--freshness-uncertainty-limit-ns", "--task"}
+        allowed_flags = {"--csv-output", "--bundle-output", "--seed", "--trace-capacity", "--admission-mode", "--lookahead-ns", "--release-jitter-ns", "--guard-ns", "--max-defer-ns", "--result-freshness-limit-ns", "--source-sample-period-ns", "--configured-clock-offset-uncertainty-ns", "--freshness-uncertainty-limit-ns", "--task", "--pcas-budget", "--pcas-prediction-step-budget", "--pcas-stale-after-ns", "--pcas-confidence-milli"}
         if not optional_flags <= allowed_flags or sum(flag == "--seed" for flag in argv_value) != 1:
             raise ValueError(f"run {run_id} must contain exactly one --seed and only valid runtime flags")
         seed_index = argv_value.index("--seed")
@@ -222,7 +229,7 @@ def parse_manifest(raw: bytes) -> StudySpec:
         declared_freshness = canonical_controls["freshness"]
         if freshness_values["--result-freshness-limit-ns"] != declared_freshness["limit_ns"] or freshness_values["--source-sample-period-ns"] != declared_freshness["source_sample_period_ns"]:
             raise ValueError(f"run {run_id} runtime freshness does not match declared freshness")
-        if policy_arg == "fixed-guard":
+        if policy_arg in {"fixed-guard", "fixed-guard-no-wait"}:
             release_options = ("--admission-mode", "--lookahead-ns", "--release-jitter-ns", "--guard-ns", "--max-defer-ns")
             release_values: dict[str, str] = {}
             for flag in release_options:
