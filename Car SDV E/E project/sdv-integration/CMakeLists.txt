@@ -73,6 +73,9 @@ add_executable(runtime_scheduler_tests tests/runtime_scheduler_tests.cpp)
 target_link_libraries(runtime_scheduler_tests PRIVATE sdv_runtime)
 add_test(NAME runtime_scheduler_tests COMMAND runtime_scheduler_tests)
 
+add_executable(pcas_differential_driver tests/pcas_differential_driver.cpp)
+target_link_libraries(pcas_differential_driver PRIVATE sdv_runtime)
+
 add_executable(runtime_batch_tests tests/runtime_batch_tests.cpp)
 target_link_libraries(runtime_batch_tests PRIVATE sdv_runtime)
 add_test(NAME runtime_batch_tests COMMAND runtime_batch_tests)

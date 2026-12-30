@@ -56,6 +56,16 @@ struct PredictionStepBudget {
     return true;
   }
 
+  bool charge_scan(const std::size_t count) {
+    if (count > limit - used) {
+      used = limit;
+      exhausted = true;
+      return false;
+    }
+    used += count;
+    return true;
+  }
+
   std::uint64_t limit;
   std::uint64_t used{0};
   bool exhausted{false};
@@ -99,8 +109,8 @@ std::optional<std::uint64_t> predicted_edf_loss(
       selected = forced_first;
       forced_first_pending = false;
     } else {
+      if (!step_budget.charge_scan(jobs.size())) return std::nullopt;
       for (std::size_t index = 0; index < jobs.size(); ++index) {
-        if (!step_budget.charge()) return std::nullopt;
         if (jobs[index].completed || jobs[index].release_ns > time_ns) {
           continue;
         }
@@ -115,8 +125,8 @@ std::optional<std::uint64_t> predicted_edf_loss(
     if (!selected.has_value() || jobs[*selected].completed ||
         jobs[*selected].release_ns > time_ns) {
        std::optional<std::uint64_t> next_release;
+       if (!step_budget.charge_scan(jobs.size())) return std::nullopt;
        for (const auto& job : jobs) {
-         if (!step_budget.charge()) return std::nullopt;
          if (!job.completed && job.release_ns > time_ns &&
             (!next_release.has_value() || job.release_ns < *next_release)) {
           next_release = job.release_ns;
