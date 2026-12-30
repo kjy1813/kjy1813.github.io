@@ -94,6 +94,13 @@ zeroes; process CPU is captured from child `rusage` and elapsed time. Inputs
 are sanitized synthetic data only. Raw stdout/stderr and bundles are not
 automatically redacted and must never be published.
 
+`decisions.csv` retains the stable `decisions.v1` 17-column dispatch schema.
+PCAS-only loss telemetry is written separately to the current
+`decisions.pcas.v2.csv` artifact and is declared with schema and checksum in
+`manifest.json`. Historical `decisions.pcas.v1.csv` artifacts remain valid
+25-column persisted evidence; consumers must select the declared versioned
+artifact rather than infer PCAS columns from the legacy file.
+
 The executor also checks bundle invocation and configuration, artifact hashes,
 unique result identities and terminal-count conservation. A small actual
 runtime exercise has verified the execution path, but is functional QA rather
