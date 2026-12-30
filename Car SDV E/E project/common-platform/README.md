@@ -105,6 +105,20 @@ These are host correctness tests and modeled placement records, not an integrate
 
 The standalone `mapping_path_compare` correctness/performance-data driver compares the current bounded greedy BFS with an explicitly labeled, verbatim copy of `canonical_paths` from immutable source commit `0d66168d8acc9e0388e8987b454da70905ad1b87`. It supports seeded sparse, dense equal-hop-tie and unreachable fixtures, configurable fixture size, explicit reference path/guard-step/BFS-step limits and either method order:
 
+The bridge also exposes the bounded from-input CFGR multi prototype as an opt-in mode. This is a correctness and budget surface, not a performance experiment or global-optimality claim:
+
+```sh
+./build-cycle-trap/mapping_solver_bridge --fixture tradeoff --objective nominal \
+  --cfgr-multi --max-cfgr-function-groups 128 \
+  --max-cfgr-assignment-candidates 256 \
+  --max-cfgr-route-candidate-evaluations 256 --max-cfgr-group-size 2 \
+  --cfgr-conflict-guidance structural --cfgr-no-incremental-objective
+```
+
+`--cfgr-conflict-guidance validation-and-structural` is the default combined graph; `validation-only` emits validation-issue edges without structural adjacency; `structural` emits generic structural adjacency without validation-issue edges; and `off` disables both. The shipped alias `validation` means `validation-and-structural`. `--cfgr-incremental-objective` and `--cfgr-no-incremental-objective` are mutually exclusive objective-path switches. Assignment, route, function-group and wall-time limits are emitted in the standard JSON record and are invocation-global across from-input iterations. Holdout optimization remains rejected; no CFGR record claims global optimality.
+
+CFGR JSON emits `final_conflict_graph` and `final_structural_adjacency` for the last completed pass, including typed endpoints, `kind`, nullable `issue_code` and `resource_id`. `winning_conflict_graph`, `winning_structural_adjacency` and `winning_selected_function_group` identify the pass that produced the retained non-seed improvement; they are `null` when the retained candidate is only the initial seed candidate or no improvement was retained. A later budget-limited or non-improving pass does not overwrite the winning telemetry.
+
 ```sh
 /tmp/zonal-sdv-r01-build/mapping_path_compare --fixture all --middle-nodes 4 --seed 7 --order reference-first
 ```
