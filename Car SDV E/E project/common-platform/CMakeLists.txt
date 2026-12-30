@@ -41,6 +41,7 @@ add_library(ee_mapping_validator
   src/mapping_solver_balanced_multi_start.cpp
   src/mapping_solver_candidate.cpp
   src/mapping_solver_cfgr.cpp
+  src/mapping_solver_cfgr_multi.cpp
   src/mapping_solver_constructive.cpp
   src/mapping_solver_exact_reassignment.cpp
   src/mapping_solver_input.cpp
@@ -222,6 +223,10 @@ add_executable(mapping_cfgr_tests tests/mapping_cfgr_tests.cpp)
 target_link_libraries(mapping_cfgr_tests PRIVATE ee_mapping_validator)
 add_test(NAME mapping_cfgr_tests COMMAND mapping_cfgr_tests)
 
+add_executable(mapping_cfgr_multi_tests tests/mapping_cfgr_multi_tests.cpp)
+target_link_libraries(mapping_cfgr_multi_tests PRIVATE ee_mapping_validator)
+add_test(NAME mapping_cfgr_multi_tests COMMAND mapping_cfgr_multi_tests)
+
 add_executable(mapping_local_search_boundary_tests
   tests/mapping_local_search_boundary_tests.cpp
 )
@@ -302,6 +307,7 @@ add_test(NAME mapping_diverse_fixture_tests
 
 add_executable(mapping_solver_bridge
   tools/mapping_solver_bridge.cpp
+  tools/mapping_solver_bridge_cfgr_multi.cpp
   tools/mapping_solver_bridge_context.cpp
   tools/mapping_solver_bridge_generated.cpp
   tools/mapping_solver_bridge_greedy.cpp
@@ -313,6 +319,7 @@ add_executable(mapping_solver_bridge
   tools/mapping_solver_bridge_timing.cpp
 )
 target_link_libraries(mapping_solver_bridge PRIVATE mapping_solver_fixture)
+target_include_directories(mapping_solver_bridge PRIVATE src)
 add_executable(mapping_solver_bridge_greedy_tests
   tests/mapping_solver_bridge_greedy_tests.cpp
   tools/mapping_solver_bridge_context.cpp
@@ -427,6 +434,63 @@ set_tests_properties(mapping_solver_bridge_sized_local_search_cli PROPERTIES
   PASS_REGULAR_EXPRESSION
     "\"status\":\"candidate_found\".*\"locally_optimal\":true.*\"maximum_three_function_move_combinations\":0,\"maximum_four_function_move_combinations\":0,\"incremental_objective_enabled\":false.*\"function_count\":8.*\"partition\":\"train\".*\"seed\":101"
 )
+add_test(NAME mapping_solver_bridge_cfgr_multi_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
+    --cfgr-multi --max-cfgr-function-groups 128
+    --max-cfgr-assignment-candidates 256
+    --max-cfgr-route-candidate-evaluations 256
+    --max-cfgr-group-size 2 --cfgr-conflict-guidance structural
+    --cfgr-no-incremental-objective --max-wall-time-ms 30000
+)
+set_tests_properties(mapping_solver_bridge_cfgr_multi_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    [=["record_type":"cfgr_multi".*"status":"candidate_found".*"global_claim":false.*"conflict_guidance":"structural_only".*"incremental_objective_enabled":false.*"final_conflict_graph":\[.*"winning_conflict_graph":.*"winning_selected_function_group":.*"limits":\{"maximum_function_groups":128,"maximum_assignment_candidates":256,"maximum_route_candidate_evaluations":256,"maximum_group_size":2]=]
+)
+add_test(NAME mapping_solver_bridge_cfgr_multi_incremental_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
+    --cfgr-multi --max-cfgr-function-groups 128
+    --max-cfgr-assignment-candidates 256
+    --max-cfgr-route-candidate-evaluations 256
+    --max-cfgr-group-size 2 --cfgr-conflict-guidance validation-and-structural
+    --cfgr-incremental-objective --max-wall-time-ms 30000
+)
+set_tests_properties(mapping_solver_bridge_cfgr_multi_incremental_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    [=["record_type":"cfgr_multi".*"status":"candidate_found".*"conflict_guidance":"validation_and_structural".*"incremental_objective_enabled":true.*"objective_numerator":1862000000]=]
+)
+add_test(NAME mapping_solver_bridge_cfgr_multi_invalid_guidance_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
+    --cfgr-multi --cfgr-conflict-guidance invalid
+)
+set_tests_properties(mapping_solver_bridge_cfgr_multi_invalid_guidance_cli PROPERTIES
+  WILL_FAIL TRUE
+)
+add_test(NAME mapping_solver_bridge_cfgr_multi_incremental_conflict_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
+    --cfgr-multi --cfgr-incremental-objective --cfgr-no-incremental-objective
+)
+set_tests_properties(mapping_solver_bridge_cfgr_multi_incremental_conflict_cli PROPERTIES
+  WILL_FAIL TRUE
+)
+add_test(NAME mapping_solver_bridge_cfgr_multi_typed_telemetry_cli
+  COMMAND mapping_solver_bridge --fixture infeasible --objective nominal
+    --cfgr-multi --max-cfgr-function-groups 128
+    --max-cfgr-assignment-candidates 256
+    --max-cfgr-route-candidate-evaluations 256 --max-cfgr-group-size 2
+    --cfgr-conflict-guidance validation-and-structural
+)
+set_tests_properties(mapping_solver_bridge_cfgr_multi_typed_telemetry_cli PROPERTIES
+  WILL_FAIL TRUE
+)
+add_test(NAME mapping_solver_bridge_cfgr_multi_holdout_cli
+  COMMAND mapping_solver_bridge --fixture sized --objective nominal
+    --functions 4 --partition holdout --seed 101 --scenario-weight 1
+    --cpu-weight 10 --traffic-weight 1 --cpu-scale-ppm 1000000
+    --traffic-scale-bytes-per-second 1000000 --cfgr-multi
+)
+set_tests_properties(mapping_solver_bridge_cfgr_multi_holdout_cli PROPERTIES
+  WILL_FAIL TRUE
+)
 add_test(NAME mapping_solver_bridge_multi_start_cli
   COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
     --local-search --deterministic-multi-start
@@ -533,6 +597,11 @@ set_tests_properties(mapping_solver_bridge_diversified_single_option_cli
 
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+  add_test(NAME mapping_solver_bridge_cfgr_control_id_json
+    COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_cfgr_json.py"
+      "$<TARGET_FILE:mapping_solver_bridge>"
+  )
   add_test(NAME mapping_objective_milp_status_tests
     COMMAND "${Python3_EXECUTABLE}"
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mapping_objective_milp.py"

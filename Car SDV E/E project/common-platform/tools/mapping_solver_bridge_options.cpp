@@ -51,7 +51,7 @@ void set_mode(std::optional<Mode>& destination, const Mode mode) {
 
 void usage(std::ostream& output) {
   output << "Usage: mapping_solver_bridge --fixture "
-             "tradeoff|constraints|infeasible|sized|diversified "
+             "tradeoff|constraints|infeasible|control-ids|chained|sized|diversified "
              "--objective nominal|robust "
              "(--emit-model | --oracle | --local-search | --greedy | "
              "--validate-candidate "
@@ -61,9 +61,15 @@ void usage(std::ostream& output) {
                  "[--max-local-search-iterations N] [--max-wall-time-ms N] "
                  "[--max-end-to-end-time-ms N] "
                 "[--max-path-exploration-steps N] "
-                 "[--max-three-function-move-combinations N] "
-                 "[--max-four-function-move-combinations N] "
-                "[--incremental-objective] [--profile-local-search] "
+                  "[--max-three-function-move-combinations N] "
+                  "[--max-four-function-move-combinations N] "
+                  "[--cfgr-multi --max-cfgr-function-groups N "
+                  "--max-cfgr-assignment-candidates N "
+                  "--max-cfgr-route-candidate-evaluations N "
+                  "--max-cfgr-group-size N "
+                  "--cfgr-conflict-guidance off|structural|validation-only|validation-and-structural "
+                  "--cfgr-incremental-objective|--cfgr-no-incremental-objective] "
+                 "[--incremental-objective] [--profile-local-search] "
                  "[--deterministic-multi-start | "
                "--balanced-deterministic-multi-start | "
                "--adaptive-balanced-deterministic-multi-start] "
@@ -109,16 +115,33 @@ Options parse_options(const int argc, char** argv) {
       options.incremental_objective_enabled = true;
       continue;
     }
+    if (option == "--cfgr-incremental-objective" ||
+        option == "--cfgr-no-incremental-objective") {
+      if (!seen.insert(std::string{option}).second) {
+        throw std::invalid_argument("duplicate option: " + std::string{option});
+      }
+      const auto opposite = option == "--cfgr-incremental-objective"
+                                ? "--cfgr-no-incremental-objective"
+                                : "--cfgr-incremental-objective";
+      if (seen.count(opposite) != 0) {
+        throw std::invalid_argument(
+            "conflicting CFGR incremental-objective options");
+      }
+      options.cfgr_incremental_objective_enabled =
+          option == "--cfgr-incremental-objective";
+      continue;
+    }
     if (parse_multi_start_flag(option, options)) continue;
     if (option == "--emit-model" || option == "--validate-candidate" ||
         option == "--oracle" || option == "--local-search" ||
-        option == "--greedy") {
+        option == "--greedy" || option == "--cfgr-multi") {
       set_mode(mode, option == "--emit-model"       ? Mode::EmitModel
                      : option == "--validate-candidate"
                           ? Mode::ValidateCandidate
                      : option == "--oracle" ? Mode::Oracle
-                     : option == "--local-search" ? Mode::LocalSearch
-                                                    : Mode::Greedy);
+                      : option == "--local-search" ? Mode::LocalSearch
+                      : option == "--greedy" ? Mode::Greedy
+                                             : Mode::CfgrMulti);
       continue;
     }
     if (option != "--assignment-node" && option != "--route-candidate" &&
@@ -152,6 +175,28 @@ Options parse_options(const int argc, char** argv) {
       options.maximum_three_function_move_combinations = parse_unsigned(value);
     else if (option == "--max-four-function-move-combinations")
       options.maximum_four_function_move_combinations = parse_unsigned(value);
+    else if (option == "--max-cfgr-function-groups")
+      options.maximum_cfgr_function_groups = parse_unsigned(value);
+    else if (option == "--max-cfgr-assignment-candidates")
+      options.maximum_cfgr_assignment_candidates = parse_unsigned(value);
+    else if (option == "--max-cfgr-route-candidate-evaluations")
+      options.maximum_cfgr_route_candidate_evaluations = parse_unsigned(value);
+    else if (option == "--max-cfgr-group-size")
+      options.maximum_cfgr_group_size = parse_size(value);
+    else if (option == "--cfgr-conflict-guidance") {
+      if (value == "off") {
+        options.cfgr_conflict_guidance = CfgrConflictGuidance::Disabled;
+      } else if (value == "structural") {
+        options.cfgr_conflict_guidance = CfgrConflictGuidance::StructuralOnly;
+      } else if (value == "validation-only") {
+        options.cfgr_conflict_guidance = CfgrConflictGuidance::ValidationOnly;
+      } else if (value == "validation-and-structural" || value == "validation") {
+        options.cfgr_conflict_guidance =
+            CfgrConflictGuidance::ValidationAndStructural;
+      } else {
+        throw std::invalid_argument("unknown CFGR conflict guidance");
+      }
+    }
     else if (option == "--max-wall-time-ms") {
       options.maximum_wall_time_ms = parse_unsigned(value);
       if (options.maximum_wall_time_ms >
@@ -190,11 +235,23 @@ Options parse_options(const int argc, char** argv) {
     throw std::invalid_argument(
         "path-exploration limit requires --greedy");
   }
+  const auto cfgr_option_seen = [&] {
+    return seen.count("--max-cfgr-function-groups") != 0 ||
+           seen.count("--max-cfgr-assignment-candidates") != 0 ||
+           seen.count("--max-cfgr-route-candidate-evaluations") != 0 ||
+           seen.count("--max-cfgr-group-size") != 0 ||
+           seen.count("--cfgr-conflict-guidance") != 0 ||
+           seen.count("--cfgr-incremental-objective") != 0 ||
+           seen.count("--cfgr-no-incremental-objective") != 0;
+  };
+  if (cfgr_option_seen() && options.mode != Mode::CfgrMulti) {
+    throw std::invalid_argument("CFGR multi options require --cfgr-multi");
+  }
   if (options.maximum_end_to_end_time_ms.has_value() &&
-      options.mode != Mode::Oracle && options.mode != Mode::LocalSearch &&
-      options.mode != Mode::Greedy) {
+       options.mode != Mode::Oracle && options.mode != Mode::LocalSearch &&
+       options.mode != Mode::Greedy && options.mode != Mode::CfgrMulti) {
     throw std::invalid_argument(
-        "end-to-end budget requires oracle, local-search, or greedy search modes");
+        "end-to-end budget requires oracle, local-search, greedy, or CFGR multi search modes");
   }
   validate_multi_start_options(options);
   if (options.fixture == "sized") {
@@ -206,7 +263,7 @@ Options parse_options(const int argc, char** argv) {
     if (options.size_controlled->partition ==
             solver_fixture::SizeControlledPartition::Holdout &&
         (options.mode == Mode::Oracle || options.mode == Mode::LocalSearch ||
-         options.mode == Mode::Greedy)) {
+         options.mode == Mode::Greedy || options.mode == Mode::CfgrMulti)) {
       throw std::invalid_argument(
           "holdout is evaluation-only; optimization is not permitted");
     }
@@ -215,7 +272,7 @@ Options parse_options(const int argc, char** argv) {
     if (options.diversified->partition ==
             solver_fixture::SizeControlledPartition::Holdout &&
         (options.mode == Mode::Oracle || options.mode == Mode::LocalSearch ||
-         options.mode == Mode::Greedy)) {
+         options.mode == Mode::Greedy || options.mode == Mode::CfgrMulti)) {
       throw std::invalid_argument(
           "holdout is evaluation-only; optimization is not permitted");
     }

@@ -9,6 +9,7 @@ namespace {
 
 using zonalsdv::ee::solver_bridge::parse_options;
 using zonalsdv::ee::solver_bridge::Mode;
+using zonalsdv::ee::CfgrConflictGuidance;
 
 int failures = 0;
 
@@ -266,6 +267,60 @@ void test_end_to_end_budget_is_additive_and_search_scoped() {
         "C++ bridge parses an additive search-scoped end-to-end budget");
 }
 
+void test_cfgr_multi_controls_are_explicit_and_mode_scoped() {
+  auto arguments = sized_arguments();
+  arguments[5] = "--cfgr-multi";
+  arguments.insert(arguments.end(),
+                   {"--max-cfgr-function-groups", "17",
+                    "--max-cfgr-assignment-candidates", "19",
+                    "--max-cfgr-route-candidate-evaluations", "23",
+                    "--max-cfgr-group-size", "2",
+                    "--cfgr-conflict-guidance", "validation-only",
+                    "--cfgr-no-incremental-objective"});
+  std::vector<char*> argv;
+  for (auto& argument : arguments) argv.push_back(argument.data());
+  const auto options = parse_options(static_cast<int>(argv.size()), argv.data());
+  auto wrong_mode = sized_arguments();
+  wrong_mode.insert(wrong_mode.end(), {"--max-cfgr-group-size", "2"});
+  check(options.mode == Mode::CfgrMulti &&
+            options.maximum_cfgr_function_groups == 17 &&
+            options.maximum_cfgr_assignment_candidates == 19 &&
+            options.maximum_cfgr_route_candidate_evaluations == 23 &&
+            options.maximum_cfgr_group_size == 2 &&
+            options.cfgr_conflict_guidance == CfgrConflictGuidance::ValidationOnly &&
+            !options.cfgr_incremental_objective_enabled &&
+            rejects_with(std::move(wrong_mode), "require --cfgr-multi"),
+        "C++ bridge parses explicit bounded CFGR multi ablations");
+}
+
+void test_cfgr_guidance_names_and_incremental_conflicts() {
+  const std::vector<std::string> values{
+      "off", "structural", "validation-only", "validation-and-structural", "validation"};
+  const std::vector<CfgrConflictGuidance> expected{
+      CfgrConflictGuidance::Disabled, CfgrConflictGuidance::StructuralOnly,
+      CfgrConflictGuidance::ValidationOnly,
+      CfgrConflictGuidance::ValidationAndStructural,
+      CfgrConflictGuidance::ValidationAndStructural};
+  bool guidance_ok = true;
+  for (std::size_t index = 0; index < values.size(); ++index) {
+    auto arguments = sized_arguments();
+    arguments[5] = "--cfgr-multi";
+    arguments.insert(arguments.end(), {"--cfgr-conflict-guidance", values[index]});
+    std::vector<char*> argv;
+    for (auto& argument : arguments) argv.push_back(argument.data());
+    guidance_ok = guidance_ok &&
+                  parse_options(static_cast<int>(argv.size()), argv.data())
+                          .cfgr_conflict_guidance == expected[index];
+  }
+  auto conflicting = sized_arguments();
+  conflicting[5] = "--cfgr-multi";
+  conflicting.insert(conflicting.end(), {"--cfgr-incremental-objective",
+                                         "--cfgr-no-incremental-objective"});
+  check(guidance_ok &&
+            rejects_with(std::move(conflicting), "conflicting CFGR incremental"),
+        "C++ bridge distinguishes all guidance modes and rejects incremental conflicts");
+}
+
 }
 
 int main() {
@@ -279,5 +334,7 @@ int main() {
   test_search_policy_controls_are_explicit_and_default_off();
   test_greedy_path_budget_is_explicit_and_mode_scoped();
   test_end_to_end_budget_is_additive_and_search_scoped();
+  test_cfgr_multi_controls_are_explicit_and_mode_scoped();
+  test_cfgr_guidance_names_and_incremental_conflicts();
   return failures == 0 ? 0 : 1;
 }

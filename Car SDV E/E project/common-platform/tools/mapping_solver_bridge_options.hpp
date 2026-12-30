@@ -10,7 +10,14 @@
 
 namespace zonalsdv::ee::solver_bridge {
 
-enum class Mode { EmitModel, ValidateCandidate, Oracle, LocalSearch, Greedy };
+enum class Mode {
+  EmitModel,
+  ValidateCandidate,
+  Oracle,
+  LocalSearch,
+  Greedy,
+  CfgrMulti,
+};
 
 struct Options {
   std::string fixture;
@@ -27,6 +34,13 @@ struct Options {
   std::uint64_t maximum_path_exploration_steps{1'000'000};
   std::uint64_t maximum_three_function_move_combinations{};
   std::uint64_t maximum_four_function_move_combinations{};
+  std::uint64_t maximum_cfgr_function_groups{1'000'000};
+  std::uint64_t maximum_cfgr_assignment_candidates{1'000'000};
+  std::uint64_t maximum_cfgr_route_candidate_evaluations{1'000'000};
+  std::size_t maximum_cfgr_group_size{3};
+  CfgrConflictGuidance cfgr_conflict_guidance{
+      CfgrConflictGuidance::ValidationAndStructural};
+  bool cfgr_incremental_objective_enabled{true};
   bool profile_local_search{};
   bool incremental_objective_enabled{};
   bool deterministic_multi_start{};

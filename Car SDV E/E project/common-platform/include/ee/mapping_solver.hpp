@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <iosfwd>
 #include <optional>
@@ -290,6 +291,64 @@ struct CfgrSearchResult {
   std::uint64_t assignments_without_route_candidates{};
 };
 
+enum class CfgrConflictKind {
+  ValidationIssue,
+  SharedNodeResource,
+  RouteCoupling,
+};
+
+enum class CfgrConflictGuidance {
+  ValidationOnly,
+  StructuralOnly,
+  ValidationAndStructural,
+  Disabled,
+};
+
+struct CfgrConflictEdge {
+  std::size_t first_function_index{};
+  std::size_t second_function_index{};
+  CfgrConflictKind kind{CfgrConflictKind::ValidationIssue};
+  std::optional<MappingIssueCode> issue_code;
+  std::string resource_id;
+};
+
+struct CfgrMultiSearchLimits {
+  std::uint64_t maximum_function_groups{};
+  std::uint64_t maximum_assignment_candidates{};
+  std::uint64_t maximum_route_candidate_evaluations{};
+  std::size_t maximum_group_size{3};
+  std::uint64_t maximum_wall_time_ns{std::numeric_limits<std::uint64_t>::max()};
+  std::function<std::uint64_t()> wall_clock_ns;
+  CfgrConflictGuidance conflict_guidance{
+      CfgrConflictGuidance::ValidationAndStructural};
+  bool incremental_objective_enabled{true};
+};
+
+struct CfgrMultiSearchResult {
+  CfgrSearchStatus status{CfgrSearchStatus::InvalidInput};
+  std::optional<SolverCandidateResult> candidate;
+  std::vector<std::size_t> assignment_node_indices;
+  std::vector<std::size_t> route_candidate_indices;
+  std::vector<CfgrConflictEdge> conflict_graph;
+  std::vector<CfgrConflictEdge> structural_adjacency;
+  // The function group selected by the final from-input pass; empty means
+  // that pass found no improving group. The winning fields retain the best pass.
+  std::vector<std::size_t> selected_function_group;
+  std::optional<std::vector<CfgrConflictEdge>> winning_conflict_graph;
+  std::optional<std::vector<CfgrConflictEdge>> winning_structural_adjacency;
+  std::optional<std::vector<std::size_t>> winning_selected_function_group;
+  std::uint64_t function_groups_examined{};
+  std::uint64_t assignment_candidates_examined{};
+  std::uint64_t route_candidate_evaluations{};
+  std::uint64_t initialization_assignment_candidates{};
+  std::uint64_t initialization_route_candidate_evaluations{};
+  std::uint64_t initialization_elapsed_ns{};
+  std::uint64_t infeasible_candidates{};
+  std::uint64_t assignments_without_route_candidates{};
+  std::uint64_t wall_elapsed_ns{};
+  bool wall_time_limit_reached{};
+};
+
 [[nodiscard]] MappingSolverInputValidation validate_mapping_solver_input(
     const MappingSolverInput& input);
 
@@ -313,6 +372,15 @@ struct CfgrSearchResult {
     const MappingSolverInput& input,
     const ScenarioAwareSearchStart& seed,
     CfgrSearchLimits limits);
+
+[[nodiscard]] CfgrMultiSearchResult
+cfgr_conflict_graph_guided_multi_reallocation(
+    const MappingSolverInput& input, const ScenarioAwareSearchStart& seed,
+    CfgrMultiSearchLimits limits);
+
+[[nodiscard]] CfgrMultiSearchResult
+cfgr_conflict_graph_guided_multi_from_input(const MappingSolverInput& input,
+                                            CfgrMultiSearchLimits limits);
 
 [[nodiscard]] MappingSolverInputValidation write_mapping_solver_json(
     const MappingSolverInput& input, std::ostream& output);

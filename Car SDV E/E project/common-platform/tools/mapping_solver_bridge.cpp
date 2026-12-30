@@ -1,6 +1,7 @@
 #include "mapping_solver_bridge_options.hpp"
 #include "mapping_solver_bridge_greedy.hpp"
 #include "mapping_solver_bridge_local_search.hpp"
+#include "mapping_solver_bridge_cfgr_multi.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -180,6 +181,9 @@ int main(const int argc, char** argv) {
       case Mode::Greedy:
         return zonalsdv::ee::solver_bridge::print_greedy(input, options,
                                                          timing);
+      case Mode::CfgrMulti:
+        return zonalsdv::ee::solver_bridge::print_cfgr_multi(input, options,
+                                                              timing);
     }
   } catch (const std::invalid_argument& error) {
     if (std::string_view{error.what()}.empty()) return 0;
