@@ -48,3 +48,37 @@ The host was not isolated or pinned by the runner, and available process and
 environment screens do not prove exclusive use. Only two seeds and two repeats
 were used. No inferential tail, power, thermal, WCET, physical ECU or general
 performance claim is supported. The underlying observations remain private.
+
+## Separate observer diagnostics
+
+Two opt-in, instrumented post-campaign diagnostics examined one synthetic F8,
+three-node work fixture; their modified binaries were not the frozen campaign
+binary. A separate read-only audit examined the captured source and selected
+recorded fields without rerunning the diagnostic or verifying the binary's
+source provenance. This is not an attestation or an extension of the campaign.
+
+The CFGR observer records elapsed time from solver entry to the first feasible
+candidate accepted as a pass incumbent and to the first accepted incumbent
+attaining the lowest observed numerator. In its single observer-on run those
+times were 0.250082 ms and 14.663695 ms. The Local-family observer instead
+records feasible candidate evaluations before selection and the next deadline
+check; its first and best-observed times therefore describe a different event
+stream. Ties do not reset best times. These observations precede final
+availability and are neither deadline guarantees nor optimality certificates.
+
+In the bounded four-incremental and ordinary-multi Local-family arms, the best
+observed objective was better than the objective actually returned. Discarded
+mappings were not retained and cannot be independently replayed. The
+returned-objective timestamp identifies the first observation of its numerator,
+not necessarily the returned mapping. Only returned candidates received
+recorded same-implementation revalidation; the independent arithmetic oracle
+does not support this three-node fixture.
+
+Solver-input, model, mapping-shape and feasibility timings are inclusive call
+durations. Solver-input validation nests model and shape validation, while those
+timers also include other calls, so totals overlap and must not be added. Clock
+reads, accounting, output, and Local's objective map perturb execution; even the
+observer-off binary contains instrumentation checks. The small, nonrandomized
+off/on observations and unknown host interference cannot quantify overhead or
+establish equivalence. None of these diagnostics or timings generalizes to the
+frozen 448-row campaign.
