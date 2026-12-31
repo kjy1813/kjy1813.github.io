@@ -1,5 +1,11 @@
 #include "sdv/runtime.hpp"
 
+#ifdef SDV_PHASE_PROFILE
+#include "sdv/diagnostic_phase_profile.hpp"
+#else
+#define SDV_PROFILE_SCOPE(name) ((void)0)
+#endif
+
 #include <algorithm>
 #include <iterator>
 #include <limits>
@@ -77,6 +83,7 @@ std::optional<std::uint64_t> predicted_edf_loss(
     const std::optional<std::size_t> forced_first,
     const std::vector<ReleaseForecast>& forecasts,
     const std::uint64_t guard_ns, PredictionStepBudget& step_budget) {
+  SDV_PROFILE_SCOPE(Simulation);
   if (start_ns < now_ns || candidates.empty()) return std::nullopt;
   std::vector<PredictedJob> jobs;
   // Do not reserve from raw input sizes: charged pushes bound capacity by the
@@ -297,8 +304,13 @@ DispatchDecision select_release_aware(
 DispatchDecision select_pcas(
     const std::uint64_t now_ns, const std::vector<DispatchCandidate>& candidates,
     const std::vector<ReleaseForecast>& forecasts, const PcasOptions& options) {
+  SDV_PROFILE_SCOPE(Policy);
   if (candidates.empty()) return {};
-  const auto baseline = edf_index(candidates);
+  std::size_t baseline;
+  {
+    SDV_PROFILE_SCOPE(Edf);
+    baseline = edf_index(candidates);
+  }
   PredictionStepBudget prediction_budget(options.prediction_step_budget);
   const auto make_decision = [&](const std::optional<std::size_t> selected,
                                  const std::optional<std::uint64_t> wake,
@@ -339,6 +351,8 @@ DispatchDecision select_pcas(
       now_ns, saturating_add(candidates[baseline].estimated_cost_ns,
                              options.release_aware.guard_ns));
   std::optional<std::size_t> forced_defer;
+  {
+  SDV_PROFILE_SCOPE(ForcedDefer);
   for (std::size_t index = 0; index < candidates.size(); ++index) {
     const auto defer_cap = saturating_add(
         candidates[index].deferred_since_ns, options.release_aware.max_defer_ns);
@@ -348,6 +362,7 @@ DispatchDecision select_pcas(
              candidates[*forced_defer].deferred_since_ns)) {
       forced_defer = index;
     }
+  }
   }
   if (forced_defer.has_value()) {
     return make_decision(forced_defer, std::nullopt, PcasAction::ForcedDefer,
@@ -374,6 +389,8 @@ DispatchDecision select_pcas(
   bool stale_forecast = false;
   bool uncertain_forecast = false;
   std::vector<ReleaseForecast> modeled_forecasts;
+  {
+  SDV_PROFILE_SCOPE(ForecastPreparation);
   for (const auto& forecast : forecasts) {
     // Forecast preparation is prediction work and must precede validation or
     // copying so configured forecast counts cannot bypass the shared cap.
@@ -405,6 +422,8 @@ DispatchDecision select_pcas(
       continue;
     }
     modeled_forecasts.push_back(forecast);
+    {
+    SDV_PROFILE_SCOPE(Risk);
     const auto latest_start = guarded_latest_start(
         forecast, options.release_aware.guard_ns);
     if (baseline_finish > latest_start &&
@@ -412,6 +431,8 @@ DispatchDecision select_pcas(
       threat = &forecast;
       threat_latest_start = latest_start;
     }
+    }
+  }
   }
   if (stale_forecast) {
     return fallback(PcasFallbackReason::ForecastStale, forecasts_examined);
@@ -505,6 +526,7 @@ DispatchDecision select_pcas(
   }
   if (!wake.has_value() || *wake <= now_ns) {
     std::optional<std::size_t> forced;
+    SDV_PROFILE_SCOPE(ForcedDefer);
     for (std::size_t index = 0; index < candidates.size(); ++index) {
       const auto cap = saturating_add(candidates[index].deferred_since_ns,
                                       options.release_aware.max_defer_ns);
@@ -562,8 +584,11 @@ bool VehicleServiceFramework::precedes(const QueuedRequest& left,
 
 DispatchDecision VehicleServiceFramework::next_dispatch(
     const std::uint64_t now_ns) {
+  SDV_PROFILE_SCOPE(Dispatch);
   std::optional<std::size_t> earliest_expired;
   std::optional<std::uint64_t> earliest_ttl;
+  {
+  SDV_PROFILE_SCOPE(TtlScan);
   for (std::size_t index = 0; index < queue_.size(); ++index) {
     const auto ttl = queue_[index].request.release.ttl_expiry_ns;
     if (!ttl.has_value()) continue;
@@ -573,6 +598,7 @@ DispatchDecision VehicleServiceFramework::next_dispatch(
       earliest_expired = index;
     }
     if (!earliest_ttl.has_value() || *ttl < *earliest_ttl) earliest_ttl = *ttl;
+  }
   }
   if (earliest_expired.has_value()) return {*earliest_expired, std::nullopt};
 
@@ -587,6 +613,8 @@ DispatchDecision VehicleServiceFramework::next_dispatch(
             std::nullopt};
   }
   std::vector<DispatchCandidate> candidates;
+  {
+  SDV_PROFILE_SCOPE(QueueCopy);
   candidates.reserve(queue_.size());
   for (const auto& queued : queue_) {
     candidates.push_back(DispatchCandidate{
@@ -594,9 +622,13 @@ DispatchDecision VehicleServiceFramework::next_dispatch(
         queued.request.estimated_cost_ns, queued.enqueue_order,
         queued.request.actual_release_ns, queued.request.forecast_index});
   }
+  }
   std::vector<ReleaseForecast> unseen_forecasts;
+  {
+  SDV_PROFILE_SCOPE(ForecastIndex);
   if (const auto threat = most_constrained_forecast(now_ns)) {
     unseen_forecasts.push_back(*threat);
+  }
   }
   auto decision = options_.policy == SchedulingPolicy::Pcas
       ? select_pcas(now_ns, candidates, unseen_forecasts,

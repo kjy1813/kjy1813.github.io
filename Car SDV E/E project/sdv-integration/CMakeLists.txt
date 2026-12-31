@@ -68,6 +68,10 @@ target_include_directories(sdv_runtime PUBLIC
 )
 target_compile_features(sdv_runtime PUBLIC cxx_std_17)
 target_link_libraries(sdv_runtime PUBLIC Threads::Threads cp02_workload)
+option(SDV_PHASE_PROFILE "Enable research-only phase instrumentation" OFF)
+if(SDV_PHASE_PROFILE)
+  target_compile_definitions(sdv_runtime PRIVATE SDV_PHASE_PROFILE)
+endif()
 
 add_executable(runtime_scheduler_tests tests/runtime_scheduler_tests.cpp)
 target_link_libraries(runtime_scheduler_tests PRIVATE sdv_runtime)
@@ -75,6 +79,10 @@ add_test(NAME runtime_scheduler_tests COMMAND runtime_scheduler_tests)
 
 add_executable(pcas_differential_driver tests/pcas_differential_driver.cpp)
 target_link_libraries(pcas_differential_driver PRIVATE sdv_runtime)
+
+add_executable(diagnostic_phase_profile_tests tests/diagnostic_phase_profile_tests.cpp)
+target_link_libraries(diagnostic_phase_profile_tests PRIVATE sdv_runtime)
+add_test(NAME diagnostic_phase_profile_tests COMMAND diagnostic_phase_profile_tests)
 
 add_executable(runtime_batch_tests tests/runtime_batch_tests.cpp)
 target_link_libraries(runtime_batch_tests PRIVATE sdv_runtime)
