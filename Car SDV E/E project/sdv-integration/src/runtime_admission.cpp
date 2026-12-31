@@ -119,6 +119,7 @@ bool VehicleServiceFramework::start_impl(const bool pause_workers) {
       options_.trace_capacity > max_trace_capacity ||
       !options_.monotonic_clock || !options_.thread_cpu_clock ||
       counts_.clock_failed ||
+      (!options_.release_forecasts.empty() && !release_forecast_index_ready_) ||
       !valid_release_aware_options(options_)) {
     return false;
   }
@@ -160,8 +161,8 @@ bool VehicleServiceFramework::release_workers() {
     std::lock_guard lock(mutex_);
     if (!started_ || stopping_ || !workers_paused_ ||
         ready_worker_count_ != workers_.size() ||
-        (release_aware_policy(options_.policy) &&
-         options_.release_forecasts.empty())) {
+       (release_aware_policy(options_.policy) &&
+         (options_.release_forecasts.empty() || !release_forecast_index_ready_))) {
       return false;
     }
     workers_paused_ = false;
@@ -172,6 +173,12 @@ bool VehicleServiceFramework::release_workers() {
 
 bool VehicleServiceFramework::configure_release_forecasts(
     std::vector<ReleaseForecast> forecasts) {
+  return configure_release_forecasts(std::move(forecasts), {});
+}
+
+bool VehicleServiceFramework::configure_release_forecasts(
+    std::vector<ReleaseForecast> forecasts,
+    std::vector<PeriodicForecastDescriptor> descriptors) {
   std::lock_guard lifecycle_lock(lifecycle_mutex_);
   std::lock_guard lock(mutex_);
   if (!started_ || stopping_ || !queue_.empty() || active_workers_ != 0 ||
@@ -183,13 +190,22 @@ bool VehicleServiceFramework::configure_release_forecasts(
   candidate.release_forecasts = forecasts;
   if (!valid_release_aware_options(candidate)) return false;
   options_.release_forecasts = std::move(forecasts);
+  options_.periodic_forecast_descriptors = std::move(descriptors);
   initialize_release_forecasts();
   return true;
 }
 
 DispatchResult VehicleServiceFramework::dispatch(
     const std::string_view service_id, RuntimeRequest request) {
-  if (release_aware_policy(options_.policy)) return DispatchResult::InvalidRequest;
+  if (release_aware_policy(options_.policy)) {
+    if (options_.policy == SchedulingPolicy::Pcas) {
+      std::lock_guard lock(mutex_);
+      if (started_ && !stopping_ && !workers_paused_) {
+        invalidate_pcas_acceleration_locked(AccelerationException::Mismatch);
+      }
+    }
+    return DispatchResult::InvalidRequest;
+  }
   std::lock_guard lock(mutex_);
   if (!started_ || stopping_ || workers_paused_) {
     return DispatchResult::NotRunning;
@@ -213,6 +229,11 @@ VehicleServiceFramework::dispatch_same_release_batch(
   if (std::any_of(items.begin(), items.end(), [&](const auto& item) {
         return item.request.release.release_ns != scheduled_release_ns;
       })) {
+    std::lock_guard lock(mutex_);
+    if (started_ && !stopping_ && !workers_paused_ &&
+        options_.policy == SchedulingPolicy::Pcas) {
+      invalidate_pcas_acceleration_locked(AccelerationException::Mismatch);
+    }
     return std::vector<DispatchResult>(items.size(),
                                        DispatchResult::InvalidRequest);
   }
@@ -241,10 +262,25 @@ VehicleServiceFramework::dispatch_same_release_batch(
         forecast->second.release_ns == item.request.release.release_ns &&
         forecast->second.deadline_ns == item.request.release.deadline_ns &&
         cost_matches;
-    if (!valid_request(item.request, now_ns) ||
+    const bool request_valid = valid_request(item.request, now_ns);
+    if (options_.policy == SchedulingPolicy::Pcas && (!request_valid || !matches_forecast)) {
+      invalidate_pcas_acceleration_locked(AccelerationException::Mismatch);
+    }
+    if (!request_valid ||
         (release_aware_policy(options_.policy) && !matches_forecast)) {
       results.push_back(DispatchResult::InvalidRequest);
       continue;
+    }
+    if (options_.policy == SchedulingPolicy::Pcas && !forecast_actual_observed_.empty()) {
+      const auto position = release_forecast_positions_.find(item.request.forecast_index);
+      if (position != release_forecast_positions_.end()) {
+        forecast_actual_observed_[position->second] = true;
+      }
+    }
+    if (options_.policy == SchedulingPolicy::Pcas &&
+        item.request.actual_release_ns - item.request.release.release_ns >
+            options_.pcas->release_aware.release_jitter_ns) {
+      invalidate_pcas_acceleration_locked(AccelerationException::Jitter);
     }
     const auto result =
         dispatch_locked(item.service_id, std::move(item.request), now_ns);
@@ -269,7 +305,7 @@ DispatchResult VehicleServiceFramework::dispatch_locked(
                  std::nullopt, std::nullopt, now_ns);
     return DispatchResult::DuplicateJob;
   }
-  if (seen_job_ids_.size() >= zonalsdv::common::max_generated_releases) {
+  if (seen_job_ids_.size() >= seen_job_capacity_) {
     ++counts_.capacity_reached;
     record_trace(request.release.id, TraceStage::CapacityReached,
                  std::nullopt, std::nullopt, now_ns);

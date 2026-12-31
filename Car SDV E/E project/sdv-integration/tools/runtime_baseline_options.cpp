@@ -124,6 +124,10 @@ bool parse_optional_flags(const int argc, char** argv, Options& options,
   bool pcas_prediction_step_budget_seen = false;
   bool pcas_stale_seen = false;
   bool pcas_confidence_seen = false;
+  bool pcas_cache_seen = false;
+  bool pcas_work_seen = false;
+  bool pcas_static_seen = false;
+  bool pcas_incremental_seen = false;
   for (int index = 11; index < argc; index += 2) {
     const std::string_view flag{argv[index]};
     const std::string_view value{argv[index + 1]};
@@ -196,6 +200,22 @@ bool parse_optional_flags(const int argc, char** argv, Options& options,
       if (!parse_unsigned(value, parsed) || parsed > 1000) return false;
       options.pcas_confidence_milli = static_cast<std::uint16_t>(parsed);
       pcas_confidence_seen = true;
+    } else if (flag == "--pcas-forecast-cache" && !pcas_cache_seen) {
+      if (value != "on" && value != "off") return false;
+      options.pcas_forecast_query_cache = value == "on";
+      pcas_cache_seen = true;
+    } else if (flag == "--pcas-static-periodic" && !pcas_static_seen) {
+      if (value != "on" && value != "off") return false;
+      options.pcas_static_periodic_metadata = value == "on";
+      pcas_static_seen = true;
+    } else if (flag == "--pcas-incremental-periodic" && !pcas_incremental_seen) {
+      if (value != "on" && value != "off") return false;
+      options.pcas_incremental_periodic_index = value == "on";
+      pcas_incremental_seen = true;
+    } else if (flag == "--pcas-work-diagnostics" && !pcas_work_seen) {
+      if (value != "on" && value != "off") return false;
+      options.pcas_work_diagnostics = value == "on";
+      pcas_work_seen = true;
     } else if (flag == "--task") {
       TaskConfig task;
       if (!parse_task(value, task)) return false;
@@ -225,7 +245,11 @@ void print_usage() {
                  "[--configured-clock-offset-uncertainty-ns N] "
                   "[--freshness-uncertainty-limit-ns N] [--pcas-budget N] "
                   "[--pcas-prediction-step-budget N] "
-                  "[--pcas-stale-after-ns N] "
+                   "[--pcas-stale-after-ns N] "
+                   "[--pcas-forecast-cache on|off] "
+                   "[--pcas-work-diagnostics on|off] "
+                   "[--pcas-static-periodic on|off] "
+                   "[--pcas-incremental-periodic on|off] "
                   "[--pcas-confidence-milli 0..1000] "
                "[--task ID,JOBS,PERIOD_NS,DEADLINE_NS,PHASE_NS,PRIORITY,"
                "BURST_SIZE,WORK_ITERATIONS[,ESTIMATED_COST_NS]]...\n"
@@ -327,7 +351,12 @@ bool parse_options(const int argc, char** argv, Options& options) {
                           options.jobs - options.repetitions + 1 &&
       options.period_ns <= maximum_run_duration_ns &&
       (options.jobs - 1) <= maximum_run_duration_ns / options.period_ns &&
-        release_options_valid && pcas_options_valid && freshness_options_valid;
+        release_options_valid && pcas_options_valid && freshness_options_valid &&
+        (!options.pcas_forecast_query_cache || options.policy == SchedulingPolicy::Pcas) &&
+        (!options.pcas_static_periodic_metadata || options.policy == SchedulingPolicy::Pcas) &&
+        (!options.pcas_incremental_periodic_index || options.policy == SchedulingPolicy::Pcas) &&
+        (!options.pcas_work_diagnostics ||
+         (options.policy == SchedulingPolicy::Pcas && options.tracing_enabled));
 }
 
 }

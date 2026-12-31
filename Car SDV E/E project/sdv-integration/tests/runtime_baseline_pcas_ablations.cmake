@@ -10,16 +10,27 @@ set(tasks
 function(run_ablation policy marker guard)
   string(RANDOM LENGTH 12 suffix)
   set(bundle "${TEST_ROOT}/runtime-baseline-pcas-ablation-${policy}-${suffix}")
+  set(work_flags)
+  if(NOT policy STREQUAL "fixed-guard-no-wait")
+    set(work_flags --pcas-work-diagnostics on)
+  endif()
   execute_process(
     COMMAND "${RUNTIME_BASELINE}" "ablation-${policy}" 1 3 1 1 3 "${policy}" on
             10000000 10000000 --bundle-output "${bundle}"
             --admission-mode same-release-batch --lookahead-ns 5000000
             --release-jitter-ns 0 --guard-ns ${guard} --max-defer-ns 10000000
             --pcas-budget 10 --pcas-stale-after-ns 1000000000
-            --pcas-confidence-milli 1000 ${tasks}
-    RESULT_VARIABLE result OUTPUT_QUIET ERROR_VARIABLE stderr)
+            --pcas-confidence-milli 1000 ${work_flags} ${tasks}
+    RESULT_VARIABLE result OUTPUT_QUIET ERROR_QUIET)
   if(NOT result EQUAL 0)
-    message(FATAL_ERROR "${policy} run failed ${result}: ${stderr}")
+    message(FATAL_ERROR "${policy} run failed")
+  endif()
+  if(work_flags)
+    file(READ "${bundle}/manifest.json" work_manifest)
+    if(NOT work_manifest MATCHES "\"schema\": \"pcas.work.v1\"" OR
+       NOT work_manifest MATCHES "\"forecast_visits\": [0-9]+")
+      message(FATAL_ERROR "${policy} did not retain versioned work diagnostics")
+    endif()
   endif()
   file(READ "${bundle}/config.json" config)
   string(FIND "${config}" "\"policy_name\": \"${policy}\"" policy_position)

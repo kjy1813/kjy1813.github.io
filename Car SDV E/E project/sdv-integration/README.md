@@ -19,6 +19,58 @@ Contract/version checks, deterministic configuration, service startup/restart an
 Stretch: sandbox OTA with version compatibility, atomic activation and rollback. No production vehicle update.
 
 ## Current local prototype
+- Observable release, handler-duration, forecast metadata and request-identity
+  exceptions conservatively latch PCAS acceleration to the reference index; see
+  [the exception boundary](PCAS-ACCELERATION-EXCEPTIONS-20261231.md) for exact
+  thresholds, counters, false positives and unobservable inputs.
+- `--pcas-work-diagnostics on` enables versioned per-dispatch PCAS work
+  counters in the final manifest; it requires PCAS and tracing. See
+  [PCAS work diagnostics v1](PCAS-WORK-DIAGNOSTICS-20261231.md) for exact
+  denominators, loss handling, legacy compatibility, and observer limitations.
+- `RuntimeOptions::pcas_static_periodic_metadata` and the independent CLI
+  option `--pcas-static-periodic on|off` default to off. When enabled, the
+  baseline passes task/run identity, first release, period, relative deadline,
+  burst size, finite count, and cost alongside the original forecasts. Only
+  when every descriptor matches every finite record does PCAS precompute each
+  record's guarded latest-start value. The original forecast index, records,
+  observation times, and segment tree remain authoritative. Missing or invalid
+  descriptors use the original computation. The manifest reports validated
+  builds, selected-record static lookups and reference fallback queries; a cache
+  hit bypasses the static lookup counter. The reference tree is completed before
+  optional setup; allocation failure discards optional state and uses that tree.
+  Separate setup counters report static values and incremental nodes actually
+  prepared, plus allocation failures, not elapsed cost or allocation totals.
+  No performance benefit is established.
+- If baseline periodic descriptor allocation fails, the run stops rather than
+  silently changing ablations; normal finalization records `FAIL`, exit code 2,
+  and `PERIODIC_DESCRIPTOR_ALLOCATION_FAILED` when bundle finalization succeeds.
+  Finalizing the manifest can itself fail, including during persistent memory
+  exhaustion, so a retained failure manifest is not guaranteed in that case.
+- `RuntimeOptions::pcas_incremental_periodic_index` or
+  `--pcas-incremental-periodic on|off` independently enables finite per-task
+  ordered sets of original forecast positions. It validates the same descriptors
+  even when static precomputation is off, selects within the existing jitter and
+  horizon bounds, and updates the affected set on every reference-tree removal.
+  Unmatched metadata and clock regression use the reference tree and invalidate
+  an active query cache. It never generates a new forecast or
+  uses a hyperperiod. Manifest counters report builds, index passes, removals,
+  fallbacks and regressions. An index pass can find no forecast, and a validity
+  cache hit bypasses the pass. Counters add instrumentation overhead.
+- C++ callers can opt into PCAS forecast-query caching by setting
+  `RuntimeOptions::pcas_forecast_query_cache = true` before constructing the
+  framework; the default is `false`. The option does not change other policies.
+  `runtime_baseline --pcas-forecast-cache on|off` independently controls it and
+  records the value in hashed configuration and aggregate counters in the
+  manifest. Hits are reused queries; misses are enabled-cache queries passed to
+  the chosen index; fallbacks count all PCAS reference-index queries,
+  including when disabled; invalidations count discarded cached entries; clock
+  regressions are invalidations caused by backward query time. Counters describe
+  completed repetitions and are null on incomplete runs. They add instrumentation
+  overhead and do not change decision CSV schemas. It reuses only an original indexed
+  forecast while its query validity interval is safe, and falls back to the
+  existing index after a boundary, clock regression, removal or reconfiguration.
+  Forecast age, admission, TTL and the prediction budget are still evaluated
+  by the existing runtime path. No performance improvement is established.
 - `VehicleServiceFramework` provides one in-process virtual ECU with a bounded pending queue, service registration, owner-thread start/stop/restart, duplicate run/task/sequence rejection, and a terminal-outcome ledger capped at the CP-02 one-million-release limit per framework instance. The ledger persists across stop/restart; construct a new framework for a new accounting epoch. A synchronous handler return is the local result-delivery event in this prototype; it is not a transport measurement. Handler exceptions map to the AI-proposed `DROPPED/HANDLER_FAILED` extension documented in CP-02; owner review is pending. `CapacityReached` is a pre-admission rejection, not a terminal outcome. The runtime does not model separate process failure domains or a Linux scheduler policy.
 - `validate_signal` checks run/source identity, schema version, typed value/unit/range, expected source, coordinate frame, source validity, distinct duplicate/regressing sequence outcomes, clock-domain comparability, future timestamps and freshness. Freshness age equal to the limit is accepted; a different clock domain is explicitly classified incomparable. These are in-memory API errors; event-file serialization and cross-clock conversion are not implemented.
 - `runtime_baseline` drives periodic CPU-only synthetic work through the real worker/service path, emitting per-job release/response/terminal CSV rows and summary metrics. The `on|off` trace-mode argument toggles bounded trace collection; lost trace rows are counted. The CLI labels these runs `MEASURED_SYNTHETIC_CPU_WORKLOAD`; a run can only be called multi-worker when its recorded worker count confirms that configuration. The command is:

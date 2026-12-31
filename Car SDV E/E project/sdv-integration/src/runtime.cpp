@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <limits>
+#include <new>
 #include <utility>
 
 namespace zonalsdv::sdv {
@@ -17,6 +18,13 @@ VehicleServiceFramework::VehicleServiceFramework(RuntimeOptions options)
 }
 
 void VehicleServiceFramework::initialize_release_forecasts() {
+  release_forecast_index_ready_ = false;
+  if (forecast_query_cache_) ++counts_.forecast_cache_invalidations;
+  forecast_query_cache_.reset();
+  static_forecast_latest_start_.clear();
+  incremental_task_positions_.clear();
+  incremental_position_tasks_.clear();
+  incremental_last_query_ns_.reset();
   std::sort(options_.release_forecasts.begin(), options_.release_forecasts.end(),
             [](const auto& left, const auto& right) {
               if (left.release_ns != right.release_ns) {
@@ -41,6 +49,7 @@ void VehicleServiceFramework::initialize_release_forecasts() {
     release_forecast_positions_.emplace(forecast.forecast_index, position);
     release_forecast_tree_[release_forecast_tree_leaves_ + position] = position;
   }
+  if (reference_setup_failure_injected_) throw std::bad_alloc{};
   if (options_.release_aware.has_value() || options_.pcas.has_value()) {
     for (auto node = release_forecast_tree_leaves_; node-- > 1;) {
       release_forecast_tree_[node] = choose_forecast_position(
@@ -48,6 +57,9 @@ void VehicleServiceFramework::initialize_release_forecasts() {
           release_forecast_tree_[node * 2 + 1]);
     }
   }
+  release_forecast_index_ready_ = true;
+  initialize_static_forecast_metadata();
+  initialize_forecast_metadata_trust();
 }
 
 VehicleServiceFramework::~VehicleServiceFramework() { stop(); }
@@ -208,7 +220,7 @@ void VehicleServiceFramework::worker_loop(const std::size_t worker_index) {
                 decision.pcas_selected_loss_ns, decision.pcas_execute_loss_ns,
                  decision.pcas_alternative_loss_ns, decision.pcas_wait_loss_ns,
                  decision.pcas_prediction_steps,
-                 decision.pcas_prediction_step_budget});
+                  decision.pcas_prediction_step_budget, decision.pcas_work});
           ++counts_.dispatch_clock_unavailable;
           invalidate_clock_locked();
           active_worker_runtime = nullptr;
@@ -227,7 +239,7 @@ void VehicleServiceFramework::worker_loop(const std::size_t worker_index) {
               decision.pcas_baseline_loss_ns, decision.pcas_selected_loss_ns,
               decision.pcas_execute_loss_ns, decision.pcas_alternative_loss_ns,
               decision.pcas_wait_loss_ns, decision.pcas_prediction_steps,
-              decision.pcas_prediction_step_budget});
+               decision.pcas_prediction_step_budget, decision.pcas_work});
         continue;
       }
       const auto selected = queue_.begin() +
@@ -243,7 +255,7 @@ void VehicleServiceFramework::worker_loop(const std::size_t worker_index) {
              decision.pcas_selected_loss_ns, decision.pcas_execute_loss_ns,
              decision.pcas_alternative_loss_ns, decision.pcas_wait_loss_ns,
              decision.pcas_prediction_steps,
-             decision.pcas_prediction_step_budget});
+              decision.pcas_prediction_step_budget, decision.pcas_work});
       queued = std::move(*selected);
       queue_.erase(selected);
       if (options_.release_aware.has_value() || options_.pcas.has_value()) {
@@ -309,7 +321,11 @@ void VehicleServiceFramework::worker_loop(const std::size_t worker_index) {
        if (completed_ns == 0 || completed_ns < handler_started_ns) {
         invalidate_clock_locked(1);
         active_worker_runtime = nullptr;
-        return;
+         return;
+       }
+      if (options_.policy == SchedulingPolicy::Pcas &&
+          completed_ns - handler_started_ns > queued.request.estimated_cost_ns) {
+        invalidate_pcas_acceleration_locked(AccelerationException::Overrun);
       }
       if (!handler_succeeded) {
         ++counts_.handler_failures;

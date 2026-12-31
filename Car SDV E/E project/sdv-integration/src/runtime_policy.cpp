@@ -312,6 +312,8 @@ DispatchDecision select_pcas(
     baseline = edf_index(candidates);
   }
   PredictionStepBudget prediction_budget(options.prediction_step_budget);
+  PcasWorkDiagnostics work;
+  work.recorded = options.work_diagnostics;
   const auto make_decision = [&](const std::optional<std::size_t> selected,
                                  const std::optional<std::uint64_t> wake,
                                  const PcasAction action,
@@ -328,6 +330,7 @@ DispatchDecision select_pcas(
     result.pcas_wait_loss_ns = wait_loss;
     result.pcas_prediction_steps = prediction_budget.used;
     result.pcas_prediction_step_budget = prediction_budget.limit;
+    result.pcas_work = work;
     return result;
   };
   const auto fallback = [&](const PcasFallbackReason reason,
@@ -394,9 +397,11 @@ DispatchDecision select_pcas(
   for (const auto& forecast : forecasts) {
     // Forecast preparation is prediction work and must precede validation or
     // copying so configured forecast counts cannot bypass the shared cap.
+    if (work.recorded) ++work.forecast_visits;
     if (!prediction_budget.charge()) {
       return fallback(PcasFallbackReason::BudgetExhausted, forecasts_examined);
     }
+    if (work.recorded) ++work.forecast_charged;
     if (++forecasts_examined > options.counterfactual_budget) {
       return fallback(PcasFallbackReason::BudgetExhausted, forecasts_examined);
     }
@@ -454,6 +459,7 @@ DispatchDecision select_pcas(
 
   std::optional<std::size_t> alternative;
   std::size_t evaluated = 0;
+  if (work.recorded) ++work.baseline_entries;
   const auto baseline_loss = predicted_edf_loss(
       now_ns, now_ns, candidates, baseline, modeled_forecasts,
       options.release_aware.guard_ns, prediction_budget);
@@ -463,6 +469,7 @@ DispatchDecision select_pcas(
                         : PcasFallbackReason::ForecastUncertain,
                     forecasts_examined);
   }
+  if (work.recorded) ++work.baseline_completions;
   const auto baseline_loss_value = *baseline_loss;
   std::optional<std::uint64_t> alternative_loss;
   for (std::size_t index = 0;
@@ -470,6 +477,10 @@ DispatchDecision select_pcas(
        options.intervention != PolicyIntervention::PcasNoAlternative; ++index) {
     ++evaluated;
     if (index == baseline) continue;
+    if (work.recorded) {
+      ++work.alternative_attempts;
+      ++work.alternative_entries;
+    }
     const auto candidate_loss = predicted_edf_loss(
         now_ns, now_ns, candidates, index, modeled_forecasts,
         options.release_aware.guard_ns, prediction_budget);
@@ -479,6 +490,7 @@ DispatchDecision select_pcas(
                           : PcasFallbackReason::ForecastUncertain,
                       forecasts_examined);
     }
+    if (work.recorded) ++work.alternative_completions;
     if (!alternative_loss.has_value() || *candidate_loss < *alternative_loss ||
         (*candidate_loss == *alternative_loss && alternative.has_value() &&
          candidates[index].enqueue_order <
@@ -494,6 +506,7 @@ DispatchDecision select_pcas(
       : std::optional<std::uint64_t>{std::min(defer_cap, threat->release_ns)};
   std::optional<std::uint64_t> wait_loss;
   if (wake.has_value() && *wake > now_ns) {
+    if (work.recorded) ++work.wait_entries;
     wait_loss = predicted_edf_loss(
         now_ns, *wake, candidates, std::nullopt, modeled_forecasts,
         options.release_aware.guard_ns, prediction_budget);
@@ -503,6 +516,7 @@ DispatchDecision select_pcas(
                           : PcasFallbackReason::ForecastUncertain,
                       forecasts_examined);
     }
+    if (work.recorded) ++work.wait_completions;
   }
   const bool alternative_wins = alternative_loss.has_value() &&
                                 *alternative_loss < baseline_loss_value;

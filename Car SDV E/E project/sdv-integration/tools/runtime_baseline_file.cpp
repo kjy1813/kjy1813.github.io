@@ -91,7 +91,14 @@ bool DurableOutputFile::finish(std::string& error) {
   if (impl_->finished) return true;
   impl_->output.flush();
   const bool stream_ok = static_cast<bool>(impl_->output);
-  const bool sync_ok = stream_ok && fsync(impl_->descriptor) == 0;
+  bool sync_ok = stream_ok && fsync(impl_->descriptor) == 0;
+#ifdef SDV_TEST_ARTIFACT_FINISH_FAILURE
+  static bool injected = false;
+  if (!injected) {
+    injected = true;
+    sync_ok = false;
+  }
+#endif
   const int close_result = close(impl_->descriptor);
   impl_->finished = true;
   if (!stream_ok || !sync_ok || close_result != 0) {

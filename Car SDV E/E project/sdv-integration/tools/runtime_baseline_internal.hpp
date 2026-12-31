@@ -55,6 +55,10 @@ struct Options {
   std::uint64_t pcas_prediction_step_budget{10'000};
   std::uint64_t pcas_stale_after_ns{};
   std::optional<std::uint16_t> pcas_confidence_milli;
+  bool pcas_forecast_query_cache{false};
+  bool pcas_work_diagnostics{false};
+  bool pcas_static_periodic_metadata{false};
+  bool pcas_incremental_periodic_index{false};
   bool tracing_enabled{false};
   std::uint64_t trace_capacity{};
   std::uint64_t seed{};
@@ -138,7 +142,14 @@ enum class TraceCollectionStatus {
   Complete,
 };
 
+struct PcasWorkRecord {
+  std::string run_id;
+  std::uint64_t event_sequence;
+  PcasWorkDiagnostics work;
+};
+
 struct ExecutionResult {
+  RuntimeCounts forecast_cache_counts;
   int exit_code{};
   std::string failure;
   std::uint64_t trace_event_count{};
@@ -176,6 +187,7 @@ struct ExecutionResult {
   std::uint64_t active_process_cpu_ns{};
   std::uint64_t active_process_cpu_known_count{};
   std::uint64_t active_process_cpu_clock_unavailable_count{};
+  std::vector<PcasWorkRecord> pcas_work_records;
 };
 
 ExecutionResult run(const Options& options, std::ostream& csv_output,

@@ -139,6 +139,20 @@ struct PcasOptions {
   std::uint16_t minimum_confidence_milli{1000};
   PolicyIntervention intervention{PolicyIntervention::None};
   std::uint64_t prediction_step_budget{10'000};
+  bool work_diagnostics{false};
+};
+
+struct PcasWorkDiagnostics {
+  bool recorded{false};
+  std::uint64_t forecast_visits{0};
+  std::uint64_t forecast_charged{0};
+  std::uint64_t alternative_attempts{0};
+  std::uint64_t baseline_entries{0};
+  std::uint64_t baseline_completions{0};
+  std::uint64_t alternative_entries{0};
+  std::uint64_t alternative_completions{0};
+  std::uint64_t wait_entries{0};
+  std::uint64_t wait_completions{0};
 };
 
 struct ReleaseForecast {
@@ -149,6 +163,17 @@ struct ReleaseForecast {
   zonalsdv::common::JobId id{};
   std::optional<std::uint64_t> observed_at_ns{};
   std::optional<std::uint16_t> confidence_milli{};
+};
+
+struct PeriodicForecastDescriptor {
+  std::string task_id;
+  std::string run_id;
+  std::uint64_t first_release_ns;
+  std::uint64_t period_ns;
+  std::uint64_t relative_deadline_ns;
+  std::uint64_t burst_size;
+  std::uint64_t count;
+  std::uint64_t estimated_cost_ns;
 };
 
 struct DispatchCandidate {
@@ -174,6 +199,7 @@ struct DispatchDecision {
   std::optional<std::uint64_t> pcas_wait_loss_ns{std::nullopt};
   std::uint64_t pcas_prediction_steps{0};
   std::uint64_t pcas_prediction_step_budget{0};
+  PcasWorkDiagnostics pcas_work{};
 };
 
 [[nodiscard]] DispatchDecision select_release_aware(
@@ -205,6 +231,10 @@ struct RuntimeOptions {
   std::function<std::uint64_t()> monotonic_clock{monotonic_now_ns};
   std::function<std::optional<std::uint64_t>()> thread_cpu_clock{
       thread_cpu_now_ns};
+  bool pcas_forecast_query_cache{false};
+  bool pcas_static_periodic_metadata{false};
+  std::vector<PeriodicForecastDescriptor> periodic_forecast_descriptors;
+  bool pcas_incremental_periodic_index{false};
 };
 
 struct TraceEvent {
@@ -243,6 +273,7 @@ struct DispatchTelemetryEvent {
   std::optional<std::uint64_t> pcas_wait_loss_ns{std::nullopt};
   std::uint64_t pcas_prediction_steps{0};
   std::uint64_t pcas_prediction_step_budget{0};
+  PcasWorkDiagnostics pcas_work{};
 };
 
 struct RuntimeCounts {
@@ -266,6 +297,29 @@ struct RuntimeCounts {
   std::size_t dispatch_clock_unavailable{0};
   std::size_t no_ready_idle_clock_unavailable{0};
   bool clock_failed{false};
+  std::uint64_t forecast_cache_hits{0};
+  std::uint64_t forecast_cache_misses{0};
+  std::uint64_t forecast_cache_fallbacks{0};
+  std::uint64_t forecast_cache_invalidations{0};
+  std::uint64_t forecast_cache_clock_regressions{0};
+  std::uint64_t static_metadata_builds{0};
+  std::uint64_t static_metadata_queries{0};
+  std::uint64_t static_metadata_fallbacks{0};
+  std::uint64_t incremental_index_builds{0};
+  std::uint64_t incremental_index_queries{0};
+  std::uint64_t incremental_index_removals{0};
+  std::uint64_t incremental_index_fallbacks{0};
+  std::uint64_t incremental_index_regressions{0};
+  std::uint64_t static_metadata_values_prepared{0};
+  std::uint64_t incremental_index_nodes_prepared{0};
+  std::uint64_t optional_metadata_allocation_failures{0};
+  std::uint64_t acceleration_exception_transitions{0};
+  std::uint64_t acceleration_exception_jitter{0};
+  std::uint64_t acceleration_exception_overrun{0};
+  std::uint64_t acceleration_exception_metadata{0};
+  std::uint64_t acceleration_exception_mismatch{0};
+  std::uint64_t acceleration_exception_unobserved{0};
+  std::uint64_t acceleration_exception_reference_queries{0};
 };
 
 using ServiceHandler = std::function<void(const RuntimeRequest&)>;
@@ -285,6 +339,9 @@ class VehicleServiceFramework {
   [[nodiscard]] bool release_workers();
   [[nodiscard]] bool configure_release_forecasts(
       std::vector<ReleaseForecast> forecasts);
+  [[nodiscard]] bool configure_release_forecasts(
+      std::vector<ReleaseForecast> forecasts,
+      std::vector<PeriodicForecastDescriptor> descriptors);
   [[nodiscard]] DispatchResult dispatch(std::string_view service_id,
                                         RuntimeRequest request);
   [[nodiscard]] std::vector<DispatchResult> dispatch_same_release_batch(
@@ -302,6 +359,14 @@ class VehicleServiceFramework {
   dispatch_telemetry_snapshot() const;
 
  private:
+  friend struct ForecastIndexTestAccess;
+  enum class AccelerationException { Jitter, Overrun, Metadata, Mismatch, Unobserved };
+  struct ForecastQueryCache {
+    std::size_t position;
+    std::uint64_t last_query_ns;
+    std::uint64_t valid_through_ns;
+  };
+
   struct QueuedRequest {
     RuntimeRequest request;
     ServiceHandler handler;
@@ -317,6 +382,10 @@ class VehicleServiceFramework {
                                                std::uint64_t now_ns);
   [[nodiscard]] std::uint64_t current_time_ns() const;
   void initialize_release_forecasts();
+  void initialize_static_forecast_metadata();
+  void initialize_forecast_metadata_trust();
+  void invalidate_pcas_acceleration_locked(AccelerationException reason);
+  [[nodiscard]] std::uint64_t forecast_latest_start(std::size_t position) const;
   void invalidate_clock_locked(std::size_t active_unfinished = 0);
   void expire_queued_locked(std::uint64_t now_ns);
   void observe_forecast_locked(std::uint64_t forecast_index);
@@ -348,9 +417,24 @@ class VehicleServiceFramework {
   std::unordered_map<std::uint64_t, std::size_t> release_forecast_positions_;
   std::vector<std::size_t> release_forecast_tree_;
   std::size_t release_forecast_tree_leaves_{0};
+  bool release_forecast_index_ready_{false};
+  bool reference_setup_failure_injected_{false};
+  std::optional<ForecastQueryCache> forecast_query_cache_;
+  std::vector<std::uint64_t> static_forecast_latest_start_;
+  std::vector<std::set<std::size_t>> incremental_task_positions_;
+  std::vector<std::size_t> incremental_position_tasks_;
+  std::optional<std::uint64_t> incremental_last_query_ns_;
+  std::size_t optional_setup_failure_step_{0};
+  bool acceleration_exception_latched_{false};
+  bool forecast_metadata_trustworthy_{true};
+  std::uint64_t forecast_metadata_valid_from_{0};
+  std::uint64_t forecast_metadata_valid_through_{0};
+  std::vector<bool> forecast_actual_observed_;
+  std::size_t forecast_overdue_cursor_{0};
   std::vector<QueuedRequest> queue_;
   std::vector<std::thread> workers_;
   std::set<std::tuple<std::string, std::string, std::uint64_t>> seen_job_ids_;
+  std::size_t seen_job_capacity_{zonalsdv::common::max_generated_releases};
   std::vector<zonalsdv::common::TerminalOutcome> terminal_outcomes_;
   std::vector<FreshnessCheck> freshness_checks_;
   std::vector<TraceEvent> trace_;

@@ -92,6 +92,10 @@ add_executable(runtime_release_policy_tests tests/runtime_release_policy_tests.c
 target_link_libraries(runtime_release_policy_tests PRIVATE sdv_runtime)
 add_test(NAME runtime_release_policy_tests COMMAND runtime_release_policy_tests)
 
+add_executable(runtime_forecast_cache_tests tests/runtime_forecast_cache_tests.cpp)
+target_link_libraries(runtime_forecast_cache_tests PRIVATE sdv_runtime)
+add_test(NAME runtime_forecast_cache_tests COMMAND runtime_forecast_cache_tests)
+
 add_executable(runtime_release_worker_tests tests/runtime_release_worker_tests.cpp)
 target_link_libraries(runtime_release_worker_tests PRIVATE sdv_runtime)
 add_test(NAME runtime_release_worker_tests COMMAND runtime_release_worker_tests)
@@ -143,6 +147,47 @@ add_executable(runtime_baseline
   tools/runtime_baseline_output.cpp
 )
 target_link_libraries(runtime_baseline PRIVATE runtime_baseline_provenance)
+add_executable(runtime_baseline_finish_failure_test_driver
+  tools/runtime_baseline.cpp
+  tools/runtime_baseline_collection.cpp
+  tools/runtime_baseline_options.cpp
+  tools/runtime_release_plan.cpp
+  tools/runtime_baseline_file.cpp
+  tools/runtime_baseline_runner.cpp
+  tools/runtime_baseline_samples.cpp
+  tools/runtime_baseline_output.cpp
+)
+target_compile_definitions(runtime_baseline_finish_failure_test_driver
+  PRIVATE SDV_TEST_ARTIFACT_FINISH_FAILURE)
+target_link_libraries(runtime_baseline_finish_failure_test_driver
+  PRIVATE runtime_baseline_provenance)
+add_test(NAME runtime_baseline_pcas_work_finish_failure
+  COMMAND "${CMAKE_COMMAND}"
+          -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>
+          -DFAILURE_DRIVER=$<TARGET_FILE:runtime_baseline_finish_failure_test_driver>
+          -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_pcas_work_finish_failure.cmake"
+)
+add_executable(runtime_baseline_descriptor_failure_test_driver
+  tools/runtime_baseline.cpp
+  tools/runtime_baseline_collection.cpp
+  tools/runtime_baseline_options.cpp
+  tools/runtime_release_plan.cpp
+  tools/runtime_baseline_file.cpp
+  tools/runtime_baseline_runner.cpp
+  tools/runtime_baseline_samples.cpp
+  tools/runtime_baseline_output.cpp
+)
+target_compile_definitions(runtime_baseline_descriptor_failure_test_driver
+  PRIVATE SDV_TEST_DESCRIPTOR_FAILURE)
+target_link_libraries(runtime_baseline_descriptor_failure_test_driver
+  PRIVATE runtime_baseline_provenance)
+add_test(NAME runtime_baseline_descriptor_allocation_failure
+  COMMAND "${CMAKE_COMMAND}"
+          -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline_descriptor_failure_test_driver>
+          -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_descriptor_failure.cmake"
+)
 add_test(NAME runtime_baseline_help COMMAND runtime_baseline --help)
 set_tests_properties(runtime_baseline_help PROPERTIES
   PASS_REGULAR_EXPRESSION "Usage: runtime_baseline"
@@ -185,11 +230,23 @@ add_test(NAME runtime_baseline_pcas
           -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
           -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_pcas.cmake"
 )
+add_test(NAME runtime_baseline_pcas_work_diagnostics
+  COMMAND "${CMAKE_COMMAND}"
+          -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>
+          -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_pcas_work.cmake"
+)
 add_test(NAME runtime_baseline_pcas_ablations
   COMMAND "${CMAKE_COMMAND}"
           -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>
           -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
           -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_pcas_ablations.cmake"
+)
+add_test(NAME runtime_baseline_pcas_forecast_cache
+  COMMAND "${CMAKE_COMMAND}"
+          -DRUNTIME_BASELINE=$<TARGET_FILE:runtime_baseline>
+          -DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_baseline_pcas_forecast_cache.cmake"
 )
 add_test(NAME runtime_baseline_contention
   COMMAND "${CMAKE_COMMAND}"
@@ -266,7 +323,7 @@ add_test(NAME runtime_contention_campaign_tests
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  foreach(target sdv_runtime runtime_scheduler_tests runtime_batch_tests runtime_release_policy_tests runtime_release_worker_tests runtime_admission_reclaim_tests runtime_clock_failure_tests runtime_freshness_tests runtime_lifecycle_tests runtime_start_failure_tests signal_tests runtime_baseline_provenance runtime_baseline runtime_baseline_provenance_tests runtime_baseline_collection_tests runtime_baseline_sample_tests runtime_release_plan_tests runtime_baseline_interruption_tests)
+  foreach(target sdv_runtime runtime_scheduler_tests runtime_batch_tests runtime_release_policy_tests runtime_forecast_cache_tests runtime_release_worker_tests runtime_admission_reclaim_tests runtime_clock_failure_tests runtime_freshness_tests runtime_lifecycle_tests runtime_start_failure_tests signal_tests runtime_baseline_provenance runtime_baseline runtime_baseline_descriptor_failure_test_driver runtime_baseline_finish_failure_test_driver runtime_baseline_provenance_tests runtime_baseline_collection_tests runtime_baseline_sample_tests runtime_release_plan_tests runtime_baseline_interruption_tests)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -pedantic)
   endforeach()
 endif()

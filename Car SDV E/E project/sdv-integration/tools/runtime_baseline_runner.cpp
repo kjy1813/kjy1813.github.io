@@ -13,6 +13,7 @@
 #include <limits>
 #include <map>
 #include <mutex>
+#include <new>
 #include <optional>
 #include <iostream>
 #include <thread>
@@ -81,7 +82,8 @@ RunCollection::ProcessCpuEndpoint sample_process_cpu_endpoint() {
 }
 
 std::optional<RunSummary> run_repetition(const Options& options,
-                                         const std::uint64_t repetition) {
+                                         const std::uint64_t repetition,
+                                         const char*& failure) {
   auto run_id = options.run_id + "-r" + std::to_string(repetition + 1);
   if (!zonalsdv::common::is_valid_run_id(run_id)) return std::nullopt;
   std::vector<PlannedRelease> plan;
@@ -91,6 +93,9 @@ std::optional<RunSummary> run_repetition(const Options& options,
   runtime_options.queue_capacity = static_cast<std::size_t>(options.queue_capacity);
   runtime_options.policy = options.policy;
   runtime_options.intervention = options.intervention;
+  runtime_options.pcas_forecast_query_cache = options.pcas_forecast_query_cache;
+  runtime_options.pcas_static_periodic_metadata = options.pcas_static_periodic_metadata;
+  runtime_options.pcas_incremental_periodic_index = options.pcas_incremental_periodic_index;
   runtime_options.tracing_enabled = options.tracing_enabled;
   runtime_options.trace_capacity = static_cast<std::size_t>(options.trace_capacity);
    if (options.policy == SchedulingPolicy::FixedLookaheadGuard ||
@@ -107,7 +112,8 @@ std::optional<RunSummary> run_repetition(const Options& options,
             options.pcas_stale_after_ns,
             1000,
             options.intervention,
-            options.pcas_prediction_step_budget};
+            options.pcas_prediction_step_budget,
+            options.pcas_work_diagnostics};
   }
   VehicleServiceFramework runtime(runtime_options);
 
@@ -185,7 +191,28 @@ std::optional<RunSummary> run_repetition(const Options& options,
            forecast_observed_at_ns,
            options.pcas_confidence_milli});
     }
-    if (!runtime.configure_release_forecasts(std::move(forecasts))) {
+     std::vector<PeriodicForecastDescriptor> descriptors;
+     if (options.pcas_static_periodic_metadata || options.pcas_incremental_periodic_index) {
+       try {
+#ifdef SDV_TEST_DESCRIPTOR_FAILURE
+         if (options.seed == 1) throw std::bad_alloc{};
+#endif
+         descriptors.reserve(options.tasks.size());
+         for (const auto& task : options.tasks) {
+           descriptors.push_back({task.task_id, run_id, run_origin_ns + task.phase_ns,
+                                  task.period_ns, task.relative_deadline_ns,
+                                  task.burst_size, task.jobs, task.estimated_cost_ns});
+#ifdef SDV_TEST_DESCRIPTOR_FAILURE
+           if (options.seed == 2) throw std::bad_alloc{};
+#endif
+         }
+       } catch (const std::bad_alloc&) {
+         runtime.stop();
+         failure = "PERIODIC_DESCRIPTOR_ALLOCATION_FAILED";
+         return std::nullopt;
+       }
+     }
+     if (!runtime.configure_release_forecasts(std::move(forecasts), std::move(descriptors))) {
       runtime.stop();
       return std::nullopt;
     }
@@ -372,16 +399,47 @@ ExecutionResult run(const Options& options, std::ostream& csv_output,
    pcas_dispatch_output << "run_id,event_sequence,worker_index,outcome,selected_task_id,selected_sequence,selected_enqueue_order,decision_started_ns,decision_completed_ns,decision_duration_ns,requested_wake_ns,actual_resume_ns,wait_duration_ns,wake_reason,idle_started_ns,no_ready_idle_duration_ns,event_status,pcas_action,pcas_fallback_reason,pcas_candidates_evaluated,pcas_baseline_loss_ns,pcas_selected_loss_ns,pcas_execute_loss_ns,pcas_alternative_loss_ns,pcas_wait_loss_ns,pcas_prediction_steps,pcas_prediction_step_budget\n";
   source_output << "run_id,event_sequence,source_id,signal_id,source_sequence,scheduled_generation_ns,observation_timestamp_ns,generation_timestamp_ns,generation_lateness_ns,event_status\n";
   for (std::uint64_t repetition = 0; repetition < options.repetitions; ++repetition) {
-    const auto summary = run_repetition(options, repetition);
+    const char* repetition_failure = nullptr;
+    const auto summary = run_repetition(options, repetition, repetition_failure);
     if (!summary.has_value()) {
-      std::cerr << "runtime baseline failed to configure, dispatch or drain a run\n";
+      const auto failure = repetition_failure == nullptr
+          ? "runtime baseline failed to configure, dispatch or drain a run"
+          : repetition_failure;
+      std::cerr << failure << '\n';
       execution.exit_code = 2;
-      execution.failure = "runtime baseline failed to configure, dispatch or drain a run";
+      execution.failure = failure;
       return execution;
     }
     execution.trace_event_count += summary->trace_event_count;
+    execution.forecast_cache_counts.forecast_cache_hits += summary->runtime_counts.forecast_cache_hits;
+    execution.forecast_cache_counts.forecast_cache_misses += summary->runtime_counts.forecast_cache_misses;
+    execution.forecast_cache_counts.forecast_cache_fallbacks += summary->runtime_counts.forecast_cache_fallbacks;
+    execution.forecast_cache_counts.forecast_cache_invalidations += summary->runtime_counts.forecast_cache_invalidations;
+    execution.forecast_cache_counts.forecast_cache_clock_regressions += summary->runtime_counts.forecast_cache_clock_regressions;
+    execution.forecast_cache_counts.static_metadata_builds += summary->runtime_counts.static_metadata_builds;
+    execution.forecast_cache_counts.static_metadata_queries += summary->runtime_counts.static_metadata_queries;
+    execution.forecast_cache_counts.static_metadata_fallbacks += summary->runtime_counts.static_metadata_fallbacks;
+    execution.forecast_cache_counts.incremental_index_builds += summary->runtime_counts.incremental_index_builds;
+    execution.forecast_cache_counts.incremental_index_queries += summary->runtime_counts.incremental_index_queries;
+    execution.forecast_cache_counts.incremental_index_removals += summary->runtime_counts.incremental_index_removals;
+    execution.forecast_cache_counts.incremental_index_fallbacks += summary->runtime_counts.incremental_index_fallbacks;
+    execution.forecast_cache_counts.incremental_index_regressions += summary->runtime_counts.incremental_index_regressions;
+    execution.forecast_cache_counts.static_metadata_values_prepared += summary->runtime_counts.static_metadata_values_prepared;
+    execution.forecast_cache_counts.incremental_index_nodes_prepared += summary->runtime_counts.incremental_index_nodes_prepared;
+    execution.forecast_cache_counts.optional_metadata_allocation_failures += summary->runtime_counts.optional_metadata_allocation_failures;
+    execution.forecast_cache_counts.acceleration_exception_transitions += summary->runtime_counts.acceleration_exception_transitions;
+    execution.forecast_cache_counts.acceleration_exception_jitter += summary->runtime_counts.acceleration_exception_jitter;
+    execution.forecast_cache_counts.acceleration_exception_overrun += summary->runtime_counts.acceleration_exception_overrun;
+    execution.forecast_cache_counts.acceleration_exception_metadata += summary->runtime_counts.acceleration_exception_metadata;
+    execution.forecast_cache_counts.acceleration_exception_mismatch += summary->runtime_counts.acceleration_exception_mismatch;
+    execution.forecast_cache_counts.acceleration_exception_unobserved += summary->runtime_counts.acceleration_exception_unobserved;
+    execution.forecast_cache_counts.acceleration_exception_reference_queries += summary->runtime_counts.acceleration_exception_reference_queries;
     execution.trace_loss_count += summary->runtime_counts.trace_dropped;
     for (const auto& event : summary->dispatch_events) {
+      if (event.pcas_work.recorded) {
+        execution.pcas_work_records.push_back(
+            PcasWorkRecord{summary->run_id, event.event_sequence, event.pcas_work});
+      }
       if (event.outcome == DispatchTelemetryOutcome::NoReadyIdle) {
         ++execution.no_ready_idle_event_count;
         if (event.idle_started_ns && event.actual_resume_ns) {

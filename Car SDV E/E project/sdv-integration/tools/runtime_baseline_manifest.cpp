@@ -154,6 +154,14 @@ std::string render_normalized_config(const RunBundle& bundle) {
            << "  \"pcas_counterfactual_budget\": " << options.pcas_budget << ",\n"
            << "  \"pcas_prediction_step_budget\": "
            << options.pcas_prediction_step_budget << ",\n"
+           << "  \"pcas_work_diagnostics\": "
+           << (options.pcas_work_diagnostics ? "true" : "false") << ",\n"
+           << "  \"pcas_forecast_query_cache\": "
+           << (options.pcas_forecast_query_cache ? "true" : "false") << ",\n"
+           << "  \"pcas_static_periodic_metadata\": "
+           << (options.pcas_static_periodic_metadata ? "true" : "false") << ",\n"
+           << "  \"pcas_incremental_periodic_index\": "
+           << (options.pcas_incremental_periodic_index ? "true" : "false") << ",\n"
           << "  \"pcas_forecast_stale_after_ns\": " << options.pcas_stale_after_ns << ",\n"
           << "  \"pcas_confidence_milli\": "
           << (options.pcas_confidence_milli
@@ -270,7 +278,86 @@ std::string render_manifest(const RunBundle& bundle,
          << "  \"clock_uncertainty_ns\": null,\n"
          << "  \"power_mode\": \"UNKNOWN\",\n"
          << "  \"thermal_summary\": \"UNKNOWN\",\n"
-         << "  \"trace_event_count\": ";
+         << "  \"forecast_cache_counters\": ";
+  if (completion.execution &&
+      completion.execution->trace_collection_status == TraceCollectionStatus::Complete) {
+    const auto& counts = completion.execution->forecast_cache_counts;
+    output << "{\"hits\": " << counts.forecast_cache_hits
+           << ", \"misses\": " << counts.forecast_cache_misses
+           << ", \"fallbacks\": " << counts.forecast_cache_fallbacks
+           << ", \"invalidations\": " << counts.forecast_cache_invalidations
+           << ", \"clock_regressions\": " << counts.forecast_cache_clock_regressions << "}";
+  } else output << "null";
+  output << ",\n  \"static_periodic_metadata_counters\": ";
+  if (completion.execution &&
+      completion.execution->trace_collection_status == TraceCollectionStatus::Complete) {
+    const auto& counts = completion.execution->forecast_cache_counts;
+    output << "{\"builds\": " << counts.static_metadata_builds
+           << ", \"queries\": " << counts.static_metadata_queries
+           << ", \"fallbacks\": " << counts.static_metadata_fallbacks << "}";
+  } else output << "null";
+  output << ",\n  \"incremental_periodic_index_counters\": ";
+  if (completion.execution &&
+      completion.execution->trace_collection_status == TraceCollectionStatus::Complete) {
+    const auto& counts = completion.execution->forecast_cache_counts;
+    output << "{\"builds\": " << counts.incremental_index_builds
+           << ", \"queries\": " << counts.incremental_index_queries
+           << ", \"removals\": " << counts.incremental_index_removals
+           << ", \"fallbacks\": " << counts.incremental_index_fallbacks
+           << ", \"regressions\": " << counts.incremental_index_regressions << "}";
+  } else output << "null";
+  output << ",\n  \"optional_metadata_setup_counters\": ";
+  if (completion.execution &&
+      completion.execution->trace_collection_status == TraceCollectionStatus::Complete) {
+    const auto& counts = completion.execution->forecast_cache_counts;
+    output << "{\"static_values_prepared\": " << counts.static_metadata_values_prepared
+           << ", \"incremental_nodes_prepared\": " << counts.incremental_index_nodes_prepared
+           << ", \"allocation_failures\": " << counts.optional_metadata_allocation_failures << "}";
+  } else output << "null";
+  output << ",\n  \"pcas_acceleration_exceptions\": ";
+  if (completion.execution &&
+      completion.execution->trace_collection_status == TraceCollectionStatus::Complete) {
+    const auto& counts = completion.execution->forecast_cache_counts;
+    output << "{\"transitions\": " << counts.acceleration_exception_transitions
+           << ", \"jitter\": " << counts.acceleration_exception_jitter
+           << ", \"overrun\": " << counts.acceleration_exception_overrun
+           << ", \"metadata\": " << counts.acceleration_exception_metadata
+           << ", \"mismatch\": " << counts.acceleration_exception_mismatch
+           << ", \"unobserved\": " << counts.acceleration_exception_unobserved
+           << ", \"reference_queries\": " << counts.acceleration_exception_reference_queries << "}";
+  } else output << "null";
+  output << ",\n  \"pcas_work_diagnostics\": ";
+  if (options.pcas_work_diagnostics && completion.execution &&
+      completion.status == "PASS" && completion.exit_code &&
+      *completion.exit_code == 0 && completion.execution->exit_code == 0 &&
+      completion.execution->trace_collection_status == TraceCollectionStatus::Complete) {
+    const auto& execution = *completion.execution;
+    output << "{\"schema\": \"pcas.work.v1\", \"scope\": \"retained_pcas_dispatch_events\", "
+           << "\"dispatch_events_dropped\": " << execution.dispatch_event_loss_count
+           << ", \"dispatch_clock_unavailable\": " << execution.dispatch_clock_unavailable_count
+           << ", \"records\": [";
+    for (std::size_t index = 0; index < execution.pcas_work_records.size(); ++index) {
+      const auto& record = execution.pcas_work_records[index];
+      const auto& work = record.work;
+      if (index) output << ',';
+      output << "{\"run_id\": " << json_string(record.run_id)
+             << ", \"event_sequence\": " << record.event_sequence
+             << ", \"forecast_visits\": " << work.forecast_visits
+             << ", \"forecast_charged\": " << work.forecast_charged
+             << ", \"alternative_attempts\": " << work.alternative_attempts
+             << ", \"baseline_entries\": " << work.baseline_entries
+             << ", \"baseline_completions\": " << work.baseline_completions
+             << ", \"baseline_aborted\": " << work.baseline_entries - work.baseline_completions
+             << ", \"alternative_entries\": " << work.alternative_entries
+             << ", \"alternative_completions\": " << work.alternative_completions
+             << ", \"alternative_aborted\": " << work.alternative_entries - work.alternative_completions
+             << ", \"wait_entries\": " << work.wait_entries
+             << ", \"wait_completions\": " << work.wait_completions
+             << ", \"wait_aborted\": " << work.wait_entries - work.wait_completions << '}';
+    }
+    output << "]}";
+  } else output << "null";
+  output << ",\n  \"trace_event_count\": ";
   if (completion.execution != nullptr &&
       completion.execution->trace_collection_status != TraceCollectionStatus::NotStarted) {
     output << completion.execution->trace_event_count;
