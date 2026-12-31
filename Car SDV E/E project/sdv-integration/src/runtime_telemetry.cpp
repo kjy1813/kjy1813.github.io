@@ -1,5 +1,11 @@
 #include "sdv/runtime.hpp"
 
+#ifdef SDV_PHASE_PROFILE
+#include "sdv/diagnostic_phase_profile.hpp"
+#else
+#define SDV_PROFILE_SCOPE(name) ((void)0)
+#endif
+
 #include <ctime>
 #include <limits>
 #include <optional>
@@ -81,6 +87,7 @@ void VehicleServiceFramework::record_trace(const zonalsdv::common::JobId& id,
                                                const std::optional<std::uint64_t> decision_completed_ns,
                                                const std::optional<std::uint64_t>*
                                                    thread_cpu_timestamp_ns) {
+  SDV_PROFILE_SCOPE(Trace);
   if (!options_.tracing_enabled) return;
   if (trace_.size() >= options_.trace_capacity) {
     ++counts_.trace_dropped;
@@ -118,6 +125,7 @@ void VehicleServiceFramework::record_terminal(
 
 void VehicleServiceFramework::record_dispatch_telemetry(
     DispatchTelemetryEvent event) {
+  SDV_PROFILE_SCOPE(DispatchTelemetry);
   if (!options_.tracing_enabled) return;
   if (dispatch_telemetry_.size() >= options_.trace_capacity) {
     if (event.outcome == DispatchTelemetryOutcome::NoReadyIdle) {
