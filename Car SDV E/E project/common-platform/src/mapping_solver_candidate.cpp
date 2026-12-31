@@ -1,5 +1,6 @@
 #include "mapping_solver_internal.hpp"
 #include "mapping_solver_incremental_objective.hpp"
+#include "mapping_solver_cfgr_cpu_dependency.hpp"
 #include "mapping_cost_internal.hpp"
 #include "mapping_validator_internal.hpp"
 
@@ -14,8 +15,16 @@ SolverCandidateResult make_candidate(
     const std::vector<std::size_t>& assignment_node_indices,
     const std::vector<std::size_t>& route_candidate_indices,
     ScenarioAwareSearchProfile* const profile,
-    detail::IncrementalObjectiveState* const objective_state) {
-  const auto input_check = validate_mapping_solver_input(input);
+    detail::IncrementalObjectiveState* const objective_state,
+    const MappingSolverInputValidation* const validated_input = nullptr,
+    std::uint64_t* const validation_calls = nullptr,
+    const bool partial_validation = false,
+    std::uint64_t* const partial_calls = nullptr,
+    std::uint64_t* const final_verification_calls = nullptr,
+    const MappingValidationReport* const dependency_report = nullptr) {
+  const auto input_check = validated_input == nullptr
+                               ? validate_mapping_solver_input(input)
+                               : *validated_input;
   if (input_check.status != MappingSolverInputStatus::Ready) {
     return {input_check.status ==
                     MappingSolverInputStatus::UnsupportedNumericRange
@@ -69,7 +78,26 @@ SolverCandidateResult make_candidate(
     ++profile->validator_calls;
     started = std::chrono::steady_clock::now();
   }
-  auto validation = validate_mapping(input.problem, mapping);
+  MappingValidationReport validation;
+  if (dependency_report != nullptr) {
+    validation = *dependency_report;
+    if (validation.feasible()) {
+      if (validation_calls != nullptr) ++*validation_calls;
+      if (final_verification_calls != nullptr) ++*final_verification_calls;
+      validation = validate_mapping(input.problem, mapping);
+    }
+  } else if (partial_validation) {
+    if (partial_calls != nullptr) ++*partial_calls;
+    validation = detail::validate_mapping_with_valid_model(input.problem, mapping);
+    if (validation.feasible()) {
+      if (validation_calls != nullptr) ++*validation_calls;
+      if (final_verification_calls != nullptr) ++*final_verification_calls;
+      validation = validate_mapping(input.problem, mapping);
+    }
+  } else {
+    if (validation_calls != nullptr) ++*validation_calls;
+    validation = validate_mapping(input.problem, mapping);
+  }
   if (profile != nullptr) {
     const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(
         std::chrono::steady_clock::now() - started);
@@ -108,6 +136,47 @@ SolverCandidateResult make_candidate(
           std::move(validation), std::move(objective)};
 }
 
+}
+
+detail::ValidatedSolverInputSnapshot::ValidatedSolverInputSnapshot(
+    const MappingSolverInput& input)
+    : input_(input), validation_(validate_mapping_solver_input(input_)) {}
+
+SolverCandidateResult detail::ValidatedSolverInputSnapshot::candidate(
+    const std::vector<std::size_t>& assignments,
+    const std::vector<std::size_t>& routes,
+    IncrementalObjectiveState* const objective_state,
+    std::uint64_t* const validation_calls, const bool reuse_input_validation,
+    const bool partial_validation, std::uint64_t* const partial_calls,
+    std::uint64_t* const final_verification_calls) const {
+  return make_candidate(input_, assignments, routes, nullptr,
+                        objective_state != nullptr && objective_state->belongs_to(input_)
+                            ? objective_state : nullptr,
+                        reuse_input_validation ? &validation_ : nullptr, validation_calls,
+                        partial_validation && validation_.status == MappingSolverInputStatus::Ready,
+                        partial_calls, final_verification_calls);
+}
+
+SolverCandidateResult detail::ValidatedSolverInputSnapshot::candidate_with_cpu_dependency(
+    const std::vector<std::size_t>& assignments, const std::vector<std::size_t>& routes,
+    IncrementalObjectiveState* const objective_state, const CfgrCpuDependencyState* const state,
+    const bool reuse_input_validation, std::uint64_t& validation_calls,
+    std::uint64_t& dependency_calls, std::uint64_t& final_verification_calls) const {
+  const auto report = state != nullptr && state->belongs_to(input_)
+      ? state->evaluate(assignments, routes) : std::nullopt;
+  if (report.has_value()) ++dependency_calls;
+  return make_candidate(input_, assignments, routes, nullptr,
+      objective_state != nullptr && objective_state->belongs_to(input_) ? objective_state : nullptr,
+      reuse_input_validation ? &validation_ : nullptr, &validation_calls, false,
+      nullptr, &final_verification_calls, report.has_value() ? &*report : nullptr);
+}
+
+SolverCandidateResult detail::mapping_from_solver_indices_counted(
+    const MappingSolverInput& input, const std::vector<std::size_t>& assignments,
+    const std::vector<std::size_t>& routes, IncrementalObjectiveState* const objective_state,
+    std::uint64_t& validation_calls) {
+  return make_candidate(input, assignments, routes, nullptr, objective_state, nullptr,
+                        &validation_calls);
 }
 
 SolverCandidateResult mapping_from_solver_indices(

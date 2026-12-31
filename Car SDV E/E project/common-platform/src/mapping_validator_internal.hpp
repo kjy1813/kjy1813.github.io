@@ -48,5 +48,7 @@ std::size_t find_id_index(const std::vector<T>& values, const std::string_view i
 void validate_model(ValidationContext& context);
 void validate_mapping_shape(ValidationContext& context);
 void validate_feasibility(ValidationContext& context);
+MappingValidationReport validate_mapping_with_valid_model(
+    const MappingProblem& problem, const FunctionMapping& mapping);
 
 }

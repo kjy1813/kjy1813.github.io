@@ -152,6 +152,14 @@ MappingSolverInput make_input(const std::string_view fixture_name,
   if (fixture_name == "infeasible") return constrained(objective, true);
   if (fixture_name == "control-ids") return control_character_ids(objective);
   if (fixture_name == "chained") return chained(objective);
+  if (fixture_name == "cpu-dependency") {
+    auto input = chained(objective);
+    for (auto& function : input.problem.functions) function.memory_bytes = 0;
+    auto extra = input.problem.functions.back();
+    extra.id = "F4";
+    input.problem.functions.push_back(std::move(extra));
+    return input;
+  }
   throw std::invalid_argument("unknown mapping solver fixture");
 }
 

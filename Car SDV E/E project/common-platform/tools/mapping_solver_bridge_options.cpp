@@ -51,7 +51,7 @@ void set_mode(std::optional<Mode>& destination, const Mode mode) {
 
 void usage(std::ostream& output) {
   output << "Usage: mapping_solver_bridge --fixture "
-             "tradeoff|constraints|infeasible|control-ids|chained|sized|diversified "
+             "tradeoff|constraints|infeasible|control-ids|chained|cpu-dependency|sized|diversified "
              "--objective nominal|robust "
              "(--emit-model | --oracle | --local-search | --greedy | "
              "--validate-candidate "
@@ -68,7 +68,9 @@ void usage(std::ostream& output) {
                   "--max-cfgr-route-candidate-evaluations N "
                   "--max-cfgr-group-size N "
                   "--cfgr-conflict-guidance off|structural|validation-only|validation-and-structural "
-                  "--cfgr-incremental-objective|--cfgr-no-incremental-objective] "
+                  "--cfgr-incremental-objective|--cfgr-no-incremental-objective "
+                  "--cfgr-reuse-input-validation --cfgr-candidate-cache-capacity N "
+                  "--cfgr-adaptive-partial-validation --cfgr-dependency-partial-validation] "
                  "[--incremental-objective] [--profile-local-search] "
                  "[--deterministic-multi-start | "
                "--balanced-deterministic-multi-start | "
@@ -113,6 +115,24 @@ Options parse_options(const int argc, char** argv) {
             "duplicate option: --incremental-objective");
       }
       options.incremental_objective_enabled = true;
+      continue;
+    }
+    if (option == "--cfgr-dependency-partial-validation") {
+      if (!seen.insert(std::string{option}).second)
+        throw std::invalid_argument("duplicate option: " + std::string{option});
+      options.cfgr_dependency_partial_validation_enabled = true;
+      continue;
+    }
+    if (option == "--cfgr-adaptive-partial-validation") {
+      if (!seen.insert(std::string{option}).second)
+        throw std::invalid_argument("duplicate option: " + std::string{option});
+      options.cfgr_adaptive_partial_validation_enabled = true;
+      continue;
+    }
+    if (option == "--cfgr-reuse-input-validation") {
+      if (!seen.insert(std::string{option}).second)
+        throw std::invalid_argument("duplicate option: " + std::string{option});
+      options.cfgr_input_validation_reuse_enabled = true;
       continue;
     }
     if (option == "--cfgr-incremental-objective" ||
@@ -183,6 +203,8 @@ Options parse_options(const int argc, char** argv) {
       options.maximum_cfgr_route_candidate_evaluations = parse_unsigned(value);
     else if (option == "--max-cfgr-group-size")
       options.maximum_cfgr_group_size = parse_size(value);
+    else if (option == "--cfgr-candidate-cache-capacity")
+      options.cfgr_candidate_cache_capacity = parse_size(value);
     else if (option == "--cfgr-conflict-guidance") {
       if (value == "off") {
         options.cfgr_conflict_guidance = CfgrConflictGuidance::Disabled;
@@ -242,7 +264,11 @@ Options parse_options(const int argc, char** argv) {
            seen.count("--max-cfgr-group-size") != 0 ||
            seen.count("--cfgr-conflict-guidance") != 0 ||
            seen.count("--cfgr-incremental-objective") != 0 ||
-           seen.count("--cfgr-no-incremental-objective") != 0;
+           seen.count("--cfgr-no-incremental-objective") != 0 ||
+           seen.count("--cfgr-reuse-input-validation") != 0 ||
+           seen.count("--cfgr-candidate-cache-capacity") != 0 ||
+           seen.count("--cfgr-adaptive-partial-validation") != 0 ||
+           seen.count("--cfgr-dependency-partial-validation") != 0;
   };
   if (cfgr_option_seen() && options.mode != Mode::CfgrMulti) {
     throw std::invalid_argument("CFGR multi options require --cfgr-multi");

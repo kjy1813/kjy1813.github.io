@@ -276,12 +276,22 @@ void test_cfgr_multi_controls_are_explicit_and_mode_scoped() {
                     "--max-cfgr-route-candidate-evaluations", "23",
                     "--max-cfgr-group-size", "2",
                     "--cfgr-conflict-guidance", "validation-only",
-                    "--cfgr-no-incremental-objective"});
+                    "--cfgr-no-incremental-objective", "--cfgr-reuse-input-validation",
+                    "--cfgr-candidate-cache-capacity", "42",
+                    "--cfgr-adaptive-partial-validation", "--cfgr-dependency-partial-validation"});
   std::vector<char*> argv;
   for (auto& argument : arguments) argv.push_back(argument.data());
   const auto options = parse_options(static_cast<int>(argv.size()), argv.data());
   auto wrong_mode = sized_arguments();
-  wrong_mode.insert(wrong_mode.end(), {"--max-cfgr-group-size", "2"});
+  wrong_mode.insert(wrong_mode.end(), {"--cfgr-reuse-input-validation"});
+  auto original_wrong_mode = sized_arguments();
+  original_wrong_mode.insert(original_wrong_mode.end(), {"--max-cfgr-group-size", "2"});
+  auto cache_wrong_mode = sized_arguments();
+  cache_wrong_mode.insert(cache_wrong_mode.end(), {"--cfgr-candidate-cache-capacity", "4"});
+  auto partial_wrong_mode = sized_arguments();
+  partial_wrong_mode.insert(partial_wrong_mode.end(), {"--cfgr-adaptive-partial-validation"});
+  auto dependency_wrong_mode = sized_arguments();
+  dependency_wrong_mode.insert(dependency_wrong_mode.end(), {"--cfgr-dependency-partial-validation"});
   check(options.mode == Mode::CfgrMulti &&
             options.maximum_cfgr_function_groups == 17 &&
             options.maximum_cfgr_assignment_candidates == 19 &&
@@ -289,6 +299,14 @@ void test_cfgr_multi_controls_are_explicit_and_mode_scoped() {
             options.maximum_cfgr_group_size == 2 &&
             options.cfgr_conflict_guidance == CfgrConflictGuidance::ValidationOnly &&
             !options.cfgr_incremental_objective_enabled &&
+            options.cfgr_input_validation_reuse_enabled &&
+            options.cfgr_candidate_cache_capacity == 42 &&
+            options.cfgr_adaptive_partial_validation_enabled &&
+            options.cfgr_dependency_partial_validation_enabled &&
+            rejects_with(std::move(original_wrong_mode), "require --cfgr-multi") &&
+            rejects_with(std::move(cache_wrong_mode), "require --cfgr-multi") &&
+            rejects_with(std::move(partial_wrong_mode), "require --cfgr-multi") &&
+            rejects_with(std::move(dependency_wrong_mode), "require --cfgr-multi") &&
             rejects_with(std::move(wrong_mode), "require --cfgr-multi"),
         "C++ bridge parses explicit bounded CFGR multi ablations");
 }

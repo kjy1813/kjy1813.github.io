@@ -34,6 +34,32 @@ def main() -> int:
     ):
         raise AssertionError("final and winning conflict graphs did not round-trip")
 
+    expired = subprocess.run(
+        chained_command + ["--max-end-to-end-time-ms", "0"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    expired_record = json.loads(expired.stdout)
+    if not (
+        expired.returncode == 1
+        and expired_record["status"] == "search_limit_reached"
+        and expired_record["candidate_availability"] == "no_candidate"
+        and expired_record["candidate_status"] is None
+        and expired_record["wall_time_limit_reached"] is True
+        and expired_record["route_candidate_evaluations"] == 0
+        and expired_record["pre_search_elapsed_ns"] is None
+        and expired_record["total_elapsed_ns"] is None
+        and expired_record["total_time_limit_reached"] is None
+        and expired_record["final_incumbent_validation_calls"] == 0
+        and expired_record["final_incumbent_validation_report"] is None
+        and expired_record["timing"]["budget_exhausted_before_algorithm"] is True
+        and expired_record["timing"]["budget_exhausted_at_record"] is True
+        and expired_record["timing"]["phase_offsets_ns"]["algorithm_start"] is None
+        and expired_record["timing"]["phase_offsets_ns"]["algorithm_end"] is None
+    ):
+        raise AssertionError("pre-algorithm E2E expiry reported inconsistent availability or timing")
+
     command = [
         executable,
         "--fixture",

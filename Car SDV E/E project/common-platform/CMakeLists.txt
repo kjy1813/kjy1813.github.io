@@ -226,6 +226,10 @@ add_test(NAME mapping_cfgr_tests COMMAND mapping_cfgr_tests)
 add_executable(mapping_cfgr_multi_tests tests/mapping_cfgr_multi_tests.cpp)
 target_link_libraries(mapping_cfgr_multi_tests PRIVATE ee_mapping_validator)
 add_test(NAME mapping_cfgr_multi_tests COMMAND mapping_cfgr_multi_tests)
+add_executable(cfgr_finite_correctness tests/cfgr_finite_correctness.cpp)
+target_include_directories(cfgr_finite_correctness PRIVATE src)
+target_link_libraries(cfgr_finite_correctness PRIVATE ee_mapping_validator)
+add_test(NAME cfgr_finite_correctness COMMAND cfgr_finite_correctness)
 
 add_executable(mapping_local_search_boundary_tests
   tests/mapping_local_search_boundary_tests.cpp
@@ -284,6 +288,11 @@ add_library(mapping_solver_fixture
 target_include_directories(mapping_solver_fixture PUBLIC tools)
 target_link_libraries(mapping_solver_fixture PUBLIC ee_mapping_validator)
 target_compile_features(mapping_solver_fixture PUBLIC cxx_std_17)
+
+add_executable(cfgr_study_correctness tests/cfgr_study_correctness.cpp)
+target_include_directories(cfgr_study_correctness PRIVATE src)
+target_link_libraries(cfgr_study_correctness PRIVATE mapping_solver_fixture)
+add_test(NAME cfgr_study_correctness COMMAND cfgr_study_correctness)
 
 add_executable(mapping_solver_fixture_tests
   tests/mapping_solver_fixture_tests.cpp
@@ -461,6 +470,88 @@ set_tests_properties(mapping_solver_bridge_cfgr_multi_incremental_cli PROPERTIES
 add_test(NAME mapping_solver_bridge_cfgr_multi_invalid_guidance_cli
   COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
     --cfgr-multi --cfgr-conflict-guidance invalid
+)
+add_test(NAME mapping_solver_bridge_cfgr_input_reuse_cli
+  COMMAND mapping_solver_bridge --fixture chained --objective nominal --cfgr-multi
+    --max-cfgr-function-groups 64 --max-cfgr-assignment-candidates 64
+    --max-cfgr-route-candidate-evaluations 64 --max-cfgr-group-size 1
+    --cfgr-reuse-input-validation
+)
+set_tests_properties(mapping_solver_bridge_cfgr_input_reuse_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    [=["status":"candidate_found".*"input_validation_reuse_enabled":true,"solver_input_validation_calls":5,"solver_input_validation_reuses":25.*"route_candidate_evaluations":25.*"objective_numerator":40000000]=]
+)
+add_test(NAME mapping_solver_bridge_cfgr_cache_cli
+  COMMAND mapping_solver_bridge --fixture chained --objective nominal --cfgr-multi
+    --max-cfgr-function-groups 64 --max-cfgr-assignment-candidates 64
+    --max-cfgr-route-candidate-evaluations 64 --max-cfgr-group-size 1
+    --cfgr-candidate-cache-capacity 64
+)
+add_test(NAME mapping_solver_bridge_cfgr_cache_lifecycle_cli
+  COMMAND mapping_solver_bridge --fixture chained --objective nominal --cfgr-multi
+    --max-cfgr-function-groups 64 --max-cfgr-assignment-candidates 64
+    --max-cfgr-route-candidate-evaluations 64 --max-cfgr-group-size 1
+    --cfgr-candidate-cache-capacity 1
+)
+set_tests_properties(mapping_solver_bridge_cfgr_cache_lifecycle_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    [=["status":"candidate_found".*"candidate_cache_hits":1,"candidate_cache_misses":24,"candidate_cache_evictions":23.*"candidate_cache_create_calls":1.*"candidate_cache_destroy_calls":1.*"candidate_cache_destroyed_entries":1,"candidate_cache_peak_key_index_payload_bytes":[0-9]+.*"candidate_availability":"verified_within_limit"]=]
+)
+set_tests_properties(mapping_solver_bridge_cfgr_cache_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    [=["input_validation_reuse_enabled":false.*"candidate_cache_capacity":64,"candidate_cache_hits":11,"candidate_cache_misses":14,"candidate_cache_evictions":0,"candidate_cache_peak_entries":14,"candidate_mapping_validation_calls":14,"candidate_cache_lookups":25,"candidate_cache_inserts":14,"candidate_cache_peak_key_index_elements":56.*"route_candidate_evaluations":25]=]
+)
+add_test(NAME mapping_solver_bridge_cfgr_cache_combined_cli
+  COMMAND mapping_solver_bridge --fixture chained --objective nominal --cfgr-multi
+    --max-cfgr-function-groups 64 --max-cfgr-assignment-candidates 64
+    --max-cfgr-route-candidate-evaluations 64 --max-cfgr-group-size 1
+    --cfgr-candidate-cache-capacity 64 --cfgr-reuse-input-validation
+)
+add_test(NAME mapping_solver_bridge_cfgr_partial_all_cli
+  COMMAND mapping_solver_bridge --fixture constraints --objective nominal --cfgr-multi
+    --max-cfgr-function-groups 64 --max-cfgr-assignment-candidates 64
+    --max-cfgr-route-candidate-evaluations 64 --max-cfgr-group-size 2
+    --cfgr-candidate-cache-capacity 64 --cfgr-reuse-input-validation
+    --cfgr-adaptive-partial-validation
+)
+add_test(NAME mapping_solver_bridge_cfgr_dependency_all_cli
+  COMMAND mapping_solver_bridge --fixture cpu-dependency --objective nominal --cfgr-multi
+    --max-cfgr-function-groups 64 --max-cfgr-assignment-candidates 64
+    --max-cfgr-route-candidate-evaluations 64 --max-cfgr-group-size 1
+    --cfgr-candidate-cache-capacity 64 --cfgr-reuse-input-validation
+    --cfgr-adaptive-partial-validation --cfgr-dependency-partial-validation
+)
+set_tests_properties(mapping_solver_bridge_cfgr_dependency_all_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    [=["status":"candidate_found".*"candidate_cache_hits":14,"candidate_cache_misses":22.*"dependency_partial_validation_enabled":true,"dependency_partial_validation_calls":21,"dependency_partial_fallbacks":1,"final_incumbent_validation_calls":1,"final_incumbent_validation_passed":true,"candidate_availability":"verified_within_limit"]=]
+)
+add_test(NAME mapping_solver_bridge_cfgr_partial_only_cli
+  COMMAND mapping_solver_bridge --fixture constraints --objective nominal --cfgr-multi
+    --max-cfgr-function-groups 64 --max-cfgr-assignment-candidates 64
+    --max-cfgr-route-candidate-evaluations 64 --max-cfgr-group-size 2
+    --cfgr-no-incremental-objective --cfgr-adaptive-partial-validation
+)
+set_tests_properties(mapping_solver_bridge_cfgr_partial_only_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    [=["status":"candidate_found".*"incremental_objective_enabled":false,"input_validation_reuse_enabled":false.*"candidate_mapping_validation_calls":4.*"adaptive_partial_validation_enabled":true,"partial_validation_calls":14,"partial_validation_fallbacks":0,"partial_final_verification_calls":4]=]
+)
+set_tests_properties(mapping_solver_bridge_cfgr_partial_all_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    [=["status":"candidate_found".*"candidate_cache_hits":6,"candidate_cache_misses":8.*"candidate_mapping_validation_calls":2.*"adaptive_partial_validation_enabled":true,"partial_validation_calls":8,"partial_validation_fallbacks":0,"partial_final_verification_calls":2]=]
+)
+add_test(NAME mapping_solver_bridge_cfgr_partial_fallback_cli
+  COMMAND mapping_solver_bridge --fixture chained --objective nominal --cfgr-multi
+    --max-cfgr-function-groups 64 --max-cfgr-assignment-candidates 64
+    --max-cfgr-route-candidate-evaluations 64 --max-cfgr-group-size 1
+    --cfgr-adaptive-partial-validation
+)
+set_tests_properties(mapping_solver_bridge_cfgr_partial_fallback_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    [=["status":"candidate_found".*"adaptive_partial_validation_enabled":true,"partial_validation_calls":0,"partial_validation_fallbacks":25,"partial_final_verification_calls":0]=]
+)
+set_tests_properties(mapping_solver_bridge_cfgr_cache_combined_cli PROPERTIES
+  PASS_REGULAR_EXPRESSION
+    [=["input_validation_reuse_enabled":true,"solver_input_validation_calls":5,"solver_input_validation_reuses":14,"candidate_cache_capacity":64,"candidate_cache_hits":11,"candidate_cache_misses":14]=]
 )
 set_tests_properties(mapping_solver_bridge_cfgr_multi_invalid_guidance_cli PROPERTIES
   WILL_FAIL TRUE

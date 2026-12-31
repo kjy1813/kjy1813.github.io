@@ -278,6 +278,7 @@ enum class CfgrSearchStatus {
   SearchLimitReached,
   InvalidInput,
   UnsupportedNumericRange,
+  FinalValidationFailed,
 };
 
 struct CfgrSearchResult {
@@ -322,6 +323,18 @@ struct CfgrMultiSearchLimits {
   CfgrConflictGuidance conflict_guidance{
       CfgrConflictGuidance::ValidationAndStructural};
   bool incremental_objective_enabled{true};
+  bool input_validation_reuse_enabled{};
+  std::size_t candidate_cache_capacity{};
+  bool adaptive_partial_validation_enabled{};
+  bool dependency_partial_validation_enabled{};
+  std::function<std::uint64_t()> overall_clock_ns{};
+};
+
+enum class CfgrCandidateAvailability {
+  NoCandidate,
+  VerifiedWithinLimit,
+  VerifiedAfterLimit,
+  FinalValidationFailed,
 };
 
 struct CfgrMultiSearchResult {
@@ -347,6 +360,39 @@ struct CfgrMultiSearchResult {
   std::uint64_t assignments_without_route_candidates{};
   std::uint64_t wall_elapsed_ns{};
   bool wall_time_limit_reached{};
+  std::uint64_t solver_input_validation_calls{};
+  std::uint64_t solver_input_validation_reuses{};
+  std::uint64_t candidate_cache_hits{};
+  std::uint64_t candidate_cache_misses{};
+  std::uint64_t candidate_cache_evictions{};
+  std::uint64_t candidate_mapping_validation_calls{};
+  std::size_t candidate_cache_peak_entries{};
+  std::uint64_t candidate_cache_lookups{};
+  std::uint64_t candidate_cache_inserts{};
+  std::size_t candidate_cache_peak_key_index_elements{};
+  std::uint64_t candidate_cache_lookup_elapsed_ns{};
+  std::uint64_t candidate_cache_insert_elapsed_ns{};
+  std::uint64_t partial_validation_calls{};
+  std::uint64_t partial_validation_fallbacks{};
+  std::uint64_t partial_final_verification_calls{};
+  std::uint64_t dependency_partial_validation_calls{};
+  std::uint64_t dependency_partial_fallbacks{};
+  std::uint64_t final_incumbent_validation_calls{};
+  bool final_incumbent_validation_passed{};
+  std::optional<MappingValidationReport> final_incumbent_validation_report;
+  std::uint64_t final_validation_elapsed_ns{};
+  std::uint64_t total_elapsed_ns{};
+  bool total_time_limit_reached{};
+  CfgrCandidateAvailability candidate_availability{CfgrCandidateAvailability::NoCandidate};
+  std::uint64_t candidate_cache_create_calls{};
+  std::uint64_t candidate_cache_create_elapsed_ns{};
+  std::uint64_t candidate_cache_insert_only_elapsed_ns{};
+  std::uint64_t candidate_cache_eviction_elapsed_ns{};
+  std::uint64_t candidate_cache_destroy_calls{};
+  std::uint64_t candidate_cache_destroy_elapsed_ns{};
+  std::uint64_t candidate_cache_destroyed_entries{};
+  std::uint64_t candidate_cache_peak_key_index_payload_bytes{};
+  std::uint64_t pre_search_elapsed_ns{};
 };
 
 [[nodiscard]] MappingSolverInputValidation validate_mapping_solver_input(

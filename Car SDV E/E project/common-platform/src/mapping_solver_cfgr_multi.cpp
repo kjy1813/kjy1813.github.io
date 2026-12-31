@@ -1,17 +1,59 @@
 #include "ee/mapping_solver.hpp"
 
 #include "mapping_solver_incremental_objective.hpp"
+#include "mapping_solver_cfgr_cache.hpp"
+#include "mapping_solver_cfgr_cpu_dependency.hpp"
+#include "mapping_solver_cfgr_finalization.hpp"
 #include "mapping_solver_internal.hpp"
 #include "mapping_solver_search_internal.hpp"
+#include "mapping_cost_internal.hpp"
 
 #include <algorithm>
 #include <chrono>
+#include <limits>
 #include <numeric>
 #include <optional>
 #include <utility>
 
 namespace zonalsdv::ee {
 namespace {
+
+std::uint64_t elapsed_since(const std::chrono::steady_clock::time_point started) {
+  return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+      std::chrono::steady_clock::now() - started).count());
+}
+
+class CacheLifecycle {
+ public:
+  explicit CacheLifecycle(const std::size_t capacity) {
+    if (capacity == 0) return;
+    const auto started = std::chrono::steady_clock::now();
+    cache_.emplace(capacity);
+    create_elapsed_ns_ = elapsed_since(started);
+  }
+
+  detail::CfgrCandidateCache* get() { return cache_.has_value() ? &*cache_ : nullptr; }
+
+  void finish(CfgrMultiSearchResult& result) {
+    if (!cache_.has_value()) return;
+    result.candidate_cache_create_calls = 1;
+    result.candidate_cache_create_elapsed_ns = create_elapsed_ns_;
+    result.candidate_cache_destroyed_entries = cache_->size();
+    ++result.candidate_cache_destroy_calls;
+    const auto started = std::chrono::steady_clock::now();
+    cache_.reset();
+    result.candidate_cache_destroy_elapsed_ns = elapsed_since(started);
+    const auto payload_elements = static_cast<std::uint64_t>(result.candidate_cache_peak_key_index_elements);
+    if (!detail::checked_multiply(payload_elements, 2 * sizeof(std::size_t),
+                                  result.candidate_cache_peak_key_index_payload_bytes)) {
+      result.candidate_cache_peak_key_index_payload_bytes = std::numeric_limits<std::uint64_t>::max();
+    }
+  }
+
+ private:
+  std::optional<detail::CfgrCandidateCache> cache_;
+  std::uint64_t create_elapsed_ns_{};
+};
 
 template <typename T>
 std::size_t index_of(const std::vector<T>& values, const std::string& id) {
@@ -240,9 +282,9 @@ void next_combination(std::vector<std::size_t>& combination, std::size_t count,
 
 }
 
-CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_reallocation(
-    const MappingSolverInput& input, const ScenarioAwareSearchStart& seed,
-    const CfgrMultiSearchLimits limits) {
+static CfgrMultiSearchResult run_cfgr_multi_pass(
+    const MappingSolverInput& source_input, const ScenarioAwareSearchStart& seed,
+    const CfgrMultiSearchLimits& limits, detail::CfgrCandidateCache* const cache) {
   CfgrMultiSearchResult result;
   const auto clock_now = [&] { return wall_clock_now_ns(limits); };
   const auto started = clock_now();
@@ -256,13 +298,96 @@ CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_reallocation(
     return false;
   };
   if (observe_wall()) return result;
-  const auto input_check = validate_mapping_solver_input(input);
+  const std::optional<MappingSolverInput> pass_owned = cache != nullptr
+      ? std::optional<MappingSolverInput>{source_input} : std::nullopt;
+  const auto& stable_input = pass_owned.has_value() ? *pass_owned : source_input;
+  std::optional<detail::ValidatedSolverInputSnapshot> snapshot;
+  if (limits.input_validation_reuse_enabled || limits.adaptive_partial_validation_enabled ||
+      limits.dependency_partial_validation_enabled)
+    snapshot.emplace(stable_input);
+  const auto& input = snapshot.has_value() ? snapshot->input() : stable_input;
+  const auto input_check = snapshot.has_value()
+                               ? snapshot->validation()
+                               : validate_mapping_solver_input(input);
+  ++result.solver_input_validation_calls;
   if (input_check.status != MappingSolverInputStatus::Ready) {
     result.status = input_check.status == MappingSolverInputStatus::UnsupportedNumericRange
                         ? CfgrSearchStatus::UnsupportedNumericRange
                         : CfgrSearchStatus::InvalidInput;
     return result;
   }
+  const auto model_work = input.problem.functions.size() + input.problem.nodes.size() +
+      input.problem.edges.size() + input.problem.links.size() +
+      input.problem.scenarios.size() + input.problem.relations.size();
+  const bool partial_selected = limits.adaptive_partial_validation_enabled &&
+      model_work > 8 && limits.maximum_route_candidate_evaluations >= 3;
+  const auto cpu_state = limits.dependency_partial_validation_enabled
+      ? detail::CfgrCpuDependencyState::create(input, seed.assignment_node_indices,
+                                               limits.maximum_route_candidate_evaluations)
+      : std::nullopt;
+  const auto evaluate = [&](const std::vector<std::size_t>& assignments,
+                            const std::vector<std::size_t>& routes,
+                            detail::IncrementalObjectiveState* objective_state) {
+    detail::CfgrCandidateKey key;
+    if (cache != nullptr) {
+      const auto lookup_started = std::chrono::steady_clock::now();
+      key = {assignments, routes};
+      ++result.candidate_cache_lookups;
+      const auto* found = cache->find(key);
+      detail::saturating_add(result.candidate_cache_lookup_elapsed_ns,
+          static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+              std::chrono::steady_clock::now() - lookup_started).count()));
+      if (found != nullptr) {
+        ++result.candidate_cache_hits;
+        return *found;
+      }
+      ++result.candidate_cache_misses;
+    }
+    if (limits.input_validation_reuse_enabled) ++result.solver_input_validation_reuses;
+    else ++result.solver_input_validation_calls;
+    if (limits.adaptive_partial_validation_enabled && !partial_selected &&
+        !limits.dependency_partial_validation_enabled)
+      ++result.partial_validation_fallbacks;
+    const auto before_dependency = result.dependency_partial_validation_calls;
+    auto candidate = limits.dependency_partial_validation_enabled
+        ? snapshot->candidate_with_cpu_dependency(
+              assignments, routes, objective_state, cpu_state.has_value() ? &*cpu_state : nullptr,
+              limits.input_validation_reuse_enabled, result.candidate_mapping_validation_calls,
+              result.dependency_partial_validation_calls, result.partial_final_verification_calls)
+        : snapshot.has_value()
+        ? snapshot->candidate(assignments, routes, objective_state,
+                              &result.candidate_mapping_validation_calls,
+                              limits.input_validation_reuse_enabled, partial_selected,
+                              &result.partial_validation_calls,
+                              &result.partial_final_verification_calls)
+        : detail::mapping_from_solver_indices_counted(
+              input, assignments, routes, objective_state,
+              result.candidate_mapping_validation_calls);
+    if (limits.dependency_partial_validation_enabled &&
+        before_dependency == result.dependency_partial_validation_calls)
+      ++result.dependency_partial_fallbacks;
+    if (cache != nullptr) {
+      const auto insert_started = std::chrono::steady_clock::now();
+      if (cache->full()) {
+        const auto eviction_started = std::chrono::steady_clock::now();
+        cache->evict_oldest();
+        detail::saturating_add(result.candidate_cache_eviction_elapsed_ns,
+                               elapsed_since(eviction_started));
+        ++result.candidate_cache_evictions;
+      }
+      const auto insert_only_started = std::chrono::steady_clock::now();
+      static_cast<void>(cache->insert(std::move(key), candidate));
+      detail::saturating_add(result.candidate_cache_insert_only_elapsed_ns,
+                             elapsed_since(insert_only_started));
+      detail::saturating_add(result.candidate_cache_insert_elapsed_ns,
+          static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+              std::chrono::steady_clock::now() - insert_started).count()));
+      ++result.candidate_cache_inserts;
+      result.candidate_cache_peak_entries = cache->peak_entries();
+      result.candidate_cache_peak_key_index_elements = cache->peak_payload_indices();
+    }
+    return candidate;
+  };
   if (seed.assignment_node_indices.size() != input.problem.functions.size() ||
        limits.maximum_group_size == 0 || limits.maximum_assignment_candidates == 0 ||
       limits.maximum_route_candidate_evaluations == 0 ||
@@ -313,7 +438,7 @@ CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_reallocation(
       seed_routes.push_back(seed_choices[edge][positions[edge]]);
     ++result.route_candidate_evaluations;
     ++result.initialization_route_candidate_evaluations;
-    auto candidate = mapping_from_solver_indices(input, seed.assignment_node_indices, seed_routes);
+    auto candidate = evaluate(seed.assignment_node_indices, seed_routes, nullptr);
     if (const auto fatal = fatal_status(candidate.status); fatal.has_value()) {
       record_initialization_elapsed();
       result.status = *fatal;
@@ -329,6 +454,8 @@ CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_reallocation(
          result.candidate->objective->numerator)) {
       result.candidate = std::move(candidate);
       best_seed_routes = seed_routes;
+      result.assignment_node_indices = seed.assignment_node_indices;
+      result.route_candidate_indices = seed_routes;
     }
     more_routes = advance(positions, seed_choices);
   }
@@ -424,11 +551,10 @@ CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_reallocation(
               for (std::size_t edge = 0; edge < route_positions.size(); ++edge)
                 routes.push_back(route_choices[edge][route_positions[edge]]);
               ++result.route_candidate_evaluations;
-              SolverCandidateResult candidate =
+              SolverCandidateResult candidate = evaluate(
+                  assignment, routes,
                   limits.incremental_objective_enabled && objective_state.has_value()
-                  ? detail::mapping_from_solver_indices_incremental_profiled(
-                        input, assignment, routes, *objective_state, nullptr)
-                  : mapping_from_solver_indices(input, assignment, routes);
+                      ? &*objective_state : nullptr);
               if (const auto fatal = fatal_status(candidate.status); fatal.has_value()) {
                 result.status = *fatal;
                 return result;
@@ -469,10 +595,43 @@ CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_reallocation(
   return result;
 }
 
-CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_from_input(
-    const MappingSolverInput& input, CfgrMultiSearchLimits limits) {
+CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_reallocation(
+    const MappingSolverInput& input, const ScenarioAwareSearchStart& seed,
+    const CfgrMultiSearchLimits limits) {
+  const auto clock = [&] {
+    if (limits.overall_clock_ns) return limits.overall_clock_ns();
+    return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count());
+  };
+  const auto started = clock();
+  const bool own = limits.candidate_cache_capacity != 0 || limits.input_validation_reuse_enabled ||
+                   limits.adaptive_partial_validation_enabled || limits.dependency_partial_validation_enabled;
+  const std::optional<MappingSolverInput> owned = own ? std::optional<MappingSolverInput>{input} : std::nullopt;
+  const auto& stable_input = owned.has_value() ? *owned : input;
+  CacheLifecycle cache{limits.candidate_cache_capacity};
+  auto search_limits = limits;
+  const auto preparation_elapsed = clock() - started;
+  CfgrMultiSearchResult result;
+  if (preparation_elapsed >= limits.maximum_wall_time_ns) {
+    result.status = CfgrSearchStatus::SearchLimitReached;
+    result.wall_time_limit_reached = true;
+  } else {
+    search_limits.maximum_wall_time_ns -= preparation_elapsed;
+    result = run_cfgr_multi_pass(stable_input, seed, search_limits, cache.get());
+  }
+  result.pre_search_elapsed_ns = preparation_elapsed;
+  cache.finish(result);
+  detail::finalize_cfgr_result(result, stable_input, limits.maximum_wall_time_ns,
+                               started, clock, validate_mapping);
+  return result;
+}
+
+static CfgrMultiSearchResult run_cfgr_multi_from_input(
+    const MappingSolverInput& input, const CfgrMultiSearchLimits& input_limits) {
+  const auto started = wall_clock_now_ns(input_limits);
+  auto limits = input_limits;
   const auto maximum_wall_time_ns = limits.maximum_wall_time_ns;
-  const auto started = wall_clock_now_ns(limits);
+  CacheLifecycle cache{limits.candidate_cache_capacity};
   ScenarioAwareSearchStart seed;
   seed.assignment_node_indices.reserve(input.problem.functions.size());
   for (const auto& function : input.problem.functions) {
@@ -488,6 +647,7 @@ CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_from_input(
     result.wall_time_limit_reached = true;
     result.initialization_elapsed_ns = initialization_elapsed;
     result.wall_elapsed_ns = initialization_elapsed;
+    cache.finish(result);
     return result;
   }
   limits.maximum_wall_time_ns -= initialization_elapsed;
@@ -524,12 +684,37 @@ CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_from_input(
       break;
     }
 
-    auto pass = cfgr_conflict_graph_guided_multi_reallocation(input, current,
-                                                               pass_limits);
+    auto pass = run_cfgr_multi_pass(input, current, pass_limits,
+                                    cache.get());
     result.function_groups_examined += pass.function_groups_examined;
     result.assignment_candidates_examined += pass.assignment_candidates_examined;
     result.route_candidate_evaluations += pass.route_candidate_evaluations;
     result.infeasible_candidates += pass.infeasible_candidates;
+    result.solver_input_validation_calls += pass.solver_input_validation_calls;
+    result.solver_input_validation_reuses += pass.solver_input_validation_reuses;
+    result.candidate_cache_hits += pass.candidate_cache_hits;
+    result.candidate_cache_misses += pass.candidate_cache_misses;
+    result.candidate_cache_evictions += pass.candidate_cache_evictions;
+    result.candidate_cache_lookups += pass.candidate_cache_lookups;
+    result.candidate_cache_inserts += pass.candidate_cache_inserts;
+    detail::saturating_add(result.candidate_cache_lookup_elapsed_ns,
+                           pass.candidate_cache_lookup_elapsed_ns);
+    detail::saturating_add(result.candidate_cache_insert_elapsed_ns,
+                           pass.candidate_cache_insert_elapsed_ns);
+    detail::saturating_add(result.candidate_cache_insert_only_elapsed_ns,
+                           pass.candidate_cache_insert_only_elapsed_ns);
+    detail::saturating_add(result.candidate_cache_eviction_elapsed_ns,
+                           pass.candidate_cache_eviction_elapsed_ns);
+    result.candidate_mapping_validation_calls += pass.candidate_mapping_validation_calls;
+    result.partial_validation_calls += pass.partial_validation_calls;
+    result.partial_validation_fallbacks += pass.partial_validation_fallbacks;
+    result.partial_final_verification_calls += pass.partial_final_verification_calls;
+    result.dependency_partial_validation_calls += pass.dependency_partial_validation_calls;
+    result.dependency_partial_fallbacks += pass.dependency_partial_fallbacks;
+    result.candidate_cache_peak_entries = std::max(result.candidate_cache_peak_entries,
+                                                   pass.candidate_cache_peak_entries);
+    result.candidate_cache_peak_key_index_elements = std::max(
+        result.candidate_cache_peak_key_index_elements, pass.candidate_cache_peak_key_index_elements);
     result.assignments_without_route_candidates += pass.assignments_without_route_candidates;
     result.wall_time_limit_reached = result.wall_time_limit_reached ||
                                      pass.wall_time_limit_reached;
@@ -572,6 +757,35 @@ CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_from_input(
     result.status = CfgrSearchStatus::SearchLimitReached;
     result.wall_time_limit_reached = true;
   }
+  cache.finish(result);
+  return result;
+}
+
+CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_from_input(
+    const MappingSolverInput& input, const CfgrMultiSearchLimits limits) {
+  const auto clock = [&] {
+    if (limits.overall_clock_ns) return limits.overall_clock_ns();
+    return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count());
+  };
+  const auto started = clock();
+  const bool own = limits.candidate_cache_capacity != 0 || limits.input_validation_reuse_enabled ||
+                   limits.adaptive_partial_validation_enabled || limits.dependency_partial_validation_enabled;
+  const std::optional<MappingSolverInput> owned = own ? std::optional<MappingSolverInput>{input} : std::nullopt;
+  const auto& stable_input = owned.has_value() ? *owned : input;
+  auto search_limits = limits;
+  const auto preparation_elapsed = clock() - started;
+  CfgrMultiSearchResult result;
+  if (preparation_elapsed >= limits.maximum_wall_time_ns) {
+    result.status = CfgrSearchStatus::SearchLimitReached;
+    result.wall_time_limit_reached = true;
+  } else {
+    search_limits.maximum_wall_time_ns -= preparation_elapsed;
+    result = run_cfgr_multi_from_input(stable_input, search_limits);
+  }
+  result.pre_search_elapsed_ns = preparation_elapsed;
+  detail::finalize_cfgr_result(result, stable_input, limits.maximum_wall_time_ns,
+                               started, clock, validate_mapping);
   return result;
 }
 

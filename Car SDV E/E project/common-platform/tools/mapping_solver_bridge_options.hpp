@@ -41,6 +41,10 @@ struct Options {
   CfgrConflictGuidance cfgr_conflict_guidance{
       CfgrConflictGuidance::ValidationAndStructural};
   bool cfgr_incremental_objective_enabled{true};
+  bool cfgr_input_validation_reuse_enabled{};
+  bool cfgr_adaptive_partial_validation_enabled{};
+  bool cfgr_dependency_partial_validation_enabled{};
+  std::size_t cfgr_candidate_cache_capacity{};
   bool profile_local_search{};
   bool incremental_objective_enabled{};
   bool deterministic_multi_start{};

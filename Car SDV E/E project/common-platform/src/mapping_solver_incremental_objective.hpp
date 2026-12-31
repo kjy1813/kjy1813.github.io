@@ -28,6 +28,7 @@ class IncrementalObjectiveState {
       const std::vector<std::size_t>& route_candidate_indices);
 
   [[nodiscard]] const MappingSolverObjectiveValue& objective() const noexcept;
+  [[nodiscard]] bool belongs_to(const MappingSolverInput& input) const noexcept;
   [[nodiscard]] const std::vector<std::size_t>& assignments() const noexcept;
   [[nodiscard]] const std::vector<std::size_t>& routes() const noexcept;
   [[nodiscard]] std::uint64_t link_load(std::size_t scenario_index,

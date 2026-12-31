@@ -189,6 +189,10 @@ IncrementalObjectiveState& IncrementalObjectiveState::operator=(
     IncrementalObjectiveState&&) noexcept = default;
 IncrementalObjectiveState::~IncrementalObjectiveState() = default;
 
+bool IncrementalObjectiveState::belongs_to(const MappingSolverInput& input) const noexcept {
+  return &implementation_->input == &input;
+}
+
 std::optional<MappingSolverObjectiveValue> IncrementalObjectiveState::evaluate(
     const std::vector<std::size_t>& assignments,
     const std::vector<std::size_t>& routes) {

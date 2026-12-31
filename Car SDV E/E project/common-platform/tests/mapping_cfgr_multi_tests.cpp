@@ -1,4 +1,10 @@
 #include "ee/mapping_solver.hpp"
+#include "../src/mapping_solver_internal.hpp"
+#include "../src/mapping_solver_cfgr_cache.hpp"
+#include "../src/mapping_solver_cfgr_cpu_dependency.hpp"
+#include "../src/mapping_solver_cfgr_finalization.hpp"
+#include "../src/mapping_solver_incremental_objective.hpp"
+#include "../src/mapping_solver_search_internal.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -332,6 +338,7 @@ void test_infeasible_seed_and_boundaries() {
   crossed.wall_clock_ns = [&clock_calls] {
     return clock_calls++ < 3 ? std::uint64_t{0} : std::uint64_t{2};
   };
+  crossed.overall_clock_ns = [] { return std::uint64_t{0}; };
   const auto crossed_result = cfgr_conflict_graph_guided_multi_reallocation(
       input, {{0, 1, 2, 0, 1, 2}}, crossed);
   check(crossed_result.status == CfgrSearchStatus::SearchLimitReached &&
@@ -487,6 +494,7 @@ void test_from_input_chains_strict_improvements() {
   std::size_t clock = 0;
   CfgrMultiSearchLimits limits{64, 64, 64, 1, 1'000'000, {}};
   limits.wall_clock_ns = [&clock] { return static_cast<std::uint64_t>(clock++); };
+  limits.overall_clock_ns = [] { return std::uint64_t{0}; };
   const auto one_pass = cfgr_conflict_graph_guided_multi_reallocation(input, {seed}, limits);
   const auto result = cfgr_conflict_graph_guided_multi_from_input(input, limits);
   const std::vector<std::size_t> expected_assignment{1, 1, 1, 1};
@@ -527,6 +535,7 @@ void test_from_input_initialization_timing() {
   std::uint64_t now = 0;
   CfgrMultiSearchLimits limits{0, 64, 64, 3, 1'000, {}};
   limits.wall_clock_ns = [&now] { now += 10; return now; };
+  limits.overall_clock_ns = [] { return std::uint64_t{0}; };
   const auto result = cfgr_conflict_graph_guided_multi_from_input(input, limits);
   check(result.status == CfgrSearchStatus::CandidateFound && result.candidate.has_value() &&
             result.initialization_elapsed_ns == 50 && result.wall_elapsed_ns == 90,
@@ -542,6 +551,838 @@ void test_from_input_initialization_timing() {
             !result.winning_structural_adjacency.has_value() &&
             !result.winning_selected_function_group.has_value(),
         "from-input initial-only candidate has null winning telemetry");
+}
+
+bool same_candidate(const SolverCandidateResult& left, const SolverCandidateResult& right) {
+  if (left.status != right.status || left.mapping.has_value() != right.mapping.has_value() ||
+      left.validation.has_value() != right.validation.has_value() ||
+      left.objective.has_value() != right.objective.has_value()) return false;
+  if (left.mapping.has_value()) {
+    if (left.mapping->assignments.size() != right.mapping->assignments.size() ||
+        left.mapping->routes.size() != right.mapping->routes.size()) return false;
+    for (std::size_t index = 0; index < left.mapping->assignments.size(); ++index) {
+      const auto& first = left.mapping->assignments[index];
+      const auto& second = right.mapping->assignments[index];
+      if (first.function_id != second.function_id || first.node_id != second.node_id) return false;
+    }
+    for (std::size_t index = 0; index < left.mapping->routes.size(); ++index) {
+      const auto& first = left.mapping->routes[index];
+      const auto& second = right.mapping->routes[index];
+      if (first.edge_id != second.edge_id || first.link_ids != second.link_ids) return false;
+    }
+  }
+  if (left.validation.has_value()) {
+    if (left.validation->status != right.validation->status ||
+        left.validation->issues.size() != right.validation->issues.size()) return false;
+    for (std::size_t index = 0; index < left.validation->issues.size(); ++index) {
+      const auto& first = left.validation->issues[index];
+      const auto& second = right.validation->issues[index];
+      if (first.code != second.code || first.subject_id != second.subject_id ||
+          first.scenario_id != second.scenario_id || first.observed_value != second.observed_value ||
+          first.limit_value != second.limit_value) return false;
+    }
+  }
+  return !left.objective.has_value() || same_objective(*left.objective, *right.objective);
+}
+
+bool same_edges(const std::vector<CfgrConflictEdge>& left,
+                const std::vector<CfgrConflictEdge>& right) {
+  if (left.size() != right.size()) return false;
+  for (std::size_t index = 0; index < left.size(); ++index) {
+    if (left[index].first_function_index != right[index].first_function_index ||
+        left[index].second_function_index != right[index].second_function_index ||
+        left[index].kind != right[index].kind || left[index].issue_code != right[index].issue_code ||
+        left[index].resource_id != right[index].resource_id) return false;
+  }
+  return true;
+}
+
+bool same_search(const CfgrMultiSearchResult& left, const CfgrMultiSearchResult& right) {
+  const auto same_optional_edges = [](const auto& first, const auto& second) {
+    return first.has_value() == second.has_value() &&
+           (!first.has_value() || same_edges(*first, *second));
+  };
+  return left.status == right.status && left.candidate.has_value() == right.candidate.has_value() &&
+      (!left.candidate.has_value() || same_candidate(*left.candidate, *right.candidate)) &&
+      left.assignment_node_indices == right.assignment_node_indices &&
+      left.route_candidate_indices == right.route_candidate_indices &&
+      same_edges(left.conflict_graph, right.conflict_graph) &&
+      same_edges(left.structural_adjacency, right.structural_adjacency) &&
+      left.selected_function_group == right.selected_function_group &&
+      same_optional_edges(left.winning_conflict_graph, right.winning_conflict_graph) &&
+      same_optional_edges(left.winning_structural_adjacency, right.winning_structural_adjacency) &&
+      left.winning_selected_function_group == right.winning_selected_function_group &&
+      left.function_groups_examined == right.function_groups_examined &&
+      left.assignment_candidates_examined == right.assignment_candidates_examined &&
+      left.route_candidate_evaluations == right.route_candidate_evaluations &&
+      left.initialization_assignment_candidates == right.initialization_assignment_candidates &&
+      left.initialization_route_candidate_evaluations == right.initialization_route_candidate_evaluations &&
+      left.initialization_elapsed_ns == right.initialization_elapsed_ns &&
+      left.infeasible_candidates == right.infeasible_candidates &&
+      left.assignments_without_route_candidates == right.assignments_without_route_candidates &&
+      left.wall_elapsed_ns == right.wall_elapsed_ns &&
+      left.wall_time_limit_reached == right.wall_time_limit_reached;
+}
+
+MappingSolverInput cpu_dependency_fixture() {
+  auto input = chained_fixture();
+  for (auto& function : input.problem.functions) function.memory_bytes = 0;
+  auto extra = input.problem.functions.back();
+  extra.id = "F4";
+  input.problem.functions.push_back(std::move(extra));
+  return input;
+}
+
+void test_cpu_dependency_exhaustive() {
+  auto input = cpu_dependency_fixture();
+  input.problem.nodes[0].cpu_capacity_microcores = 1'000'000;
+  input.problem.nodes[1].cpu_capacity_microcores = 1'000'000;
+  const detail::ValidatedSolverInputSnapshot snapshot(input);
+  std::size_t compared = 0;
+  bool saw_multiple_issues = false;
+  for (std::size_t mask = 0; mask < 32; ++mask) {
+    std::vector<std::size_t> anchor(5);
+    for (std::size_t function = 0; function < anchor.size(); ++function)
+      anchor[function] = (mask >> function) & 1U;
+    const auto state = detail::CfgrCpuDependencyState::create(snapshot.input(), anchor, 64);
+    check(state.has_value(), "CPU dependency state accepts supported anchor");
+    if (!state.has_value()) continue;
+    for (std::size_t function = 0; function < anchor.size(); ++function) {
+      auto changed = anchor;
+      changed[function] = 1 - changed[function];
+      const auto full = mapping_from_solver_indices(input, changed, {});
+      saw_multiple_issues = saw_multiple_issues ||
+          (full.validation.has_value() && full.validation->issues.size() == 2);
+      std::uint64_t full_calls = 0;
+      std::uint64_t dependency_calls = 0;
+      std::uint64_t feasible_verifications = 0;
+      const auto partial = snapshot.candidate_with_cpu_dependency(
+          changed, {}, nullptr, &*state, false, full_calls, dependency_calls,
+          feasible_verifications);
+      check(dependency_calls == 1 && same_candidate(full, partial) &&
+                full_calls == (full.status == SolverCandidateStatus::Feasible ? 1U : 0U),
+            "one-function dependency report matches full ordered validator");
+      ++compared;
+    }
+  }
+  check(compared == 160, "CPU dependency exhausts 32 anchors and 160 single-function changes");
+  check(saw_multiple_issues, "CPU dependency compares multiple ordered node-capacity issues");
+  const auto feasible_input = cpu_dependency_fixture();
+  const detail::ValidatedSolverInputSnapshot feasible_snapshot(feasible_input);
+  const auto feasible_state = detail::CfgrCpuDependencyState::create(
+      feasible_snapshot.input(), {0, 0, 0, 0, 0}, 64);
+  if (feasible_state.has_value()) {
+    std::uint64_t full_calls = 0;
+    std::uint64_t dependency_calls = 0;
+    std::uint64_t verification_calls = 0;
+    const auto partial = feasible_snapshot.candidate_with_cpu_dependency(
+        {1, 0, 0, 0, 0}, {}, nullptr, &*feasible_state, false,
+        full_calls, dependency_calls, verification_calls);
+    const auto full = mapping_from_solver_indices(feasible_input, {1, 0, 0, 0, 0}, {});
+    check(full.status == SolverCandidateStatus::Feasible && same_candidate(full, partial) &&
+              dependency_calls == 1 && full_calls == 1 && verification_calls == 1,
+          "feasible dependency candidate gets full validation before objective");
+  } else {
+    check(false, "feasible CPU dependency state initializes");
+  }
+  auto unsupported = input;
+  unsupported.problem.functions[0].memory_bytes = 1;
+  check(!detail::CfgrCpuDependencyState::create(unsupported, {0, 0, 0, 0, 0}, 64).has_value(),
+        "CPU dependency rejects memory-dependent models");
+  unsupported = input;
+  unsupported.problem.relations.push_back({FunctionRelationKind::SeparateNode, {"F0", "F1"}});
+  check(!detail::CfgrCpuDependencyState::create(unsupported, {0, 0, 0, 0, 0}, 64).has_value(),
+        "CPU dependency rejects global relations");
+  unsupported = input;
+  unsupported.problem.edges.push_back({"edge", "F0", "F1", 1, {{"scenario", 1, 1}}});
+  check(!detail::CfgrCpuDependencyState::create(unsupported, {0, 0, 0, 0, 0}, 64).has_value(),
+        "CPU dependency rejects route dependencies");
+  const auto state = detail::CfgrCpuDependencyState::create(snapshot.input(), {0, 0, 0, 0, 0}, 64);
+  check(state.has_value() && !state->evaluate({1, 1, 0, 0, 0}, {}).has_value() &&
+            !state->evaluate({1, 0, 0, 0, 0}, {0}).has_value(),
+        "CPU dependency rejects multiple changes and route changes");
+  check(!detail::CfgrCpuDependencyState::create(snapshot.input(), {0, 0, 0, 0, 0}, 1)
+              ->evaluate({1, 0, 0, 0, 0}, {}).has_value(),
+        "CPU dependency estimator rejects uneconomic small budgets");
+}
+
+void test_dependency_search_and_final_verification() {
+  const auto input = cpu_dependency_fixture();
+  CfgrMultiSearchLimits limits{64, 64, 64, 1, 1000, {}};
+  limits.wall_clock_ns = [] { return std::uint64_t{0}; };
+  limits.overall_clock_ns = [] { return std::uint64_t{0}; };
+  limits.incremental_objective_enabled = false;
+  const auto reference = cfgr_conflict_graph_guided_multi_from_input(input, limits);
+  for (const bool incremental : {false, true}) {
+    for (const bool reuse : {false, true}) {
+      for (const std::size_t capacity : {std::size_t{0}, std::size_t{64}}) {
+        limits.incremental_objective_enabled = incremental;
+        limits.input_validation_reuse_enabled = reuse;
+        limits.candidate_cache_capacity = capacity;
+        limits.dependency_partial_validation_enabled = true;
+        const auto arm = cfgr_conflict_graph_guided_multi_from_input(input, limits);
+        check(same_search(reference, arm) && arm.dependency_partial_validation_calls > 0 &&
+                  arm.final_incumbent_validation_calls == 1 && arm.final_incumbent_validation_passed,
+              "dependency, objective, input reuse and cache arms match full reference");
+      }
+    }
+  }
+  limits.incremental_objective_enabled = false;
+  limits.input_validation_reuse_enabled = false;
+  limits.candidate_cache_capacity = 0;
+  limits.dependency_partial_validation_enabled = true;
+  const auto dependency = cfgr_conflict_graph_guided_multi_from_input(input, limits);
+  check(same_search(reference, dependency) && dependency.dependency_partial_validation_calls > 0 &&
+            dependency.final_incumbent_validation_calls == 1 &&
+            dependency.final_incumbent_validation_passed,
+        "dependency search matches full reference and freshly verifies final incumbent");
+  limits.candidate_cache_capacity = 64;
+  limits.input_validation_reuse_enabled = true;
+  limits.adaptive_partial_validation_enabled = true;
+  const auto cached = cfgr_conflict_graph_guided_multi_from_input(input, limits);
+  check(same_search(reference, cached) && cached.candidate_cache_hits > 0 &&
+            cached.dependency_partial_validation_calls > 0 &&
+            cached.partial_validation_calls == 0 &&
+            cached.final_incumbent_validation_calls == 1 && cached.final_incumbent_validation_passed,
+        "combined cache and dependency path freshly verifies the returned incumbent");
+  limits.candidate_cache_capacity = 0;
+  limits.input_validation_reuse_enabled = false;
+  limits.adaptive_partial_validation_enabled = false;
+  limits.maximum_route_candidate_evaluations = 1;
+  const auto limited = cfgr_conflict_graph_guided_multi_reallocation(
+      input, {{1, 1, 1, 1, 1}}, limits);
+  check(limited.status == CfgrSearchStatus::SearchLimitReached && limited.candidate.has_value() &&
+            limited.final_incumbent_validation_calls == 1 && limited.final_incumbent_validation_passed,
+        "budget-limited incumbent receives fresh final validation");
+  auto unsupported = input;
+  unsupported.problem.functions[0].memory_bytes = 1;
+  limits.maximum_route_candidate_evaluations = 64;
+  const auto fallback = cfgr_conflict_graph_guided_multi_from_input(unsupported, limits);
+  check(fallback.dependency_partial_validation_calls == 0 && fallback.dependency_partial_fallbacks > 0,
+        "unsupported memory model uses full feasibility fallback");
+}
+
+void test_finalization_failure_and_timing() {
+  const auto input = cpu_dependency_fixture();
+  CfgrMultiSearchLimits limits{64, 64, 64, 1, 1000, {}};
+  limits.wall_clock_ns = [] { return std::uint64_t{0}; };
+  limits.overall_clock_ns = [] { return std::uint64_t{0}; };
+  limits.candidate_cache_capacity = 2;
+  const auto original = cfgr_conflict_graph_guided_multi_from_input(input, limits);
+  check(original.candidate.has_value(), "finalization test has an incumbent");
+  if (!original.candidate.has_value()) return;
+  auto failed = original;
+  failed.final_incumbent_validation_calls = 0;
+  failed.winning_conflict_graph = std::vector<CfgrConflictEdge>{};
+  failed.winning_structural_adjacency = std::vector<CfgrConflictEdge>{};
+  failed.winning_selected_function_group = std::vector<std::size_t>{0};
+  failed.selected_function_group = {0};
+  const MappingValidationReport failure{MappingValidationStatus::InfeasibleMapping,
+      {{MappingIssueCode::CpuCapacityExceeded, "n1", "scenario", 9, 2},
+       {MappingIssueCode::MemoryCapacityExceeded, "n0", std::nullopt, 8, 1}}};
+  std::uint64_t fake_time = 145;
+  const auto clock = [&fake_time] { const auto value = fake_time; fake_time += 6; return value; };
+  bool correct_input = false;
+  const auto reject = [&](const MappingProblem& problem, const FunctionMapping&) {
+    correct_input = &problem == &input.problem;
+    return failure;
+  };
+  detail::finalize_cfgr_result(failed, input, 50, 100, clock, reject);
+  check(correct_input && failed.status == CfgrSearchStatus::FinalValidationFailed &&
+            !failed.candidate.has_value() && failed.assignment_node_indices.empty() &&
+            failed.route_candidate_indices.empty() && failed.selected_function_group.empty() &&
+            !failed.winning_conflict_graph.has_value() && !failed.winning_structural_adjacency.has_value() &&
+            !failed.winning_selected_function_group.has_value() &&
+            failed.final_incumbent_validation_report.has_value() &&
+            failed.final_incumbent_validation_report->status == MappingValidationStatus::InfeasibleMapping &&
+            failed.final_incumbent_validation_report->issues.size() == 2 &&
+            failed.final_incumbent_validation_report->issues[0].code == MappingIssueCode::CpuCapacityExceeded &&
+            failed.final_incumbent_validation_report->issues[0].subject_id == "n1" &&
+            failed.final_incumbent_validation_report->issues[0].scenario_id == "scenario" &&
+            failed.final_incumbent_validation_report->issues[0].observed_value == 9 &&
+            failed.final_incumbent_validation_report->issues[0].limit_value == 2 &&
+            failed.final_incumbent_validation_report->issues[1].code == MappingIssueCode::MemoryCapacityExceeded &&
+            failed.final_incumbent_validation_report->issues[1].subject_id == "n0" &&
+            !failed.final_incumbent_validation_report->issues[1].scenario_id.has_value() &&
+            failed.final_incumbent_validation_report->issues[1].observed_value == 8 &&
+            failed.final_incumbent_validation_report->issues[1].limit_value == 1 &&
+            failed.candidate_availability == CfgrCandidateAvailability::FinalValidationFailed &&
+            failed.total_elapsed_ns == 51 && failed.final_validation_elapsed_ns == 6 &&
+            failed.total_time_limit_reached &&
+            failed.candidate_cache_create_calls == 1 && failed.candidate_cache_destroy_calls == 1 &&
+            failed.candidate_cache_destroyed_entries == original.candidate_cache_destroyed_entries &&
+            failed.route_candidate_evaluations == original.route_candidate_evaluations,
+        "injected final failure preserves ordered report and clears incumbent metadata");
+
+  for (const auto end : {std::uint64_t{149}, std::uint64_t{150}, std::uint64_t{151}}) {
+    auto timed = original;
+    timed.status = CfgrSearchStatus::SearchLimitReached;
+    timed.final_incumbent_validation_calls = 0;
+    std::size_t index = 0;
+    const auto injected_clock = [&] { return index++ == 0 ? std::uint64_t{145} : end; };
+    detail::finalize_cfgr_result(timed, input, 50, 100, injected_clock, validate_mapping);
+    check(timed.status == CfgrSearchStatus::SearchLimitReached && timed.candidate.has_value() &&
+              timed.final_incumbent_validation_passed && timed.total_elapsed_ns == end - 100 &&
+              timed.total_time_limit_reached == (end >= 150) &&
+              timed.candidate_availability == (end >= 150 ? CfgrCandidateAvailability::VerifiedAfterLimit
+                                                          : CfgrCandidateAvailability::VerifiedWithinLimit),
+          "final completion boundary distinguishes verified availability without changing search status");
+  }
+}
+
+void test_finalization_without_candidate() {
+  const auto input = cpu_dependency_fixture();
+  CfgrMultiSearchResult result;
+  result.status = CfgrSearchStatus::NoFeasibleCandidate;
+  std::size_t clock_calls = 0;
+  std::size_t validator_calls = 0;
+  const auto clock = [&] { ++clock_calls; return std::uint64_t{150}; };
+  const auto validator = [&](const MappingProblem&, const FunctionMapping&) {
+    ++validator_calls;
+    return MappingValidationReport{MappingValidationStatus::Feasible, {}};
+  };
+  detail::finalize_cfgr_result(result, input, 50, 100, clock, validator);
+  check(result.status == CfgrSearchStatus::NoFeasibleCandidate &&
+            result.candidate_availability == CfgrCandidateAvailability::NoCandidate &&
+            result.final_incumbent_validation_calls == 0 &&
+            !result.final_incumbent_validation_report.has_value() &&
+            result.final_validation_elapsed_ns == 0 && result.total_elapsed_ns == 50 &&
+            result.total_time_limit_reached && clock_calls == 1 && validator_calls == 0,
+        "no-candidate finalization records total boundary without invoking validator");
+}
+
+void test_owned_input_and_overall_clock() {
+  auto input = cpu_dependency_fixture();
+  const auto original = input;
+  CfgrMultiSearchLimits limits{64, 64, 64, 1, 50, {}};
+  bool changed = false;
+  limits.wall_clock_ns = [&] {
+    if (!changed) { input.problem.nodes[1].cpu_capacity_microcores = 1; changed = true; }
+    return std::uint64_t{0};
+  };
+  const std::vector<std::uint64_t> times{100, 100, 145, 151};
+  std::size_t time_index = 0;
+  limits.overall_clock_ns = [&] { return times[time_index++]; };
+  limits.dependency_partial_validation_enabled = true;
+  const auto result = cfgr_conflict_graph_guided_multi_from_input(input, limits);
+  const auto replay = mapping_from_solver_indices(original, result.assignment_node_indices,
+                                                   result.route_candidate_indices);
+  check(changed && result.candidate.has_value() && result.final_incumbent_validation_passed &&
+            replay.status == SolverCandidateStatus::Feasible &&
+            result.total_elapsed_ns == 51 && result.final_validation_elapsed_ns == 6 &&
+            result.total_time_limit_reached &&
+            result.candidate_availability == CfgrCandidateAvailability::VerifiedAfterLimit,
+        "optimized search finalizes owned input and classifies total completion after limit");
+  input = original;
+  changed = false;
+  time_index = 0;
+  const auto single = cfgr_conflict_graph_guided_multi_reallocation(input, {{1, 1, 1, 1, 1}}, limits);
+  check(changed && single.candidate.has_value() && single.final_incumbent_validation_passed &&
+            single.candidate_availability == CfgrCandidateAvailability::VerifiedAfterLimit,
+        "single-pass optimized search finalizes its owned input after caller mutation");
+}
+
+void test_preparation_deadline_boundaries() {
+  const auto input = fixture();
+  const ScenarioAwareSearchStart seed{{0, 1, 2, 0, 1, 2}};
+  for (const int arm : {0, 1, 2, 3, 4, 5, 6}) {
+    for (const bool from_input : {false, true}) {
+      for (const std::uint64_t preparation : {std::uint64_t{48}, std::uint64_t{50},
+                                               std::uint64_t{51}}) {
+        CfgrMultiSearchLimits limits{64, 64, 64, 1, 50, {}};
+        limits.incremental_objective_enabled = arm == 1 || arm == 6;
+        limits.input_validation_reuse_enabled = arm == 2 || arm == 6;
+        limits.candidate_cache_capacity = arm == 3 || arm == 6 ? 64 : 0;
+        limits.adaptive_partial_validation_enabled = arm == 4 || arm == 6;
+        limits.dependency_partial_validation_enabled = arm == 5 || arm == 6;
+        std::size_t search_calls = 0;
+        const auto cutoff = from_input ? std::size_t{7} : std::size_t{4};
+        limits.wall_clock_ns = [&] { return ++search_calls >= cutoff ? std::uint64_t{2} : std::uint64_t{0}; };
+        const std::vector<std::uint64_t> times = preparation < 50
+            ? std::vector<std::uint64_t>{100, 100 + preparation, 150, 151}
+            : std::vector<std::uint64_t>{100, 100 + preparation, 101 + preparation};
+        std::size_t overall_calls = 0;
+        limits.overall_clock_ns = [&] {
+          const auto index = std::min(overall_calls++, times.size() - 1);
+          return times[index];
+        };
+        const auto result = from_input
+            ? cfgr_conflict_graph_guided_multi_from_input(input, limits)
+            : cfgr_conflict_graph_guided_multi_reallocation(input, seed, limits);
+        check(result.pre_search_elapsed_ns == preparation,
+              "pre-search telemetry captures charged setup duration");
+        if (preparation < 50) {
+          check(result.status == CfgrSearchStatus::SearchLimitReached &&
+                    result.wall_time_limit_reached && result.route_candidate_evaluations == 1 &&
+                    result.candidate.has_value() && result.final_incumbent_validation_passed &&
+                    result.candidate_availability == CfgrCandidateAvailability::VerifiedAfterLimit &&
+                    result.total_elapsed_ns == 51,
+                "charged setup leaves only remaining search budget and preserves late verified incumbent");
+        } else {
+          check(result.status == CfgrSearchStatus::SearchLimitReached &&
+                    result.wall_time_limit_reached && search_calls == 0 &&
+                    result.solver_input_validation_calls == 0 &&
+                    result.route_candidate_evaluations == 0 && !result.candidate.has_value() &&
+                    result.final_incumbent_validation_calls == 0 &&
+                    result.candidate_availability == CfgrCandidateAvailability::NoCandidate &&
+                    result.total_time_limit_reached && result.total_elapsed_ns == preparation + 1,
+                "setup at or after deadline starts no search or candidate validation");
+        }
+      }
+    }
+  }
+}
+
+void test_heterogeneous_cpu_dependency() {
+  auto input = cpu_dependency_fixture();
+  bool has_rounding = false;
+  for (std::size_t function = 0; function < input.problem.functions.size(); ++function) {
+    auto& spec = input.problem.functions[function];
+    const auto period = std::uint64_t{900'001} + function * 1009;
+    spec.periods.front().period_ns = period;
+    spec.relative_deadline_ns = period;
+    spec.cpu_costs[0].execution_ns_per_job = 100'001 + function * 7'123;
+    spec.cpu_costs[1].execution_ns_per_job = 200'003 + function * 9'251;
+    has_rounding = has_rounding ||
+        (spec.cpu_costs[0].execution_ns_per_job * cpu_capacity_scale_microcores) % period != 0;
+  }
+  check(has_rounding, "heterogeneous CPU fixture exercises ceiling division");
+  for (const auto capacity : {std::uint64_t{200'000}, std::uint64_t{2'000'000}}) {
+    input.problem.nodes[0].cpu_capacity_microcores = capacity;
+    input.problem.nodes[1].cpu_capacity_microcores = capacity;
+    const detail::ValidatedSolverInputSnapshot snapshot(input);
+    std::size_t compared = 0;
+    for (std::size_t mask = 0; mask < 32; ++mask) {
+      std::vector<std::size_t> anchor(5);
+      for (std::size_t function = 0; function < anchor.size(); ++function)
+        anchor[function] = (mask >> function) & 1U;
+      const auto state = detail::CfgrCpuDependencyState::create(snapshot.input(), anchor, 64);
+      if (!state.has_value()) continue;
+      for (std::size_t function = 0; function < anchor.size(); ++function) {
+        auto changed = anchor;
+        changed[function] = 1 - changed[function];
+        const auto full = mapping_from_solver_indices(input, changed, {});
+        std::uint64_t full_calls = 0, dependency_calls = 0, verification_calls = 0;
+        const auto partial = snapshot.candidate_with_cpu_dependency(
+            changed, {}, nullptr, &*state, false, full_calls, dependency_calls, verification_calls);
+        check(dependency_calls == 1 && same_candidate(full, partial),
+              "heterogeneous rounded CPU dependency matches complete full candidate");
+        ++compared;
+      }
+    }
+    check(compared == 160, "heterogeneous CPU fixture exhausts each single-function move");
+  }
+  std::uint64_t exact_load = 0;
+  for (const auto& spec : input.problem.functions) {
+    const auto scaled = spec.cpu_costs[0].execution_ns_per_job * cpu_capacity_scale_microcores;
+    const auto period = spec.periods.front().period_ns;
+    exact_load += scaled / period + (scaled % period != 0 ? 1 : 0);
+  }
+  for (const bool exact : {false, true}) {
+    input.problem.nodes[0].cpu_capacity_microcores = exact_load - (exact ? 0 : 1);
+    const detail::ValidatedSolverInputSnapshot snapshot(input);
+    const auto state = detail::CfgrCpuDependencyState::create(snapshot.input(), {1, 0, 0, 0, 0}, 64);
+    check(state.has_value(), "capacity-boundary dependency state initializes");
+    if (!state.has_value()) continue;
+    std::uint64_t full_calls = 0, dependency_calls = 0, verification_calls = 0;
+    const auto partial = snapshot.candidate_with_cpu_dependency(
+        {0, 0, 0, 0, 0}, {}, nullptr, &*state, false,
+        full_calls, dependency_calls, verification_calls);
+    const auto full = mapping_from_solver_indices(input, {0, 0, 0, 0, 0}, {});
+    check(same_candidate(full, partial) && dependency_calls == 1 &&
+              full.status == (exact ? SolverCandidateStatus::Feasible : SolverCandidateStatus::Infeasible),
+          "dependency preserves exact-capacity and one-unit-over boundary");
+  }
+  auto overflow = input;
+  overflow.problem.functions[0].relative_deadline_ns = std::numeric_limits<std::uint64_t>::max();
+  overflow.problem.functions[0].cpu_costs[0].execution_ns_per_job =
+      std::numeric_limits<std::uint64_t>::max();
+  check(!detail::CfgrCpuDependencyState::create(overflow, {0, 0, 0, 0, 0}, 64).has_value() &&
+            validate_mapping_solver_input(overflow).status != MappingSolverInputStatus::Ready,
+        "overflowing model cannot enter CPU dependency path");
+}
+
+void test_exact_fifo_and_reports() {
+  auto input = fixture();
+  input.problem.nodes[0].cpu_capacity_microcores = 100'000;
+  input.problem.nodes[0].memory_capacity_bytes = 1;
+  input.problem.links[3].bandwidth_bytes_per_second = 5'000;
+  const std::vector<std::size_t> assignment{0, 1, 2, 0, 1, 2};
+  const auto routes = independent_route_vectors(input, assignment);
+  check(routes.size() == 2, "same assignment has two distinct route vectors");
+  if (routes.size() != 2) return;
+  const auto first = mapping_from_solver_indices(input, assignment, routes[0]);
+  const auto second = mapping_from_solver_indices(input, assignment, routes[1]);
+  const detail::ValidatedSolverInputSnapshot snapshot(input);
+  const auto partial_first = snapshot.candidate(assignment, routes[0], nullptr, nullptr, false, true);
+  const auto partial_second = snapshot.candidate(assignment, routes[1], nullptr, nullptr, false, true);
+  check(same_candidate(first, partial_first) && same_candidate(second, partial_second),
+        "partial validation rechecks distinct routes and ordered bandwidth issues");
+  auto changed_routes = input;
+  std::swap(changed_routes.route_candidates[0].candidates[0],
+            changed_routes.route_candidates[0].candidates[1]);
+  const detail::ValidatedSolverInputSnapshot changed_routes_snapshot(changed_routes);
+  const auto changed_route_full = mapping_from_solver_indices(changed_routes, assignment, routes[0]);
+  const auto changed_route_partial = changed_routes_snapshot.candidate(
+      assignment, routes[0], nullptr, nullptr, false, true);
+  check(same_candidate(changed_route_full, changed_route_partial) &&
+            !same_candidate(first, changed_route_partial) &&
+            same_candidate(first, snapshot.candidate(assignment, routes[0], nullptr, nullptr, false, true)),
+        "route candidate changes require a new partial snapshot");
+  auto changed_model = input;
+  changed_model.problem.nodes[0].memory_capacity_bytes = 1'000'000;
+  changed_model.problem.links[3].bandwidth_bytes_per_second = 1'000'000;
+  const detail::ValidatedSolverInputSnapshot changed_snapshot(changed_model);
+  const auto changed_full = mapping_from_solver_indices(changed_model, assignment, routes[1]);
+  const auto changed_partial = changed_snapshot.candidate(assignment, routes[1], nullptr, nullptr,
+                                                           false, true);
+  check(same_candidate(changed_full, changed_partial) && !same_candidate(second, changed_partial) &&
+            same_candidate(second, snapshot.candidate(assignment, routes[1], nullptr, nullptr, false, true)),
+        "model changes require new partial snapshot while old snapshot stays isolated");
+  detail::CfgrCandidateCache cache(2);
+  const detail::CfgrCandidateKey key_a{assignment, routes[0]};
+  const detail::CfgrCandidateKey key_b{assignment, routes[1]};
+  const detail::CfgrCandidateKey key_c{{0, 1, 2, 1, 1, 2}, routes[0]};
+  check(first.status == SolverCandidateStatus::Infeasible && first.validation.has_value() &&
+            first.validation->issues.size() >= 2 &&
+            second.status == SolverCandidateStatus::Infeasible && !same_candidate(first, second),
+        "distinct route vectors yield distinguishable infeasible full reports");
+  check(!cache.insert(key_a, first) && !cache.insert(key_b, second),
+        "capacity-two cache admits two exact keys");
+  const auto* hit_b = cache.find(key_b);
+  const auto* hit_a = cache.find(key_a);
+  check(hit_a != nullptr && hit_b != nullptr && same_candidate(*hit_a, first) &&
+            same_candidate(*hit_b, second),
+        "infeasible cache hits replay complete ordered reports and route-specific mappings");
+  check(cache.insert(key_c, first) && cache.find(key_a) == nullptr &&
+            cache.find(key_b) != nullptr && cache.find(key_c) != nullptr,
+        "A B hit-A C evicts A under FIFO rather than B under LRU");
+  check(cache.peak_entries() == 2 &&
+            cache.peak_payload_indices() == 2 * (assignment.size() + routes[0].size()),
+        "cache reports peak live key index elements for one of two key copies");
+}
+
+void test_all_arms_against_full_reference() {
+  for (const bool constrained : {false, true}) {
+    auto input = fixture();
+    if (constrained) {
+      input.problem.nodes[0].cpu_capacity_microcores = 100'000;
+      input.problem.nodes[0].memory_capacity_bytes = 1;
+    }
+    CfgrMultiSearchLimits limits{64, 64, 64, 3, 1000, {}};
+    limits.wall_clock_ns = [] { return std::uint64_t{0}; };
+    limits.overall_clock_ns = [] { return std::uint64_t{0}; };
+    limits.incremental_objective_enabled = false;
+    const auto full = cfgr_conflict_graph_guided_multi_from_input(input, limits);
+    for (const bool incremental : {false, true}) {
+      for (const bool reuse : {false, true}) {
+        for (const std::size_t capacity : {std::size_t{0}, std::size_t{64}}) {
+          for (const bool partial : {false, true}) {
+            limits.incremental_objective_enabled = incremental;
+            limits.input_validation_reuse_enabled = reuse;
+            limits.candidate_cache_capacity = capacity;
+            limits.adaptive_partial_validation_enabled = partial;
+            const auto arm = cfgr_conflict_graph_guided_multi_from_input(input, limits);
+            check(same_search(full, arm), "every arm equals one full-objective full-validation reference");
+            if (partial) check(arm.partial_validation_calls > 0,
+                               "partial arm executes restricted validation");
+          }
+        }
+      }
+    }
+  }
+}
+
+void test_partial_estimator_and_fallback() {
+  auto input = fixture();
+  input.problem.nodes[0].cpu_capacity_microcores = 100'000;
+  CfgrMultiSearchLimits limits{64, 64, 64, 3, 1000, {}};
+  limits.wall_clock_ns = [] { return std::uint64_t{0}; };
+  limits.overall_clock_ns = [] { return std::uint64_t{0}; };
+  const auto full = cfgr_conflict_graph_guided_multi_from_input(input, limits);
+  limits.adaptive_partial_validation_enabled = true;
+  const auto partial = cfgr_conflict_graph_guided_multi_from_input(input, limits);
+  check(same_search(full, partial) && partial.partial_validation_calls > 0 &&
+            partial.candidate_mapping_validation_calls < full.candidate_mapping_validation_calls &&
+            partial.partial_validation_fallbacks == 0,
+        "partial arm skips model phase on infeasible candidates without changing result");
+  limits.maximum_route_candidate_evaluations = 1;
+  const auto fallback = cfgr_conflict_graph_guided_multi_from_input(input, limits);
+  check(fallback.partial_validation_calls == 0 && fallback.partial_validation_fallbacks == 1 &&
+            fallback.candidate_mapping_validation_calls == 1,
+        "partial estimator falls back when route budget is too small");
+  auto invalid = input;
+  invalid.problem.functions.clear();
+  const auto rejected = cfgr_conflict_graph_guided_multi_reallocation(invalid, {{}}, limits);
+  check(rejected.status == CfgrSearchStatus::InvalidInput && rejected.partial_validation_calls == 0,
+        "partial arm rejects invalid model before candidate work");
+}
+
+void test_snapshot_candidates() {
+  auto input = fixture();
+  input.problem.nodes[0].cpu_capacity_microcores = 100'000;
+  input.problem.nodes[0].memory_capacity_bytes = 1;
+  const detail::ValidatedSolverInputSnapshot snapshot(input);
+  std::size_t compared = 0;
+  for (const auto node_a : {std::size_t{0}, std::size_t{1}}) {
+    for (const auto node_b : {std::size_t{1}, std::size_t{2}}) {
+      for (const auto node_c : {std::size_t{2}, std::size_t{0}}) {
+        const std::vector<std::size_t> assignment{0, 1, 2, node_a, node_b, node_c};
+        for (const auto& routes : independent_route_vectors(input, assignment)) {
+          const auto full = mapping_from_solver_indices(input, assignment, routes);
+          const auto reused = snapshot.candidate(assignment, routes, nullptr);
+          std::uint64_t partial_calls = 0;
+          const auto partial = snapshot.candidate(assignment, routes, nullptr, nullptr,
+                                                  false, true, &partial_calls);
+          bool equal = full.status == reused.status && full.validation.has_value() &&
+                       reused.validation.has_value() &&
+                       full.validation->status == reused.validation->status &&
+                       full.validation->issues.size() == reused.validation->issues.size();
+          for (std::size_t index = 0; equal && index < full.validation->issues.size(); ++index) {
+            const auto& left = full.validation->issues[index];
+            const auto& right = reused.validation->issues[index];
+            equal = left.code == right.code && left.subject_id == right.subject_id &&
+                    left.scenario_id == right.scenario_id &&
+                    left.observed_value == right.observed_value && left.limit_value == right.limit_value;
+          }
+          check(equal && same_candidate(full, reused) && full.objective.has_value() == reused.objective.has_value() &&
+                    (!full.objective.has_value() || same_objective(*full.objective, *reused.objective)),
+                "snapshot candidate matches complete ordered full validation");
+          check(partial_calls == 1 && same_candidate(full, partial),
+                "partial validator preserves complete ordered infeasible report");
+          ++compared;
+        }
+      }
+    }
+  }
+  check(compared == 12, "snapshot candidate comparison exhausts 12 finite combinations");
+  const auto feasible_input = fixture();
+  const detail::ValidatedSolverInputSnapshot feasible_snapshot(feasible_input);
+  std::uint64_t physical_validations = 0;
+  const auto invalid_indices = feasible_snapshot.candidate({}, {}, nullptr, &physical_validations);
+  check(invalid_indices.status == SolverCandidateStatus::InvalidIndices && physical_validations == 0,
+        "physical mapping-validation counter excludes invalid candidate indices");
+  const std::vector<std::size_t> feasible_assignment{0, 1, 2, 0, 1, 2};
+  const auto feasible_routes = independent_route_vectors(feasible_input, feasible_assignment).front();
+  const auto feasible_full = mapping_from_solver_indices(feasible_input, feasible_assignment, feasible_routes);
+  const auto feasible_reused = feasible_snapshot.candidate(feasible_assignment, feasible_routes, nullptr);
+  std::uint64_t partial_count = 0;
+  std::uint64_t verification_count = 0;
+  const auto feasible_partial = feasible_snapshot.candidate(
+      feasible_assignment, feasible_routes, nullptr, nullptr, false, true,
+      &partial_count, &verification_count);
+  check(partial_count == 1 && verification_count == 1 &&
+            same_candidate(feasible_full, feasible_partial),
+        "partial feasible candidate receives authoritative full verification");
+  static_cast<void>(feasible_snapshot.candidate(feasible_assignment, feasible_routes, nullptr,
+                                               &physical_validations));
+  check(physical_validations == 1, "physical mapping-validation counter increments at validator entry");
+  check(feasible_full.status == SolverCandidateStatus::Feasible &&
+            feasible_reused.status == feasible_full.status &&
+            same_objective(*feasible_full.objective, *feasible_reused.objective),
+        "snapshot preserves the complete feasible objective");
+  auto changed_input = feasible_input;
+  changed_input.objective.traffic_weight = 2;
+  const auto changed_full = mapping_from_solver_indices(changed_input, feasible_assignment, feasible_routes);
+  auto foreign_state = detail::IncrementalObjectiveState::create(
+      feasible_input, {feasible_assignment, feasible_routes, feasible_full});
+  const detail::ValidatedSolverInputSnapshot changed_snapshot(changed_input);
+  check(foreign_state.has_value(), "foreign incremental state initializes");
+  if (!foreign_state.has_value()) return;
+  const auto changed_reused = changed_snapshot.candidate(feasible_assignment, feasible_routes,
+                                                          &*foreign_state);
+  check(foreign_state.has_value() && changed_full.status == SolverCandidateStatus::Feasible &&
+            same_objective(*changed_full.objective, *changed_reused.objective) &&
+            !same_objective(*changed_full.objective, *feasible_full.objective),
+        "snapshot rejects foreign incremental state when objective changes");
+  input.objective.cpu_scale_ppm = 0;
+  check(snapshot.candidate({}, {}, nullptr).status == SolverCandidateStatus::InvalidIndices &&
+            mapping_from_solver_indices(input, {}, {}).status == SolverCandidateStatus::InvalidInput,
+        "owned snapshot is isolated from later mutation and public API preserves precedence");
+  const detail::ValidatedSolverInputSnapshot invalid_snapshot(input);
+  check(invalid_snapshot.candidate({}, {}, nullptr).status == SolverCandidateStatus::InvalidInput,
+        "snapshot preserves invalid-input precedence over invalid indices");
+  check(invalid_snapshot.candidate({}, {}, nullptr, nullptr, false, true).status ==
+            SolverCandidateStatus::InvalidInput,
+        "partial mode rejects invalid input before candidate indices");
+  input = fixture();
+  input.problem.nodes[0].cpu_capacity_microcores = std::numeric_limits<std::uint64_t>::max();
+  const detail::ValidatedSolverInputSnapshot numeric_snapshot(input);
+  check(mapping_from_solver_indices(input, {}, {}).status == SolverCandidateStatus::UnsupportedNumericRange &&
+            numeric_snapshot.candidate({}, {}, nullptr).status == SolverCandidateStatus::UnsupportedNumericRange,
+        "snapshot preserves unsupported numeric precedence over invalid indices");
+}
+
+void test_seed_limit_replay() {
+  const auto input = fixture();
+  const ScenarioAwareSearchStart seed{{0, 1, 2, 0, 1, 2}};
+  CfgrMultiSearchLimits limits{64, 64, 1, 3, 1000, {}};
+  limits.wall_clock_ns = [] { return std::uint64_t{0}; };
+  limits.overall_clock_ns = [] { return std::uint64_t{0}; };
+  const auto limited = cfgr_conflict_graph_guided_multi_reallocation(input, seed, limits);
+  const auto replay = mapping_from_solver_indices(input, limited.assignment_node_indices,
+                                                   limited.route_candidate_indices);
+  check(limited.status == CfgrSearchStatus::SearchLimitReached && limited.candidate.has_value() &&
+            replay.status == SolverCandidateStatus::Feasible &&
+            same_objective(*limited.candidate->objective, *replay.objective),
+        "seed route budget stop retains replayable candidate");
+  std::uint64_t ticks = 0;
+  limits.maximum_route_candidate_evaluations = 64;
+  limits.maximum_wall_time_ns = 3;
+  limits.wall_clock_ns = [&ticks] { return ticks++; };
+  const auto expired = cfgr_conflict_graph_guided_multi_reallocation(input, seed, limits);
+  const auto timed_replay = mapping_from_solver_indices(input, expired.assignment_node_indices,
+                                                         expired.route_candidate_indices);
+  check(expired.status == CfgrSearchStatus::SearchLimitReached && expired.candidate.has_value() &&
+            expired.final_incumbent_validation_calls == 1 && expired.final_incumbent_validation_passed &&
+            timed_replay.status == SolverCandidateStatus::Feasible &&
+            same_objective(*expired.candidate->objective, *timed_replay.objective),
+        "injected-clock seed stop retains replayable candidate");
+}
+
+void test_input_validation_reuse() {
+  for (const auto budget : {std::uint64_t{1}, std::uint64_t{3}, std::uint64_t{64}}) {
+    for (const bool incremental : {false, true}) {
+      auto input = fixture();
+      input.problem.nodes[0].cpu_capacity_microcores = 100'000;
+      CfgrMultiSearchLimits limits{64, budget, budget, 3, 1'000'000, {}};
+      limits.wall_clock_ns = [] { return std::uint64_t{0}; };
+      limits.overall_clock_ns = [] { return std::uint64_t{0}; };
+      limits.incremental_objective_enabled = incremental;
+      const ScenarioAwareSearchStart seed{{0, 1, 2, 0, 1, 2}};
+      const auto full = cfgr_conflict_graph_guided_multi_reallocation(input, seed, limits);
+      limits.input_validation_reuse_enabled = true;
+      const auto reused = cfgr_conflict_graph_guided_multi_reallocation(input, seed, limits);
+      bool edges_equal = full.conflict_graph.size() == reused.conflict_graph.size();
+      for (std::size_t index = 0; edges_equal && index < full.conflict_graph.size(); ++index) {
+        const auto& left = full.conflict_graph[index];
+        const auto& right = reused.conflict_graph[index];
+        edges_equal = left.first_function_index == right.first_function_index &&
+            left.second_function_index == right.second_function_index &&
+            left.kind == right.kind && left.issue_code == right.issue_code &&
+            left.resource_id == right.resource_id;
+      }
+      check(same_search(full, reused) && full.status == reused.status &&
+                full.assignment_node_indices == reused.assignment_node_indices &&
+                full.route_candidate_indices == reused.route_candidate_indices &&
+                full.function_groups_examined == reused.function_groups_examined &&
+                full.assignment_candidates_examined == reused.assignment_candidates_examined &&
+                full.route_candidate_evaluations == reused.route_candidate_evaluations &&
+                full.infeasible_candidates == reused.infeasible_candidates && edges_equal &&
+                full.candidate.has_value() == reused.candidate.has_value() &&
+                (!full.candidate.has_value() || same_objective(*full.candidate->objective,
+                                                                 *reused.candidate->objective)) &&
+                full.solver_input_validation_calls == 1 + full.route_candidate_evaluations &&
+                reused.solver_input_validation_calls == 1 &&
+                reused.solver_input_validation_reuses == reused.route_candidate_evaluations,
+            "input reuse matches full CFGR on infeasible feedback and tight budgets");
+    }
+  }
+  for (int invalid = 0; invalid < 3; ++invalid) {
+    auto input = fixture();
+    if (invalid == 0) input.problem.functions.clear();
+    if (invalid == 1) input.objective.cpu_scale_ppm = 0;
+    if (invalid == 2) input.route_candidates.clear();
+    CfgrMultiSearchLimits limits{64, 64, 64, 3, 1'000'000, {}};
+    limits.wall_clock_ns = [] { return std::uint64_t{0}; };
+    limits.overall_clock_ns = [] { return std::uint64_t{0}; };
+    const auto full = cfgr_conflict_graph_guided_multi_reallocation(input, {{}}, limits);
+    limits.input_validation_reuse_enabled = true;
+    const auto reused = cfgr_conflict_graph_guided_multi_reallocation(input, {{}}, limits);
+    check(full.status == CfgrSearchStatus::InvalidInput && reused.status == full.status &&
+              reused.solver_input_validation_calls == 1 &&
+              reused.solver_input_validation_reuses == 0,
+          "invalid input precedes invalid seed with reuse enabled");
+  }
+}
+
+void test_candidate_cache_differential() {
+  bool observed_hit = false;
+  bool observed_eviction = false;
+  bool observed_infeasible_with_hit = false;
+  for (const bool incremental : {false, true}) {
+    for (const auto budget : {std::uint64_t{1}, std::uint64_t{3}, std::uint64_t{64}}) {
+      for (const bool constrained : {false, true}) {
+        auto input = constrained ? fixture() : chained_fixture();
+        if (constrained) input.problem.nodes[0].cpu_capacity_microcores = 100'000;
+        CfgrMultiSearchLimits limits{64, budget, budget, constrained ? 3U : 1U, 60'000'000'000ULL, {}};
+        limits.wall_clock_ns = [] { return std::uint64_t{0}; };
+        limits.incremental_objective_enabled = incremental;
+        const auto full = cfgr_conflict_graph_guided_multi_from_input(input, limits);
+        check(full.candidate_cache_create_calls == 0 && full.candidate_cache_destroy_calls == 0 &&
+                  full.candidate_cache_peak_key_index_payload_bytes == 0,
+              "disabled cache has no lifecycle or key payload");
+        for (const bool reuse : {false, true}) {
+          for (const auto capacity : {std::size_t{1}, std::size_t{64}}) {
+            limits.input_validation_reuse_enabled = reuse;
+            limits.candidate_cache_capacity = capacity;
+            const auto cached = cfgr_conflict_graph_guided_multi_from_input(input, limits);
+            observed_hit = observed_hit || cached.candidate_cache_hits > 0;
+            observed_eviction = observed_eviction || cached.candidate_cache_evictions > 0;
+            observed_infeasible_with_hit = observed_infeasible_with_hit ||
+                (cached.infeasible_candidates > 0 && cached.candidate_cache_hits > 0);
+            check(same_search(full, cached) &&
+                      cached.candidate_cache_hits + cached.candidate_cache_misses ==
+                          cached.route_candidate_evaluations &&
+                      cached.candidate_mapping_validation_calls == cached.candidate_cache_misses &&
+                      cached.candidate_cache_peak_entries <= capacity &&
+                      cached.candidate_cache_create_calls == 1 &&
+                      cached.candidate_cache_destroy_calls == 1 &&
+                      cached.total_elapsed_ns >= cached.candidate_cache_create_elapsed_ns &&
+                      cached.total_elapsed_ns >= cached.candidate_cache_destroy_elapsed_ns &&
+                      cached.candidate_cache_destroyed_entries ==
+                          cached.candidate_cache_inserts - cached.candidate_cache_evictions &&
+                      cached.candidate_cache_peak_key_index_payload_bytes ==
+                          cached.candidate_cache_peak_key_index_elements * 2 * sizeof(std::size_t) &&
+                      cached.candidate_cache_insert_elapsed_ns >=
+                          cached.candidate_cache_insert_only_elapsed_ns +
+                              cached.candidate_cache_eviction_elapsed_ns &&
+                      cached.solver_input_validation_reuses ==
+                          (reuse ? cached.candidate_cache_misses : 0),
+                  "cache and input reuse preserve full bounded CFGR result");
+          }
+        }
+      }
+    }
+  }
+  auto infeasible_chained = chained_fixture();
+  infeasible_chained.problem.nodes[0].cpu_capacity_microcores = 3'000'000;
+  CfgrMultiSearchLimits feedback_limits{64, 64, 64, 1, 60'000'000'000ULL, {}};
+  feedback_limits.wall_clock_ns = [] { return std::uint64_t{0}; };
+  const auto feedback_full = cfgr_conflict_graph_guided_multi_from_input(infeasible_chained,
+                                                                        feedback_limits);
+  feedback_limits.candidate_cache_capacity = 64;
+  const auto feedback_cached = cfgr_conflict_graph_guided_multi_from_input(infeasible_chained,
+                                                                          feedback_limits);
+  observed_infeasible_with_hit = observed_infeasible_with_hit ||
+      (feedback_cached.infeasible_candidates > 0 && feedback_cached.candidate_cache_hits > 0);
+  check(same_search(feedback_full, feedback_cached),
+        "cache preserves infeasible feedback across chained passes");
+  auto changed = chained_fixture();
+  changed.objective.cpu_weight = 2;
+  const auto changed_cached = cfgr_conflict_graph_guided_multi_from_input(changed, feedback_limits);
+  feedback_limits.candidate_cache_capacity = 0;
+  const auto changed_full = cfgr_conflict_graph_guided_multi_from_input(changed, feedback_limits);
+  check(same_search(changed_full, changed_cached) &&
+            changed_cached.candidate.has_value() && feedback_cached.candidate.has_value() &&
+            !same_objective(*changed_cached.candidate->objective, *feedback_cached.candidate->objective),
+        "cache cannot reuse candidates across invocations with changed input");
+  changed.objective.cpu_scale_ppm = 0;
+  feedback_limits.candidate_cache_capacity = 64;
+  feedback_limits.input_validation_reuse_enabled = true;
+  const auto invalid = cfgr_conflict_graph_guided_multi_reallocation(changed, {{}}, feedback_limits);
+  check(invalid.status == CfgrSearchStatus::InvalidInput && invalid.candidate_cache_hits == 0 &&
+            invalid.candidate_cache_misses == 0 && invalid.candidate_cache_create_calls == 1 &&
+            invalid.candidate_cache_destroy_calls == 1 && invalid.candidate_cache_destroyed_entries == 0,
+        "invalid input precedes seed and cache lookup in combined mode");
+  feedback_limits.maximum_wall_time_ns = 0;
+  const auto expired = cfgr_conflict_graph_guided_multi_from_input(chained_fixture(), feedback_limits);
+  check(expired.status == CfgrSearchStatus::SearchLimitReached &&
+            expired.candidate_cache_create_calls == 0 && expired.candidate_cache_destroy_calls == 0 &&
+            expired.candidate_cache_destroyed_entries == 0 && expired.candidate_cache_lookups == 0,
+        "pre-search deadline prevents cache creation on immediate wall-limit return");
+  check(observed_hit && observed_eviction, "cache differential exercises hits and FIFO evictions");
+  check(observed_infeasible_with_hit, "cache differential exercises infeasible feedback and hits");
 }
 
 void test_cfgr_guidance_and_incremental_ablations() {
@@ -604,5 +1445,19 @@ int main() {
   test_from_input_chains_strict_improvements();
   test_from_input_initialization_timing();
   test_cfgr_guidance_and_incremental_ablations();
+  test_input_validation_reuse();
+  test_snapshot_candidates();
+  test_seed_limit_replay();
+  test_candidate_cache_differential();
+  test_exact_fifo_and_reports();
+  test_all_arms_against_full_reference();
+  test_partial_estimator_and_fallback();
+  test_cpu_dependency_exhaustive();
+  test_dependency_search_and_final_verification();
+  test_finalization_failure_and_timing();
+  test_finalization_without_candidate();
+  test_owned_input_and_overall_clock();
+  test_preparation_deadline_boundaries();
+  test_heterogeneous_cpu_dependency();
   return failures == 0 ? 0 : 1;
 }

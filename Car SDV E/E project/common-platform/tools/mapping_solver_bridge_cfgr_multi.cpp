@@ -24,8 +24,20 @@ const char* status_name(const CfgrSearchStatus status) {
       return "invalid_input";
     case CfgrSearchStatus::UnsupportedNumericRange:
       return "unsupported_numeric_range";
+    case CfgrSearchStatus::FinalValidationFailed:
+      return "final_validation_failed";
   }
   return "invalid_input";
+}
+
+const char* availability_name(const CfgrCandidateAvailability availability) {
+  switch (availability) {
+    case CfgrCandidateAvailability::NoCandidate: return "no_candidate";
+    case CfgrCandidateAvailability::VerifiedWithinLimit: return "verified_within_limit";
+    case CfgrCandidateAvailability::VerifiedAfterLimit: return "verified_after_limit";
+    case CfgrCandidateAvailability::FinalValidationFailed: return "final_validation_failed";
+  }
+  return "no_candidate";
 }
 
 const char* guidance_name(const CfgrConflictGuidance guidance) {
@@ -103,6 +115,36 @@ const char* issue_code_name(const MappingIssueCode code) {
 
 void print_json_string(const std::string_view value) {
   detail::write_json_string(std::cout, value);
+}
+
+void print_validation_report(const std::optional<MappingValidationReport>& report) {
+  if (!report.has_value()) {
+    std::cout << "null";
+    return;
+  }
+  const char* status = "invalid_model";
+  switch (report->status) {
+    case MappingValidationStatus::InvalidModel: break;
+    case MappingValidationStatus::InvalidMapping: status = "invalid_mapping"; break;
+    case MappingValidationStatus::InfeasibleMapping: status = "infeasible_mapping"; break;
+    case MappingValidationStatus::Feasible: status = "feasible"; break;
+  }
+  std::cout << "{\"status\":\"" << status << "\",\"issues\":[";
+  for (std::size_t index = 0; index < report->issues.size(); ++index) {
+    if (index != 0) std::cout << ',';
+    const auto& issue = report->issues[index];
+    std::cout << "{\"code\":";
+    const auto* code = issue_code_name(issue.code);
+    if (code != nullptr) print_json_string(code); else std::cout << "null";
+    std::cout << ",\"subject_id\":";
+    print_json_string(issue.subject_id);
+    std::cout << ",\"scenario_id\":";
+    if (issue.scenario_id.has_value()) print_json_string(*issue.scenario_id);
+    else std::cout << "null";
+    std::cout << ",\"observed_value\":" << issue.observed_value
+              << ",\"limit_value\":" << issue.limit_value << '}';
+  }
+  std::cout << "]}";
 }
 
 void print_edges(const std::vector<CfgrConflictEdge>& edges) {
@@ -209,6 +251,10 @@ int print_cfgr_multi(const MappingSolverInput& input, const Options& options,
         {}};
     limits.conflict_guidance = options.cfgr_conflict_guidance;
     limits.incremental_objective_enabled = options.cfgr_incremental_objective_enabled;
+    limits.input_validation_reuse_enabled = options.cfgr_input_validation_reuse_enabled;
+    limits.candidate_cache_capacity = options.cfgr_candidate_cache_capacity;
+    limits.adaptive_partial_validation_enabled = options.cfgr_adaptive_partial_validation_enabled;
+    limits.dependency_partial_validation_enabled = options.cfgr_dependency_partial_validation_enabled;
     result = cfgr_conflict_graph_guided_multi_from_input(input, limits);
     finish_algorithm(timing);
   }
@@ -239,6 +285,55 @@ int print_cfgr_multi(const MappingSolverInput& input, const Options& options,
             << guidance_name(options.cfgr_conflict_guidance)
             << "\",\"incremental_objective_enabled\":"
             << (options.cfgr_incremental_objective_enabled ? "true" : "false")
+            << ",\"input_validation_reuse_enabled\":"
+            << (options.cfgr_input_validation_reuse_enabled ? "true" : "false")
+            << ",\"solver_input_validation_calls\":" << result.solver_input_validation_calls
+            << ",\"solver_input_validation_reuses\":" << result.solver_input_validation_reuses
+            << ",\"candidate_cache_capacity\":" << options.cfgr_candidate_cache_capacity
+            << ",\"candidate_cache_hits\":" << result.candidate_cache_hits
+            << ",\"candidate_cache_misses\":" << result.candidate_cache_misses
+            << ",\"candidate_cache_evictions\":" << result.candidate_cache_evictions
+            << ",\"candidate_cache_peak_entries\":" << result.candidate_cache_peak_entries
+            << ",\"candidate_mapping_validation_calls\":" << result.candidate_mapping_validation_calls
+            << ",\"candidate_cache_lookups\":" << result.candidate_cache_lookups
+            << ",\"candidate_cache_inserts\":" << result.candidate_cache_inserts
+            << ",\"candidate_cache_peak_key_index_elements\":" << result.candidate_cache_peak_key_index_elements
+            << ",\"candidate_cache_lookup_elapsed_ns\":" << result.candidate_cache_lookup_elapsed_ns
+            << ",\"candidate_cache_insert_elapsed_ns\":" << result.candidate_cache_insert_elapsed_ns
+            << ",\"candidate_cache_create_calls\":" << result.candidate_cache_create_calls
+            << ",\"candidate_cache_create_elapsed_ns\":" << result.candidate_cache_create_elapsed_ns
+            << ",\"candidate_cache_insert_only_elapsed_ns\":" << result.candidate_cache_insert_only_elapsed_ns
+            << ",\"candidate_cache_eviction_elapsed_ns\":" << result.candidate_cache_eviction_elapsed_ns
+            << ",\"candidate_cache_destroy_calls\":" << result.candidate_cache_destroy_calls
+            << ",\"candidate_cache_destroy_elapsed_ns\":" << result.candidate_cache_destroy_elapsed_ns
+            << ",\"candidate_cache_destroyed_entries\":" << result.candidate_cache_destroyed_entries
+            << ",\"candidate_cache_peak_key_index_payload_bytes\":" << result.candidate_cache_peak_key_index_payload_bytes
+            << ",\"adaptive_partial_validation_enabled\":"
+            << (options.cfgr_adaptive_partial_validation_enabled ? "true" : "false")
+            << ",\"partial_validation_calls\":" << result.partial_validation_calls
+            << ",\"partial_validation_fallbacks\":" << result.partial_validation_fallbacks
+            << ",\"partial_final_verification_calls\":" << result.partial_final_verification_calls
+            << ",\"dependency_partial_validation_enabled\":"
+            << (options.cfgr_dependency_partial_validation_enabled ? "true" : "false")
+            << ",\"dependency_partial_validation_calls\":" << result.dependency_partial_validation_calls
+            << ",\"dependency_partial_fallbacks\":" << result.dependency_partial_fallbacks
+            << ",\"final_incumbent_validation_calls\":" << result.final_incumbent_validation_calls
+            << ",\"final_incumbent_validation_passed\":"
+            << (result.final_incumbent_validation_passed ? "true" : "false")
+            << ",\"candidate_availability\":\"" << availability_name(result.candidate_availability) << '"'
+            << ",\"final_validation_elapsed_ns\":" << result.final_validation_elapsed_ns
+            << ",\"pre_search_elapsed_ns\":";
+  if (timing.budget_exhausted_before_algorithm) std::cout << "null";
+  else std::cout << result.pre_search_elapsed_ns;
+  std::cout << ",\"total_elapsed_ns\":";
+  if (timing.budget_exhausted_before_algorithm) std::cout << "null";
+  else std::cout << result.total_elapsed_ns;
+  std::cout << ",\"total_time_limit_reached\":";
+  if (timing.budget_exhausted_before_algorithm) std::cout << "null";
+  else std::cout << (result.total_time_limit_reached ? "true" : "false");
+  std::cout << ",\"final_incumbent_validation_report\":";
+  print_validation_report(result.final_incumbent_validation_report);
+  std::cout
             << ",\"conflict_graph_edges\":" << result.conflict_graph.size()
             << ",\"structural_adjacency_edges\":"
             << result.structural_adjacency.size()
