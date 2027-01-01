@@ -44,6 +44,14 @@ struct Options {
   bool cfgr_input_validation_reuse_enabled{};
   bool cfgr_adaptive_partial_validation_enabled{};
   bool cfgr_dependency_partial_validation_enabled{};
+  bool cfgr_ace_enabled{};
+  bool cfgr_ace_adaptive{};
+  bool cfgr_ace_no_fusion{};
+  bool cfgr_ace_cpu{};
+  bool cfgr_ace_memory{};
+  bool cfgr_ace_affinity{};
+  bool cfgr_ace_relations{};
+  bool cfgr_ace_deadline{};
   std::size_t cfgr_candidate_cache_capacity{};
   bool profile_local_search{};
   bool incremental_objective_enabled{};

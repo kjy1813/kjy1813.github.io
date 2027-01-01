@@ -328,6 +328,15 @@ struct CfgrMultiSearchLimits {
   bool adaptive_partial_validation_enabled{};
   bool dependency_partial_validation_enabled{};
   std::function<std::uint64_t()> overall_clock_ns{};
+  bool ace_validation_enabled{};
+  bool ace_adaptive_enabled{};
+  bool ace_fusion_enabled{true};
+  bool ace_nonlink_cpu{};
+  bool ace_nonlink_memory{};
+  bool ace_nonlink_affinity{};
+  bool ace_nonlink_relations{};
+  bool ace_nonlink_deadline{};
+  std::function<void(const SolverCandidateResult&)> candidate_observer{};
 };
 
 enum class CfgrCandidateAvailability {
@@ -393,6 +402,30 @@ struct CfgrMultiSearchResult {
   std::uint64_t candidate_cache_destroyed_entries{};
   std::uint64_t candidate_cache_peak_key_index_payload_bytes{};
   std::uint64_t pre_search_elapsed_ns{};
+  std::uint64_t ace_initializations{};
+  std::uint64_t ace_unavailable_passes{};
+  std::uint64_t ace_incremental_calls{};
+  std::uint64_t ace_full_fallback_calls{};
+  std::uint64_t ace_selections{};
+  std::uint64_t ace_rollbacks{};
+  std::uint64_t ace_objective_delta_calls{};
+  std::uint64_t ace_objective_full_calls{};
+  std::uint64_t ace_objective_initializations{};
+  std::uint64_t ace_objective_initialization_successes{};
+  std::uint64_t ace_nonlink_incremental_calls{};
+  std::uint64_t ace_nonlink_fallback_calls{};
+  std::uint64_t ace_nonlink_fallback_invalid_model{};
+  std::uint64_t ace_nonlink_fallback_route_bounds{};
+  std::uint64_t ace_nonlink_fallback_nonlink_bounds{};
+  std::uint64_t ace_nonlink_fallback_candidate_shape{};
+  std::uint64_t ace_nonlink_fallback_no_state{};
+  std::uint64_t ace_nonlink_fallback_policy{};
+  std::uint64_t ace_nonlink_changed_functions{};
+  std::uint64_t ace_nonlink_cpu_functions{};
+  std::uint64_t ace_nonlink_memory_functions{};
+  std::uint64_t ace_nonlink_affinity_functions{};
+  std::uint64_t ace_nonlink_relation_groups{};
+  std::uint64_t ace_nonlink_deadline_functions{};
 };
 
 [[nodiscard]] MappingSolverInputValidation validate_mapping_solver_input(

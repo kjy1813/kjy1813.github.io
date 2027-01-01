@@ -255,6 +255,14 @@ int print_cfgr_multi(const MappingSolverInput& input, const Options& options,
     limits.candidate_cache_capacity = options.cfgr_candidate_cache_capacity;
     limits.adaptive_partial_validation_enabled = options.cfgr_adaptive_partial_validation_enabled;
     limits.dependency_partial_validation_enabled = options.cfgr_dependency_partial_validation_enabled;
+    limits.ace_validation_enabled = options.cfgr_ace_enabled;
+    limits.ace_adaptive_enabled = options.cfgr_ace_adaptive;
+    limits.ace_fusion_enabled = !options.cfgr_ace_no_fusion;
+    limits.ace_nonlink_cpu = options.cfgr_ace_cpu;
+    limits.ace_nonlink_memory = options.cfgr_ace_memory;
+    limits.ace_nonlink_affinity = options.cfgr_ace_affinity;
+    limits.ace_nonlink_relations = options.cfgr_ace_relations;
+    limits.ace_nonlink_deadline = options.cfgr_ace_deadline;
     result = cfgr_conflict_graph_guided_multi_from_input(input, limits);
     finish_algorithm(timing);
   }
@@ -380,6 +388,39 @@ int print_cfgr_multi(const MappingSolverInput& input, const Options& options,
                       : std::nullopt);
   print_indices("assignment_node_indices", result.assignment_node_indices);
   print_indices("route_candidate_indices", result.route_candidate_indices);
+  if (options.cfgr_ace_enabled) {
+    std::cout << ",\"ace\":{\"adaptive\":" << (options.cfgr_ace_adaptive ? "true" : "false")
+              << ",\"fusion\":" << (options.cfgr_ace_no_fusion ? "false" : "true")
+              << ",\"initializations\":" << result.ace_initializations
+              << ",\"unavailable_passes\":" << result.ace_unavailable_passes
+              << ",\"incremental_calls\":" << result.ace_incremental_calls
+              << ",\"full_fallback_calls\":" << result.ace_full_fallback_calls
+              << ",\"selections\":" << result.ace_selections
+              << ",\"rollbacks\":" << result.ace_rollbacks
+              << ",\"objective_delta_calls\":" << result.ace_objective_delta_calls
+              << ",\"objective_full_calls\":" << result.ace_objective_full_calls
+              << ",\"objective_initializations\":" << result.ace_objective_initializations
+              << ",\"objective_initialization_successes\":" << result.ace_objective_initialization_successes << '}';
+    std::cout << ",\"ace_nonlink\":{\"cpu\":" << (options.cfgr_ace_cpu ? "true" : "false")
+              << ",\"memory\":" << (options.cfgr_ace_memory ? "true" : "false")
+              << ",\"affinity\":" << (options.cfgr_ace_affinity ? "true" : "false")
+              << ",\"relations\":" << (options.cfgr_ace_relations ? "true" : "false")
+              << ",\"deadline\":" << (options.cfgr_ace_deadline ? "true" : "false")
+              << ",\"incremental_calls\":" << result.ace_nonlink_incremental_calls
+              << ",\"fallback_calls\":" << result.ace_nonlink_fallback_calls
+              << ",\"fallback_invalid_model\":" << result.ace_nonlink_fallback_invalid_model
+              << ",\"fallback_route_bounds\":" << result.ace_nonlink_fallback_route_bounds
+              << ",\"fallback_nonlink_bounds\":" << result.ace_nonlink_fallback_nonlink_bounds
+              << ",\"fallback_candidate_shape\":" << result.ace_nonlink_fallback_candidate_shape
+              << ",\"fallback_no_state\":" << result.ace_nonlink_fallback_no_state
+              << ",\"fallback_policy\":" << result.ace_nonlink_fallback_policy
+              << ",\"changed_functions\":" << result.ace_nonlink_changed_functions
+              << ",\"cpu_functions\":" << result.ace_nonlink_cpu_functions
+              << ",\"memory_functions\":" << result.ace_nonlink_memory_functions
+              << ",\"affinity_functions\":" << result.ace_nonlink_affinity_functions
+              << ",\"relation_groups\":" << result.ace_nonlink_relation_groups
+              << ",\"deadline_functions\":" << result.ace_nonlink_deadline_functions << '}';
+  }
   write_fixture_context(options, input, std::cout);
   write_source_provenance(std::cout);
   write_timing(timing, options.maximum_end_to_end_time_ms, std::cout);

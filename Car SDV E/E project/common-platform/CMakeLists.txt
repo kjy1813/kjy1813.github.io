@@ -26,6 +26,12 @@ add_executable(realtime_baseline
 target_link_libraries(realtime_baseline PRIVATE cp02_workload)
 
 add_library(ee_mapping_validator
+  dev03-ace/constraint_ir.cpp
+  dev03-ace/nonlink_compile.cpp
+  dev03-ace/nonlink_issues.cpp
+  dev03-ace/nonlink_state.cpp
+  dev03-ace/route_ace.cpp
+  dev03-ace/route_bridge.cpp
   src/mapping_baselines.cpp
   src/mapping_benchmark.cpp
   src/mapping_candidate.cpp
@@ -289,6 +295,14 @@ target_include_directories(mapping_solver_fixture PUBLIC tools)
 target_link_libraries(mapping_solver_fixture PUBLIC ee_mapping_validator)
 target_compile_features(mapping_solver_fixture PUBLIC cxx_std_17)
 
+add_executable(dev03_cfgr_tests dev03-ace/cfgr_tests.cpp)
+target_include_directories(dev03_cfgr_tests PRIVATE src tests)
+target_link_libraries(dev03_cfgr_tests PRIVATE mapping_solver_fixture)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(dev03_cfgr_tests PRIVATE -Wall -Wextra -Werror -pedantic)
+endif()
+add_test(NAME dev03_cfgr_tests COMMAND dev03_cfgr_tests)
+
 add_executable(cfgr_study_correctness tests/cfgr_study_correctness.cpp)
 target_include_directories(cfgr_study_correctness PRIVATE src)
 target_link_libraries(cfgr_study_correctness PRIVATE mapping_solver_fixture)
@@ -451,6 +465,35 @@ add_test(NAME mapping_solver_bridge_cfgr_multi_cli
     --max-cfgr-group-size 2 --cfgr-conflict-guidance structural
     --cfgr-no-incremental-objective --max-wall-time-ms 30000
 )
+add_test(NAME dev03_cfgr_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
+    --cfgr-multi --max-cfgr-function-groups 128
+    --max-cfgr-assignment-candidates 256
+    --max-cfgr-route-candidate-evaluations 256 --max-cfgr-group-size 2
+    --cfgr-ace --cfgr-ace-no-fusion
+)
+set_tests_properties(dev03_cfgr_cli PROPERTIES PASS_REGULAR_EXPRESSION
+  [=["final_incumbent_validation_calls":1,"final_incumbent_validation_passed":true.*"ace":\{"adaptive":false,"fusion":false,"initializations":[1-9][0-9]*.*"incremental_calls":[1-9][0-9]*]=])
+add_test(NAME dev03_nonlink_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal
+    --cfgr-multi --max-cfgr-function-groups 128
+    --max-cfgr-assignment-candidates 256 --max-cfgr-route-candidate-evaluations 256
+    --max-cfgr-group-size 2 --cfgr-ace --cfgr-ace-cpu --cfgr-ace-memory
+    --cfgr-ace-affinity --cfgr-ace-relations --cfgr-ace-deadline
+)
+set_tests_properties(dev03_nonlink_cli PROPERTIES PASS_REGULAR_EXPRESSION
+  [=["final_incumbent_validation_passed":true.*"ace_nonlink":\{"cpu":true,"memory":true,"affinity":true,"relations":true,"deadline":true,"incremental_calls":[1-9]]=])
+add_test(NAME dev03_nonlink_relations_cli
+  COMMAND mapping_solver_bridge --fixture constraints --objective nominal
+    --cfgr-multi --max-cfgr-function-groups 64 --max-cfgr-assignment-candidates 64
+    --max-cfgr-route-candidate-evaluations 64 --max-cfgr-group-size 2
+    --cfgr-ace --cfgr-ace-cpu --cfgr-ace-memory --cfgr-ace-affinity
+    --cfgr-ace-relations --cfgr-ace-deadline)
+set_tests_properties(dev03_nonlink_relations_cli PROPERTIES PASS_REGULAR_EXPRESSION
+  [=["final_incumbent_validation_passed":true.*"ace_nonlink":\{.*"incremental_calls":[1-9][0-9]*.*"relation_groups":[1-9][0-9]*]=])
+add_test(NAME dev03_nonlink_requires_ace_cli
+  COMMAND mapping_solver_bridge --fixture tradeoff --objective nominal --cfgr-multi --cfgr-ace-cpu)
+set_tests_properties(dev03_nonlink_requires_ace_cli PROPERTIES WILL_FAIL TRUE)
 set_tests_properties(mapping_solver_bridge_cfgr_multi_cli PROPERTIES
   PASS_REGULAR_EXPRESSION
     [=["record_type":"cfgr_multi".*"status":"candidate_found".*"global_claim":false.*"conflict_guidance":"structural_only".*"incremental_objective_enabled":false.*"final_conflict_graph":\[.*"winning_conflict_graph":.*"winning_selected_function_group":.*"limits":\{"maximum_function_groups":128,"maximum_assignment_candidates":256,"maximum_route_candidate_evaluations":256,"maximum_group_size":2]=]

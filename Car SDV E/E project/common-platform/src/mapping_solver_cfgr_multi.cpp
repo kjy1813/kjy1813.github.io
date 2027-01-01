@@ -7,6 +7,7 @@
 #include "mapping_solver_internal.hpp"
 #include "mapping_solver_search_internal.hpp"
 #include "mapping_cost_internal.hpp"
+#include "../dev03-ace/cfgr_adapter.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -316,6 +317,17 @@ static CfgrMultiSearchResult run_cfgr_multi_pass(
                         : CfgrSearchStatus::InvalidInput;
     return result;
   }
+  std::optional<dev03::CfgrAdapter> ace;
+  if (limits.ace_validation_enabled && cache == nullptr &&
+      !limits.adaptive_partial_validation_enabled && !limits.dependency_partial_validation_enabled) {
+    ace.emplace(input, dev03::RouteOptions{true, limits.ace_adaptive_enabled, limits.ace_fusion_enabled,
+        {limits.ace_nonlink_cpu, limits.ace_nonlink_memory, limits.ace_nonlink_affinity,
+         limits.ace_nonlink_relations, limits.ace_nonlink_deadline}});
+    ++result.ace_initializations;
+    ++result.solver_input_validation_calls;
+  } else if (limits.ace_validation_enabled) {
+    ++result.ace_unavailable_passes;
+  }
   const auto model_work = input.problem.functions.size() + input.problem.nodes.size() +
       input.problem.edges.size() + input.problem.links.size() +
       input.problem.scenarios.size() + input.problem.relations.size();
@@ -339,17 +351,20 @@ static CfgrMultiSearchResult run_cfgr_multi_pass(
               std::chrono::steady_clock::now() - lookup_started).count()));
       if (found != nullptr) {
         ++result.candidate_cache_hits;
+        if (limits.candidate_observer) limits.candidate_observer(*found);
         return *found;
       }
       ++result.candidate_cache_misses;
     }
-    if (limits.input_validation_reuse_enabled) ++result.solver_input_validation_reuses;
+    if (limits.input_validation_reuse_enabled || ace.has_value()) ++result.solver_input_validation_reuses;
     else ++result.solver_input_validation_calls;
     if (limits.adaptive_partial_validation_enabled && !partial_selected &&
         !limits.dependency_partial_validation_enabled)
       ++result.partial_validation_fallbacks;
     const auto before_dependency = result.dependency_partial_validation_calls;
-    auto candidate = limits.dependency_partial_validation_enabled
+    auto candidate = ace.has_value()
+        ? ace->evaluate(assignments, routes, objective_state, result)
+        : limits.dependency_partial_validation_enabled
         ? snapshot->candidate_with_cpu_dependency(
               assignments, routes, objective_state, cpu_state.has_value() ? &*cpu_state : nullptr,
               limits.input_validation_reuse_enabled, result.candidate_mapping_validation_calls,
@@ -386,6 +401,7 @@ static CfgrMultiSearchResult run_cfgr_multi_pass(
       result.candidate_cache_peak_entries = cache->peak_entries();
       result.candidate_cache_peak_key_index_elements = cache->peak_payload_indices();
     }
+    if (limits.candidate_observer) limits.candidate_observer(candidate);
     return candidate;
   };
   if (seed.assignment_node_indices.size() != input.problem.functions.size() ||
@@ -440,6 +456,7 @@ static CfgrMultiSearchResult run_cfgr_multi_pass(
     ++result.initialization_route_candidate_evaluations;
     auto candidate = evaluate(seed.assignment_node_indices, seed_routes, nullptr);
     if (const auto fatal = fatal_status(candidate.status); fatal.has_value()) {
+      if (ace) { ace->rollback(); ++result.ace_rollbacks; }
       record_initialization_elapsed();
       result.status = *fatal;
       return result;
@@ -456,6 +473,10 @@ static CfgrMultiSearchResult run_cfgr_multi_pass(
       best_seed_routes = seed_routes;
       result.assignment_node_indices = seed.assignment_node_indices;
       result.route_candidate_indices = seed_routes;
+      if (ace && ace->commit()) ++result.ace_selections;
+    } else if (ace) {
+      ace->rollback();
+      ++result.ace_rollbacks;
     }
     more_routes = advance(positions, seed_choices);
   }
@@ -473,7 +494,9 @@ static CfgrMultiSearchResult run_cfgr_multi_pass(
     incumbent = detail::SearchCandidate{seed.assignment_node_indices, best_seed_routes,
                                         *result.candidate};
     if (limits.incremental_objective_enabled) {
+      if (ace) ++result.ace_objective_initializations;
       objective_state = detail::IncrementalObjectiveState::create(input, *incumbent);
+      if (ace && objective_state) ++result.ace_objective_initialization_successes;
     }
   }
   std::vector<std::uint64_t> scores(input.problem.functions.size());
@@ -556,6 +579,7 @@ static CfgrMultiSearchResult run_cfgr_multi_pass(
                   limits.incremental_objective_enabled && objective_state.has_value()
                       ? &*objective_state : nullptr);
               if (const auto fatal = fatal_status(candidate.status); fatal.has_value()) {
+                if (ace) { ace->rollback(); ++result.ace_rollbacks; }
                 result.status = *fatal;
                 return result;
               }
@@ -567,10 +591,16 @@ static CfgrMultiSearchResult run_cfgr_multi_pass(
                 result.selected_function_group = functions;
                 result.assignment_node_indices = assignment;
                 result.route_candidate_indices = routes;
+                if (ace && ace->commit()) ++result.ace_selections;
                 if (limits.incremental_objective_enabled) {
                   incumbent = detail::SearchCandidate{assignment, routes, *result.candidate};
+                  if (ace) ++result.ace_objective_initializations;
                   objective_state = detail::IncrementalObjectiveState::create(input, *incumbent);
+                  if (ace && objective_state) ++result.ace_objective_initialization_successes;
                 }
+              } else if (ace) {
+                ace->rollback();
+                ++result.ace_rollbacks;
               }
               more_candidate_routes = advance(route_positions, route_choices);
             }
@@ -604,7 +634,7 @@ CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_reallocation(
         std::chrono::steady_clock::now().time_since_epoch()).count());
   };
   const auto started = clock();
-  const bool own = limits.candidate_cache_capacity != 0 || limits.input_validation_reuse_enabled ||
+   const bool own = limits.ace_validation_enabled || limits.candidate_cache_capacity != 0 || limits.input_validation_reuse_enabled ||
                    limits.adaptive_partial_validation_enabled || limits.dependency_partial_validation_enabled;
   const std::optional<MappingSolverInput> owned = own ? std::optional<MappingSolverInput>{input} : std::nullopt;
   const auto& stable_input = owned.has_value() ? *owned : input;
@@ -711,6 +741,30 @@ static CfgrMultiSearchResult run_cfgr_multi_from_input(
     result.partial_final_verification_calls += pass.partial_final_verification_calls;
     result.dependency_partial_validation_calls += pass.dependency_partial_validation_calls;
     result.dependency_partial_fallbacks += pass.dependency_partial_fallbacks;
+    result.ace_initializations += pass.ace_initializations;
+    result.ace_unavailable_passes += pass.ace_unavailable_passes;
+    result.ace_incremental_calls += pass.ace_incremental_calls;
+    result.ace_full_fallback_calls += pass.ace_full_fallback_calls;
+    result.ace_selections += pass.ace_selections;
+    result.ace_rollbacks += pass.ace_rollbacks;
+    result.ace_objective_delta_calls += pass.ace_objective_delta_calls;
+    result.ace_objective_full_calls += pass.ace_objective_full_calls;
+    result.ace_objective_initializations += pass.ace_objective_initializations;
+    result.ace_objective_initialization_successes += pass.ace_objective_initialization_successes;
+    result.ace_nonlink_incremental_calls += pass.ace_nonlink_incremental_calls;
+    result.ace_nonlink_fallback_calls += pass.ace_nonlink_fallback_calls;
+    result.ace_nonlink_fallback_invalid_model += pass.ace_nonlink_fallback_invalid_model;
+    result.ace_nonlink_fallback_route_bounds += pass.ace_nonlink_fallback_route_bounds;
+    result.ace_nonlink_fallback_nonlink_bounds += pass.ace_nonlink_fallback_nonlink_bounds;
+    result.ace_nonlink_fallback_candidate_shape += pass.ace_nonlink_fallback_candidate_shape;
+    result.ace_nonlink_fallback_no_state += pass.ace_nonlink_fallback_no_state;
+    result.ace_nonlink_fallback_policy += pass.ace_nonlink_fallback_policy;
+    result.ace_nonlink_changed_functions += pass.ace_nonlink_changed_functions;
+    result.ace_nonlink_cpu_functions += pass.ace_nonlink_cpu_functions;
+    result.ace_nonlink_memory_functions += pass.ace_nonlink_memory_functions;
+    result.ace_nonlink_affinity_functions += pass.ace_nonlink_affinity_functions;
+    result.ace_nonlink_relation_groups += pass.ace_nonlink_relation_groups;
+    result.ace_nonlink_deadline_functions += pass.ace_nonlink_deadline_functions;
     result.candidate_cache_peak_entries = std::max(result.candidate_cache_peak_entries,
                                                    pass.candidate_cache_peak_entries);
     result.candidate_cache_peak_key_index_elements = std::max(
@@ -769,7 +823,7 @@ CfgrMultiSearchResult cfgr_conflict_graph_guided_multi_from_input(
         std::chrono::steady_clock::now().time_since_epoch()).count());
   };
   const auto started = clock();
-  const bool own = limits.candidate_cache_capacity != 0 || limits.input_validation_reuse_enabled ||
+  const bool own = limits.ace_validation_enabled || limits.candidate_cache_capacity != 0 || limits.input_validation_reuse_enabled ||
                    limits.adaptive_partial_validation_enabled || limits.dependency_partial_validation_enabled;
   const std::optional<MappingSolverInput> owned = own ? std::optional<MappingSolverInput>{input} : std::nullopt;
   const auto& stable_input = owned.has_value() ? *owned : input;

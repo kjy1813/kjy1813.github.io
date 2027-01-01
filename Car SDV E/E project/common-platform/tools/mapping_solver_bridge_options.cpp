@@ -70,7 +70,10 @@ void usage(std::ostream& output) {
                   "--cfgr-conflict-guidance off|structural|validation-only|validation-and-structural "
                   "--cfgr-incremental-objective|--cfgr-no-incremental-objective "
                   "--cfgr-reuse-input-validation --cfgr-candidate-cache-capacity N "
-                  "--cfgr-adaptive-partial-validation --cfgr-dependency-partial-validation] "
+                  "--cfgr-adaptive-partial-validation --cfgr-dependency-partial-validation "
+                  "--cfgr-ace --cfgr-ace-adaptive --cfgr-ace-no-fusion "
+                  "--cfgr-ace-cpu --cfgr-ace-memory --cfgr-ace-affinity "
+                  "--cfgr-ace-relations --cfgr-ace-deadline] "
                  "[--incremental-objective] [--profile-local-search] "
                  "[--deterministic-multi-start | "
                "--balanced-deterministic-multi-start | "
@@ -121,6 +124,21 @@ Options parse_options(const int argc, char** argv) {
       if (!seen.insert(std::string{option}).second)
         throw std::invalid_argument("duplicate option: " + std::string{option});
       options.cfgr_dependency_partial_validation_enabled = true;
+      continue;
+    }
+    if (option == "--cfgr-ace" || option == "--cfgr-ace-adaptive" || option == "--cfgr-ace-no-fusion" ||
+        option == "--cfgr-ace-cpu" || option == "--cfgr-ace-memory" || option == "--cfgr-ace-affinity" ||
+        option == "--cfgr-ace-relations" || option == "--cfgr-ace-deadline") {
+      if (!seen.insert(std::string{option}).second)
+        throw std::invalid_argument("duplicate option: " + std::string{option});
+      if (option == "--cfgr-ace") options.cfgr_ace_enabled = true;
+      else if (option == "--cfgr-ace-adaptive") options.cfgr_ace_adaptive = true;
+      else if (option == "--cfgr-ace-no-fusion") options.cfgr_ace_no_fusion = true;
+      else if (option == "--cfgr-ace-cpu") options.cfgr_ace_cpu = true;
+      else if (option == "--cfgr-ace-memory") options.cfgr_ace_memory = true;
+      else if (option == "--cfgr-ace-affinity") options.cfgr_ace_affinity = true;
+      else if (option == "--cfgr-ace-relations") options.cfgr_ace_relations = true;
+      else options.cfgr_ace_deadline = true;
       continue;
     }
     if (option == "--cfgr-adaptive-partial-validation") {
@@ -268,11 +286,19 @@ Options parse_options(const int argc, char** argv) {
            seen.count("--cfgr-reuse-input-validation") != 0 ||
            seen.count("--cfgr-candidate-cache-capacity") != 0 ||
            seen.count("--cfgr-adaptive-partial-validation") != 0 ||
-           seen.count("--cfgr-dependency-partial-validation") != 0;
+           seen.count("--cfgr-dependency-partial-validation") != 0 ||
+           seen.count("--cfgr-ace") != 0 || seen.count("--cfgr-ace-adaptive") != 0 ||
+           seen.count("--cfgr-ace-no-fusion") != 0 || seen.count("--cfgr-ace-cpu") != 0 ||
+           seen.count("--cfgr-ace-memory") != 0 || seen.count("--cfgr-ace-affinity") != 0 ||
+           seen.count("--cfgr-ace-relations") != 0 || seen.count("--cfgr-ace-deadline") != 0;
   };
   if (cfgr_option_seen() && options.mode != Mode::CfgrMulti) {
     throw std::invalid_argument("CFGR multi options require --cfgr-multi");
   }
+  if ((options.cfgr_ace_adaptive || options.cfgr_ace_no_fusion || options.cfgr_ace_cpu ||
+       options.cfgr_ace_memory || options.cfgr_ace_affinity || options.cfgr_ace_relations ||
+       options.cfgr_ace_deadline) && !options.cfgr_ace_enabled)
+    throw std::invalid_argument("ACE controls require --cfgr-ace");
   if (options.maximum_end_to_end_time_ms.has_value() &&
        options.mode != Mode::Oracle && options.mode != Mode::LocalSearch &&
        options.mode != Mode::Greedy && options.mode != Mode::CfgrMulti) {

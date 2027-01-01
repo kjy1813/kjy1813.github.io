@@ -15,11 +15,14 @@ inline MappingSolverInput fixture(const bool routed, const SolverObjectiveKind k
   MappingProblem problem;
   problem.scenarios = routed ? std::vector<ScenarioSpec>{{"s0"}, {"s1"}}
                             : std::vector<ScenarioSpec>{{"s0"}};
-  problem.nodes = routed ? std::vector<NodeSpec>{{"n0", 450'000, 100, {}, {}, "d0"},
-                                                  {"n1", 600'000, 100, {}, {}, "d1"},
-                                                  {"n2", 1'000'000, 100, {}, {}, "d2"}}
-                         : std::vector<NodeSpec>{{"n0", 650'000, 100, {}, {}, "d0"},
-                                                  {"n1", 950'000, 100, {}, {}, "d1"}};
+  if (routed) {
+    problem.nodes.push_back({"n0", 450'000, 100, {}, {}, "d0"});
+    problem.nodes.push_back({"n1", 600'000, 100, {}, {}, "d1"});
+    problem.nodes.push_back({"n2", 1'000'000, 100, {}, {}, "d2"});
+  } else {
+    problem.nodes.push_back({"n0", 650'000, 100, {}, {}, "d0"});
+    problem.nodes.push_back({"n1", 950'000, 100, {}, {}, "d1"});
+  }
   const std::size_t functions = routed ? 3 : 5;
   for (std::size_t index = 0; index < functions; ++index) {
     FunctionSpec function;
