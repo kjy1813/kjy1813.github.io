@@ -896,6 +896,10 @@ if(Git_FOUND)
       -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/mapping_fixture_isolation_test.cmake"
   )
   set_tests_properties(mapping_fixture_isolation PROPERTIES TIMEOUT 600)
+  add_test(NAME mapping_fixture_path_safety
+    COMMAND "${CMAKE_COMMAND}"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/mapping_fixture_path_safety_test.cmake"
+  )
 endif()
 
 if(NOT Git_FOUND)
