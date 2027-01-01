@@ -92,12 +92,29 @@ endfunction()
 
 file(MAKE_DIRECTORY "/tmp/opencode")
 file(MAKE_DIRECTORY "${fixture_source}")
-file(COPY "${TEST_SOURCE_DIR}/" DESTINATION "${fixture_source}")
+file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/mapping_fixture_sources.txt" fixture_files)
+foreach(path IN LISTS fixture_files)
+  get_filename_component(directory "${path}" DIRECTORY)
+  file(MAKE_DIRECTORY "${fixture_source}/${directory}")
+  file(COPY "${TEST_SOURCE_DIR}/${path}" DESTINATION "${fixture_source}/${directory}")
+endforeach()
+foreach(sentinel IN LISTS TEST_PRIVATE_SENTINELS)
+  if(EXISTS "${fixture_source}/${sentinel}")
+    fail_test("private sentinel entered copied fixture")
+  endif()
+endforeach()
+if(DEFINED TEST_DIRTY_MARKER)
+  file(READ "${fixture_source}/CMakeLists.txt" fixture_cmake)
+  string(FIND "${fixture_cmake}" "${TEST_DIRTY_MARKER}" dirty_marker_position)
+  if(dirty_marker_position EQUAL -1)
+    fail_test("tracked dirty source contents were not copied")
+  endif()
+endif()
 
 run_checked("git init" "${TEST_GIT_EXECUTABLE}" init -q "${fixture_source}")
 run_checked(
   "git add fixture"
-  "${TEST_GIT_EXECUTABLE}" -C "${fixture_source}" add .
+  "${TEST_GIT_EXECUTABLE}" -C "${fixture_source}" add -- ${fixture_files}
 )
 run_checked(
   "git commit fixture"
@@ -159,6 +176,16 @@ require_revision(
 configure_fixture("${no_git_build}" "${test_root}/git-unavailable")
 build_fixture("${no_git_build}")
 require_revision("${no_git_build}" "unknown" "unavailable Git build")
+
+foreach(sentinel IN LISTS TEST_PRIVATE_SENTINELS)
+  execute_process(
+    COMMAND "${TEST_GIT_EXECUTABLE}" -C "${fixture_source}" log --all --format=%H -- "${sentinel}"
+    RESULT_VARIABLE sentinel_log_result OUTPUT_VARIABLE sentinel_log
+  )
+  if(NOT sentinel_log_result EQUAL 0 OR NOT sentinel_log STREQUAL "")
+    fail_test("private sentinel entered fixture commit history")
+  endif()
+endforeach()
 
 file(REMOVE_RECURSE "${test_root}")
 message(STATUS "mapping executable build provenance regression passed")

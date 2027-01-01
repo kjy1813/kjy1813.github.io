@@ -886,6 +886,16 @@ if(Git_FOUND)
       -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/mapping_benchmark_provenance_test.cmake"
   )
   set_tests_properties(mapping_benchmark_provenance PROPERTIES TIMEOUT 180)
+  add_test(NAME mapping_fixture_isolation
+    COMMAND "${CMAKE_COMMAND}"
+      "-DTEST_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+      "-DTEST_GENERATOR=${CMAKE_GENERATOR}"
+      "-DTEST_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+      "-DTEST_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
+      "-DTEST_GIT_EXECUTABLE=${GIT_EXECUTABLE}"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/mapping_fixture_isolation_test.cmake"
+  )
+  set_tests_properties(mapping_fixture_isolation PROPERTIES TIMEOUT 600)
 endif()
 
 if(NOT Git_FOUND)
