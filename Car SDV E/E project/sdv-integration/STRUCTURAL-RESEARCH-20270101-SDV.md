@@ -12,6 +12,8 @@ DEV02 최적화 PCAS는 16/16회 참조 경로 latch, cache hit 0회였다. 합�
 
 R19 normal-PCAS 56,160 결정 중 52,023은 EDF fast path, 4,132는 forced defer, 5는 fallback이었고 baseline simulation 완료는 2회였다. 두 기록에서 선택 baseline의 `cost+guard`가 deadline 잔여 slack보다 각각 1,249,313 ns, 690,846 ns 커 baseline-safe가 거짓이었다. 당시 전체 queue와 forecast state는 남지 않아 threat의 기여나 지연의 최초 원인을 복원할 수 없다. 별도 동일 설정 재현 두 번에서는 simulation이 없었으며 과거 상태 재현이 아니다. [R19 공개 결과](PCAS-R19-REVISED-RESULT-20261231.md).
 
+새 순서 계측의 식별자는 `PCAS-ORDERED-SUCCESSOR-20270101`, 별도 재계산 감사는 `CONTROLLED-ORDERED-INDEPENDENT-AUDIT-20270101`이다. 원시 기록은 비공개이며 감사는 선택된 수치를 원시 파일에서 재계산했지만 실험·시험을 다시 실행하거나 모든 artifact를 검증하지 않았다. 비공개 자료에 접근할 수 없는 검토자는 세부 재현 근거를 직접 확인할 수 없다. 관측기의 clock 읽기와 기록이 실행을 교란할 수 있고 observer off도 원본 V8 바이너리가 아닌 수정된 빌드다.
+
 ## 2. 공통 기준과 우선순위
 
 아래 E/C/F/D는 현재 증거, 검증 가능성, 구현 가능성, 독창성 검증 가능성을 각각 0–2로 평가한 **제안 점수**다. 기존 EDF·fixed-guard·PCAS, 단순 고정 임계치·TTL과 비교하고 미리 정한 동일 입력·벽 예산·CPU/메모리·최종 유효 결과 기준을 적용한다.
