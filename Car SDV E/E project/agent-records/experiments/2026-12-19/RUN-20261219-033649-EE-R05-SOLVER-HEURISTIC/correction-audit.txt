@@ -1,0 +1,20 @@
+Correction audit executed without solver, heuristic, holdout or tuning reruns.
+
+nominal-8 incumbent=2481926000000 bound_numerator_equivalent=2481926000000 gap=0.0
+nominal-16 incumbent=4944132000000 bound_numerator_equivalent=4944132000000 gap=0.0
+nominal-32 incumbent=9730480000000 bound_numerator_equivalent=9730480000000 gap=0.0
+nominal-64 incumbent=19186636000000 bound_numerator_equivalent=19045668000000 gap=0.007347197288779544
+robust-8 incumbent=2808606000000 bound_numerator_equivalent=2808606000000 gap=0.0
+robust-16 incumbent=5462544000000 bound_numerator_equivalent=5462544000000 gap=0.0
+robust-32 incumbent=10808462000000 bound_numerator_equivalent=10808462000000 gap=0.0
+robust-64 incumbent=21239868000000 bound_numerator_equivalent=21157828000000 gap=0.0038625475450208353
+
+Assertions:
+- canonical results schema version is 2 and contains eight pairs
+- raw solver objective, raw dual bound, divisor, incumbent numerator, denominator and gap match each raw SciPy JSON record exactly
+- each numerator-equivalent bound equals raw reduced-unit bound multiplied by 2000000
+- superseded results, summary and checksum index retain their original SHA-256 values
+- preregistration, candidate commitment and holdout reveal retain their original SHA-256 values
+- canonical provenance labels chronology operator-attested and executed adapter preimage unavailable
+
+Result: PASS

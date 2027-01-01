@@ -1,0 +1,1106 @@
+{
+  "analysis_version": "ee03-clean-dense6-v1",
+  "correctness": {
+    "assignments_equivalent": 5,
+    "candidate_equivalent": 5,
+    "capped_match": 5,
+    "comparison_complete": 5,
+    "metrics_equivalent": 5,
+    "objective_equivalent": 5,
+    "routes_equivalent": 5,
+    "search_truncated": 0,
+    "validation_equivalent": 5
+  },
+  "coverage_limits": {
+    "bfs_step_cap": 50000000,
+    "clean_scope": "build-time source provenance only",
+    "environment_scope": "no continuous thermal/frequency telemetry, fixed-clock proof, host-isolation proof, or measured clock uncertainty",
+    "fixture": "dense",
+    "guard_step_cap": 50000000,
+    "middle_nodes": 6,
+    "path_count_scope": "materialized completed LinkPath vectors; not bytes, allocations, or RSS",
+    "reference_path_cap": 100000,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "timing_scope": "five sequential single-call observations; no confidence, causality, generalized performance, or speedup claim"
+  },
+  "dirty_archive_comparison": {
+    "qualification": "separate sequential observations with different build provenance and uncontrolled thermal, frequency, host-isolation, and clock uncertainty; descriptive comparison only",
+    "qualified_only": true,
+    "run_id": "RUN-20261218-EE03-FULL-MAPPING-RPT5",
+    "source_revision_status": "dirty",
+    "timing_medians_ns": {
+      "mapping_wall": {
+        "bounded_bfs": 147234,
+        "original_reference": 5057026
+      },
+      "routing": {
+        "bounded_bfs": 10785,
+        "original_reference": 4819902
+      },
+      "validator_evaluator": {
+        "bounded_bfs": 67969,
+        "original_reference": 132898
+      }
+    }
+  },
+  "formulas": {
+    "capped_match": "complete guard and comparison, no truncation, and all six emitted equivalence fields true",
+    "median": "statistics.median of five retained integer samples",
+    "paired_difference_ns": "original_reference_ns - bounded_bfs_ns for the same repetition"
+  },
+  "materialized_completed_path_count": {
+    "bounded_bfs": [
+      12,
+      12,
+      12,
+      12,
+      12
+    ],
+    "original_reference": [
+      7172,
+      7172,
+      7172,
+      7172,
+      7172
+    ]
+  },
+  "orders": [
+    "reference-first",
+    "bfs-first",
+    "reference-first",
+    "bfs-first",
+    "reference-first"
+  ],
+  "reference_guard": {
+    "completed_paths": [
+      7826,
+      7826,
+      7826,
+      7826,
+      7826
+    ],
+    "elapsed_ns": [
+      29887965,
+      21084993,
+      20927166,
+      21478410,
+      21151938
+    ],
+    "node_pairs_checked": [
+      64,
+      64,
+      64,
+      64,
+      64
+    ],
+    "path_exploration_steps": [
+      1802388,
+      1802388,
+      1802388,
+      1802388,
+      1802388
+    ],
+    "status": [
+      "Complete",
+      "Complete",
+      "Complete",
+      "Complete",
+      "Complete"
+    ]
+  },
+  "reference_source_commit": "0d66168d8acc9e0388e8987b454da70905ad1b87",
+  "runs": [
+    {
+      "assignments_equivalent": true,
+      "bounded_bfs": {
+        "assignments": [
+          {
+            "function": "ingress",
+            "node": "source"
+          },
+          {
+            "function": "stage-a",
+            "node": "middle-0"
+          },
+          {
+            "function": "stage-b",
+            "node": "middle-2"
+          },
+          {
+            "function": "output",
+            "node": "sink"
+          }
+        ],
+        "candidate_status": "CandidateFound",
+        "detailed_metrics_available": true,
+        "mapping_wall_elapsed_ns": 160068,
+        "materialized_completed_path_count": 12,
+        "method_status": "Completed",
+        "objective": {
+          "aggregate_routed_traffic_utilization_ppm": 1829,
+          "worst_cpu_utilization_ppm": 100000,
+          "worst_link_utilization_ppm": 12800,
+          "worst_memory_utilization_ppm": 100000
+        },
+        "path_exploration_limit_reached": false,
+        "path_exploration_steps": 341,
+        "route_lookup_calls": 12,
+        "routes": [
+          {
+            "edge": "ingress-to-a",
+            "links": [
+              "source-to-middle-0"
+            ]
+          },
+          {
+            "edge": "a-to-output",
+            "links": [
+              "middle-0-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-b",
+            "links": [
+              "source-to-middle-2"
+            ]
+          },
+          {
+            "edge": "b-to-output",
+            "links": [
+              "middle-2-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-output",
+            "links": [
+              "source-to-middle-1",
+              "middle-1-to-sink"
+            ]
+          }
+        ],
+        "routing_elapsed_ns": 11680,
+        "validation_status": "Feasible",
+        "validator_evaluator_elapsed_ns": 73506
+      },
+      "candidate_equivalent": true,
+      "comparison_complete": true,
+      "comparison_status": "CAPPED_MATCH",
+      "directed_link_count": 42,
+      "edge_count": 5,
+      "fixture": "dense",
+      "function_count": 4,
+      "limits": {
+        "maximum_bfs_steps": 50000000,
+        "maximum_guard_steps": 50000000,
+        "maximum_reference_paths": 100000
+      },
+      "metrics_equivalent": true,
+      "middle_nodes": 6,
+      "node_count": 8,
+      "objective_equivalent": true,
+      "order": "reference-first",
+      "original_reference": {
+        "assignments": [
+          {
+            "function": "ingress",
+            "node": "source"
+          },
+          {
+            "function": "stage-a",
+            "node": "middle-0"
+          },
+          {
+            "function": "stage-b",
+            "node": "middle-2"
+          },
+          {
+            "function": "output",
+            "node": "sink"
+          }
+        ],
+        "candidate_status": "CandidateFound",
+        "detailed_metrics_available": true,
+        "mapping_wall_elapsed_ns": 5603831,
+        "materialized_completed_path_count": 7172,
+        "method_status": "Completed",
+        "objective": {
+          "aggregate_routed_traffic_utilization_ppm": 1829,
+          "worst_cpu_utilization_ppm": 100000,
+          "worst_link_utilization_ppm": 12800,
+          "worst_memory_utilization_ppm": 100000
+        },
+        "path_exploration_limit_reached": false,
+        "path_exploration_steps": null,
+        "route_lookup_calls": 12,
+        "routes": [
+          {
+            "edge": "ingress-to-a",
+            "links": [
+              "source-to-middle-0"
+            ]
+          },
+          {
+            "edge": "a-to-output",
+            "links": [
+              "middle-0-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-b",
+            "links": [
+              "source-to-middle-2"
+            ]
+          },
+          {
+            "edge": "b-to-output",
+            "links": [
+              "middle-2-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-output",
+            "links": [
+              "source-to-middle-1",
+              "middle-1-to-sink"
+            ]
+          }
+        ],
+        "routing_elapsed_ns": 5314546,
+        "validation_status": "Feasible",
+        "validator_evaluator_elapsed_ns": 161091
+      },
+      "record_type": "comparison",
+      "reference_guard": {
+        "completed_paths": 7826,
+        "elapsed_ns": 29887965,
+        "node_pairs_checked": 64,
+        "path_exploration_steps": 1802388,
+        "status": "Complete"
+      },
+      "repetition": 1,
+      "routes_equivalent": true,
+      "search_truncated": false,
+      "seed": 1,
+      "validation_equivalent": true
+    },
+    {
+      "assignments_equivalent": true,
+      "bounded_bfs": {
+        "assignments": [
+          {
+            "function": "ingress",
+            "node": "source"
+          },
+          {
+            "function": "stage-a",
+            "node": "middle-0"
+          },
+          {
+            "function": "stage-b",
+            "node": "middle-2"
+          },
+          {
+            "function": "output",
+            "node": "sink"
+          }
+        ],
+        "candidate_status": "CandidateFound",
+        "detailed_metrics_available": true,
+        "mapping_wall_elapsed_ns": 215268,
+        "materialized_completed_path_count": 12,
+        "method_status": "Completed",
+        "objective": {
+          "aggregate_routed_traffic_utilization_ppm": 1829,
+          "worst_cpu_utilization_ppm": 100000,
+          "worst_link_utilization_ppm": 12800,
+          "worst_memory_utilization_ppm": 100000
+        },
+        "path_exploration_limit_reached": false,
+        "path_exploration_steps": 343,
+        "route_lookup_calls": 12,
+        "routes": [
+          {
+            "edge": "ingress-to-a",
+            "links": [
+              "source-to-middle-0"
+            ]
+          },
+          {
+            "edge": "a-to-output",
+            "links": [
+              "middle-0-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-b",
+            "links": [
+              "source-to-middle-2"
+            ]
+          },
+          {
+            "edge": "b-to-output",
+            "links": [
+              "middle-2-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-output",
+            "links": [
+              "source-to-middle-3",
+              "middle-3-to-sink"
+            ]
+          }
+        ],
+        "routing_elapsed_ns": 11072,
+        "validation_status": "Feasible",
+        "validator_evaluator_elapsed_ns": 94818
+      },
+      "candidate_equivalent": true,
+      "comparison_complete": true,
+      "comparison_status": "CAPPED_MATCH",
+      "directed_link_count": 42,
+      "edge_count": 5,
+      "fixture": "dense",
+      "function_count": 4,
+      "limits": {
+        "maximum_bfs_steps": 50000000,
+        "maximum_guard_steps": 50000000,
+        "maximum_reference_paths": 100000
+      },
+      "metrics_equivalent": true,
+      "middle_nodes": 6,
+      "node_count": 8,
+      "objective_equivalent": true,
+      "order": "bfs-first",
+      "original_reference": {
+        "assignments": [
+          {
+            "function": "ingress",
+            "node": "source"
+          },
+          {
+            "function": "stage-a",
+            "node": "middle-0"
+          },
+          {
+            "function": "stage-b",
+            "node": "middle-2"
+          },
+          {
+            "function": "output",
+            "node": "sink"
+          }
+        ],
+        "candidate_status": "CandidateFound",
+        "detailed_metrics_available": true,
+        "mapping_wall_elapsed_ns": 4999114,
+        "materialized_completed_path_count": 7172,
+        "method_status": "Completed",
+        "objective": {
+          "aggregate_routed_traffic_utilization_ppm": 1829,
+          "worst_cpu_utilization_ppm": 100000,
+          "worst_link_utilization_ppm": 12800,
+          "worst_memory_utilization_ppm": 100000
+        },
+        "path_exploration_limit_reached": false,
+        "path_exploration_steps": null,
+        "route_lookup_calls": 12,
+        "routes": [
+          {
+            "edge": "ingress-to-a",
+            "links": [
+              "source-to-middle-0"
+            ]
+          },
+          {
+            "edge": "a-to-output",
+            "links": [
+              "middle-0-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-b",
+            "links": [
+              "source-to-middle-2"
+            ]
+          },
+          {
+            "edge": "b-to-output",
+            "links": [
+              "middle-2-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-output",
+            "links": [
+              "source-to-middle-3",
+              "middle-3-to-sink"
+            ]
+          }
+        ],
+        "routing_elapsed_ns": 4785061,
+        "validation_status": "Feasible",
+        "validator_evaluator_elapsed_ns": 144131
+      },
+      "record_type": "comparison",
+      "reference_guard": {
+        "completed_paths": 7826,
+        "elapsed_ns": 21084993,
+        "node_pairs_checked": 64,
+        "path_exploration_steps": 1802388,
+        "status": "Complete"
+      },
+      "repetition": 2,
+      "routes_equivalent": true,
+      "search_truncated": false,
+      "seed": 2,
+      "validation_equivalent": true
+    },
+    {
+      "assignments_equivalent": true,
+      "bounded_bfs": {
+        "assignments": [
+          {
+            "function": "ingress",
+            "node": "source"
+          },
+          {
+            "function": "stage-a",
+            "node": "middle-0"
+          },
+          {
+            "function": "stage-b",
+            "node": "middle-2"
+          },
+          {
+            "function": "output",
+            "node": "sink"
+          }
+        ],
+        "candidate_status": "CandidateFound",
+        "detailed_metrics_available": true,
+        "mapping_wall_elapsed_ns": 146979,
+        "materialized_completed_path_count": 12,
+        "method_status": "Completed",
+        "objective": {
+          "aggregate_routed_traffic_utilization_ppm": 1829,
+          "worst_cpu_utilization_ppm": 100000,
+          "worst_link_utilization_ppm": 25600,
+          "worst_memory_utilization_ppm": 100000
+        },
+        "path_exploration_limit_reached": false,
+        "path_exploration_steps": 333,
+        "route_lookup_calls": 12,
+        "routes": [
+          {
+            "edge": "ingress-to-a",
+            "links": [
+              "source-to-middle-0"
+            ]
+          },
+          {
+            "edge": "a-to-output",
+            "links": [
+              "middle-0-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-b",
+            "links": [
+              "source-to-middle-2"
+            ]
+          },
+          {
+            "edge": "b-to-output",
+            "links": [
+              "middle-2-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-output",
+            "links": [
+              "source-to-middle-0",
+              "middle-0-to-sink"
+            ]
+          }
+        ],
+        "routing_elapsed_ns": 11073,
+        "validation_status": "Feasible",
+        "validator_evaluator_elapsed_ns": 67713
+      },
+      "candidate_equivalent": true,
+      "comparison_complete": true,
+      "comparison_status": "CAPPED_MATCH",
+      "directed_link_count": 42,
+      "edge_count": 5,
+      "fixture": "dense",
+      "function_count": 4,
+      "limits": {
+        "maximum_bfs_steps": 50000000,
+        "maximum_guard_steps": 50000000,
+        "maximum_reference_paths": 100000
+      },
+      "metrics_equivalent": true,
+      "middle_nodes": 6,
+      "node_count": 8,
+      "objective_equivalent": true,
+      "order": "reference-first",
+      "original_reference": {
+        "assignments": [
+          {
+            "function": "ingress",
+            "node": "source"
+          },
+          {
+            "function": "stage-a",
+            "node": "middle-0"
+          },
+          {
+            "function": "stage-b",
+            "node": "middle-2"
+          },
+          {
+            "function": "output",
+            "node": "sink"
+          }
+        ],
+        "candidate_status": "CandidateFound",
+        "detailed_metrics_available": true,
+        "mapping_wall_elapsed_ns": 5121165,
+        "materialized_completed_path_count": 7172,
+        "method_status": "Completed",
+        "objective": {
+          "aggregate_routed_traffic_utilization_ppm": 1829,
+          "worst_cpu_utilization_ppm": 100000,
+          "worst_link_utilization_ppm": 25600,
+          "worst_memory_utilization_ppm": 100000
+        },
+        "path_exploration_limit_reached": false,
+        "path_exploration_steps": null,
+        "route_lookup_calls": 12,
+        "routes": [
+          {
+            "edge": "ingress-to-a",
+            "links": [
+              "source-to-middle-0"
+            ]
+          },
+          {
+            "edge": "a-to-output",
+            "links": [
+              "middle-0-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-b",
+            "links": [
+              "source-to-middle-2"
+            ]
+          },
+          {
+            "edge": "b-to-output",
+            "links": [
+              "middle-2-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-output",
+            "links": [
+              "source-to-middle-0",
+              "middle-0-to-sink"
+            ]
+          }
+        ],
+        "routing_elapsed_ns": 4870087,
+        "validation_status": "Feasible",
+        "validator_evaluator_elapsed_ns": 144515
+      },
+      "record_type": "comparison",
+      "reference_guard": {
+        "completed_paths": 7826,
+        "elapsed_ns": 20927166,
+        "node_pairs_checked": 64,
+        "path_exploration_steps": 1802388,
+        "status": "Complete"
+      },
+      "repetition": 3,
+      "routes_equivalent": true,
+      "search_truncated": false,
+      "seed": 3,
+      "validation_equivalent": true
+    },
+    {
+      "assignments_equivalent": true,
+      "bounded_bfs": {
+        "assignments": [
+          {
+            "function": "ingress",
+            "node": "source"
+          },
+          {
+            "function": "stage-a",
+            "node": "middle-0"
+          },
+          {
+            "function": "stage-b",
+            "node": "middle-2"
+          },
+          {
+            "function": "output",
+            "node": "sink"
+          }
+        ],
+        "candidate_status": "CandidateFound",
+        "detailed_metrics_available": true,
+        "mapping_wall_elapsed_ns": 208996,
+        "materialized_completed_path_count": 12,
+        "method_status": "Completed",
+        "objective": {
+          "aggregate_routed_traffic_utilization_ppm": 1829,
+          "worst_cpu_utilization_ppm": 100000,
+          "worst_link_utilization_ppm": 25600,
+          "worst_memory_utilization_ppm": 100000
+        },
+        "path_exploration_limit_reached": false,
+        "path_exploration_steps": 330,
+        "route_lookup_calls": 12,
+        "routes": [
+          {
+            "edge": "ingress-to-a",
+            "links": [
+              "source-to-middle-0"
+            ]
+          },
+          {
+            "edge": "a-to-output",
+            "links": [
+              "middle-0-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-b",
+            "links": [
+              "source-to-middle-2"
+            ]
+          },
+          {
+            "edge": "b-to-output",
+            "links": [
+              "middle-2-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-output",
+            "links": [
+              "source-to-middle-0",
+              "middle-0-to-sink"
+            ]
+          }
+        ],
+        "routing_elapsed_ns": 10624,
+        "validation_status": "Feasible",
+        "validator_evaluator_elapsed_ns": 96098
+      },
+      "candidate_equivalent": true,
+      "comparison_complete": true,
+      "comparison_status": "CAPPED_MATCH",
+      "directed_link_count": 42,
+      "edge_count": 5,
+      "fixture": "dense",
+      "function_count": 4,
+      "limits": {
+        "maximum_bfs_steps": 50000000,
+        "maximum_guard_steps": 50000000,
+        "maximum_reference_paths": 100000
+      },
+      "metrics_equivalent": true,
+      "middle_nodes": 6,
+      "node_count": 8,
+      "objective_equivalent": true,
+      "order": "bfs-first",
+      "original_reference": {
+        "assignments": [
+          {
+            "function": "ingress",
+            "node": "source"
+          },
+          {
+            "function": "stage-a",
+            "node": "middle-0"
+          },
+          {
+            "function": "stage-b",
+            "node": "middle-2"
+          },
+          {
+            "function": "output",
+            "node": "sink"
+          }
+        ],
+        "candidate_status": "CandidateFound",
+        "detailed_metrics_available": true,
+        "mapping_wall_elapsed_ns": 5031339,
+        "materialized_completed_path_count": 7172,
+        "method_status": "Completed",
+        "objective": {
+          "aggregate_routed_traffic_utilization_ppm": 1829,
+          "worst_cpu_utilization_ppm": 100000,
+          "worst_link_utilization_ppm": 25600,
+          "worst_memory_utilization_ppm": 100000
+        },
+        "path_exploration_limit_reached": false,
+        "path_exploration_steps": null,
+        "route_lookup_calls": 12,
+        "routes": [
+          {
+            "edge": "ingress-to-a",
+            "links": [
+              "source-to-middle-0"
+            ]
+          },
+          {
+            "edge": "a-to-output",
+            "links": [
+              "middle-0-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-b",
+            "links": [
+              "source-to-middle-2"
+            ]
+          },
+          {
+            "edge": "b-to-output",
+            "links": [
+              "middle-2-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-output",
+            "links": [
+              "source-to-middle-0",
+              "middle-0-to-sink"
+            ]
+          }
+        ],
+        "routing_elapsed_ns": 4820391,
+        "validation_status": "Feasible",
+        "validator_evaluator_elapsed_ns": 141475
+      },
+      "record_type": "comparison",
+      "reference_guard": {
+        "completed_paths": 7826,
+        "elapsed_ns": 21478410,
+        "node_pairs_checked": 64,
+        "path_exploration_steps": 1802388,
+        "status": "Complete"
+      },
+      "repetition": 4,
+      "routes_equivalent": true,
+      "search_truncated": false,
+      "seed": 4,
+      "validation_equivalent": true
+    },
+    {
+      "assignments_equivalent": true,
+      "bounded_bfs": {
+        "assignments": [
+          {
+            "function": "ingress",
+            "node": "source"
+          },
+          {
+            "function": "stage-a",
+            "node": "middle-0"
+          },
+          {
+            "function": "stage-b",
+            "node": "middle-2"
+          },
+          {
+            "function": "output",
+            "node": "sink"
+          }
+        ],
+        "candidate_status": "CandidateFound",
+        "detailed_metrics_available": true,
+        "mapping_wall_elapsed_ns": 145571,
+        "materialized_completed_path_count": 12,
+        "method_status": "Completed",
+        "objective": {
+          "aggregate_routed_traffic_utilization_ppm": 1829,
+          "worst_cpu_utilization_ppm": 100000,
+          "worst_link_utilization_ppm": 25600,
+          "worst_memory_utilization_ppm": 100000
+        },
+        "path_exploration_limit_reached": false,
+        "path_exploration_steps": 330,
+        "route_lookup_calls": 12,
+        "routes": [
+          {
+            "edge": "ingress-to-a",
+            "links": [
+              "source-to-middle-0"
+            ]
+          },
+          {
+            "edge": "a-to-output",
+            "links": [
+              "middle-0-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-b",
+            "links": [
+              "source-to-middle-2"
+            ]
+          },
+          {
+            "edge": "b-to-output",
+            "links": [
+              "middle-2-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-output",
+            "links": [
+              "source-to-middle-2",
+              "middle-2-to-sink"
+            ]
+          }
+        ],
+        "routing_elapsed_ns": 10912,
+        "validation_status": "Feasible",
+        "validator_evaluator_elapsed_ns": 66210
+      },
+      "candidate_equivalent": true,
+      "comparison_complete": true,
+      "comparison_status": "CAPPED_MATCH",
+      "directed_link_count": 42,
+      "edge_count": 5,
+      "fixture": "dense",
+      "function_count": 4,
+      "limits": {
+        "maximum_bfs_steps": 50000000,
+        "maximum_guard_steps": 50000000,
+        "maximum_reference_paths": 100000
+      },
+      "metrics_equivalent": true,
+      "middle_nodes": 6,
+      "node_count": 8,
+      "objective_equivalent": true,
+      "order": "reference-first",
+      "original_reference": {
+        "assignments": [
+          {
+            "function": "ingress",
+            "node": "source"
+          },
+          {
+            "function": "stage-a",
+            "node": "middle-0"
+          },
+          {
+            "function": "stage-b",
+            "node": "middle-2"
+          },
+          {
+            "function": "output",
+            "node": "sink"
+          }
+        ],
+        "candidate_status": "CandidateFound",
+        "detailed_metrics_available": true,
+        "mapping_wall_elapsed_ns": 5098573,
+        "materialized_completed_path_count": 7172,
+        "method_status": "Completed",
+        "objective": {
+          "aggregate_routed_traffic_utilization_ppm": 1829,
+          "worst_cpu_utilization_ppm": 100000,
+          "worst_link_utilization_ppm": 25600,
+          "worst_memory_utilization_ppm": 100000
+        },
+        "path_exploration_limit_reached": false,
+        "path_exploration_steps": null,
+        "route_lookup_calls": 12,
+        "routes": [
+          {
+            "edge": "ingress-to-a",
+            "links": [
+              "source-to-middle-0"
+            ]
+          },
+          {
+            "edge": "a-to-output",
+            "links": [
+              "middle-0-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-b",
+            "links": [
+              "source-to-middle-2"
+            ]
+          },
+          {
+            "edge": "b-to-output",
+            "links": [
+              "middle-2-to-sink"
+            ]
+          },
+          {
+            "edge": "ingress-to-output",
+            "links": [
+              "source-to-middle-2",
+              "middle-2-to-sink"
+            ]
+          }
+        ],
+        "routing_elapsed_ns": 4896007,
+        "validation_status": "Feasible",
+        "validator_evaluator_elapsed_ns": 99171
+      },
+      "record_type": "comparison",
+      "reference_guard": {
+        "completed_paths": 7826,
+        "elapsed_ns": 21151938,
+        "node_pairs_checked": 64,
+        "path_exploration_steps": 1802388,
+        "status": "Complete"
+      },
+      "repetition": 5,
+      "routes_equivalent": true,
+      "search_truncated": false,
+      "seed": 5,
+      "validation_equivalent": true
+    }
+  ],
+  "source_file_count": 5,
+  "source_revision": {
+    "build_time_status": "clean",
+    "emitted": "610c0666a868e430238d416190710a07d0cc2acf"
+  },
+  "timings_ns": {
+    "mapping_wall": {
+      "bounded_bfs": {
+        "maximum": 215268,
+        "median": 160068,
+        "minimum": 145571,
+        "samples": [
+          160068,
+          215268,
+          146979,
+          208996,
+          145571
+        ]
+      },
+      "original_reference": {
+        "maximum": 5603831,
+        "median": 5098573,
+        "minimum": 4999114,
+        "samples": [
+          5603831,
+          4999114,
+          5121165,
+          5031339,
+          5098573
+        ]
+      },
+      "paired_reference_minus_bfs": {
+        "maximum": 5443763,
+        "median": 4953002,
+        "minimum": 4783846,
+        "samples": [
+          5443763,
+          4783846,
+          4974186,
+          4822343,
+          4953002
+        ]
+      }
+    },
+    "routing": {
+      "bounded_bfs": {
+        "maximum": 11680,
+        "median": 11072,
+        "minimum": 10624,
+        "samples": [
+          11680,
+          11072,
+          11073,
+          10624,
+          10912
+        ]
+      },
+      "original_reference": {
+        "maximum": 5314546,
+        "median": 4870087,
+        "minimum": 4785061,
+        "samples": [
+          5314546,
+          4785061,
+          4870087,
+          4820391,
+          4896007
+        ]
+      },
+      "paired_reference_minus_bfs": {
+        "maximum": 5302866,
+        "median": 4859014,
+        "minimum": 4773989,
+        "samples": [
+          5302866,
+          4773989,
+          4859014,
+          4809767,
+          4885095
+        ]
+      }
+    },
+    "validator_evaluator": {
+      "bounded_bfs": {
+        "maximum": 96098,
+        "median": 73506,
+        "minimum": 66210,
+        "samples": [
+          73506,
+          94818,
+          67713,
+          96098,
+          66210
+        ]
+      },
+      "original_reference": {
+        "maximum": 161091,
+        "median": 144131,
+        "minimum": 99171,
+        "samples": [
+          161091,
+          144131,
+          144515,
+          141475,
+          99171
+        ]
+      },
+      "paired_reference_minus_bfs": {
+        "maximum": 87585,
+        "median": 49313,
+        "minimum": 32961,
+        "samples": [
+          87585,
+          49313,
+          76802,
+          45377,
+          32961
+        ]
+      }
+    }
+  }
+}

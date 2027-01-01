@@ -1,0 +1,7 @@
+# Sanitization: <release-build> replaces the private executable directory. Output basenames and all run argv are retained; original output-directory prefixes and literal shell history were not retained.
+# All five successful runs produced complete retained output. Separately captured shell exit-status records are unavailable.
+taskset -c 8-11 <release-build>/mapping_greedy_compare --fixture dense --middle-nodes 6 --seed 1 --max-reference-paths 100000 --max-guard-steps 50000000 --max-bfs-steps 50000000 --order reference-first > raw/ee-clean-dense6-r1-20261218.jsonl
+taskset -c 8-11 <release-build>/mapping_greedy_compare --fixture dense --middle-nodes 6 --seed 2 --max-reference-paths 100000 --max-guard-steps 50000000 --max-bfs-steps 50000000 --order bfs-first > raw/ee-clean-dense6-r2-20261218.jsonl
+taskset -c 8-11 <release-build>/mapping_greedy_compare --fixture dense --middle-nodes 6 --seed 3 --max-reference-paths 100000 --max-guard-steps 50000000 --max-bfs-steps 50000000 --order reference-first > raw/ee-clean-dense6-r3-20261218.jsonl
+taskset -c 8-11 <release-build>/mapping_greedy_compare --fixture dense --middle-nodes 6 --seed 4 --max-reference-paths 100000 --max-guard-steps 50000000 --max-bfs-steps 50000000 --order bfs-first > raw/ee-clean-dense6-r4-20261218.jsonl
+taskset -c 8-11 <release-build>/mapping_greedy_compare --fixture dense --middle-nodes 6 --seed 5 --max-reference-paths 100000 --max-guard-steps 50000000 --max-bfs-steps 50000000 --order reference-first > raw/ee-clean-dense6-r5-20261218.jsonl

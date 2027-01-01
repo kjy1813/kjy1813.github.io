@@ -1,0 +1,18 @@
+timestamp_kst=2026-12-18T10:09:00+0900
+Linux 6.8.12-1021-tegra aarch64
+Python 3.12.3
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+$TOOLS_ROOT/bin/cmake: error while loading shared libraries: librhash.so.0: cannot open shared object file: No such file or directory
+1.11.1
+numpy=1.26.4
+scipy=1.11.4
+12
+NV Power Mode: MODE_50W
+3
+SOC family:tegra234  Machine:NVIDIA Jetson AGX Orin Developer Kit
+Error: Run this script(/usr/bin/jetson_clocks) as a root user
+Unknown command: --count. Please try again or see --help

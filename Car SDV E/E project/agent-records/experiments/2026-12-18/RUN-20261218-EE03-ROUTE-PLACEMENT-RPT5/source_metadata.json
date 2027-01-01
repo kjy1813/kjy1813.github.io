@@ -1,0 +1,289 @@
+{
+  "files": [
+    {
+      "archive_sha256": "c084b73969be5502397a1bba7dfb52bc7091abebaddc7e7f5fd5e444ff41ac14",
+      "archived_path": "raw/ee-route-dense-n2-r1-20261218.jsonl",
+      "size_bytes": 1642,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n2-r1-20261218.jsonl",
+      "source_sha256": "c084b73969be5502397a1bba7dfb52bc7091abebaddc7e7f5fd5e444ff41ac14"
+    },
+    {
+      "archive_sha256": "06d8a415629eb7bb8455cc19ca7b1076642bef74227c99adeb4dcaed811192a6",
+      "archived_path": "raw/ee-route-dense-n2-r2-20261218.jsonl",
+      "size_bytes": 1636,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n2-r2-20261218.jsonl",
+      "source_sha256": "06d8a415629eb7bb8455cc19ca7b1076642bef74227c99adeb4dcaed811192a6"
+    },
+    {
+      "archive_sha256": "e1e849ce2fe50e2ce1c9441b7ab4d67e81776ae4eeac474cd6b05b88fc4fa47f",
+      "archived_path": "raw/ee-route-dense-n2-r3-20261218.jsonl",
+      "size_bytes": 1642,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n2-r3-20261218.jsonl",
+      "source_sha256": "e1e849ce2fe50e2ce1c9441b7ab4d67e81776ae4eeac474cd6b05b88fc4fa47f"
+    },
+    {
+      "archive_sha256": "5bd0ceddb486e64842d420093a5d2354006e5fd2f5d8a00d9699e239de4d7dfd",
+      "archived_path": "raw/ee-route-dense-n2-r4-20261218.jsonl",
+      "size_bytes": 1636,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n2-r4-20261218.jsonl",
+      "source_sha256": "5bd0ceddb486e64842d420093a5d2354006e5fd2f5d8a00d9699e239de4d7dfd"
+    },
+    {
+      "archive_sha256": "f7ab26c9e280be0020525e69e48655c44dc92a5166f2d92c7497c48475035a21",
+      "archived_path": "raw/ee-route-dense-n2-r5-20261218.jsonl",
+      "size_bytes": 1642,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n2-r5-20261218.jsonl",
+      "source_sha256": "f7ab26c9e280be0020525e69e48655c44dc92a5166f2d92c7497c48475035a21"
+    },
+    {
+      "archive_sha256": "0462382a127731a81d10bc752018d1081ae94972b617c3ba960174fd47a4a0d8",
+      "archived_path": "raw/ee-route-dense-n4-r1-20261218.jsonl",
+      "size_bytes": 1649,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n4-r1-20261218.jsonl",
+      "source_sha256": "0462382a127731a81d10bc752018d1081ae94972b617c3ba960174fd47a4a0d8"
+    },
+    {
+      "archive_sha256": "ee496792e60aac405aa68fc31f8f90976c0954bae99da3f758966f0f838a917d",
+      "archived_path": "raw/ee-route-dense-n4-r2-20261218.jsonl",
+      "size_bytes": 1643,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n4-r2-20261218.jsonl",
+      "source_sha256": "ee496792e60aac405aa68fc31f8f90976c0954bae99da3f758966f0f838a917d"
+    },
+    {
+      "archive_sha256": "7488e96e4c3437f25a56411554f0c8dffa9def8d0e00ff9915d25c0ddb2d856a",
+      "archived_path": "raw/ee-route-dense-n4-r3-20261218.jsonl",
+      "size_bytes": 1649,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n4-r3-20261218.jsonl",
+      "source_sha256": "7488e96e4c3437f25a56411554f0c8dffa9def8d0e00ff9915d25c0ddb2d856a"
+    },
+    {
+      "archive_sha256": "40d23b80395f36cf4d2c4cafb7f6f753e371c96f6dcc93490e81dc5177c0b7d0",
+      "archived_path": "raw/ee-route-dense-n4-r4-20261218.jsonl",
+      "size_bytes": 1643,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n4-r4-20261218.jsonl",
+      "source_sha256": "40d23b80395f36cf4d2c4cafb7f6f753e371c96f6dcc93490e81dc5177c0b7d0"
+    },
+    {
+      "archive_sha256": "96b4cdc8ace3a98e8e3127d0cd3ee455a2d2aa4f62de8f223bab8f91787235b1",
+      "archived_path": "raw/ee-route-dense-n4-r5-20261218.jsonl",
+      "size_bytes": 1649,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n4-r5-20261218.jsonl",
+      "source_sha256": "96b4cdc8ace3a98e8e3127d0cd3ee455a2d2aa4f62de8f223bab8f91787235b1"
+    },
+    {
+      "archive_sha256": "f04d51898ff4d603ce1dadf0dddd3830f58448e2649ad401adae91ea93a31fa0",
+      "archived_path": "raw/ee-route-dense-n6-r1-20261218.jsonl",
+      "size_bytes": 1659,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n6-r1-20261218.jsonl",
+      "source_sha256": "f04d51898ff4d603ce1dadf0dddd3830f58448e2649ad401adae91ea93a31fa0"
+    },
+    {
+      "archive_sha256": "5d6ba90b604fa70c4d2db63b440d611a9ec45f2ec27c858a77c2dd103b780bf3",
+      "archived_path": "raw/ee-route-dense-n6-r2-20261218.jsonl",
+      "size_bytes": 1653,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n6-r2-20261218.jsonl",
+      "source_sha256": "5d6ba90b604fa70c4d2db63b440d611a9ec45f2ec27c858a77c2dd103b780bf3"
+    },
+    {
+      "archive_sha256": "94a62ede5e29f93b3e3f59f84a23da761e81d2a734836b60a33a77ff6338be7b",
+      "archived_path": "raw/ee-route-dense-n6-r3-20261218.jsonl",
+      "size_bytes": 1659,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n6-r3-20261218.jsonl",
+      "source_sha256": "94a62ede5e29f93b3e3f59f84a23da761e81d2a734836b60a33a77ff6338be7b"
+    },
+    {
+      "archive_sha256": "d8d2ba2fdb338677c60c64b79ed570d7f2e52bd3e0da6099f61808e75c9b4b6f",
+      "archived_path": "raw/ee-route-dense-n6-r4-20261218.jsonl",
+      "size_bytes": 1653,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n6-r4-20261218.jsonl",
+      "source_sha256": "d8d2ba2fdb338677c60c64b79ed570d7f2e52bd3e0da6099f61808e75c9b4b6f"
+    },
+    {
+      "archive_sha256": "18c38694d7533cc0cfa525f8fe9620354a3de7f2771f4e41293103605ceedef1",
+      "archived_path": "raw/ee-route-dense-n6-r5-20261218.jsonl",
+      "size_bytes": 1659,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-dense-n6-r5-20261218.jsonl",
+      "source_sha256": "18c38694d7533cc0cfa525f8fe9620354a3de7f2771f4e41293103605ceedef1"
+    },
+    {
+      "archive_sha256": "0d6c7df545cd4e93e919c7f81a27bf36378bcb791bdae70381e1df21f71ac452",
+      "archived_path": "raw/ee-route-sparse-n2-r1-20261218.jsonl",
+      "size_bytes": 1689,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n2-r1-20261218.jsonl",
+      "source_sha256": "0d6c7df545cd4e93e919c7f81a27bf36378bcb791bdae70381e1df21f71ac452"
+    },
+    {
+      "archive_sha256": "b661acec37fedf9a154b44f1085c04f32a20fe1531c5a292814ac0cd8b86c55d",
+      "archived_path": "raw/ee-route-sparse-n2-r2-20261218.jsonl",
+      "size_bytes": 1683,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n2-r2-20261218.jsonl",
+      "source_sha256": "b661acec37fedf9a154b44f1085c04f32a20fe1531c5a292814ac0cd8b86c55d"
+    },
+    {
+      "archive_sha256": "7d720ea010f4eaecee81b4ff96fa2aa75dfd2a61a58e4ce2af0ebcfa2db7de9a",
+      "archived_path": "raw/ee-route-sparse-n2-r3-20261218.jsonl",
+      "size_bytes": 1689,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n2-r3-20261218.jsonl",
+      "source_sha256": "7d720ea010f4eaecee81b4ff96fa2aa75dfd2a61a58e4ce2af0ebcfa2db7de9a"
+    },
+    {
+      "archive_sha256": "1ce7bc84614c8e138d09b4f1c2947c2118b668ea5d358dd9a12bf999ca6341e1",
+      "archived_path": "raw/ee-route-sparse-n2-r4-20261218.jsonl",
+      "size_bytes": 1683,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n2-r4-20261218.jsonl",
+      "source_sha256": "1ce7bc84614c8e138d09b4f1c2947c2118b668ea5d358dd9a12bf999ca6341e1"
+    },
+    {
+      "archive_sha256": "135e4ccc8cda6abe2f993a6b0cf90b80b0222f1a75f6e49af298a1cca0a6e0b6",
+      "archived_path": "raw/ee-route-sparse-n2-r5-20261218.jsonl",
+      "size_bytes": 1689,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n2-r5-20261218.jsonl",
+      "source_sha256": "135e4ccc8cda6abe2f993a6b0cf90b80b0222f1a75f6e49af298a1cca0a6e0b6"
+    },
+    {
+      "archive_sha256": "3f1813ee7a0171510c31fd34e6aee3a307ec595aa8576f1924dfc20506272e98",
+      "archived_path": "raw/ee-route-sparse-n4-r1-20261218.jsonl",
+      "size_bytes": 1782,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n4-r1-20261218.jsonl",
+      "source_sha256": "3f1813ee7a0171510c31fd34e6aee3a307ec595aa8576f1924dfc20506272e98"
+    },
+    {
+      "archive_sha256": "da0cd211eb3999b31938ffc9843ab6175e3521a43c69e8dd1c2cee64578c6c15",
+      "archived_path": "raw/ee-route-sparse-n4-r2-20261218.jsonl",
+      "size_bytes": 1776,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n4-r2-20261218.jsonl",
+      "source_sha256": "da0cd211eb3999b31938ffc9843ab6175e3521a43c69e8dd1c2cee64578c6c15"
+    },
+    {
+      "archive_sha256": "7ed1833106859ab670ec40ec0ae0b7c95698523a8b10d61a5b6a0a34874b1880",
+      "archived_path": "raw/ee-route-sparse-n4-r3-20261218.jsonl",
+      "size_bytes": 1782,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n4-r3-20261218.jsonl",
+      "source_sha256": "7ed1833106859ab670ec40ec0ae0b7c95698523a8b10d61a5b6a0a34874b1880"
+    },
+    {
+      "archive_sha256": "4bf2c804e8448543abc4277253795714e4bd73744a10c7387b62a850c17697e5",
+      "archived_path": "raw/ee-route-sparse-n4-r4-20261218.jsonl",
+      "size_bytes": 1776,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n4-r4-20261218.jsonl",
+      "source_sha256": "4bf2c804e8448543abc4277253795714e4bd73744a10c7387b62a850c17697e5"
+    },
+    {
+      "archive_sha256": "132841ae42c5cbbfd0436c02faccf270ff9878256efb6b773b655bdfc8f409d4",
+      "archived_path": "raw/ee-route-sparse-n4-r5-20261218.jsonl",
+      "size_bytes": 1782,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n4-r5-20261218.jsonl",
+      "source_sha256": "132841ae42c5cbbfd0436c02faccf270ff9878256efb6b773b655bdfc8f409d4"
+    },
+    {
+      "archive_sha256": "1810540ac8b7a85af91877f245eb08eab4c1012f870bdd211a7e569f1227b207",
+      "archived_path": "raw/ee-route-sparse-n6-r1-20261218.jsonl",
+      "size_bytes": 1875,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n6-r1-20261218.jsonl",
+      "source_sha256": "1810540ac8b7a85af91877f245eb08eab4c1012f870bdd211a7e569f1227b207"
+    },
+    {
+      "archive_sha256": "a5e86ff414ecdd20d17dc5089062780db1ffccf25be0dda6bc473b6faeb31580",
+      "archived_path": "raw/ee-route-sparse-n6-r2-20261218.jsonl",
+      "size_bytes": 1869,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n6-r2-20261218.jsonl",
+      "source_sha256": "a5e86ff414ecdd20d17dc5089062780db1ffccf25be0dda6bc473b6faeb31580"
+    },
+    {
+      "archive_sha256": "132fb10f1811769a64b9a683555d554f9f7ccebba7da73e81b6a081d1443c9d9",
+      "archived_path": "raw/ee-route-sparse-n6-r3-20261218.jsonl",
+      "size_bytes": 1875,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n6-r3-20261218.jsonl",
+      "source_sha256": "132fb10f1811769a64b9a683555d554f9f7ccebba7da73e81b6a081d1443c9d9"
+    },
+    {
+      "archive_sha256": "075171fdac7a9b752d30b8400fa8979aa0cb2cf12f4a08353e5005dcae1d763c",
+      "archived_path": "raw/ee-route-sparse-n6-r4-20261218.jsonl",
+      "size_bytes": 1869,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n6-r4-20261218.jsonl",
+      "source_sha256": "075171fdac7a9b752d30b8400fa8979aa0cb2cf12f4a08353e5005dcae1d763c"
+    },
+    {
+      "archive_sha256": "5e91fdf51c516c921c1b2b7f28eb976bdeae5c93e39d7f66272263b543fec87c",
+      "archived_path": "raw/ee-route-sparse-n6-r5-20261218.jsonl",
+      "size_bytes": 1875,
+      "source_archive_byte_match": true,
+      "source_name": "ee-route-sparse-n6-r5-20261218.jsonl",
+      "source_sha256": "5e91fdf51c516c921c1b2b7f28eb976bdeae5c93e39d7f66272263b543fec87c"
+    },
+    {
+      "archive_sha256": "0905244a10b0a9213f6b7399336765abcf4f71219972f657ff1a46fa631c0cdc",
+      "archived_path": "raw/ee-placement-r1-20261218.jsonl",
+      "size_bytes": 216927,
+      "source_archive_byte_match": true,
+      "source_name": "ee-placement-r1-20261218.jsonl",
+      "source_sha256": "0905244a10b0a9213f6b7399336765abcf4f71219972f657ff1a46fa631c0cdc"
+    },
+    {
+      "archive_sha256": "dc102a30d047c5cd3ad7a64309cd38c7a5440b4d57d632c9fae4cb52a0bf0f7c",
+      "archived_path": "raw/ee-placement-r2-20261218.jsonl",
+      "size_bytes": 216931,
+      "source_archive_byte_match": true,
+      "source_name": "ee-placement-r2-20261218.jsonl",
+      "source_sha256": "dc102a30d047c5cd3ad7a64309cd38c7a5440b4d57d632c9fae4cb52a0bf0f7c"
+    },
+    {
+      "archive_sha256": "a5f60ee5ddc3dc69434b98926c0f9570200cc63c2dd645e4b271dd2e5404f099",
+      "archived_path": "raw/ee-placement-r3-20261218.jsonl",
+      "size_bytes": 216930,
+      "source_archive_byte_match": true,
+      "source_name": "ee-placement-r3-20261218.jsonl",
+      "source_sha256": "a5f60ee5ddc3dc69434b98926c0f9570200cc63c2dd645e4b271dd2e5404f099"
+    },
+    {
+      "archive_sha256": "a6e337386b50c2ed1e80331ff7c865c0b84a73b9933c242f0bce7e7fe5715fdc",
+      "archived_path": "raw/ee-placement-r4-20261218.jsonl",
+      "size_bytes": 216930,
+      "source_archive_byte_match": true,
+      "source_name": "ee-placement-r4-20261218.jsonl",
+      "source_sha256": "a6e337386b50c2ed1e80331ff7c865c0b84a73b9933c242f0bce7e7fe5715fdc"
+    },
+    {
+      "archive_sha256": "03a2dd32978067c3ed5e4879db28b344a0336b6b0577b740051c2acf3eda9b83",
+      "archived_path": "raw/ee-placement-r5-20261218.jsonl",
+      "size_bytes": 216927,
+      "source_archive_byte_match": true,
+      "source_name": "ee-placement-r5-20261218.jsonl",
+      "source_sha256": "03a2dd32978067c3ed5e4879db28b344a0336b6b0577b740051c2acf3eda9b83"
+    }
+  ],
+  "mtime_note": "Only the aggregate source-file mtime range is retained in config.json; mtimes are not process timestamps.",
+  "private_source_paths_retained": false,
+  "schema_version": 1,
+  "source_file_count": 35,
+  "source_process_start_timestamps": null
+}

@@ -1,0 +1,1 @@
+wall_seconds=0.59 user_seconds=0.52 system_seconds=0.09 max_rss_kib=250144 voluntary_context_switches=25 involuntary_context_switches=6506 exit_status=0

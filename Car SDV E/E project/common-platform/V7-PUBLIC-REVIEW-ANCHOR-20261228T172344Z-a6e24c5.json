@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "record_type": "sanitized_v7_public_review_anchor",
+  "study_id": "EE-R05-FRESH-DEV-CYCLE2-V7-20261228T172344Z-a6e24c5",
+  "claim_scope": "Binds the current qualification-bound code, final qualification record, preregistration digest, and read-only control checks for independent review.",
+  "qualification": {
+    "logical_name": "execution-addendum/formal-qualification-final/QUALIFICATION-RESULT.json",
+    "sha256": "96570afad03742a9aa3753c1dec04ce6cd80822023a7e536dfa0ca3ef55f767a",
+    "capture_count": 32,
+    "zero_status_count": 32,
+    "failure_count": 0,
+    "study_eligible": false,
+    "fresh_master_generated": false,
+    "fresh_seed_count": 0,
+    "fresh_model_count": 0,
+    "model_or_policy_executed": false,
+    "performance_executed": false,
+    "research_row_count": 0,
+    "output_plan_all_leaves_absent": true
+  },
+  "scientific_preregistration": {
+    "logical_name": "PREREGISTRATION-DRAFT.md",
+    "sha256": "68aaf715e6be6532e4a01756f3bf2d554c0e9195641f156a1805eec0cbdcc6b4",
+    "selection_rule": "valid_only_if_all_25_admitted; exact_median_reduction_ge_1_over_100; larger_qualifying_selectable_package_wins; tie_or_none_local"
+  },
+  "bound_scripts": {
+    "stage-b/tools/v7_development_run.py": "a4a206e030b200ced247b0b572c42f3ef6faa7c5ed1ec860124c516960386543",
+    "stage-b/tools/v7_model_registry.py": "fbab6b4cfb9b2ae4f7af9060c4ce11ff7a1f76d80c00eacf04f23e7f64e7540f",
+    "stage-b/tools/v7_stage_b_materialize.py": "ac2a45cc50530f18037414df739de090f9394c4872db44f5799be57398c1ecf4",
+    "stage-b/tools/v7_stage_b_wrapper.py": "53d64f2df76010ee3cdadabc5c040dd15bb1d58f782fbfeeb16c5f5cb90bcdea",
+    "execution-addendum/test_v7_execution.py": "06c0a182607677d0ccc8ef97b75729233fab658de4a8f43010fee9e7063f36e9",
+    "execution-addendum/test_v7_static_gate.py": "c706ef4ab27f59c83a21361b89c084ed3fc5d6ec325dde40384aeaf8d774ee34",
+    "execution-addendum/formal-qualification-final/qualification-commands.sh": "f499608070e23094d085947d77ad98a2a16a9b4dbb59f17fddfe63d5b9f94a5d",
+    "execution-addendum/v7_formal_qualify.py": "49c70a8367bd7cadcbe1f9c013cfea825115ed491f2b226c2315b1bc4a66bc95"
+  },
+  "independent_checks": {
+    "hash_check": "sha256(file_bytes) equals each qualification executable_sha256 entry and the supplied qualification digest",
+    "execution_gate": "test_v7_execution.py exit_code=0",
+    "static_gate": "test_v7_static_gate.py exit_code=0",
+    "qualification_child_controls": {
+      "qualification-control/child.status": 0,
+      "seedless-test-control/child.status": 0,
+      "wrapper-qualification/child.status": 0
+    },
+    "unauthorized_materialization_control": {
+      "logical_name": "execution-addendum/unauthorized-materialize-control/child.status",
+      "observed_exit_code": 1
+    },
+    "no_run_directory_checks": {
+      "seeds_entry_names": [],
+      "stage_b_entry_names": ["tools"]
+    }
+  },
+  "publication_constraints": {
+    "additive_only": true,
+    "historical_evidence_modified": false,
+    "seed_values_included": false,
+    "absolute_paths_included": false,
+    "model_or_performance_values_included": false,
+    "mutable_status_field_included": false
+  }
+}

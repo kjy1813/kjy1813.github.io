@@ -1,0 +1,10 @@
+Holdout seed selected and revealed 2026-12-19 03:40:57 KST.
+Candidate commitment SHA-256: 191f00fd9bb8f8a9895962903d0fd90b4c1c63d4f42126b318cf7330dfda7945
+Candidate artifact count at commitment: 16
+Selection occurred only after candidate-commitment.txt was written.
+Selection method: one unsigned 64-bit value read from the local OS random source with `od -An -N8 -tu8 /dev/urandom`.
+Repository search before this reveal found no occurrence of the selected decimal value.
+Selected distinct holdout seed: 6364487958382037538
+Seed 303 remains previously exposed reused validation and is not used as this run's holdout.
+No statistical independence or seed secrecy is claimed.
+No candidate, objective, route set, constraint, source seed or algorithm setting will be changed after this reveal.

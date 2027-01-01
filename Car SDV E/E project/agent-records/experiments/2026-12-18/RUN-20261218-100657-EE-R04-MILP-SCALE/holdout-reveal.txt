@@ -1,0 +1,6 @@
+revealed_at_kst=2026-12-18T10:15:42+09:00
+commitment_input=holdout-seed-v1:303
+holdout_seed=303
+commitment_sha256=07726e9ed02657e8845450039234a154a5c29b58e34ac3e2c28efb0db10d05b4
+freeze_count_before_reveal=10
+post_reveal_tuning=none

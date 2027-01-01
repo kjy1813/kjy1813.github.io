@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "config_version": "ee03-clean-dense6-v1",
+  "run_id": "RUN-20261218-042250-EE03-FULL-MAPPING-CLEAN-DENSE6-RPT5",
+  "successful_run_count": 5,
+  "execution": {
+    "platform": "Jetson AGX Orin",
+    "architecture": "aarch64",
+    "compiler": "GNU C++ 13.3.0",
+    "cmake_version": "3.28.3",
+    "generator": "Ninja 1.11.1",
+    "build_type": "Release",
+    "release_flags": "-O3 -DNDEBUG",
+    "build_testing": true,
+    "cpu_affinity": "taskset -c 8-11",
+    "source_commit": "610c0666a868e430238d416190710a07d0cc2acf",
+    "source_revision_emitted": "610c0666a868e430238d416190710a07d0cc2acf",
+    "source_clean_at_build": true,
+    "clean_scope": "build-time source provenance emitted by the executable; not a general statement about later worktree state",
+    "source_checkout": "fresh detached worktree",
+    "binary_sha256": "244d69a1a4af79db72ce18a4848b0ca363d4e7c874e7dd8ffe397bc99ee2fa5d",
+    "binary_size_bytes": 374696,
+    "exact_configure_and_build_argv_retained": false,
+    "start_relative_to_build": "approximately 60 seconds after build",
+    "process_start_timestamps": null,
+    "source_file_mtimes": null
+  },
+  "pre_run_observation": {
+    "timestamp_kst": "2026-12-18 04:22:50 KST",
+    "timing": "immediately before the five sequential runs",
+    "nvpmodel": "MODE_50W",
+    "uptime_load_average_1m": 1.67,
+    "uptime_load_average_5m": 1.90,
+    "uptime_load_average_15m": 1.84,
+    "logged_in_users": 2,
+    "continuous_thermal_frequency_monitoring": false,
+    "clock_uncertainty_monitored": false,
+    "fixed_clocks_proven": false,
+    "host_isolation_proven": false
+  },
+  "comparison": {
+    "binary": "mapping_greedy_compare",
+    "changed_variable": "route_lookup_strategy_only",
+    "greedy_strategy": "communication-aware",
+    "fixture": "dense",
+    "middle_nodes": 6,
+    "node_count": 8,
+    "directed_link_count": 42,
+    "function_count": 4,
+    "edge_count": 5,
+    "repetitions": 5,
+    "seed": "repetition number 1 through 5",
+    "order": "odd repetitions reference-first; even repetitions bfs-first",
+    "limits": {
+      "maximum_reference_paths": 100000,
+      "maximum_guard_steps": 50000000,
+      "maximum_bfs_steps": 50000000
+    },
+    "reference": {
+      "algorithm": "canonical_paths",
+      "source_commit": "0d66168d8acc9e0388e8987b454da70905ad1b87",
+      "guard_scope": "all ordered node pairs before any historical generation",
+      "guard_timing": "outside the timed reference mapping call"
+    },
+    "objective": {
+      "kind": "existing_fixed_lexicographic",
+      "order": [
+        "worst_cpu_utilization_ppm",
+        "worst_memory_utilization_ppm",
+        "worst_link_utilization_ppm",
+        "aggregate_routed_traffic_utilization_ppm"
+      ]
+    },
+    "clock": "std::chrono::steady_clock",
+    "timings": {
+      "mapping_wall_elapsed_ns": "complete communication-aware greedy mapping call",
+      "routing_elapsed_ns": "accumulated shared route callback timing inside the mapping call",
+      "validator_evaluator_elapsed_ns": "shared final validate_mapping and evaluate_mapping_cost boundary inside the mapping call"
+    },
+    "path_count": "materialized completed LinkPath vectors retained; not bytes, allocations, vector capacity, or RSS"
+  },
+  "original_dirty_comparison": {
+    "run_id": "RUN-20261218-EE03-FULL-MAPPING-RPT5",
+    "source_revision_emitted": "4b3e5791a8c47aecce6ba08aad0791f72b7d4a11-dirty",
+    "scope": "descriptive medians only; separate sequential observations with unmatched build provenance and uncontrolled environment",
+    "archive_unchanged": true
+  },
+  "command_record": {
+    "path": "commands.txt",
+    "scope": "Exact run argv, order, seed, limits, affinity, and output basenames are retained. Private executable and output directory prefixes are replaced by placeholders.",
+    "literal_shell_history_retained": false
+  }
+}

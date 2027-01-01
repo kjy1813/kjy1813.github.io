@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "template": false,
+  "run_id": "RUN-20261218-100657-EE-R04-MILP-SCALE",
+  "experiment_id": "R04-FINITE-ROUTE-MILP-SCALE",
+  "track": "EE",
+  "status": "PASS",
+  "source_commit": "51cb1da9cbb36baf2534d830a184da3407cf8654",
+  "source_dirty_at_start": false,
+  "platform": "NVIDIA Jetson AGX Orin",
+  "evidence_class": "MEASURED_SINGLE_PROCESS_WALL_AND_RESOURCE_OBSERVATION_WITH_MODELED_SYNTHETIC_MILP",
+  "config": "config.json",
+  "preregistration": "preregistration.md",
+  "holdout_reveal": "holdout-reveal.txt",
+  "provenance_correction": "provenance-correction.md",
+  "results": "results.json",
+  "summary": "summary.md",
+  "candidate_directory": "candidates",
+  "raw_directory": "raw",
+  "artifact_checksums": "sha256sums.txt",
+  "artifact_counts": {
+    "checksummed_files": 107,
+    "raw_files": 91,
+    "frozen_candidates": 10,
+    "actual_train_solver_records": 10,
+    "holdout_records": 10,
+    "pre_child_failed_launches": 10
+  },
+  "key_artifacts": [
+    {
+      "path": "config.json",
+      "sha256": "59c7e0c7051eb161c4c95845c30c33a5a30b1c0fda7077794938730951128b44",
+      "size_bytes": 1392
+    },
+    {
+      "path": "holdout-reveal.txt",
+      "sha256": "449f968d14f6f93b514f5cde99aab7d9c0b03f302a53b2847d1de090cf317a40",
+      "size_bytes": 233
+    },
+    {
+      "path": "preregistration.md",
+      "sha256": "3133f05486d276aa3c92d232353d35def20fdd19e5b0fc53ed961da1db06da52",
+      "size_bytes": 5060
+    },
+    {
+      "path": "provenance-correction.md",
+      "sha256": "44eae48f5765ae1dfa02499c7cc8e704f2cc7df55aeb7d24072b4c72eadafe29",
+      "size_bytes": 2172
+    },
+    {
+      "path": "results.json",
+      "sha256": "afa11f935f87a565258511527662f5dc6d7e8231769fb316d7f8b495b6925d1f",
+      "size_bytes": 8609
+    },
+    {
+      "path": "summary.md",
+      "sha256": "cd02d90ca407954404b58a8828caaddb43b2aa92ea14a188378047f7d17ad450",
+      "size_bytes": 8583
+    },
+    {
+      "path": "sha256sums.txt",
+      "sha256": "12ebbc484481a9a3a48555aa56ac76f85efffbd9b446a1ccb3242d8e5b10c7a7",
+      "size_bytes": 10036
+    }
+  ],
+  "result_summary": {
+    "conditions": 10,
+    "validated_incumbents": 10,
+    "exact_within_candidate_routes": 8,
+    "time_limit_with_validated_incumbent": 2,
+    "small_oracle_complete_and_matching": 4,
+    "holdout_evaluated": 10,
+    "holdout_feasible": 10,
+    "evaluation_classification": "previously_exposed_reused_validation",
+    "fresh_independent_holdout_claim": false,
+    "global_claim": false
+  },
+  "tests": {
+    "build_type": "Release",
+    "optional_scipy_enabled": true,
+    "ctest_passed": 29,
+    "ctest_failed": 0,
+    "ctest_elapsed_seconds": 29.45
+  },
+  "limitations": [
+    "One serial observation per condition supports no confidence, significance, causality, or generalized timing claim",
+    "The synthetic family has four fixed nodes, 12 links, a chain graph, two allowed nodes per function, and one compatible route vector per assignment",
+    "Every proof and infeasibility field is scoped to supplied finite endpoint routes; global_claim is false",
+    "The 64-function records are limits with feasible incumbents, not exact optima or infeasibility",
+    "Seed 303 was exposed and used before this study; its records are reused validation, not fresh independent holdout evidence",
+    "The ten unchanged replays do not establish statistical independence, independent replication, or holdout optima",
+    "Dynamic clocks, no continuous thermal trace, no host-isolation proof, and unknown clock uncertainty limit timing interpretation",
+    "Modeled CPU and traffic are synthetic and do not establish calibrated AGX application, physical network, schedulability, hard-real-time, architecture, or GPU claims",
+    "The preregistered /usr/bin/time path was unavailable; pre-child failures are retained and actual one-shot runs use installed BusyBox time"
+  ],
+  "integrity_audit": [
+    {
+      "recorded_at_kst": "2026-12-18T11:32:00+09:00",
+      "reason": "Correct seed-303 classification after confirming exposure and use before the scale study",
+      "raw_or_candidate_artifacts_changed": false,
+      "previous_manifest_sha256": "cb4876c0dd9d52af173ec72b266b6770005586d7d25b3a85b632962f9aa57a61",
+      "previous_summary_sha256": "a215ed709927602d0eaeb869fd94c8b83a08468ec2282b1061c844faef576a3e",
+      "previous_checksum_index_sha256": "028dc58d8a445b8b74b4a947d402ca0186fecf5292982de34404a8d525377277",
+      "previous_holdout_reveal_sha256": "449f968d14f6f93b514f5cde99aab7d9c0b03f302a53b2847d1de090cf317a40",
+      "current_summary_sha256": "cd02d90ca407954404b58a8828caaddb43b2aa92ea14a188378047f7d17ad450",
+      "current_checksum_index_sha256": "12ebbc484481a9a3a48555aa56ac76f85efffbd9b446a1ccb3242d8e5b10c7a7",
+      "verification": "sha256sum -c sha256sums.txt"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "record_type": "sanitized_v7_selected_assignment_performance_transfer_preregistration_anchor",
+  "anchor_status": "PRESEED_REVIEW_READY_NOT_AUTHORIZED_NOT_RUN",
+  "ledger_id": "EE-R05-FRESH-DEV-CYCLE2-V7-PERF-TRANSFER-20261229-a6e24c5",
+  "preregistration_sha256": "f82c3d7e69fab21eafc9ada6346fb7dff9f518ea6b508412d273cfc9ce445f04",
+  "selection_anchor": {
+    "logical_path": "common-platform/V7-DEVELOPMENT-SELECTION-ANCHOR-20261229.json",
+    "publication_commit": "7b6139faf4026078eb2884af1422bbab34aab4f3",
+    "sha256": "d7ccfbcfe1e8d52caee05f12d0652b756c84f1700215dc3434cf59849e02d5e2",
+    "selected_method": "four_incremental",
+    "selected_row_count": 5,
+    "paired_local_row_count": 5
+  },
+  "protocol": {
+    "purpose": "held-out objective transfer and feasibility of frozen assignments",
+    "comparison": "five blocks, selected four_incremental first and paired local second, ten serial replays",
+    "optimization_reruns": false,
+    "replacement_or_retry": false,
+    "block_seed_count": 5,
+    "distinct_block_seeds": true,
+    "same_seed_for_selected_and_local_within_block": true,
+    "seedless_protocol_fixed_before_seed_generation": true,
+    "seed_bearing_manifest_frozen_and_hashed_before_first_replay": true,
+    "algorithm_speed_claim": false,
+    "new_search": false,
+    "external_private_manifest_retrieval": false,
+    "tool_framework_expansion": false
+  },
+  "decision_rule": {
+    "evaluable": "only evaluated feasible or evaluated infeasible records with valid source and holdout identity checks",
+    "infeasible": "FAILURE: criterion not met, never invalid",
+    "missing_or_invalid": "INCONCLUSIVE",
+    "capture_scope": "raw outer replay stdout/stderr plus exact argv, environment, cwd, exit status, receipt, artifact reference, and projected result; provider-internal streams captured and consumed by mapping_holdout.py are not claimed",
+    "success": "all ten evaluable feasible and exact median of five (local-selected)/local reductions >= 1/100",
+    "complete_below_threshold": "FAILURE"
+  },
+  "frozen_tool_digests": {
+    "mapping_holdout_sha256": "94bafab5c095734c278e7ebdefa8a2d93695768a6591e8167cf38c9621c7e3f1",
+    "provider_sha256": "525e3ce0b7a28baa21a3484fc6d6eb3a68e557866fc35411e981fbf95af5051f"
+  },
+  "rows": [
+    {"block":"b01","selected":"r05-b01-four_incremental","selected_artifact_sha256":"f86cc0cd3051c5b400db1b0b09eeddab4c8fa7873ce6ce85a925e62aaaab0605","selected_evidence_sha256":"c9a1d65b0b3de5773771c4b2080c0a9e1201a8c54b053810723ae40618e03770","local":"r01-b01-local","local_artifact_sha256":"6208304f12d1bf638e634ccf2017c3378681af456970ed60e9f081ade802f1be","local_evidence_sha256":"1cde35330eb2eebb20f52fbf9746450adac3039c73ef51d23478374b27e217d0"},
+    {"block":"b02","selected":"r09-b02-four_incremental","selected_artifact_sha256":"2f90046336225a169406d12418532b0a80b93b0569ea30ae3726a4f9628a05ab","selected_evidence_sha256":"7e0a57c786b128de566c92f7d9999b4aa86b92f291205779f606ee74c3b71f66","local":"r10-b02-local","local_artifact_sha256":"1ca8695009bdd2c60a7d33ae09ea87a204358eb9ffa4a40560ae5d87d9caba0f","local_evidence_sha256":"439c051a8ae9f3bc50f671c5fb80d43c5946a5d7158dd05d58fcc62f1860b7e5"},
+    {"block":"b03","selected":"r13-b03-four_incremental","selected_artifact_sha256":"d9f204f219c2a113eed8c26f0812fabb061789a71f1fc72e11531786529f6153","selected_evidence_sha256":"940962bb9566af759a3a038586ffcc065ca71829ec0b5d87a19071d230c42b6e","local":"r14-b03-local","local_artifact_sha256":"808b633a408779c48b63ef73b3fff011910506585abc6a081ad12a1198dc219d","local_evidence_sha256":"a3ad558d863985251226f7bef2539317c5d177e3787a5680ce128f5dc8a09c02"},
+    {"block":"b04","selected":"r17-b04-four_incremental","selected_artifact_sha256":"12bac2e74756812a9a52625b7b4e4e10a138ecd6594bce29e3ee04ce300988bb","selected_evidence_sha256":"1b06bf2bd8a54c596d68b38aa1f838387d15b97768fbb5f0db5031ffe05b790e","local":"r18-b04-local","local_artifact_sha256":"9e2533ca859c06f4903ad3507f81cf6eac3f24ceda908db1ac467698485e1da1","local_evidence_sha256":"7731ea6a2cff0c5eafa7e8bc510ef4978ddd9fd5e8e51212ebd39de71baecc9c"},
+    {"block":"b05","selected":"r21-b05-four_incremental","selected_artifact_sha256":"d153d1a603467b765339e8bef0d3190149955f45cb43ec28f5b5b57f071a1501","selected_evidence_sha256":"a2451115863fac74f6d7b351742c5a53de2892eb63babcf0b89556dcbecae0c0","local":"r22-b05-local","local_artifact_sha256":"1a5555e4a115dfb87f8701a6349d2899b3b5dcc882c78575abc6e0d9d9ccd119","local_evidence_sha256":"3410837d24e674e67a9924fd288c3c0913095af8ebef4f43832d085c6bff8892"}
+  ],
+  "sanitization": {
+    "seed_values_included": false,
+    "seed_commitments_included": false,
+    "model_values_included": false,
+    "performance_values_included": false,
+    "private_paths_included": false,
+    "raw_provider_contents_included": false,
+    "historical_raw_modified": false,
+    "limitations": "operator trusted; no authenticity, independent chronology, same-UID replacement resistance, native-loader closure, statistical-independence, or host-wise claim"
+  }
+}

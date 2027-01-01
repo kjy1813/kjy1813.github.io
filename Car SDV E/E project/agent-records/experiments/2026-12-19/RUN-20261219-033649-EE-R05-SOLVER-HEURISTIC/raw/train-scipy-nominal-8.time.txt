@@ -1,0 +1,23 @@
+	Command being timed: "taskset -c 8-11 python3 tools/mapping_milp.py --provider /tmp/zonal-sdv-r05-compare-build/mapping_solver_bridge --fixture sized --functions 8 --partition train --seed 101 --scenario-weight 1 --cpu-weight 10 --traffic-weight 1 --cpu-scale-ppm 1000000 --traffic-scale-bytes-per-second 1000000 --objective nominal --time-limit 30 --mip-rel-gap 0 --freeze-candidate ../agent-records/experiments/2026-12-19/RUN-20261219-033649-EE-R05-SOLVER-HEURISTIC/candidates/scipy-nominal-8.json --compare-oracle"
+	User time (seconds): 0.55
+	System time (seconds): 0.11
+	Percent of CPU this job got: 103%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0m 0.65s
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 248064
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 9888
+	Voluntary context switches: 28
+	Involuntary context switches: 6533
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 88
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

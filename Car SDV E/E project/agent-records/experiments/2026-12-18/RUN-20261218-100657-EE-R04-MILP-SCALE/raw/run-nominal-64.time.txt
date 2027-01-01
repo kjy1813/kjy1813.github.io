@@ -1,0 +1,2 @@
+Command exited with non-zero status 1
+wall_seconds=30.64 user_seconds=30.84 system_seconds=4.75 max_rss_kib=364880 voluntary_context_switches=397 involuntary_context_switches=12650 exit_status=1

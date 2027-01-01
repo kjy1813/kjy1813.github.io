@@ -1,0 +1,23 @@
+	Command being timed: "taskset -c 8-11 python3 tools/mapping_local_search.py --provider /tmp/zonal-sdv-r05-compare-build/mapping_solver_bridge --fixture sized --functions 64 --partition train --seed 101 --scenario-weight 1 --cpu-weight 10 --traffic-weight 1 --cpu-scale-ppm 1000000 --traffic-scale-bytes-per-second 1000000 --objective robust --max-candidate-evaluations 1000000000 --max-local-search-iterations 1000000 --max-wall-time-ms 30000 --freeze-candidate ../agent-records/experiments/2026-12-19/RUN-20261219-033649-EE-R05-SOLVER-HEURISTIC/candidates/heuristic-robust-64.json"
+	User time (seconds): 0.39
+	System time (seconds): 0.02
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0m 0.41s
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 74752
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 3192
+	Voluntary context switches: 13
+	Involuntary context switches: 7
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

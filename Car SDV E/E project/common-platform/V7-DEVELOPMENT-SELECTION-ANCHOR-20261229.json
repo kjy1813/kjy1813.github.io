@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "record_type": "sanitized_immutable_v7_development_selection_anchor",
+  "anchor_status": "FROZEN_FOR_EXTERNAL_REVIEW",
+  "study_id": "EE-R05-FRESH-DEV-CYCLE2-V7-20261228T172344Z-a6e24c5",
+  "source_commit": "a6e24c5bd69a903e9f2aee32315543f5f2d2e6a1",
+  "source_tree": "5de5aa1d4bbfb69b5fd087803508f1f729ad9f0f",
+  "selection": {
+    "selection_result_sha256": "a49ab3592b7b66f1fde0b555ddc3818434445adf1e7e2847a0f686cff1a21761",
+    "status": "FROZEN",
+    "attempted_count": 25,
+    "admitted_count": 25,
+    "unattempted_count": 0,
+    "failure_count": 0,
+    "cycle_valid": true,
+    "selection_rule": "valid_only_if_all_25_admitted; exact_median_reduction_ge_1_over_100; larger_qualifying_selectable_package_wins; tie_or_none_local",
+    "threshold": {"numerator": 1, "denominator": 100},
+    "selectable_methods": ["cycle", "four_incremental"],
+    "medians": {
+      "cycle": {"numerator": 0, "denominator": 1, "qualifies": false},
+      "four_incremental": {"numerator": 37379, "denominator": 745762, "qualifies": true}
+    },
+    "selected_method": "four_incremental",
+    "selected_reason": "only qualifying selectable method",
+    "selected_row_keys": [
+      "r05-b01-four_incremental",
+      "r09-b02-four_incremental",
+      "r13-b03-four_incremental",
+      "r17-b04-four_incremental",
+      "r21-b05-four_incremental"
+    ]
+  },
+  "exact_launch_plan_binding": {
+    "preregistration_sha256": "68aaf715e6be6532e4a01756f3bf2d554c0e9195641f156a1805eec0cbdcc6b4",
+    "preregistration_logical_locator": "private-evidence://EE-R05-FRESH-FIVE-ARM-PROTOCOL-V4-a6e24c5/PREREGISTRATION-DRAFT.md",
+    "public_review_anchor_sha256": "ca5e0243e5e14672c6eff8b92792981c2b54422be1e089b46aee837fdffacb98",
+    "stage_a_publication_commit": "563af2fe989c1815906ff61e7bf0c9cb1a9568cd",
+    "stage_b_anchor_publication_commit": "b2183f998d6116328b3a3291bc48eb9692207456",
+    "launch_manifest_sha256": "a84b1c0c6910e17c6dd1e20d3b8e9f5d2d3e25ffcf517c6517b222f1058aaff8",
+    "model_registry_sha256": "e377db46a1a2528cb0d1a6f4666c57cc1db367969ed0a0fe1b665856b9ea291e",
+    "prelaunch_snapshot": {
+      "scope": "stage_b_launch_plan_snapshot before model_or_policy and performance execution",
+      "model_or_policy_executed": false,
+      "performance_executed": false,
+      "holdout_executed": false
+    }
+  },
+  "all_25_rows": [
+    {"ordinal":1,"row_key":"r01-b01-local","block":"b01","method":"local","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":2,"row_key":"r02-b01-incremental","block":"b01","method":"incremental","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":3,"row_key":"r03-b01-cycle","block":"b01","method":"cycle","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":4,"row_key":"r04-b01-four","block":"b01","method":"four","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":5,"row_key":"r05-b01-four_incremental","block":"b01","method":"four_incremental","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":6,"row_key":"r06-b02-incremental","block":"b02","method":"incremental","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":7,"row_key":"r07-b02-cycle","block":"b02","method":"cycle","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":8,"row_key":"r08-b02-four","block":"b02","method":"four","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":9,"row_key":"r09-b02-four_incremental","block":"b02","method":"four_incremental","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":10,"row_key":"r10-b02-local","block":"b02","method":"local","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":11,"row_key":"r11-b03-cycle","block":"b03","method":"cycle","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":12,"row_key":"r12-b03-four","block":"b03","method":"four","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":13,"row_key":"r13-b03-four_incremental","block":"b03","method":"four_incremental","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":14,"row_key":"r14-b03-local","block":"b03","method":"local","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":15,"row_key":"r15-b03-incremental","block":"b03","method":"incremental","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":16,"row_key":"r16-b04-four","block":"b04","method":"four","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":17,"row_key":"r17-b04-four_incremental","block":"b04","method":"four_incremental","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":18,"row_key":"r18-b04-local","block":"b04","method":"local","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":19,"row_key":"r19-b04-incremental","block":"b04","method":"incremental","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":20,"row_key":"r20-b04-cycle","block":"b04","method":"cycle","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":21,"row_key":"r21-b05-four_incremental","block":"b05","method":"four_incremental","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":22,"row_key":"r22-b05-local","block":"b05","method":"local","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":23,"row_key":"r23-b05-incremental","block":"b05","method":"incremental","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":24,"row_key":"r24-b05-cycle","block":"b05","method":"cycle","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0},
+    {"ordinal":25,"row_key":"r25-b05-four","block":"b05","method":"four","attempted":true,"admitted":true,"outer_status":0,"verifier_status":0}
+  ],
+  "selected_triplets": [
+    {"row_key":"r05-b01-four_incremental","artifact":{"logical_path":"artifacts/r05-b01-four_incremental/artifact.json","bytes":1867,"sha256":"f86cc0cd3051c5b400db1b0b09eeddab4c8fa7873ce6ce85a925e62aaaab0605"},"receipt":{"logical_path":"artifacts/r05-b01-four_incremental/artifact.json.receipt.json","bytes":1543,"sha256":"05df35e2c12f8efffe1d5c3f7c57fd19997dd94809d8fd80786164eee09ece04"},"private_evidence":{"logical_path":"evidence/r05-b01-four_incremental/private-execution-evidence.json","bytes":1627,"sha256":"c9a1d65b0b3de5773771c4b2080c0a9e1201a8c54b053810723ae40618e03770"}},
+    {"row_key":"r09-b02-four_incremental","artifact":{"logical_path":"artifacts/r09-b02-four_incremental/artifact.json","bytes":1868,"sha256":"2f90046336225a169406d12418532b0a80b93b0569ea30ae3726a4f9628a05ab"},"receipt":{"logical_path":"artifacts/r09-b02-four_incremental/artifact.json.receipt.json","bytes":1543,"sha256":"860d69b00bc7acf702122d5cb29d9078c1c609ad26f8692c8d460bc7600f876a"},"private_evidence":{"logical_path":"evidence/r09-b02-four_incremental/private-execution-evidence.json","bytes":1628,"sha256":"7e0a57c786b128de566c92f7d9999b4aa86b92f291205779f606ee74c3b71f66"}},
+    {"row_key":"r13-b03-four_incremental","artifact":{"logical_path":"artifacts/r13-b03-four_incremental/artifact.json","bytes":1868,"sha256":"d9f204f219c2a113eed8c26f0812fabb061789a71f1fc72e11531786529f6153"},"receipt":{"logical_path":"artifacts/r13-b03-four_incremental/artifact.json.receipt.json","bytes":1543,"sha256":"ca6df33295457a50cca5dcfeee87ae35e867d05ec4253b3dfcef7e5ee78a6547"},"private_evidence":{"logical_path":"evidence/r13-b03-four_incremental/private-execution-evidence.json","bytes":1628,"sha256":"940962bb9566af759a3a038586ffcc065ca71829ec0b5d87a19071d230c42b6e"}},
+    {"row_key":"r17-b04-four_incremental","artifact":{"logical_path":"artifacts/r17-b04-four_incremental/artifact.json","bytes":1867,"sha256":"12bac2e74756812a9a52625b7b4e4e10a138ecd6594bce29e3ee04ce300988bb"},"receipt":{"logical_path":"artifacts/r17-b04-four_incremental/artifact.json.receipt.json","bytes":1543,"sha256":"9efb9b0fc5e11d5dc2b5386a51a4ff78ee53f7f897844514cbd60d68e2fd11b9"},"private_evidence":{"logical_path":"evidence/r17-b04-four_incremental/private-execution-evidence.json","bytes":1627,"sha256":"1b06bf2bd8a54c596d68b38aa1f838387d15b97768fbb5f0db5031ffe05b790e"}},
+    {"row_key":"r21-b05-four_incremental","artifact":{"logical_path":"artifacts/r21-b05-four_incremental/artifact.json","bytes":1867,"sha256":"d153d1a603467b765339e8bef0d3190149955f45cb43ec28f5b5b57f071a1501"},"receipt":{"logical_path":"artifacts/r21-b05-four_incremental/artifact.json.receipt.json","bytes":1543,"sha256":"6e58fe9c2becd0d2c5e085541e1b55fe7acf9d05ec71ab3295ce3ea36518a7b7"},"private_evidence":{"logical_path":"evidence/r21-b05-four_incremental/private-execution-evidence.json","bytes":1627,"sha256":"a2451115863fac74f6d7b351742c5a53de2892eb63babcf0b89556dcbecae0c0"}}
+  ],
+  "paired_local_baseline_triplets": [
+    {"row_key":"r01-b01-local","artifact":{"logical_path":"artifacts/r01-b01-local/artifact.json","bytes":1864,"sha256":"6208304f12d1bf638e634ccf2017c3378681af456970ed60e9f081ade802f1be"},"receipt":{"logical_path":"artifacts/r01-b01-local/artifact.json.receipt.json","bytes":1532,"sha256":"8ca95229a7e25e8d1b32af1b4be8442d0216a84036837f160f49e8d1eac36a7e"},"private_evidence":{"logical_path":"evidence/r01-b01-local/private-execution-evidence.json","bytes":1531,"sha256":"1cde35330eb2eebb20f52fbf9746450adac3039c73ef51d23478374b27e217d0"}},
+    {"row_key":"r10-b02-local","artifact":{"logical_path":"artifacts/r10-b02-local/artifact.json","bytes":1865,"sha256":"1ca8695009bdd2c60a7d33ae09ea87a204358eb9ffa4a40560ae5d87d9caba0f"},"receipt":{"logical_path":"artifacts/r10-b02-local/artifact.json.receipt.json","bytes":1532,"sha256":"809adb3097e0a9f26cb3d0a84195d909cb13b4a0a00ae260103dc951c8686380"},"private_evidence":{"logical_path":"evidence/r10-b02-local/private-execution-evidence.json","bytes":1532,"sha256":"439c051a8ae9f3bc50f671c5fb80d43c5946a5d7158dd05d58fcc62f1860b7e5"}},
+    {"row_key":"r14-b03-local","artifact":{"logical_path":"artifacts/r14-b03-local/artifact.json","bytes":1865,"sha256":"808b633a408779c48b63ef73b3fff011910506585abc6a081ad12a1198dc219d"},"receipt":{"logical_path":"artifacts/r14-b03-local/artifact.json.receipt.json","bytes":1532,"sha256":"a1a0d93e624fb0e89ed50712feaaa45e0433f07f9e3b772bd1a44aad0fedf2b0"},"private_evidence":{"logical_path":"evidence/r14-b03-local/private-execution-evidence.json","bytes":1532,"sha256":"a3ad558d863985251226f7bef2539317c5d177e3787a5680ce128f5dc8a09c02"}},
+    {"row_key":"r18-b04-local","artifact":{"logical_path":"artifacts/r18-b04-local/artifact.json","bytes":1864,"sha256":"9e2533ca859c06f4903ad3507f81cf6eac3f24ceda908db1ac467698485e1da1"},"receipt":{"logical_path":"artifacts/r18-b04-local/artifact.json.receipt.json","bytes":1532,"sha256":"1ee17e4a2ae83083c8e65c25a56af9eb927f2015b35b2645786255d34bd6cd97"},"private_evidence":{"logical_path":"evidence/r18-b04-local/private-execution-evidence.json","bytes":1531,"sha256":"7731ea6a2cff0c5eafa7e8bc510ef4978ddd9fd5e8e51212ebd39de71baecc9c"}},
+    {"row_key":"r22-b05-local","artifact":{"logical_path":"artifacts/r22-b05-local/artifact.json","bytes":1864,"sha256":"1a5555e4a115dfb87f8701a6349d2899b3b5dcc882c78575abc6e0d9d9ccd119"},"receipt":{"logical_path":"artifacts/r22-b05-local/artifact.json.receipt.json","bytes":1532,"sha256":"f43e8940f1e465e0b1bad4eebc56c9d9018e5a8be92d79c08ede4846b581db56"},"private_evidence":{"logical_path":"evidence/r22-b05-local/private-execution-evidence.json","bytes":1531,"sha256":"3410837d24e674e67a9924fd288c3c0913095af8ebef4f43832d085c6bff8892"}}
+  ],
+  "sanitization": {
+    "absolute_paths_included": false,
+    "seed_values_included": false,
+    "model_values_included": false,
+    "private_raw_contents_included": false,
+    "objective_reductions_included": true,
+    "timing_values_included": false,
+    "holdout_seed_or_model_included": false,
+    "historical_raw_modified": false,
+    "selection_rerun": false,
+    "caveat": "Hashes and row-level status metadata bind private evidence without publishing its contents; provenance is partial where the upstream raw record is private."
+  }
+}

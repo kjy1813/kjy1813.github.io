@@ -1,0 +1,64 @@
+Internal ctest changing into directory: /tmp/zonal-sdv-r04-scale-build
+Test project /tmp/zonal-sdv-r04-scale-build
+      Start  1: workload_tests
+ 1/29 Test  #1: workload_tests ...........................   Passed    0.00 sec
+      Start  2: workload_contract_tests
+ 2/29 Test  #2: workload_contract_tests ..................   Passed    0.00 sec
+      Start  3: mapping_validator_tests
+ 3/29 Test  #3: mapping_validator_tests ..................   Passed    0.00 sec
+      Start  4: mapping_evaluator_tests
+ 4/29 Test  #4: mapping_evaluator_tests ..................   Passed    0.00 sec
+      Start  5: mapping_baseline_tests
+ 5/29 Test  #5: mapping_baseline_tests ...................   Passed    0.00 sec
+      Start  6: mapping_search_budget_tests
+ 6/29 Test  #6: mapping_search_budget_tests ..............   Passed    0.00 sec
+      Start  7: mapping_canonical_path_tests
+ 7/29 Test  #7: mapping_canonical_path_tests .............   Passed    0.00 sec
+      Start  8: mapping_path_comparison_tests
+ 8/29 Test  #8: mapping_path_comparison_tests ............   Passed    0.00 sec
+      Start  9: mapping_greedy_comparison_tests
+ 9/29 Test  #9: mapping_greedy_comparison_tests ..........   Passed    0.01 sec
+      Start 10: mapping_greedy_compare_cli_equivalence
+10/29 Test #10: mapping_greedy_compare_cli_equivalence ...   Passed    0.00 sec
+      Start 11: mapping_greedy_compare_cli_guard
+11/29 Test #11: mapping_greedy_compare_cli_guard .........   Passed    0.00 sec
+      Start 12: mapping_path_compare_cli_guard
+12/29 Test #12: mapping_path_compare_cli_guard ...........   Passed    0.00 sec
+      Start 13: mapping_benchmark_tests
+13/29 Test #13: mapping_benchmark_tests ..................   Passed    0.01 sec
+      Start 14: mapping_objective_fixture_tests
+14/29 Test #14: mapping_objective_fixture_tests ..........   Passed    0.00 sec
+      Start 15: mapping_objective_fixture_nominal_cli
+15/29 Test #15: mapping_objective_fixture_nominal_cli ....   Passed    0.01 sec
+      Start 16: mapping_objective_fixture_robust_cli
+16/29 Test #16: mapping_objective_fixture_robust_cli .....   Passed    0.00 sec
+      Start 17: mapping_solver_tests
+17/29 Test #17: mapping_solver_tests .....................   Passed    0.01 sec
+      Start 18: mapping_solver_fixture_tests
+18/29 Test #18: mapping_solver_fixture_tests .............   Passed    0.05 sec
+      Start 19: mapping_solver_bridge_options_tests
+19/29 Test #19: mapping_solver_bridge_options_tests ......   Passed    0.00 sec
+      Start 20: mapping_solver_bridge_cli
+20/29 Test #20: mapping_solver_bridge_cli ................   Passed    0.00 sec
+      Start 21: mapping_solver_bridge_sized_cli
+21/29 Test #21: mapping_solver_bridge_sized_cli ..........   Passed    0.00 sec
+      Start 22: mapping_objective_milp_status_tests
+22/29 Test #22: mapping_objective_milp_status_tests ......   Passed    0.21 sec
+      Start 23: mapping_milp_status_tests
+23/29 Test #23: mapping_milp_status_tests ................   Passed    0.17 sec
+      Start 24: mapping_holdout_tests
+24/29 Test #24: mapping_holdout_tests ....................   Passed    0.94 sec
+      Start 25: mapping_objective_milp_nominal
+25/29 Test #25: mapping_objective_milp_nominal ...........   Passed    0.50 sec
+      Start 26: mapping_objective_milp_robust
+26/29 Test #26: mapping_objective_milp_robust ............   Passed    0.51 sec
+      Start 27: mapping_milp_integration
+27/29 Test #27: mapping_milp_integration .................   Passed    4.30 sec
+      Start 28: mapping_benchmark_cli
+28/29 Test #28: mapping_benchmark_cli ....................   Passed    0.01 sec
+      Start 29: mapping_benchmark_provenance
+29/29 Test #29: mapping_benchmark_provenance .............   Passed   22.65 sec
+
+100% tests passed, 0 tests failed out of 29
+
+Total Test time (real) =  29.45 sec

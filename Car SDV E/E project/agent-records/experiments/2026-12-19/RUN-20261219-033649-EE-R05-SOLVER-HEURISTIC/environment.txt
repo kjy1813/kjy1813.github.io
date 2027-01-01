@@ -1,0 +1,17 @@
+Captured 2026-12-19 KST without changing system or runtime settings.
+Platform: NVIDIA Jetson AGX Orin, aarch64
+Kernel: Linux 6.8.12-1021-tegra
+Online CPUs: 12
+Process affinity before run: 0-11
+Benchmark command affinity: 8-11
+Power mode query: MODE_50W, mode ID 3
+Clock locking: not changed; dynamic clocks remain a limitation
+Memory observed after run: 65932357632 bytes total, 60883910656 bytes available, swap unused
+Compiler: GCC 13.3.0
+Python: 3.12.3
+NumPy: 1.26.4
+SciPy: 1.11.4
+Build: Release, workspace-local CMake 3.28.3 and Ninja 1.11.1
+Timing/resource observer: installed BusyBox `time -v`, full process
+Other benchmark activity: none per owner instruction; not independently monitored
+Install/global/runtime changes: none

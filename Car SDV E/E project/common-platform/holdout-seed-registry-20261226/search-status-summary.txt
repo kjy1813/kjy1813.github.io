@@ -1,0 +1,6 @@
+block counter excluded_status store_status_0 store_status_1 store_status_gt1 decision
+1 0 1 0 11 0 ACCEPT
+2 0 1 0 11 0 ACCEPT
+3 0 1 0 11 0 ACCEPT
+4 0 1 0 11 0 ACCEPT
+5 0 1 0 11 0 ACCEPT
