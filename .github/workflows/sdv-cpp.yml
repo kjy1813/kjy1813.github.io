@@ -37,10 +37,13 @@ jobs:
         project:
           - name: common-platform
             path: "Car SDV E/E project/common-platform"
+            required: true
           - name: sdv-integration
             path: "Car SDV E/E project/sdv-integration"
+            required: true
           - name: ee-architecture
             path: "Car SDV E/E project/ee-architecture"
+            required: false
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -48,12 +51,17 @@ jobs:
         id: project
         env:
           PROJECT_DIR: ${{ matrix.project.path }}
+          PROJECT_REQUIRED: ${{ matrix.project.required }}
         run: |
           if [[ -f "$PROJECT_DIR/CMakeLists.txt" ]]; then
             echo "has_cmake=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$PROJECT_REQUIRED" == "true" ]]; then
+            echo "::error::Required CMakeLists.txt missing: $PROJECT_DIR/CMakeLists.txt"
+            exit 1
           else
             echo "has_cmake=false" >> "$GITHUB_OUTPUT"
-            echo "No CMakeLists.txt yet; CI activates when this project adds a C++ target."
+            echo "::notice::Optional project $PROJECT_DIR has no CMakeLists.txt; configure, build, and test skipped."
+            echo "Optional project $PROJECT_DIR: configure, build, and test skipped (no CMakeLists.txt)." >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Configure
         if: ${{ steps.project.outputs.has_cmake == 'true' }}
@@ -72,4 +80,4 @@ jobs:
         if: ${{ steps.project.outputs.has_cmake == 'true' }}
         env:
           BUILD_DIR: build/${{ matrix.project.name }}
-        run: ctest --test-dir "$BUILD_DIR" --output-on-failure
+        run: ctest --test-dir "$BUILD_DIR" --output-on-failure --no-tests=error
