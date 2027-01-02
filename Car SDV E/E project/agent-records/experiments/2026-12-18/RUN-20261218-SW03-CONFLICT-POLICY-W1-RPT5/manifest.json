@@ -1,0 +1,194 @@
+{
+  "analysis": "analysis.json",
+  "analysis_version": "sw03-conflict-policy-v1",
+  "artifacts": [
+    {
+      "path": "analysis.json",
+      "sha256": "760d3a22cfdefc2078d434814262db5595632a65f49e542a38559f8867ed25ce"
+    },
+    {
+      "path": "analyze.py",
+      "sha256": "994dc4a077ed04290f7434b423cfc2d8ec30d6d5b59126db103911ace35e10f2"
+    },
+    {
+      "path": "config.json",
+      "sha256": "7a86e264339e81c8a9851061392bd4436745074f2ca6605c8080e4b98a3ee462"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-edf-W1-R1-20261218.csv",
+      "sha256": "36fb6bfe07bf6855fbcca474c801350f0d4fe7fa62a226197863829f717bfb9f"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-edf-W1-R2-20261218.csv",
+      "sha256": "5ff0f53cb13ff0638d70838fc3a36c60fc0345c2ca83ceebabcd91f6720e21ca"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-edf-W1-R3-20261218.csv",
+      "sha256": "03a4c905451d4a50971f78df352812274065c9f9e1d2b322a0de5b15effe1821"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-edf-W1-R4-20261218.csv",
+      "sha256": "8006362970e529ee39025b050f22407ad6edc2c40c7cdf2d6b0740e36adaf2c0"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-edf-W1-R5-20261218.csv",
+      "sha256": "96cd2237a264eaf29b44e37ec645ddb44970d736ae886c836e143c17df40727d"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-fifo-W1-R1-20261218.csv",
+      "sha256": "cf5ec1886888080fc64e3c551fca6c1b237688185f7befcab0b94f315f5ae032"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-fifo-W1-R2-20261218.csv",
+      "sha256": "089cd7fea623f7218b950d6f9f4793f5a2745e817953c54e802ccc17fcc8d084"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-fifo-W1-R3-20261218.csv",
+      "sha256": "e71f8d24f4d6a2416c4f8ec3f5dfe29db86bbb662333031ccd04982a59e1fc76"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-fifo-W1-R4-20261218.csv",
+      "sha256": "6742a6ba6f2c2fdfd5a80bd2212c0ad7ff406675543a34e800d753820aaf9b84"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-fifo-W1-R5-20261218.csv",
+      "sha256": "c00aaa51e87c31a0dbb36e776d4ab94b08dde558cef78566b96c26c2e4b2e86d"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-static-priority-W1-R1-20261218.csv",
+      "sha256": "f48f531b8067e590442699de4824340dde05e632039089fbc0284d2e805ba00d"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-static-priority-W1-R2-20261218.csv",
+      "sha256": "934468d18bb16717c96026c5b556461d01d1951b34b4bddabbe1e36f51ee9bce"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-static-priority-W1-R3-20261218.csv",
+      "sha256": "7611a3122a72afabaac9ff5951a7685c90c992d101bef00d2a04cb1cd85228ce"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-static-priority-W1-R4-20261218.csv",
+      "sha256": "a4d34081ecabc2d116130813a5f3ed881914fd2ea88d178a0edeb7fd4a51392c"
+    },
+    {
+      "path": "raw/SW03-CONFLICT-static-priority-W1-R5-20261218.csv",
+      "sha256": "04a2a3f4c68c9463ffbdc41cc798b3181744a1ff8acd23358a99aa63619e295c"
+    },
+    {
+      "path": "source_metadata.json",
+      "sha256": "3ecc838c218b4d70d487dcff1797694a154eaa96ddffad4cf3f1282841296023"
+    },
+    {
+      "path": "summary.md",
+      "sha256": "02d8251a4fea00d7ecaca72ba309686a7543d79fc4f5e927e1c40bcb0ef96daa"
+    },
+    {
+      "path": "test_analyze.py",
+      "sha256": "5b6cb53b5d3bdac554e27afc9fb840a0fecd399311e5eaadd72321c5904a59b5"
+    },
+    {
+      "path": "verify_archive.py",
+      "sha256": "c8fb95da28775f58a27c0526343858e155f2db4bc4b264b7515296b6f24379c4"
+    },
+    {
+      "path": "sha256sums.txt",
+      "sha256": "2b7d9f96974766f42cbb0cbac12fa04d390e6a41901c57a2e3556d2fd28f2102"
+    }
+  ],
+  "clock": {
+    "resolution_ns": 1,
+    "source": "CLOCK_MONOTONIC",
+    "uncertainty_ns": null,
+    "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+  },
+  "config": "config.json",
+  "decision_evidence": {
+    "by_policy": [
+      {
+        "actual_non_fifo_dequeues": 0,
+        "backlogged_dequeues": 158,
+        "policy": "fifo",
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 2,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 2,
+        "three_or_more_candidate_dequeues": 2,
+        "two_candidate_dequeues": 156
+      },
+      {
+        "actual_non_fifo_dequeues": 62,
+        "backlogged_dequeues": 181,
+        "policy": "static-priority",
+        "three_distinct_observed_edf": 0,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 5,
+        "three_distinct_prediction_cases": 5,
+        "three_or_more_candidate_dequeues": 5,
+        "two_candidate_dequeues": 176
+      },
+      {
+        "actual_non_fifo_dequeues": 172,
+        "backlogged_dequeues": 172,
+        "policy": "edf",
+        "three_distinct_observed_edf": 6,
+        "three_distinct_observed_fifo": 0,
+        "three_distinct_observed_other": 0,
+        "three_distinct_observed_static_priority": 0,
+        "three_distinct_prediction_cases": 6,
+        "three_or_more_candidate_dequeues": 6,
+        "two_candidate_dequeues": 166
+      }
+    ],
+    "definition": "Per run, candidates are not-yet-dequeued rows whose enqueue event precedes the actual dequeue. All three policies predict on that identical set; priority/deadline ties use minimum enqueue_order.",
+    "interpretation": "Thirteen same-candidate cases produced three distinct predictions; every observed choice matched its run label. Most backlogged pools contained only two jobs. No causal/general ranking claim."
+  },
+  "evidence_class": "MEASURED_SYNTHETIC_CPU_WORKLOAD",
+  "exit_code": 0,
+  "experiment_id": "SW03-CONFLICT-POLICY-W1-RPT5",
+  "integrity": {
+    "archived_result_source_digest_matches": 15,
+    "source_config_recorded_digest_matches": 15,
+    "source_manifest_digests_independently_computed": 15,
+    "source_manifest_external_digest_reference": "NOT_AVAILABLE",
+    "source_result_recorded_digest_matches": 15
+  },
+  "limitations": [
+    "Sequential cyclic-rotation order was not independently randomized",
+    "MODE_50W was a single pre-run point query",
+    "Clock uncertainty and sustained thermal state are unknown",
+    "Other users/system work may have been active; CPU affinity does not prove isolation",
+    "Trace overhead is included but not separately quantified",
+    "Most backlogged candidate pools contained only two jobs",
+    "Synthetic CPU-loop work is uncalibrated and not hard-real-time evidence",
+    "No causal or general policy-ranking claim is supported",
+    "Build-time source observation is not runtime-tree proof"
+  ],
+  "raw_archive": {
+    "byte_for_byte_source_hash_matches": 15,
+    "directory": "raw",
+    "file_count": 15
+  },
+  "run_id": "RUN-20261218-SW03-CONFLICT-POLICY-W1-RPT5",
+  "schema_version": 1,
+  "source_capture_method": "CMake build-time git observation; not runtime-tree proof",
+  "source_commit": "86dc68edc7e34e3c3e2bfc83a7943c8a496356b0",
+  "source_dirty": false,
+  "source_metadata": "source_metadata.json",
+  "source_run_count": 15,
+  "status": "PASS",
+  "template": false,
+  "terminal_conservation": {
+    "all_conditions_conserved": true,
+    "released": 1350,
+    "terminal": 1350
+  },
+  "trace": {
+    "collection_status": "COMPLETE for all source runs",
+    "loss_count": 0,
+    "telemetry_status": "COMPLETE for all source rows",
+    "timestamp_overhead": "included but not separately quantified"
+  },
+  "track": "SW"
+}

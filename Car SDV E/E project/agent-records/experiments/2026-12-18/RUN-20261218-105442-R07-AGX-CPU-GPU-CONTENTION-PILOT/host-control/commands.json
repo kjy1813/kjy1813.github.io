@@ -1,0 +1,40 @@
+{
+  "gpu": [
+    "$GPU_BUILD/runtime_contention_gpu",
+    "host-control",
+    "160",
+    "2500",
+    "2",
+    "16",
+    "1"
+  ],
+  "runtime": [
+    "$CPU_BUILD/runtime_baseline",
+    "contention-host-control",
+    "1",
+    "90",
+    "120000",
+    "1",
+    "128",
+    "edf",
+    "on",
+    "10000000",
+    "8000000",
+    "--bundle-output",
+    "$RUNTIME_TREE/Car SDV E/E project/agent-records/experiments/2026-12-18/RUN-20261218-105442-R07-AGX-CPU-GPU-CONTENTION-PILOT/host-control/cpu-bundle",
+    "--csv-output",
+    "$RUNTIME_TREE/Car SDV E/E project/agent-records/experiments/2026-12-18/RUN-20261218-105442-R07-AGX-CPU-GPU-CONTENTION-PILOT/host-control/cpu.csv",
+    "--seed",
+    "42",
+    "--trace-capacity",
+    "500",
+    "--admission-mode",
+    "same-release-batch",
+    "--task",
+    "A,30,10000000,8000000,0,1,1,90000",
+    "--task",
+    "B,30,10000000,5000000,0,9,1,210000",
+    "--task",
+    "C,30,10000000,2000000,0,3,1,120000"
+  ]
+}

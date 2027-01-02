@@ -1,0 +1,225 @@
+{
+  "analysis": "analysis.json",
+  "analysis_version": "sw03-mixed-policy-v1",
+  "artifacts": [
+    {
+      "path": "analysis.json",
+      "sha256": "8aa25a11474d2ffdbeed467efbf6602914bf8c0e052184cf14c2234ce8cfe2b1"
+    },
+    {
+      "path": "analyze.py",
+      "sha256": "2898779894fe87ecab021097b674eb43afe5cae04307bfcdc69de3055b5d7628"
+    },
+    {
+      "path": "config.json",
+      "sha256": "826fc592c7ec4f446587023b22e42452303df1e6fafeda40dcd930c0b0d6f8c7"
+    },
+    {
+      "path": "raw/SW03-CAL-100K-20261218.csv",
+      "sha256": "cb376ccc79591d501298333f863943bd7b88a67e36ab0045f6a0b1252be44ca4"
+    },
+    {
+      "path": "raw/SW03-CAL-10K-20261218.csv",
+      "sha256": "dcf7620d369448f37133d41884b7fcca8a458fbf36fb7f49a265235222e7962a"
+    },
+    {
+      "path": "raw/SW03-MIXED-edf-W1-R1-20261218.csv",
+      "sha256": "5bdcdd58e6d0f1911a27857358eb25458d72b832291816684e7892276bf1085e"
+    },
+    {
+      "path": "raw/SW03-MIXED-edf-W1-R2-20261218.csv",
+      "sha256": "7181a5ebd83ea77190b549b4ad0fac5a5ca34c97ee161eb5cc7e76559ef12dd5"
+    },
+    {
+      "path": "raw/SW03-MIXED-edf-W1-R3-20261218.csv",
+      "sha256": "89e20be11e84020a2b5bfdcead7797d033c62109c41289d5dbb8a961411d3ef9"
+    },
+    {
+      "path": "raw/SW03-MIXED-edf-W1-R4-20261218.csv",
+      "sha256": "e207ec662d614decfa4c92c5570599bf072eba22b99ae207864b3dae9f8a7401"
+    },
+    {
+      "path": "raw/SW03-MIXED-edf-W1-R5-20261218.csv",
+      "sha256": "7d12c98ab16037b8a8a62e6cb1a8818d0cdcdf2e74fd7467908584b0eb2a9c4b"
+    },
+    {
+      "path": "raw/SW03-MIXED-edf-W2-R1-20261218.csv",
+      "sha256": "f7e2d275c4b11575a00a1ac8510177a1e7d5bcecdbddee3f25b161087cf53378"
+    },
+    {
+      "path": "raw/SW03-MIXED-edf-W2-R2-20261218.csv",
+      "sha256": "baa5152d911347848144bff96b1e9a76848f5408eea6ec907b8b1b2738872a59"
+    },
+    {
+      "path": "raw/SW03-MIXED-edf-W2-R3-20261218.csv",
+      "sha256": "0ce9e9693bb944039a0f6e4c37063c8d1330b5b108cafacc9a07b48dd26950ed"
+    },
+    {
+      "path": "raw/SW03-MIXED-edf-W2-R4-20261218.csv",
+      "sha256": "923441cca4a214cff31aaef7639cc89deba0d6ec913dbdb9965428a9d61c4524"
+    },
+    {
+      "path": "raw/SW03-MIXED-edf-W2-R5-20261218.csv",
+      "sha256": "2b486334b7b66a09e1b72d561020a3d92e408dbe9a21bbb6f81f2f8fa1e3688c"
+    },
+    {
+      "path": "raw/SW03-MIXED-fifo-W1-R1-20261218.csv",
+      "sha256": "c2c3024d81395e13b9b4dc161420b8728af324f5ad0138ce6ec0790bc0d633d3"
+    },
+    {
+      "path": "raw/SW03-MIXED-fifo-W1-R2-20261218.csv",
+      "sha256": "dde951a970ac561767f69c4e0ba98fca9af2fd1a31c227d6e70ed42798501638"
+    },
+    {
+      "path": "raw/SW03-MIXED-fifo-W1-R3-20261218.csv",
+      "sha256": "0c8de0aa1f706cde95e5c783d9662a5f11d74ba35046ffef9fdb91c997510a89"
+    },
+    {
+      "path": "raw/SW03-MIXED-fifo-W1-R4-20261218.csv",
+      "sha256": "49c35c94a1528d0a925bafe4909ad1380dd79f4815b225b61c6582dd663b439e"
+    },
+    {
+      "path": "raw/SW03-MIXED-fifo-W1-R5-20261218.csv",
+      "sha256": "83337f77e26fa90a0aa03e7b8490a8360b39bf8ab7b14acf7796ed5cf4bc8911"
+    },
+    {
+      "path": "raw/SW03-MIXED-fifo-W2-R1-20261218.csv",
+      "sha256": "284ab03a4fc9a1f816cc291a034fe57c017a3e5ce996c8ee1ef70647f00deec2"
+    },
+    {
+      "path": "raw/SW03-MIXED-fifo-W2-R2-20261218.csv",
+      "sha256": "16ebe5413e62624137d14b75dc8ead66679a81d43dab1d5e25cb68595af95790"
+    },
+    {
+      "path": "raw/SW03-MIXED-fifo-W2-R3-20261218.csv",
+      "sha256": "d5c62db043d19f150e8f17a2a3e98ecf53a5b89cb9d31b72c9dac18217feeb05"
+    },
+    {
+      "path": "raw/SW03-MIXED-fifo-W2-R4-20261218.csv",
+      "sha256": "a3f34f535cf0df79771a1d2f030d9c24dfd3fd13b1f34ae051eb95c0edae4f1e"
+    },
+    {
+      "path": "raw/SW03-MIXED-fifo-W2-R5-20261218.csv",
+      "sha256": "e4e5205d3dc34c1e8eddb0e06adf3239685d4c96195463b52324c85f72f125e8"
+    },
+    {
+      "path": "raw/SW03-MIXED-static-priority-W1-R1-20261218.csv",
+      "sha256": "d4554b22dda2cc179c5e64c668d6f1c312b2e35cee1cfd7b05e2a5ab6c362f58"
+    },
+    {
+      "path": "raw/SW03-MIXED-static-priority-W1-R2-20261218.csv",
+      "sha256": "72fa3f33e8d23e76aff76083b2998d1321edb95cb5df4b84904aeeade1c1f4d0"
+    },
+    {
+      "path": "raw/SW03-MIXED-static-priority-W1-R3-20261218.csv",
+      "sha256": "2b89405fe1069618778e77368a31997cfbdc257deb69320c308dd693f9a61d4d"
+    },
+    {
+      "path": "raw/SW03-MIXED-static-priority-W1-R4-20261218.csv",
+      "sha256": "88f7f113129b42d5baf3cebc3258f3463af8a5153e334e1ea72b45bb862993a1"
+    },
+    {
+      "path": "raw/SW03-MIXED-static-priority-W1-R5-20261218.csv",
+      "sha256": "372ae744227b4b67ea16cefcdce9ba38e861039ad18997131be8dfa818249cab"
+    },
+    {
+      "path": "raw/SW03-MIXED-static-priority-W2-R1-20261218.csv",
+      "sha256": "147803f5e3f4878dc2c7f2ce5190084c3672eb9ce773f589ccd45c8a09268043"
+    },
+    {
+      "path": "raw/SW03-MIXED-static-priority-W2-R2-20261218.csv",
+      "sha256": "0f3586496bf8467b18cbe957c8560728e0185dd672473c4ebed7dc164c2199a9"
+    },
+    {
+      "path": "raw/SW03-MIXED-static-priority-W2-R3-20261218.csv",
+      "sha256": "8680d8dde2435eea81295b011e8a39bad0b620741dc03599034870b11e9b1c69"
+    },
+    {
+      "path": "raw/SW03-MIXED-static-priority-W2-R4-20261218.csv",
+      "sha256": "cce898560c18c72a3b5c277fd2b736c12e4b547a53f04a2c6e63bb974c7953d3"
+    },
+    {
+      "path": "raw/SW03-MIXED-static-priority-W2-R5-20261218.csv",
+      "sha256": "0e9a4693cc4ba790a078762c23805a02c0b77d78b570813c95e34e7e8aab5b7c"
+    },
+    {
+      "path": "source_metadata.json",
+      "sha256": "f9a215e3ed3a0246c45e3a3274dd324d2345277c7afbdddf02c13343bc1b74f1"
+    },
+    {
+      "path": "summary.md",
+      "sha256": "d4d360e466501a7a8c84d43103752266e909e466507ac151118095629776455e"
+    },
+    {
+      "path": "test_analyze.py",
+      "sha256": "723ebda45ae98b4b0f517a02e6dba4f8739400095e61d456dba6fd21054369b5"
+    },
+    {
+      "path": "verify_archive.py",
+      "sha256": "930d8e424ce0241cb08b490fe9f2ff8fffcadb0d48535fb1883a0033470cc354"
+    },
+    {
+      "path": "sha256sums.txt",
+      "sha256": "0005fedf59a39b99bb97cc57d53c9482dff0fe5221092f65a1bf35d32b3b3473"
+    }
+  ],
+  "calibration_run_count": 2,
+  "clock": {
+    "resolution_ns": 1,
+    "source": "CLOCK_MONOTONIC",
+    "uncertainty_ns": null,
+    "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+  },
+  "config": "config.json",
+  "evidence_class": "MEASURED_SYNTHETIC_CPU_WORKLOAD",
+  "exit_code": 0,
+  "experiment_id": "SW03-MIXED-POLICY-W12-RPT5",
+  "integrity": {
+    "archived_result_source_digest_matches": 32,
+    "source_config_recorded_digest_matches": 32,
+    "source_manifest_digests_independently_computed": 32,
+    "source_manifest_external_digest_reference": "NOT_AVAILABLE",
+    "source_result_recorded_digest_matches": 32
+  },
+  "limitations": [
+    "Sequential cyclic-rotation order was not independently randomized",
+    "No continuous thermal telemetry; MODE_50W and tegrastats were point reads only",
+    "Raw pre/post tegrastats values are absent from the 32 source bundles",
+    "One other busy core was observed before and after; host interference is unresolved",
+    "No scheduler ranking or causal attribution is supported",
+    "Synthetic CPU-loop work is not calibrated application work or hard-real-time evidence",
+    "Build-time source observation is not runtime-tree proof"
+  ],
+  "mixed_run_count": 30,
+  "raw_archive": {
+    "byte_for_byte_source_hash_matches": 32,
+    "directory": "raw",
+    "file_count": 32
+  },
+  "run_id": "RUN-20261218-SW03-MIXED-POLICY-W12-RPT5",
+  "schema_version": 1,
+  "selection_evidence": {
+    "backlogged_dequeues": 725,
+    "definition": "At each retained dequeue event, reconstruct all not-yet-dequeued rows whose enqueue event precedes it; backlog means at least two candidates; FIFO expects minimum enqueue_order.",
+    "distinguishable_non_fifo_dequeues": 0,
+    "interpretation": "Observed selections are FIFO-compatible; no non-FIFO decision can be distinguished and no internal-policy or scheduler-ranking claim is made."
+  },
+  "source_capture_method": "CMake build-time git observation; not runtime-tree proof",
+  "source_commit": "86dc68edc7e34e3c3e2bfc83a7943c8a496356b0",
+  "source_dirty": false,
+  "source_metadata": "source_metadata.json",
+  "source_run_count": 32,
+  "status": "PASS",
+  "template": false,
+  "terminal_conservation": {
+    "all_conditions_conserved": true,
+    "mixed_released": 2700,
+    "mixed_terminal": 2700
+  },
+  "trace": {
+    "collection_status": "COMPLETE for all source runs",
+    "loss_count": 0,
+    "telemetry_status": "COMPLETE for all source rows"
+  },
+  "track": "SW"
+}

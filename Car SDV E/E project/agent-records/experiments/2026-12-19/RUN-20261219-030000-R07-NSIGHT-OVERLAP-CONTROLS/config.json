@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "run_id": "RUN-20261219-030000-R07-NSIGHT-OVERLAP-CONTROLS",
+  "control_design": {
+    "negative": "GPU kernel completes before the CPU busy interval starts",
+    "positive": "GPU kernel is launched asynchronously before the CPU busy interval",
+    "bytes": 16777216,
+    "passes_per_kernel": 32,
+    "grid_blocks": 256,
+    "threads_per_block": 256,
+    "cpu_busy_duration_ms": 50
+  },
+  "execution": {
+    "unprofiled_repetitions": 1,
+    "profiled_repetitions": 1,
+    "parallel_benchmarks": false,
+    "condition_order": ["unprofiled", "profiled"]
+  },
+  "profiler": {
+    "product": "NVIDIA Nsight Systems",
+    "version": "2026.3.1.157-263138048394v0",
+    "trace": ["cuda", "nvtx", "osrt"],
+    "cuda_trace_scope": "process-tree",
+    "sample": "none",
+    "cpu_context_switch_scope": "process-tree",
+    "export": "sqlite"
+  },
+  "guardrails": {
+    "install_performed": false,
+    "security_or_kernel_setting_changed": false,
+    "power_or_clock_setting_changed": false,
+    "workload_rerun_after_result": false
+  }
+}

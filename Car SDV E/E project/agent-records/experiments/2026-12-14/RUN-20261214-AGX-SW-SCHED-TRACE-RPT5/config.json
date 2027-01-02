@@ -1,0 +1,43 @@
+{
+  "run_id": "RUN-20261214-AGX-SW-SCHED-TRACE-RPT5",
+  "source_commit": "6baac0727173b0e3387576e26bef30d84d1e376a",
+  "environment_id": "ENV-20261214-020543-AGX-ORIN-SW-RUNTIME",
+  "platform": "NVIDIA Jetson AGX Orin Developer Kit",
+  "power_mode": "MODE_50W (read-only query)",
+  "process_affinity": "CPUs 8-11 via taskset; frequency scaling remained enabled/unlocked",
+  "run_window_kst_from_artifact_mtimes": {
+    "first_csv_created": "2026-12-14T02:06:13.693726842+09:00",
+    "last_csv_created": "2026-12-14T02:06:59.906023219+09:00",
+    "note": "Filesystem creation times bracket artifact writing, not measured process start/end."
+  },
+  "workload": {
+    "repetitions_per_condition": 5,
+    "jobs_per_repetition": 10,
+    "period_ns": 1000000,
+    "relative_deadline_ns": 1000000,
+    "kind": "Synthetic CPU-only loop through runtime worker/service path",
+    "worker_count": null,
+    "queue_capacity": null,
+    "loop_iteration_input": null,
+    "seed": null,
+    "exact_invocation_argv": null
+  },
+  "conditions": [
+    {"file": "fifo-off.csv", "scheduler": "FIFO", "tracing": "off"},
+    {"file": "priority-off.csv", "scheduler": "static-priority", "tracing": "off"},
+    {"file": "edf-off.csv", "scheduler": "EDF", "tracing": "off"},
+    {"file": "edf-on.csv", "scheduler": "EDF", "tracing": "on"}
+  ],
+  "clock": {
+    "source": "CLOCK_MONOTONIC",
+    "resolution_ns": null,
+    "uncertainty_ns": null,
+    "uncertainty_note": "Not calibrated for these runs; an earlier diagnostic reported 1 ns resolution, but uncertainty remains unknown."
+  },
+  "limitations": [
+    "Worker count, queue capacity, CPU-loop iteration count, seed, and exact invocation arguments were not retained; do not treat this bundle as fully reproducible.",
+    "Condition ordering was fixed (FIFO, static priority, EDF tracing off, EDF tracing on); not randomized or alternated.",
+    "No run-local clock uncertainty, instrumentation-loss counter, sustained thermal trace, or acceptance threshold was recorded.",
+    "The synthetic loop is not calibrated application work and the results are not a hard-real-time guarantee."
+  ]
+}

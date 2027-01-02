@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "run_id": "RUN-20261219-031200-R07-LOAD-CALIBRATION",
+  "affinity_cpu": 11,
+  "operations_per_condition": 12,
+  "period_ns": 20000000,
+  "active_or_sleep_target_ns": 12000000,
+  "buffer_bytes": 16777216,
+  "conditions": [
+    {
+      "condition": "matched-host-control",
+      "thread_cpu_ns": {"count": 12, "minimum": 9952, "median": 23152.0, "p95": 27520, "maximum": 27520},
+      "work_wall_ns": {"count": 12, "minimum": 11996047, "median": 12699736.5, "p95": 14969977, "maximum": 14969977},
+      "release_lateness_ns": {"count": 12, "minimum": 61926, "median": 69703.0, "p95": 76919, "maximum": 76919},
+      "logical_access_bytes_total": 0,
+      "units_total": 0,
+      "deadline_overrun_count": 0
+    },
+    {
+      "condition": "cpu-compute",
+      "thread_cpu_ns": {"count": 12, "minimum": 11888960, "median": 11926816.0, "p95": 11936544, "maximum": 11936544},
+      "work_wall_ns": {"count": 12, "minimum": 11934637, "median": 11951725.5, "p95": 11959661, "maximum": 11959661},
+      "release_lateness_ns": {"count": 12, "minimum": 59565, "median": 64067.5, "p95": 77178, "maximum": 77178},
+      "logical_access_bytes_total": 192,
+      "units_total": 26771456,
+      "deadline_overrun_count": 0
+    },
+    {
+      "condition": "cpu-memory",
+      "thread_cpu_ns": {"count": 12, "minimum": 10595296, "median": 12505536.0, "p95": 14055776, "maximum": 14055776},
+      "work_wall_ns": {"count": 12, "minimum": 10660538, "median": 12539702.0, "p95": 14111532, "maximum": 14111532},
+      "release_lateness_ns": {"count": 12, "minimum": 58604, "median": 60569.0, "p95": 2268279, "maximum": 2268279},
+      "logical_access_bytes_total": 2147483648,
+      "units_total": 64,
+      "deadline_overrun_count": 0
+    }
+  ],
+  "distinction": "Compute performs dependent floating-point operations with only one logical buffer read/write per period. Memory performs repeated full 16 MiB contiguous read-modify-write sweeps. Control allocates the same buffer and follows the same periodic timing but sleeps during the 12 ms work window.",
+  "host_control_matching_limitation": "The control matches executable, affinity, allocation size, period, operation count, timing calls, and output path. It does not match active instruction count, cache traffic, memory bandwidth, or scheduler demand. These serial observations do not prove CPU-on-CPU overlap or causal interference.",
+  "logical_bytes_limitation": "Counts are source-level logical accesses. They are not physical DRAM bytes and do not account for caches, write allocation, prefetch, or compiler/vectorization effects."
+}

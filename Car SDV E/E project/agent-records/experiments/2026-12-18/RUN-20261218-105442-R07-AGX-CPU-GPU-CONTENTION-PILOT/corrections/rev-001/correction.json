@@ -1,0 +1,53 @@
+{
+  "correction_date": "2026-12-18",
+  "correction_revision": 1,
+  "device_execution_overlap": "UNPROVEN",
+  "original_manifest_sha256": "89cdfd3f64bdd3995ee60d9bea4556913b00912648e9c5cabaa59c0ea0fde3ed",
+  "raw_artifacts_changed": false,
+  "run_id": "RUN-20261218-105442-R07-AGX-CPU-GPU-CONTENTION-PILOT",
+  "status": "INVALID_ORIGINAL_ACCEPTANCE_GATE_EXPLORATORY_RAW_RETAINED",
+  "strict_reanalysis": {
+    "cpu-only": {
+      "cpu_conservation_ok": true,
+      "gpu_conservation_ok": true,
+      "validation_errors": []
+    },
+    "gpu-compute": {
+      "achieved_release_rate_hz": 400.01393356710486,
+      "cpu_conservation_ok": true,
+      "gpu_conservation_ok": true,
+      "release_lateness_max_ns": 86836,
+      "release_lateness_sum_ns": 10140851,
+      "release_overrun_count": 0,
+      "validation_errors": []
+    },
+    "gpu-memory": {
+      "achieved_release_rate_hz": 298.7396394439143,
+      "cpu_conservation_ok": true,
+      "gpu_conservation_ok": true,
+      "release_lateness_max_ns": 134838302,
+      "release_lateness_sum_ns": 12253454610,
+      "release_overrun_count": 158,
+      "validation_errors": []
+    },
+    "host-control": {
+      "achieved_release_rate_hz": 400.0184743123306,
+      "cpu_conservation_ok": true,
+      "gpu_conservation_ok": true,
+      "release_lateness_max_ns": 369145,
+      "release_lateness_sum_ns": 10982833,
+      "release_overrun_count": 0,
+      "validation_errors": []
+    }
+  },
+  "telemetry": {
+    "condition_comparison_valid": false,
+    "reason": "tegrastats samples have wall-clock text but no monotonic per-sample timestamps or workload-window alignment",
+    "scope": "UNALIGNED_FULL_COLLECTOR_LIFETIME"
+  },
+  "withdrawn_claims": [
+    "Host submit-to-slot-sync intersections prove concurrent GPU device and CPU execution",
+    "Configured 400 Hz is the achieved release rate for every paired condition",
+    "Pooled tegrastats distributions are condition-comparable"
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "analysis": "analysis.json",
+  "analysis_version": "sw03-reverse-policy-v1",
+  "artifacts": [
+    {
+      "path": "analysis.json",
+      "sha256": "5fcc156544548fee9463808e5df996c42288a9f06d94394b74aa777599fc2391"
+    },
+    {
+      "path": "analyze.py",
+      "sha256": "7f55e5ef97e629d5a78366ef79a36ac6fd6b5d4d837e182d5519af5fd9ef3dfa"
+    },
+    {
+      "path": "config.json",
+      "sha256": "a44cb0408919518ad7533b0bfc8ea854d684912ef5ba697c82cdc48a444fb7b1"
+    },
+    {
+      "path": "raw/SW03-REVERSE-edf-W1-R1-20261218.csv",
+      "sha256": "c7399582805ed9ea7d7b93cd1ac560f8f21bc8ea5c6de6475bb3028f63d405b9"
+    },
+    {
+      "path": "raw/SW03-REVERSE-edf-W1-R2-20261218.csv",
+      "sha256": "95317e17e5ab7fbc73949d6b3ddf89054afd5330ea3f4e9c1059650530f3fb42"
+    },
+    {
+      "path": "raw/SW03-REVERSE-edf-W1-R3-20261218.csv",
+      "sha256": "16b37fabe78418365d8af7c1095abcdc9bc4b78238beaf8b98c41c657a53bf2e"
+    },
+    {
+      "path": "raw/SW03-REVERSE-edf-W1-R4-20261218.csv",
+      "sha256": "4725b4974bbb1223dc409c4e9d1c03f6bdce65983b389f2640a15573b6ab47ec"
+    },
+    {
+      "path": "raw/SW03-REVERSE-edf-W1-R5-20261218.csv",
+      "sha256": "6c4df600d3130debf848ee20c89af63d49fc0df867a0b2805dd1a7bb3c5ea7fb"
+    },
+    {
+      "path": "raw/SW03-REVERSE-fifo-W1-R1-20261218.csv",
+      "sha256": "1bfa77fd33ea0d0957e6614b09b7b43c11461fab0093ae8b70db3e878cf6bf65"
+    },
+    {
+      "path": "raw/SW03-REVERSE-fifo-W1-R2-20261218.csv",
+      "sha256": "88a5690375449f956623bdd3149aea79de8e13367044e914df600b4e556044b3"
+    },
+    {
+      "path": "raw/SW03-REVERSE-fifo-W1-R3-20261218.csv",
+      "sha256": "1cc6637ab23e026185a6d9000966d9510df86e14c5fe3821732bdfa11ddec9ea"
+    },
+    {
+      "path": "raw/SW03-REVERSE-fifo-W1-R4-20261218.csv",
+      "sha256": "a350ff0bdcda448578b330f765ee2263bd8fe0ce3aea9749474a946bf3124839"
+    },
+    {
+      "path": "raw/SW03-REVERSE-fifo-W1-R5-20261218.csv",
+      "sha256": "331f112b9a735de044699f8b3ef0c59b8d22a05c2167ccb891f5a937aa05f395"
+    },
+    {
+      "path": "raw/SW03-REVERSE-static-priority-W1-R1-20261218.csv",
+      "sha256": "75f15a524724947b414aa536e0340777931599766446bbf32bad6bc9582c047a"
+    },
+    {
+      "path": "raw/SW03-REVERSE-static-priority-W1-R2-20261218.csv",
+      "sha256": "b6ca880706efa165358233d5e30b0dd95cbb43367d89fecdf2a205216ae94e0f"
+    },
+    {
+      "path": "raw/SW03-REVERSE-static-priority-W1-R3-20261218.csv",
+      "sha256": "c3ffa01afde6ff62cf343650af9e53fe3b82f003e896f2b8137673f629897d9a"
+    },
+    {
+      "path": "raw/SW03-REVERSE-static-priority-W1-R4-20261218.csv",
+      "sha256": "6d9b141b0e5742aed8eb74e4591f19e6f7de4e8aa58e196838a4bf8aac46c93a"
+    },
+    {
+      "path": "raw/SW03-REVERSE-static-priority-W1-R5-20261218.csv",
+      "sha256": "d3aa72602089b7f6b9102d6a35fb8e0502505ef3693f48f59ab8c1950dc993ec"
+    },
+    {
+      "path": "source_metadata.json",
+      "sha256": "542a33f4bc3ba65b1d1491b0d75194fcc95609e99b7e79b0dfaf27f9052ce588"
+    },
+    {
+      "path": "summary.md",
+      "sha256": "e3cf2be873f7201acb2a7ba85894870ca933adf4fb8ae7be005994bdb3225811"
+    },
+    {
+      "path": "test_analyze.py",
+      "sha256": "7a18c1d8a654ab2620a739bca7c397e9b721cbad46ccc8a1ce799b84c09a9a4b"
+    },
+    {
+      "path": "verify_archive.py",
+      "sha256": "c8fb95da28775f58a27c0526343858e155f2db4bc4b264b7515296b6f24379c4"
+    },
+    {
+      "path": "sha256sums.txt",
+      "sha256": "6a7a3c0051aafe0a7a48ab60879e312268237ab9f73f746970573e8c04a3b284"
+    }
+  ],
+  "clock": {
+    "resolution_ns": 1,
+    "source": "CLOCK_MONOTONIC",
+    "uncertainty_ns": null,
+    "worker_cpu_clock_source": "CLOCK_THREAD_CPUTIME_ID"
+  },
+  "config": "config.json",
+  "evidence_class": "MEASURED_SYNTHETIC_CPU_WORKLOAD",
+  "exit_code": 0,
+  "experiment_id": "SW03-REVERSE-POLICY-W1-RPT5",
+  "integrity": {
+    "archived_result_source_digest_matches": 15,
+    "source_config_recorded_digest_matches": 15,
+    "source_manifest_digests_independently_computed": 15,
+    "source_manifest_external_digest_reference": "NOT_AVAILABLE",
+    "source_result_recorded_digest_matches": 15
+  },
+  "limitations": [
+    "Sequential cyclic-rotation order was not independently randomized",
+    "Clock uncertainty, power mode, thermal state and other busy cores are unknown",
+    "Trace overhead is included but not separately quantified",
+    "No scheduler ranking or causal attribution is supported",
+    "Priority and deadline rankings are aligned, so static priority and EDF cannot be distinguished from each other",
+    "Synthetic CPU-loop work is uncalibrated and not hard-real-time evidence",
+    "Build-time source observation is not runtime-tree proof"
+  ],
+  "raw_archive": {
+    "byte_for_byte_source_hash_matches": 15,
+    "directory": "raw",
+    "file_count": 15
+  },
+  "run_id": "RUN-20261218-SW03-REVERSE-POLICY-W1-RPT5",
+  "schema_version": 1,
+  "selection_evidence": {
+    "by_policy": [
+      {
+        "backlogged_dequeues": 157,
+        "distinguishable_non_fifo_dequeues": 0,
+        "fifo_compatible_dequeues": 157,
+        "policy": "fifo",
+        "policy_preferred_dequeues": 157
+      },
+      {
+        "backlogged_dequeues": 155,
+        "distinguishable_non_fifo_dequeues": 155,
+        "fifo_compatible_dequeues": 0,
+        "policy": "static-priority",
+        "policy_preferred_dequeues": 155
+      },
+      {
+        "backlogged_dequeues": 154,
+        "distinguishable_non_fifo_dequeues": 154,
+        "fifo_compatible_dequeues": 0,
+        "policy": "edf",
+        "policy_preferred_dequeues": 154
+      }
+    ],
+    "definition": "Per run, before each retained dequeue, candidates are not-yet-dequeued rows whose enqueue event precedes the chosen dequeue; backlog requires at least two; FIFO expects minimum enqueue_order.",
+    "interpretation": "Static-priority and EDF labels demonstrate actual non-FIFO choices; aligned priority/deadline rankings prevent distinguishing those two policies from each other; no ranking or causal claim."
+  },
+  "source_capture_method": "CMake build-time git observation; not runtime-tree proof",
+  "source_commit": "86dc68edc7e34e3c3e2bfc83a7943c8a496356b0",
+  "source_dirty": false,
+  "source_metadata": "source_metadata.json",
+  "source_run_count": 15,
+  "status": "PASS",
+  "template": false,
+  "terminal_conservation": {
+    "all_conditions_conserved": true,
+    "released": 1125,
+    "terminal": 1125
+  },
+  "trace": {
+    "collection_status": "COMPLETE for all source runs",
+    "loss_count": 0,
+    "telemetry_status": "COMPLETE for all source rows",
+    "timestamp_overhead": "included but not separately quantified"
+  },
+  "track": "SW"
+}

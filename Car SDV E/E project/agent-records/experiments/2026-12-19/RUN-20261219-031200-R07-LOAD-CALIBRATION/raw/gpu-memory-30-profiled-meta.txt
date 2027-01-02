@@ -1,0 +1,13 @@
+label=gpu-memory-30
+mode=gpu-memory
+work_parameter=12
+operations=12
+period_us=20000
+in_flight=1
+data_mib=16
+profiler=on
+start_epoch_ns=1797617861404304941
+end_epoch_ns=1797617864310757424
+elapsed_ns=2906452483
+workload_exit=0
+telemetry_exit=0

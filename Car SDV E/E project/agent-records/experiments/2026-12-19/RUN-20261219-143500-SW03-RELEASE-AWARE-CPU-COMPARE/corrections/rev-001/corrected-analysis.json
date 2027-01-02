@@ -1,0 +1,4053 @@
+{
+  "correction_revision": 1,
+  "families": {
+    "ablation": {
+      "cost-slack/estimate-080": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 8883448,
+              "min": 6173331,
+              "n": 30,
+              "p50": 6971550,
+              "p95": 7939914,
+              "p99": 8527827
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 9337058,
+              "min": 6410269,
+              "n": 30,
+              "p50": 7392467,
+              "p95": 8436373,
+              "p99": 8876319
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 18338071,
+              "min": 13630199,
+              "n": 30,
+              "p50": 15205612,
+              "p95": 18335926,
+              "p99": 18336342
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 37296697,
+              "min": 28069402,
+              "n": 30,
+              "p50": 31023348,
+              "p95": 37213284,
+              "p99": 37231559
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 10496333,
+              "min": 7792649,
+              "n": 30,
+              "p50": 8704597,
+              "p95": 10487245,
+              "p99": 10487372
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 18224647,
+              "min": 13409829,
+              "n": 30,
+              "p50": 14874267,
+              "p95": 17886033,
+              "p99": 17944194
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 3,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 90,
+        "observed_job_count": 90,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 37296697,
+          "min": 6410269,
+          "n": 90,
+          "p50": 14874267,
+          "p95": 37009491,
+          "p99": 37231559
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 90,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 3,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A1-cost-slack-estimate-080",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A2-cost-slack-estimate-080",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A3-cost-slack-estimate-080",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 90
+        },
+        "unique_job_id_count": 90,
+        "worker_start_order_patterns": {
+          "ACB": 30
+        }
+      },
+      "cost-slack/estimate-120": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 9564000,
+              "min": 5842894,
+              "n": 30,
+              "p50": 9224988,
+              "p95": 9332253,
+              "p99": 9338205
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 50067126,
+              "min": 28882442,
+              "n": 30,
+              "p50": 48796114,
+              "p95": 49911108,
+              "p99": 50062911
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 25315028,
+              "min": 13639159,
+              "n": 30,
+              "p50": 25205073,
+              "p95": 25309332,
+              "p99": 25314036
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 40914491,
+              "min": 23024219,
+              "n": 30,
+              "p50": 39450037,
+              "p95": 40650407,
+              "p99": 40909988
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 14508803,
+              "min": 8220527,
+              "n": 30,
+              "p50": 13091951,
+              "p95": 14131294,
+              "p99": 14507522
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 14671537,
+              "min": 8365252,
+              "n": 30,
+              "p50": 13203891,
+              "p95": 14324499,
+              "p99": 14669577
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 31,
+          "min": 31,
+          "n": 3,
+          "p50": 31,
+          "p95": 31,
+          "p99": 31
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 90,
+        "observed_job_count": 90,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 50067126,
+          "min": 8365252,
+          "n": 90,
+          "p50": 31888365,
+          "p95": 49645248,
+          "p99": 50062911
+        },
+        "queue_high_water_max": 3,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 90,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 3,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A1-cost-slack-estimate-120",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A2-cost-slack-estimate-120",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A3-cost-slack-estimate-120",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 90
+        },
+        "unique_job_id_count": 90,
+        "worker_start_order_patterns": {
+          "CBA": 30
+        }
+      },
+      "cost-slack/guard-000": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 8493522,
+              "min": 5876303,
+              "n": 30,
+              "p50": 6956061,
+              "p95": 7943467,
+              "p99": 8292495
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 8936193,
+              "min": 6376636,
+              "n": 30,
+              "p50": 7451894,
+              "p95": 8434565,
+              "p99": 8575752
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 18386102,
+              "min": 13629559,
+              "n": 30,
+              "p50": 15187852,
+              "p95": 18330902,
+              "p99": 18331862
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 37293689,
+              "min": 27837020,
+              "n": 30,
+              "p50": 31057718,
+              "p95": 37261018,
+              "p99": 37273114
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 10484621,
+              "min": 7789992,
+              "n": 30,
+              "p50": 8687476,
+              "p95": 10482157,
+              "p99": 10482733
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 17942610,
+              "min": 13189381,
+              "n": 30,
+              "p50": 14851530,
+              "p95": 17925476,
+              "p99": 17930500
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 3,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 90,
+        "observed_job_count": 90,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 37293689,
+          "min": 6376636,
+          "n": 90,
+          "p50": 14851530,
+          "p95": 36708051,
+          "p99": 37273114
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 90,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 3,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A1-cost-slack-guard-000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A2-cost-slack-guard-000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A3-cost-slack-guard-000",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 90
+        },
+        "unique_job_id_count": 90,
+        "worker_start_order_patterns": {
+          "ACB": 30
+        }
+      },
+      "cost-slack/guard-1000": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 7948682,
+              "min": 5872047,
+              "n": 30,
+              "p50": 6973469,
+              "p95": 7918443,
+              "p99": 7919530
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 8491576,
+              "min": 6157717,
+              "n": 30,
+              "p50": 7304265,
+              "p95": 8396088,
+              "p99": 8488181
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 18354166,
+              "min": 13628663,
+              "n": 30,
+              "p50": 15209484,
+              "p95": 18351030,
+              "p99": 18351767
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 37374363,
+              "min": 27644695,
+              "n": 30,
+              "p50": 31074519,
+              "p95": 37278812,
+              "p99": 37358775
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 10501101,
+              "min": 7792168,
+              "n": 30,
+              "p50": 8699028,
+              "p95": 10498413,
+              "p99": 10499117
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 18026726,
+              "min": 12988830,
+              "n": 30,
+              "p50": 14844427,
+              "p95": 17924933,
+              "p99": 17991969
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 3,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 90,
+        "observed_job_count": 90,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 37374363,
+          "min": 6157717,
+          "n": 90,
+          "p50": 14844427,
+          "p95": 37036904,
+          "p99": 37358775
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 90,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 3,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A1-cost-slack-guard-1000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A2-cost-slack-guard-1000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A3-cost-slack-guard-1000",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 90
+        },
+        "unique_job_id_count": 90,
+        "worker_start_order_patterns": {
+          "ACB": 30
+        }
+      },
+      "cost-slack/jitter-000": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 8080076,
+              "min": 5862863,
+              "n": 30,
+              "p50": 6899101,
+              "p95": 7917515,
+              "p99": 7918411
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 8446191,
+              "min": 6121526,
+              "n": 30,
+              "p50": 7202372,
+              "p95": 8382713,
+              "p99": 8387449
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 18367415,
+              "min": 13630583,
+              "n": 30,
+              "p50": 15204555,
+              "p95": 18356918,
+              "p99": 18362423
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 37290557,
+              "min": 27770940,
+              "n": 30,
+              "p50": 30836829,
+              "p95": 37231852,
+              "p99": 37263901
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 10507214,
+              "min": 7792552,
+              "n": 30,
+              "p50": 8698485,
+              "p95": 10482925,
+              "p99": 10485836
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 17937671,
+              "min": 13125285,
+              "n": 30,
+              "p50": 14650454,
+              "p95": 17866853,
+              "p99": 17887462
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 3,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 90,
+        "observed_job_count": 90,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 37290557,
+          "min": 6121526,
+          "n": 90,
+          "p50": 14650454,
+          "p95": 35021921,
+          "p99": 37263901
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 90,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 3,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A1-cost-slack-jitter-000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A2-cost-slack-jitter-000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A3-cost-slack-jitter-000",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 90
+        },
+        "unique_job_id_count": 90,
+        "worker_start_order_patterns": {
+          "ACB": 30
+        }
+      },
+      "cost-slack/jitter-1000": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 7942922,
+              "min": 5862030,
+              "n": 30,
+              "p50": 6920637,
+              "p95": 7884234,
+              "p99": 7889898
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 8365497,
+              "min": 6117491,
+              "n": 30,
+              "p50": 7195038,
+              "p95": 8207443,
+              "p99": 8251831
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 18363063,
+              "min": 13633751,
+              "n": 30,
+              "p50": 15215212,
+              "p95": 18343062,
+              "p99": 18351319
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 37219996,
+              "min": 27700790,
+              "n": 30,
+              "p50": 30839549,
+              "p95": 37078486,
+              "p99": 37217405
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 10519438,
+              "min": 7794185,
+              "n": 30,
+              "p50": 8704821,
+              "p95": 10496461,
+              "p99": 10496941
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 17866245,
+              "min": 12949564,
+              "n": 30,
+              "p50": 14580624,
+              "p95": 17727488,
+              "p99": 17822886
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 3,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 90,
+        "observed_job_count": 90,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 37219996,
+          "min": 6117491,
+          "n": 90,
+          "p50": 14580624,
+          "p95": 36998152,
+          "p99": 37217405
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 90,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 3,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A1-cost-slack-jitter-1000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A2-cost-slack-jitter-1000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A3-cost-slack-jitter-1000",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 90
+        },
+        "unique_job_id_count": 90,
+        "worker_start_order_patterns": {
+          "ACB": 30
+        }
+      },
+      "cost-slack/lookahead-0500": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 7889290,
+              "min": 5843918,
+              "n": 30,
+              "p50": 6518360,
+              "p95": 7861705,
+              "p99": 7864202
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 37527042,
+              "min": 27593529,
+              "n": 30,
+              "p50": 30786469,
+              "p95": 37220478,
+              "p99": 37444640
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 18633403,
+              "min": 13652888,
+              "n": 30,
+              "p50": 15670386,
+              "p95": 18391735,
+              "p99": 18589850
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 19103178,
+              "min": 13928130,
+              "n": 30,
+              "p50": 15952697,
+              "p95": 18836903,
+              "p99": 19049450
+            }
+          },
+          "C": {
+            "deadline_miss_count": 18,
+            "handler_wall_ns": {
+              "max": 10509230,
+              "min": 7787241,
+              "n": 30,
+              "p50": 8685556,
+              "p95": 10484109,
+              "p99": 10487213
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 28646232,
+              "min": 20735819,
+              "n": 30,
+              "p50": 23267630,
+              "p95": 28349525,
+              "p99": 28568855
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 3,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 18,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 90,
+        "observed_job_count": 90,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 37527042,
+          "min": 13928130,
+          "n": 90,
+          "p50": 23267630,
+          "p95": 36972203,
+          "p99": 37444640
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 90,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 3,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A1-cost-slack-lookahead-0500",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A2-cost-slack-lookahead-0500",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A3-cost-slack-lookahead-0500",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 72,
+          "LATE": 18
+        },
+        "unique_job_id_count": 90,
+        "worker_start_order_patterns": {
+          "BCA": 30
+        }
+      },
+      "release-edf/estimate-080": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 9588705,
+              "min": 5846606,
+              "n": 30,
+              "p50": 9211515,
+              "p95": 9549664,
+              "p99": 9569473
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 50193858,
+              "min": 28623942,
+              "n": 30,
+              "p50": 46974065,
+              "p95": 49783406,
+              "p99": 49922931
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 25368596,
+              "min": 13651288,
+              "n": 30,
+              "p50": 23666430,
+              "p95": 25334131,
+              "p99": 25361555
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 40957414,
+              "min": 22755512,
+              "n": 30,
+              "p50": 37626003,
+              "p95": 40253294,
+              "p99": 40410707
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 14491682,
+              "min": 7965675,
+              "n": 30,
+              "p50": 13275922,
+              "p95": 13898202,
+              "p99": 13990491
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 14638674,
+              "min": 8084992,
+              "n": 30,
+              "p50": 13446652,
+              "p95": 14029058,
+              "p99": 14139175
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 31,
+          "min": 31,
+          "n": 3,
+          "p50": 31,
+          "p95": 31,
+          "p99": 31
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 90,
+        "observed_job_count": 90,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 50193858,
+          "min": 8084992,
+          "n": 90,
+          "p50": 32318641,
+          "p95": 49617682,
+          "p99": 49922931
+        },
+        "queue_high_water_max": 3,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 90,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 3,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A1-release-edf-estimate-080",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A2-release-edf-estimate-080",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A3-release-edf-estimate-080",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 90
+        },
+        "unique_job_id_count": 90,
+        "worker_start_order_patterns": {
+          "CBA": 30
+        }
+      },
+      "release-edf/estimate-120": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 9596705,
+              "min": 5841326,
+              "n": 30,
+              "p50": 9279260,
+              "p95": 9324957,
+              "p99": 9596641
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 49853918,
+              "min": 28775780,
+              "n": 30,
+              "p50": 48806925,
+              "p95": 49789189,
+              "p99": 49799793
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 25326227,
+              "min": 13644823,
+              "n": 30,
+              "p50": 25195698,
+              "p95": 25324307,
+              "p99": 25325971
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 40458920,
+              "min": 22918486,
+              "n": 30,
+              "p50": 39467727,
+              "p95": 40423434,
+              "p99": 40448468
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 14117885,
+              "min": 8103917,
+              "n": 30,
+              "p50": 13124528,
+              "p95": 14046268,
+              "p99": 14052989
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 14231061,
+              "min": 8252607,
+              "n": 30,
+              "p50": 13243804,
+              "p95": 14194680,
+              "p99": 14203970
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 31,
+          "min": 31,
+          "n": 3,
+          "p50": 31,
+          "p95": 31,
+          "p99": 31
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 90,
+        "observed_job_count": 90,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 49853918,
+          "min": 8252607,
+          "n": 90,
+          "p50": 32747602,
+          "p95": 49708909,
+          "p99": 49799793
+        },
+        "queue_high_water_max": 3,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 90,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 3,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A1-release-edf-estimate-120",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A2-release-edf-estimate-120",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A3-release-edf-estimate-120",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 90
+        },
+        "unique_job_id_count": 90,
+        "worker_start_order_patterns": {
+          "CBA": 30
+        }
+      },
+      "release-edf/guard-000": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 9529088,
+              "min": 5843055,
+              "n": 30,
+              "p50": 9181276,
+              "p95": 9519456,
+              "p99": 9520032
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 50223395,
+              "min": 29711926,
+              "n": 30,
+              "p50": 49298432,
+              "p95": 50136256,
+              "p99": 50165375
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 25338420,
+              "min": 14139358,
+              "n": 30,
+              "p50": 25198513,
+              "p95": 25327700,
+              "p99": 25327764
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 41014696,
+              "min": 23835239,
+              "n": 30,
+              "p50": 40158169,
+              "p95": 40950821,
+              "p99": 40969827
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 14523747,
+              "min": 8547026,
+              "n": 30,
+              "p50": 13686936,
+              "p95": 14497378,
+              "p99": 14518083
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 14726100,
+              "min": 8663336,
+              "n": 30,
+              "p50": 13812199,
+              "p95": 14665169,
+              "p99": 14687696
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 31,
+          "min": 31,
+          "n": 3,
+          "p50": 31,
+          "p95": 31,
+          "p99": 31
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 90,
+        "observed_job_count": 90,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 50223395,
+          "min": 8663336,
+          "n": 90,
+          "p50": 32994555,
+          "p95": 49808269,
+          "p99": 50165375
+        },
+        "queue_high_water_max": 3,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 90,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 3,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A1-release-edf-guard-000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A2-release-edf-guard-000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A3-release-edf-guard-000",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 90
+        },
+        "unique_job_id_count": 90,
+        "worker_start_order_patterns": {
+          "CBA": 30
+        }
+      },
+      "release-edf/guard-1000": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 9552224,
+              "min": 5841391,
+              "n": 30,
+              "p50": 9255356,
+              "p95": 9348062,
+              "p99": 9362366
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 50525192,
+              "min": 30319005,
+              "n": 30,
+              "p50": 49466900,
+              "p95": 50194432,
+              "p99": 50195969
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 25357269,
+              "min": 14284447,
+              "n": 30,
+              "p50": 25185105,
+              "p95": 25327443,
+              "p99": 25354356
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 41319468,
+              "min": 24454638,
+              "n": 30,
+              "p50": 40140122,
+              "p95": 40950595,
+              "p99": 40951204
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 14826919,
+              "min": 8416657,
+              "n": 30,
+              "p50": 13639383,
+              "p95": 14494274,
+              "p99": 14508611
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 15050520,
+              "min": 8526848,
+              "n": 30,
+              "p50": 13759877,
+              "p95": 14645360,
+              "p99": 14648112
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 31,
+          "min": 31,
+          "n": 3,
+          "p50": 31,
+          "p95": 31,
+          "p99": 31
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 90,
+        "observed_job_count": 90,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 50525192,
+          "min": 8526848,
+          "n": 90,
+          "p50": 33402560,
+          "p95": 49724981,
+          "p99": 50195969
+        },
+        "queue_high_water_max": 3,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 90,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 3,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A1-release-edf-guard-1000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A2-release-edf-guard-1000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A3-release-edf-guard-1000",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 90
+        },
+        "unique_job_id_count": 90,
+        "worker_start_order_patterns": {
+          "CBA": 30
+        }
+      },
+      "release-edf/jitter-000": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 9628385,
+              "min": 5846894,
+              "n": 30,
+              "p50": 9237884,
+              "p95": 9558848,
+              "p99": 9571489
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 52653365,
+              "min": 29039785,
+              "n": 30,
+              "p50": 48753039,
+              "p95": 49818236,
+              "p99": 52507950
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 27103435,
+              "min": 13670487,
+              "n": 30,
+              "p50": 25148465,
+              "p95": 25350708,
+              "p99": 27077324
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 43074901,
+              "min": 23173562,
+              "n": 30,
+              "p50": 39584571,
+              "p95": 40521567,
+              "p99": 42916333
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 14830151,
+              "min": 8337264,
+              "n": 30,
+              "p50": 13463861,
+              "p95": 14196351,
+              "p99": 14657508
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 14962377,
+              "min": 8477539,
+              "n": 30,
+              "p50": 13605287,
+              "p95": 14321357,
+              "p99": 14781057
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 31,
+          "min": 31,
+          "n": 3,
+          "p50": 31,
+          "p95": 31,
+          "p99": 31
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 90,
+        "observed_job_count": 90,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 52653365,
+          "min": 8477539,
+          "n": 90,
+          "p50": 32329005,
+          "p95": 49531377,
+          "p99": 52507950
+        },
+        "queue_high_water_max": 3,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 90,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 3,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A1-release-edf-jitter-000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A2-release-edf-jitter-000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A3-release-edf-jitter-000",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 90
+        },
+        "unique_job_id_count": 90,
+        "worker_start_order_patterns": {
+          "CBA": 30
+        }
+      },
+      "release-edf/jitter-1000": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 9598177,
+              "min": 5843502,
+              "n": 30,
+              "p50": 9286556,
+              "p95": 9547808,
+              "p99": 9560961
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 49945698,
+              "min": 30079001,
+              "n": 30,
+              "p50": 49312881,
+              "p95": 49776237,
+              "p99": 49794686
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 25279892,
+              "min": 14378049,
+              "n": 30,
+              "p50": 25154097,
+              "p95": 25243859,
+              "p99": 25269299
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 40589988,
+              "min": 24222187,
+              "n": 30,
+              "p50": 40303864,
+              "p95": 40452050,
+              "p99": 40497880
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 14180286,
+              "min": 8698101,
+              "n": 30,
+              "p50": 13942491,
+              "p95": 14123774,
+              "p99": 14131230
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 14344785,
+              "min": 8817706,
+              "n": 30,
+              "p50": 14059942,
+              "p95": 14258083,
+              "p99": 14298630
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 31,
+          "min": 31,
+          "n": 3,
+          "p50": 31,
+          "p95": 31,
+          "p99": 31
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 90,
+        "observed_job_count": 90,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 49945698,
+          "min": 8817706,
+          "n": 90,
+          "p50": 32423897,
+          "p95": 49722537,
+          "p99": 49794686
+        },
+        "queue_high_water_max": 3,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 90,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 3,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A1-release-edf-jitter-1000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A2-release-edf-jitter-1000",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A3-release-edf-jitter-1000",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 90
+        },
+        "unique_job_id_count": 90,
+        "worker_start_order_patterns": {
+          "CBA": 30
+        }
+      },
+      "release-edf/lookahead-0500": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 7865833,
+              "min": 5842351,
+              "n": 30,
+              "p50": 6512279,
+              "p95": 7860649,
+              "p99": 7862249
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 38169789,
+              "min": 27671959,
+              "n": 30,
+              "p50": 31277704,
+              "p95": 37270948,
+              "p99": 37389864
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 19243746,
+              "min": 13655096,
+              "n": 30,
+              "p50": 15594098,
+              "p95": 18398264,
+              "p99": 18716443
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 19773351,
+              "min": 13976767,
+              "n": 30,
+              "p50": 16037308,
+              "p95": 18855789,
+              "p99": 19004209
+            }
+          },
+          "C": {
+            "deadline_miss_count": 18,
+            "handler_wall_ns": {
+              "max": 10487852,
+              "min": 7788009,
+              "n": 30,
+              "p50": 8684853,
+              "p95": 10481356,
+              "p99": 10484717
+            },
+            "job_count": 30,
+            "response_ns": {
+              "max": 29298676,
+              "min": 20811272,
+              "n": 30,
+              "p50": 23754097,
+              "p95": 28387994,
+              "p99": 28515390
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 31,
+          "n": 3,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 18,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 90,
+        "observed_job_count": 90,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 38169789,
+          "min": 13976767,
+          "n": 90,
+          "p50": 23754097,
+          "p95": 37154868,
+          "p99": 37389864
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 90,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 3,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A1-release-edf-lookahead-0500",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A2-release-edf-lookahead-0500",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "A3-release-edf-lookahead-0500",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 72,
+          "LATE": 18
+        },
+        "unique_job_id_count": 90,
+        "worker_start_order_patterns": {
+          "BCA": 30
+        }
+      }
+    },
+    "main": {
+      "cost-slack/early": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 8337422,
+              "min": 5865166,
+              "n": 50,
+              "p50": 6942396,
+              "p95": 7890025,
+              "p99": 7900264
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 8834766,
+              "min": 6160517,
+              "n": 50,
+              "p50": 7392968,
+              "p95": 8358072,
+              "p99": 8379934
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 18367859,
+              "min": 13630933,
+              "n": 50,
+              "p50": 15258473,
+              "p95": 18359571,
+              "p99": 18365107
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 37258556,
+              "min": 27633538,
+              "n": 50,
+              "p50": 30999747,
+              "p95": 37216933,
+              "p99": 37232939
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 10508394,
+              "min": 7792455,
+              "n": 50,
+              "p50": 8715604,
+              "p95": 10482922,
+              "p99": 10483403
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 17885193,
+              "min": 12987085,
+              "n": 50,
+              "p50": 14833719,
+              "p95": 17854613,
+              "p99": 17873700
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 5,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 150,
+        "observed_job_count": 150,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 37258556,
+          "min": 6160517,
+          "n": 150,
+          "p50": 14833719,
+          "p95": 37099124,
+          "p99": 37222903
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 150,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 5,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B1-cost-slack-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B2-cost-slack-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B3-cost-slack-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B4-cost-slack-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B5-cost-slack-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 150
+        },
+        "unique_job_id_count": 150,
+        "worker_start_order_patterns": {
+          "ACB": 50
+        }
+      },
+      "cost-slack/late": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 7883080,
+              "min": 5840653,
+              "n": 50,
+              "p50": 6906843,
+              "p95": 7867912,
+              "p99": 7881609
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 38208439,
+              "min": 19801661,
+              "n": 50,
+              "p50": 32535521,
+              "p95": 37253963,
+              "p99": 37750464
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 19514114,
+              "min": 13647540,
+              "n": 50,
+              "p50": 16144086,
+              "p95": 18410707,
+              "p99": 19000380
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 19802403,
+              "min": 13921807,
+              "n": 50,
+              "p50": 16467546,
+              "p95": 18849719,
+              "p99": 19304363
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 10512140,
+              "min": 7789832,
+              "n": 50,
+              "p50": 9207834,
+              "p95": 10490891,
+              "p99": 10502444
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 15332911,
+              "min": 8131767,
+              "n": 50,
+              "p50": 12802382,
+              "p95": 14358339,
+              "p99": 14848439
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 5,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 150,
+        "observed_job_count": 150,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 38208439,
+          "min": 8131767,
+          "n": 150,
+          "p50": 16467546,
+          "p95": 37004833,
+          "p99": 37256613
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 150,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 5,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B1-cost-slack-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B2-cost-slack-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B3-cost-slack-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B4-cost-slack-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B5-cost-slack-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 150
+        },
+        "unique_job_id_count": 150,
+        "worker_start_order_patterns": {
+          "BAC": 17,
+          "BCA": 33
+        }
+      },
+      "edf-per-job/early": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 9471389,
+              "min": 5842541,
+              "n": 50,
+              "p50": 6707193,
+              "p95": 7889064,
+              "p99": 8470128
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 45076181,
+              "min": 6077805,
+              "n": 50,
+              "p50": 7599410,
+              "p95": 37180104,
+              "p99": 37209816
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 22095875,
+              "min": 13631701,
+              "n": 50,
+              "p50": 15390859,
+              "p95": 18394900,
+              "p99": 19710084
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 39655926,
+              "min": 14040061,
+              "n": 50,
+              "p50": 27912316,
+              "p95": 36972131,
+              "p99": 37275143
+            }
+          },
+          "C": {
+            "deadline_miss_count": 14,
+            "handler_wall_ns": {
+              "max": 13221518,
+              "min": 7791847,
+              "n": 50,
+              "p50": 8686003,
+              "p95": 10488619,
+              "p99": 11264884
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 34594456,
+              "min": 12896588,
+              "n": 50,
+              "p50": 16420020,
+              "p95": 28311008,
+              "p99": 28339536
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 31,
+          "n": 5,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 14,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 150,
+        "observed_job_count": 150,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 45076181,
+          "min": 6077805,
+          "n": 150,
+          "p50": 18749407,
+          "p95": 37038718,
+          "p99": 37275143
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 150,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 5,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B1-edf-per-job-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B2-edf-per-job-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B3-edf-per-job-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B4-edf-per-job-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B5-edf-per-job-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 136,
+          "LATE": 14
+        },
+        "unique_job_id_count": 150,
+        "worker_start_order_patterns": {
+          "ACB": 31,
+          "BCA": 19
+        }
+      },
+      "edf-per-job/late": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 9671777,
+              "min": 5843917,
+              "n": 50,
+              "p50": 6665465,
+              "p95": 7929001,
+              "p99": 8308847
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 37190842,
+              "min": 6072908,
+              "n": 50,
+              "p50": 8187743,
+              "p95": 37120841,
+              "p99": 37173015
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 18443315,
+              "min": 13633493,
+              "n": 50,
+              "p50": 15473068,
+              "p95": 18365715,
+              "p99": 18426259
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 26557490,
+              "min": 14023978,
+              "n": 50,
+              "p50": 19785353,
+              "p95": 26426847,
+              "p99": 26496092
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 10572076,
+              "min": 7786342,
+              "n": 50,
+              "p50": 8689747,
+              "p95": 10483116,
+              "p99": 10492619
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 22377547,
+              "min": 8646252,
+              "n": 50,
+              "p50": 14158461,
+              "p95": 21990920,
+              "p99": 22049212
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 5,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 150,
+        "observed_job_count": 150,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 37190842,
+          "min": 6072908,
+          "n": 150,
+          "p50": 16501049,
+          "p95": 32649295,
+          "p99": 37127483
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 150,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 5,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B1-edf-per-job-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B2-edf-per-job-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B3-edf-per-job-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B4-edf-per-job-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B5-edf-per-job-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 150
+        },
+        "unique_job_id_count": 150,
+        "worker_start_order_patterns": {
+          "ABC": 28,
+          "BAC": 9,
+          "BCA": 13
+        }
+      },
+      "edf/early": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 7878120,
+              "min": 5841005,
+              "n": 50,
+              "p50": 6904636,
+              "p95": 7862248,
+              "p99": 7863464
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 37256166,
+              "min": 27554457,
+              "n": 50,
+              "p50": 32570076,
+              "p95": 37215459,
+              "p99": 37241887
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 18388180,
+              "min": 13652405,
+              "n": 50,
+              "p50": 16129205,
+              "p95": 18382931,
+              "p99": 18386420
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 18876180,
+              "min": 13895467,
+              "n": 50,
+              "p50": 16398181,
+              "p95": 18840204,
+              "p99": 18865087
+            }
+          },
+          "C": {
+            "deadline_miss_count": 30,
+            "handler_wall_ns": {
+              "max": 10509387,
+              "min": 7785864,
+              "n": 50,
+              "p50": 9204409,
+              "p95": 10482155,
+              "p99": 10504907
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 28370814,
+              "min": 20700972,
+              "n": 50,
+              "p50": 24626944,
+              "p95": 28348667,
+              "p99": 28370231
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 5,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 30,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 150,
+        "observed_job_count": 150,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 37256166,
+          "min": 13895467,
+          "n": 150,
+          "p50": 24626944,
+          "p95": 37128882,
+          "p99": 37231347
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 150,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 5,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B1-edf-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B2-edf-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B3-edf-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B4-edf-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B5-edf-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 120,
+          "LATE": 30
+        },
+        "unique_job_id_count": 150,
+        "worker_start_order_patterns": {
+          "BCA": 50
+        }
+      },
+      "edf/late": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 7875816,
+              "min": 5840557,
+              "n": 50,
+              "p50": 6534966,
+              "p95": 7861225,
+              "p99": 7862536
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 37409639,
+              "min": 19811506,
+              "n": 50,
+              "p50": 31079848,
+              "p95": 37220690,
+              "p99": 37264236
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 18466131,
+              "min": 13645108,
+              "n": 50,
+              "p50": 15391084,
+              "p95": 18387220,
+              "p99": 18397909
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 19023188,
+              "min": 13931108,
+              "n": 50,
+              "p50": 15800862,
+              "p95": 18854622,
+              "p99": 18889689
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 10505387,
+              "min": 7785831,
+              "n": 50,
+              "p50": 8706547,
+              "p95": 10483819,
+              "p99": 10497803
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 14693543,
+              "min": 8449944,
+              "n": 50,
+              "p50": 12772004,
+              "p95": 14359323,
+              "p99": 14540191
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 5,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 150,
+        "observed_job_count": 150,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 37409639,
+          "min": 8449944,
+          "n": 150,
+          "p50": 15800862,
+          "p95": 37027552,
+          "p99": 37223907
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 150,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 5,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B1-edf-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B2-edf-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B3-edf-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B4-edf-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B5-edf-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 150
+        },
+        "unique_job_id_count": 150,
+        "worker_start_order_patterns": {
+          "BAC": 20,
+          "BCA": 30
+        }
+      },
+      "fifo/early": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 8216460,
+              "min": 5853934,
+              "n": 50,
+              "p50": 6924988,
+              "p95": 7913354,
+              "p99": 7946666
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 8557446,
+              "min": 6070900,
+              "n": 50,
+              "p50": 7133407,
+              "p95": 8314994,
+              "p99": 8326318
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 18486614,
+              "min": 13632020,
+              "n": 50,
+              "p50": 15207754,
+              "p95": 18350483,
+              "p99": 18362964
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 26901368,
+              "min": 19724361,
+              "n": 50,
+              "p50": 22187585,
+              "p95": 26674902,
+              "p99": 26687713
+            }
+          },
+          "C": {
+            "deadline_miss_count": 50,
+            "handler_wall_ns": {
+              "max": 10559052,
+              "min": 7789383,
+              "n": 50,
+              "p50": 8689907,
+              "p95": 10487435,
+              "p99": 10510699
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 36400258,
+              "min": 26563025,
+              "n": 50,
+              "p50": 29874708,
+              "p95": 36167745,
+              "p99": 36258750
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 5,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 50,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 150,
+        "observed_job_count": 150,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 36400258,
+          "min": 6070900,
+          "n": 150,
+          "p50": 22187585,
+          "p95": 35934300,
+          "p99": 36181132
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 150,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 5,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B1-fifo-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B2-fifo-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B3-fifo-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B4-fifo-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B5-fifo-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 100,
+          "LATE": 50
+        },
+        "unique_job_id_count": 150,
+        "worker_start_order_patterns": {
+          "ABC": 50
+        }
+      },
+      "fifo/late": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 8533169,
+              "min": 5858541,
+              "n": 50,
+              "p50": 6933051,
+              "p95": 7931625,
+              "p99": 8048299
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 8916757,
+              "min": 6101228,
+              "n": 50,
+              "p50": 7326198,
+              "p95": 8383775,
+              "p99": 8425219
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 18366387,
+              "min": 13629428,
+              "n": 50,
+              "p50": 15219946,
+              "p95": 18338931,
+              "p99": 18366292
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 26774709,
+              "min": 19751073,
+              "n": 50,
+              "p50": 22149680,
+              "p95": 26699339,
+              "p99": 26769359
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 10483147,
+              "min": 7788615,
+              "n": 50,
+              "p50": 8683187,
+              "p95": 10480683,
+              "p99": 10482251
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 22257311,
+              "min": 12571433,
+              "n": 50,
+              "p50": 15837923,
+              "p95": 22189788,
+              "p99": 22251417
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 5,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 150,
+        "observed_job_count": 150,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 26774709,
+          "min": 6101228,
+          "n": 150,
+          "p50": 15837923,
+          "p95": 26623540,
+          "p99": 26740115
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 150,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 5,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B1-fifo-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B2-fifo-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B3-fifo-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B4-fifo-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B5-fifo-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 150
+        },
+        "unique_job_id_count": 150,
+        "worker_start_order_patterns": {
+          "ABC": 50
+        }
+      },
+      "release-edf/early": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 9654784,
+              "min": 5842317,
+              "n": 50,
+              "p50": 9207931,
+              "p95": 9558783,
+              "p99": 9617695
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 50136273,
+              "min": 29571084,
+              "n": 50,
+              "p50": 47413642,
+              "p95": 49998617,
+              "p99": 50034383
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 25395633,
+              "min": 14119228,
+              "n": 50,
+              "p50": 24612069,
+              "p95": 25349712,
+              "p99": 25369265
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 40694899,
+              "min": 23705982,
+              "n": 50,
+              "p50": 38480852,
+              "p95": 40499996,
+              "p99": 40663475
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 14129371,
+              "min": 8210316,
+              "n": 50,
+              "p50": 13053229,
+              "p95": 14051546,
+              "p99": 14111035
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 14277764,
+              "min": 8346376,
+              "n": 50,
+              "p50": 13185406,
+              "p95": 14186532,
+              "p99": 14274338
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 31,
+          "min": 31,
+          "n": 5,
+          "p50": 31,
+          "p95": 31,
+          "p99": 31
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 150,
+        "observed_job_count": 150,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 50136273,
+          "min": 8346376,
+          "n": 150,
+          "p50": 32000344,
+          "p95": 49626089,
+          "p99": 49999056
+        },
+        "queue_high_water_max": 3,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 150,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 5,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B1-release-edf-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B2-release-edf-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B3-release-edf-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B4-release-edf-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B5-release-edf-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 150
+        },
+        "unique_job_id_count": 150,
+        "worker_start_order_patterns": {
+          "CBA": 50
+        }
+      },
+      "release-edf/late": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 7865672,
+              "min": 5844173,
+              "n": 50,
+              "p50": 6907835,
+              "p95": 7864520,
+              "p99": 7865416
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 37492875,
+              "min": 19762904,
+              "n": 50,
+              "p50": 32548278,
+              "p95": 37223385,
+              "p99": 37255863
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 18748728,
+              "min": 13645845,
+              "n": 50,
+              "p50": 16139094,
+              "p95": 18413011,
+              "p99": 18642966
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 19072503,
+              "min": 13875484,
+              "n": 50,
+              "p50": 16385665,
+              "p95": 18829129,
+              "p99": 18873327
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 10507659,
+              "min": 7789959,
+              "n": 50,
+              "p50": 9207674,
+              "p95": 10496202,
+              "p99": 10505931
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 14614275,
+              "min": 8188311,
+              "n": 50,
+              "p50": 13050857,
+              "p95": 14348305,
+              "p99": 14381210
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 5,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 150,
+        "observed_job_count": 150,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 37492875,
+          "min": 8188311,
+          "n": 150,
+          "p50": 16385665,
+          "p95": 37024641,
+          "p99": 37252226
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 150,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 5,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B1-release-edf-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B2-release-edf-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B3-release-edf-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B4-release-edf-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B5-release-edf-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 150
+        },
+        "unique_job_id_count": 150,
+        "worker_start_order_patterns": {
+          "BAC": 17,
+          "BCA": 33
+        }
+      },
+      "static-priority/early": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 8453392,
+              "min": 5840909,
+              "n": 50,
+              "p50": 6907483,
+              "p95": 7862472,
+              "p99": 7884200
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 39672624,
+              "min": 27570941,
+              "n": 50,
+              "p50": 32737011,
+              "p95": 37159583,
+              "p99": 37189937
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 19729510,
+              "min": 13649108,
+              "n": 50,
+              "p50": 16159575,
+              "p95": 18377874,
+              "p99": 18401907
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 19933898,
+              "min": 13904872,
+              "n": 50,
+              "p50": 16566270,
+              "p95": 18792510,
+              "p99": 18797726
+            }
+          },
+          "C": {
+            "deadline_miss_count": 35,
+            "handler_wall_ns": {
+              "max": 11254709,
+              "min": 7786951,
+              "n": 50,
+              "p50": 9219738,
+              "p95": 10496619,
+              "p99": 10504619
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 30201887,
+              "min": 20713328,
+              "n": 50,
+              "p50": 24811480,
+              "p95": 28290679,
+              "p99": 28316937
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 31,
+          "n": 5,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 35,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 150,
+        "observed_job_count": 150,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 39672624,
+          "min": 13904872,
+          "n": 150,
+          "p50": 24811480,
+          "p95": 37016605,
+          "p99": 37160369
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 150,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 5,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B1-static-priority-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B2-static-priority-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B3-static-priority-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B4-static-priority-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B5-static-priority-early",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 115,
+          "LATE": 35
+        },
+        "unique_job_id_count": 150,
+        "worker_start_order_patterns": {
+          "BCA": 50
+        }
+      },
+      "static-priority/late": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 8453520,
+              "min": 5840109,
+              "n": 50,
+              "p50": 6907548,
+              "p95": 8440688,
+              "p99": 8446128
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 39936491,
+              "min": 19802871,
+              "n": 50,
+              "p50": 32763133,
+              "p95": 39676640,
+              "p99": 39934783
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 19790406,
+              "min": 13667189,
+              "n": 50,
+              "p50": 16190517,
+              "p95": 19724837,
+              "p99": 19739333
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 20206214,
+              "min": 13922857,
+              "n": 50,
+              "p50": 16613575,
+              "p95": 19944795,
+              "p99": 20197177
+            }
+          },
+          "C": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 11272470,
+              "min": 7785287,
+              "n": 50,
+              "p50": 9206683,
+              "p95": 11256565,
+              "p99": 11261269
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 16486907,
+              "min": 8772160,
+              "n": 50,
+              "p50": 13427101,
+              "p95": 16215408,
+              "p99": 16483279
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 31,
+          "n": 5,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 0,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 150,
+        "observed_job_count": 150,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 39936491,
+          "min": 8772160,
+          "n": 150,
+          "p50": 16613575,
+          "p95": 37210369,
+          "p99": 39793942
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 150,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 5,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B1-static-priority-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B2-static-priority-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B3-static-priority-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B4-static-priority-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "B5-static-priority-late",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 150
+        },
+        "unique_job_id_count": 150,
+        "worker_start_order_patterns": {
+          "BAC": 18,
+          "BCA": 32
+        }
+      }
+    },
+    "trace": {
+      "edf/off": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 7868393,
+              "min": 5839950,
+              "n": 50,
+              "p50": 6512856,
+              "p95": 7860841,
+              "p99": 7867562
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 37414855,
+              "min": 27519705,
+              "n": 50,
+              "p50": 32507806,
+              "p95": 37153189,
+              "p99": 37217120
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 18648891,
+              "min": 13654775,
+              "n": 50,
+              "p50": 15835285,
+              "p95": 18399832,
+              "p99": 18561978
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 19060976,
+              "min": 13847265,
+              "n": 50,
+              "p50": 16185123,
+              "p95": 18798318,
+              "p99": 18862921
+            }
+          },
+          "C": {
+            "deadline_miss_count": 30,
+            "handler_wall_ns": {
+              "max": 10493005,
+              "min": 7791145,
+              "n": 50,
+              "p50": 9206524,
+              "p95": 10487597,
+              "p99": 10488557
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 28552189,
+              "min": 20655466,
+              "n": 50,
+              "p50": 24566721,
+              "p95": 28287321,
+              "p99": 28355094
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 32,
+          "n": 5,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 30,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 150,
+        "observed_job_count": 150,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 37414855,
+          "min": 13847265,
+          "n": 150,
+          "p50": 24566721,
+          "p95": 37054813,
+          "p99": 37161162
+        },
+        "queue_high_water_max": null,
+        "recorded_dequeue_to_start_ns": {
+          "n": 0
+        },
+        "run_count": 5,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "T1-edf-off",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "T2-edf-off",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "T3-edf-off",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "T4-edf-off",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "T5-edf-off",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 120,
+          "LATE": 30
+        },
+        "unique_job_id_count": 150,
+        "worker_start_order_patterns": {}
+      },
+      "edf/on": {
+        "all_config_sha256_valid": true,
+        "all_embedded_configs_equal_files": true,
+        "all_manifests_pass": true,
+        "all_result_sha256_valid": true,
+        "by_task": {
+          "A": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 7872106,
+              "min": 5841614,
+              "n": 50,
+              "p50": 6515032,
+              "p95": 7863050,
+              "p99": 7871402
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 37959505,
+              "min": 27599259,
+              "n": 50,
+              "p50": 30907627,
+              "p95": 37185255,
+              "p99": 37226854
+            }
+          },
+          "B": {
+            "deadline_miss_count": 0,
+            "handler_wall_ns": {
+              "max": 19384133,
+              "min": 13652504,
+              "n": 50,
+              "p50": 15700851,
+              "p95": 18420504,
+              "p99": 18456153
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 19588122,
+              "min": 13926563,
+              "n": 50,
+              "p50": 15955935,
+              "p95": 18821552,
+              "p99": 18862127
+            }
+          },
+          "C": {
+            "deadline_miss_count": 30,
+            "handler_wall_ns": {
+              "max": 10484909,
+              "min": 7789129,
+              "n": 50,
+              "p50": 8690709,
+              "p95": 10483277,
+              "p99": 10484173
+            },
+            "job_count": 50,
+            "response_ns": {
+              "max": 29090183,
+              "min": 20743692,
+              "n": 50,
+              "p50": 23388756,
+              "p95": 28318109,
+              "p99": 28358684
+            }
+          }
+        },
+        "completed_rows_per_second_over_release_to_final_completion_drain": {
+          "max": 32,
+          "min": 31,
+          "n": 5,
+          "p50": 32,
+          "p95": 32,
+          "p99": 32
+        },
+        "completion_rate_includes_drain": true,
+        "deadline_miss_count": 30,
+        "decision_overhead_ns": null,
+        "decision_overhead_status": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+        "expected_job_count": 150,
+        "observed_job_count": 150,
+        "pooled_percentile_status": "DESCRIPTIVE_DIAGNOSTIC_REPETITIONS_NOT_JOBS_ARE_INDEPENDENT",
+        "pooled_response_ns_diagnostic_only": {
+          "max": 37959505,
+          "min": 13926563,
+          "n": 150,
+          "p50": 23388756,
+          "p95": 37058823,
+          "p99": 37206820
+        },
+        "queue_high_water_max": 2,
+        "recorded_dequeue_to_start_ns": {
+          "max": 0,
+          "min": 0,
+          "n": 150,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "run_count": 5,
+        "run_validation": [
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "T1-edf-on",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "T2-edf-on",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "T3-edf-on",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "T4-edf-on",
+            "unique_job_id_count": 30,
+            "valid": true
+          },
+          {
+            "configured_expected_job_count": 30,
+            "expanded_expected_job_count": 30,
+            "observed_job_count": 30,
+            "run_tag": "T5-edf-on",
+            "unique_job_id_count": 30,
+            "valid": true
+          }
+        ],
+        "semantic_configs_equal_within_condition": true,
+        "strict_identity_and_terminal_conservation": true,
+        "terminal": {
+          "COMPLETED_ON_TIME": 120,
+          "LATE": 30
+        },
+        "unique_job_id_count": 150,
+        "worker_start_order_patterns": {
+          "BCA": 50
+        }
+      }
+    }
+  },
+  "original_analysis_sha256": "668b017236af4a7583ba5d19d36bcb778c6ea3d8f37a34fdbb1e9cdcc78be958",
+  "schema_version": 2
+}

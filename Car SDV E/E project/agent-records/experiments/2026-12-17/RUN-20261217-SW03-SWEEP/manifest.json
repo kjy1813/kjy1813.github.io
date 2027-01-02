@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "template": false,
+  "run_id": "RUN-20261217-SW03-SWEEP",
+  "experiment_id": "SW03-SWEEP",
+  "track": "SW",
+  "evidence_class": "MEASURED_SYNTHETIC_CPU_WORKLOAD",
+  "status": "PASS",
+  "exit_code": 0,
+  "source_commit": "27b1780a5e1c1b25e4b4fcb490798d4d450b3b6b",
+  "source_dirty": false,
+  "platform": "NVIDIA Jetson AGX Orin Developer Kit",
+  "os": "Ubuntu 24.04.4 LTS",
+  "kernel": "6.8.12-1021-tegra",
+  "toolchain": "GNU 13.3.0",
+  "build": "C++17; Ninja",
+  "source_capture_time_utc": "2026-12-17T13:15:01Z",
+  "source_capture_time_kst": "2026-12-17T22:15:01+09:00",
+  "source_capture_method": "CMake configure-time git observation; not a runtime-tree observation",
+  "source_per_run": [
+    {
+      "run_id": "SW03-SWEEP-LOW-20261217",
+      "start_time_utc": "2026-12-17T13:15:18Z",
+      "end_time_utc": "2026-12-17T13:15:19Z",
+      "start_time_kst": "2026-12-17T22:15:18+09:00",
+      "end_time_kst": "2026-12-17T22:15:19+09:00",
+      "normalized_config_sha256": "af74d836f872ac496fe3bc2e5268a24e018da47378e77ce7f1ab5283a7bc4403",
+      "trace_event_count": 0,
+      "trace_loss_count": 0,
+      "invocation_argv_sanitized": ["[REDACTED_EXECUTABLE]", "SW03-SWEEP-LOW-20261217", "5", "200", "1000", "1", "256", "fifo", "off", "1000000", "1000000", "--seed", "42", "--bundle-output", "[REDACTED_BUNDLE_OUTPUT]"]
+    },
+    {
+      "run_id": "SW03-SWEEP-HIGH-20261217",
+      "start_time_utc": "2026-12-17T13:15:33Z",
+      "end_time_utc": "2026-12-17T13:15:34Z",
+      "start_time_kst": "2026-12-17T22:15:33+09:00",
+      "end_time_kst": "2026-12-17T22:15:34+09:00",
+      "normalized_config_sha256": "d629cfee2902b54dbce67acb8046e0a46297597590974423a2d04708ccb87b05",
+      "trace_event_count": 0,
+      "trace_loss_count": 0,
+      "invocation_argv_sanitized": ["[REDACTED_EXECUTABLE]", "SW03-SWEEP-HIGH-20261217", "5", "200", "100000", "1", "256", "fifo", "off", "1000000", "1000000", "--seed", "42", "--bundle-output", "[REDACTED_BUNDLE_OUTPUT]"]
+    }
+  ],
+  "aggregate_config_path": "config.json",
+  "aggregate_config_provenance": "Sanitized aggregate config; original per-run normalized config hashes are recorded in config.json and source_per_run.",
+  "condition_order": ["low", "high"],
+  "order_randomized": false,
+  "repetitions_per_condition": 5,
+  "jobs_per_repetition": 200,
+  "workers": 1,
+  "queue_capacity": 256,
+  "policy": "fifo",
+  "tracing_enabled": false,
+  "seed": 42,
+  "period_ns": 1000000,
+  "relative_deadline_ns": 1000000,
+  "clock_source": "CLOCK_MONOTONIC",
+  "clock_resolution_ns": 1,
+  "clock_uncertainty_ns": null,
+  "power_mode": "MODE_50W point query only; no power or clock setting change",
+  "thermal_summary": "UNKNOWN",
+  "metric_definition": "cpu_work_ns is the wall-clock interval recorded around synthetic CPU work, not a CPU-time measurement",
+  "observed_counts": {
+    "low": {"rows": 1000, "completed_on_time": 1000, "late": 0, "dropped": 0, "deadline_misses": 0},
+    "high": {"rows": 1000, "completed_on_time": 0, "late": 1000, "dropped": 0, "deadline_misses": 1000}
+  },
+  "artifacts": [
+    {"path": "config.json", "sha256": "37d6a0eaf0b7cec30624d6cf95e47ce3d63a97849f98c464202bbf0ba83721b3"},
+    {"path": "sw03-low-result.csv", "sha256": "fac030c0b5e47f47cadde3e0148bd92f38c1bd8892de507da9a7c97fec384a60", "original_sha256": "fac030c0b5e47f47cadde3e0148bd92f38c1bd8892de507da9a7c97fec384a60"},
+    {"path": "sw03-high-result.csv", "sha256": "0c4b823cba01fac0480d750848cf52cfadf112510e69affd897eceac78ea496a", "original_sha256": "0c4b823cba01fac0480d750848cf52cfadf112510e69affd897eceac78ea496a"},
+    {"path": "summary.md", "sha256": "5acd097ae992490de4042ef51b7761cc9744bc3d144249ed293345142c08165c"}
+  ],
+  "integrity_audit": {
+    "previous_manifest_sha256": "516219952c7b5eb1b0fd270e49fe4ef942b257ea7bc936e71299a493bb13b538",
+    "previous_artifact_sha256": {
+      "config.json": "161898c02afe7081c9f08144a0869368c88c4a08f0d194e21008376182f96f2d",
+      "summary.md": "fe54ea154561dad23a56c4df9d698dc23aeab80e0083d7cc8c0cf9ec240440d1",
+      "sw03-low-result.csv": "fac030c0b5e47f47cadde3e0148bd92f38c1bd8892de507da9a7c97fec384a60",
+      "sw03-high-result.csv": "0c4b823cba01fac0480d750848cf52cfadf112510e69affd897eceac78ea496a"
+    },
+    "change": "Added source-run UTC/KST timing, trace counts, sanitized exact argv arrays, and original per-run config hash provenance; raw CSV bytes unchanged."
+  },
+  "limitations": [
+    "Fixed nonrandomized low-then-high order; no causal or scheduler ranking claim",
+    "These two condition runs are not independent replication and no replication claim is made",
+    "One-worker FIFO tracing-off configuration limits generalization",
+    "Thermal state and clock uncertainty are UNKNOWN",
+    "Synthetic CPU-loop work is not calibrated application work or hard-real-time evidence"
+  ]
+}

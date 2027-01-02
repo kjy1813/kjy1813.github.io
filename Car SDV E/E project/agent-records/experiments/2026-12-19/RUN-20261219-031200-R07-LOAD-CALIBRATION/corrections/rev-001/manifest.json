@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "revision": "rev-001",
+  "run_id": "RUN-20261219-031200-R07-LOAD-CALIBRATION",
+  "correction_scope": [
+    "compute logical-byte derivation",
+    "target-process traced-kernel duty-ratio interpretation",
+    "sanitized kernel identity and relative timestamp export"
+  ],
+  "execution": "HOST_ONLY_REANALYSIS_NO_NEW_GPU_RUN",
+  "preserved_v1": {
+    "preregistration.json": "42c674f031b3522cebf6a808f8b480df20d4c21acc63014ce6748536cf750de6",
+    "gpu-analysis.json": "d86baaed1912a6f47118bdd15b726bd5072add291e1531f0dc7f30718bf02c7d",
+    "cpu-analysis.json": "80d7c6221126c56cc55a55d563447f7cf6b4c843c44bd1e7d45f1b477d967324",
+    "summary.md": "df0b1da9e64afc8ae702b8d1fc84819800168d834db2ab2c2a492bdb41a98fa7",
+    "manifest.json": "2f5a59788b45f6cbbb859b364a26b1cda2551b73be6817903fd1f4ece9277b99",
+    "analyze_calibration.py": "d718ba74371436ef12406e8bc3741647fdd2a58e2ad87b22d88ee7d04c62f6e2",
+    "test_analyze_calibration.py": "701e2183fe2b5b042a540dab0a779f8c7f6f3ed636232f0d0f8d7e61b6a550c0"
+  },
+  "source": {
+    "path": "sdv-integration/tools/runtime_contention_gpu.cu",
+    "sha256": "157f5531bbe95e3d386570decf58b1df69fbb9006e4e07644400cfca9068e57b"
+  },
+  "revision_artifacts": {
+    "ERRATUM.md": "c7a9b2670925eb250d0c586d197faa3a2530fac4e3a7e01a1198b95abe323b1f",
+    "gpu-analysis-v2.json": "3cef498805e5fb102085b7281c53c827edbc40cfa43fa2e0e9e04035bb3918b2",
+    "raw-sha256.txt": "97a599ba3b8ad3d83302fe6f53620751aeaf167e4dfc26396c51104d546832b2",
+    "kernel-traces/gpu-compute-10.csv": "c177841c37fa432bf0ff5658e36d160b94d2fe66d0f267484fa9a150e871fb7f",
+    "kernel-traces/gpu-compute-30.csv": "4b06d09360c72001df3aca33305d6bc402ac332ef155f64b5240105aaf3f5809",
+    "kernel-traces/gpu-compute-60.csv": "8df999311bdfbfa3b06c000938bc579f077e3c858fe976430ebbd90ce065bb83",
+    "kernel-traces/gpu-compute-90.csv": "ace257066517639e378bb94f798d1628744db1d926d8b622ce86d8300b84d783",
+    "kernel-traces/gpu-memory-10.csv": "80c9f76b01c5d5d3942382feddebca62c6dbc11fd2f4f4946349a930b6e96b86",
+    "kernel-traces/gpu-memory-30.csv": "ca3294dd759b631f14d6fa6c71a351e83a3fdb6ce69f02cc65e901eb0d5b9505",
+    "kernel-traces/gpu-memory-60.csv": "b37fdcbf83b15bdbc564264fa4716c6a907b3f4defb406dae03bb31c9edb0464",
+    "kernel-traces/gpu-memory-90.csv": "055460dafd8935f1701b16c9eee9d08671e7fe575ba4cf4a279ac199f26fec05"
+  },
+  "implementation": {
+    "calibration_profiler.py": "32a131a92ba2fee028e6ae224bbf3931a75d662e05fc6cad63f7427a06c68b76",
+    "analyze_calibration.py": "113df780300eb947f12912f14b2accaab6874108ab35e4b09aaed305dee5e83f",
+    "test_analyze_calibration.py": "ef8b18d5ea3c7b1ceb3dc1a357240367be4c95ac7831d0164cb39e7573ce9cfc"
+  },
+  "raw_file_count": 114,
+  "private_profiler_publication_state": "LOCAL_ONLY_ORIGINALS_NOT_PUBLISHED"
+}

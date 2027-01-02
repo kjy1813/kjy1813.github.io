@@ -1,0 +1,175 @@
+{
+  "condition": "host-control",
+  "cpu": {
+    "blocking_ns": {
+      "max": 21568,
+      "p50": 1120,
+      "p95": 9440,
+      "p99": 21504,
+      "sample_count": 90,
+      "sum": 296260
+    },
+    "completed_count": 90,
+    "conservation_ok": true,
+    "deadline_miss_count": 0,
+    "deadline_miss_rate": 0.0,
+    "offered_count": 90,
+    "queue_ns": {
+      "max": 1400755,
+      "p50": 487879,
+      "p95": 1328850,
+      "p99": 1399731,
+      "sample_count": 90,
+      "sum": 55866704
+    },
+    "release_jitter_ns": {
+      "max": 267895,
+      "p50": 84494,
+      "p95": 246083,
+      "p99": 263447,
+      "sample_count": 90,
+      "sum": 8530549
+    },
+    "response_ns": {
+      "max": 1905370,
+      "p50": 1305131,
+      "p95": 1761054,
+      "p99": 1791378,
+      "sample_count": 90,
+      "sum": 109063226
+    },
+    "terminal_count": 90,
+    "throughput_jobs_per_second": 308.6164911642979
+  },
+  "gpu": {
+    "achieved_release_rate_hz": 49.999978191833414,
+    "complete_count": 160,
+    "conservation_ok": true,
+    "device_event_elapsed_ns": {
+      "max": 3040,
+      "p50": 2144,
+      "p95": 2176,
+      "p99": 2176,
+      "sample_count": 160,
+      "sum": 345024
+    },
+    "host_submit_ns": {
+      "max": 108065,
+      "p50": 51457,
+      "p95": 72993,
+      "p99": 87458,
+      "sample_count": 160,
+      "sum": 7660421
+    },
+    "host_sync_ns": {
+      "max": 687561,
+      "p50": 8416,
+      "p95": 10080,
+      "p99": 14848,
+      "sample_count": 160,
+      "sum": 1942200
+    },
+    "inter_release_ns": {
+      "max": 20013677,
+      "p50": 19999181,
+      "p95": 20009677,
+      "p99": 20012397,
+      "sample_count": 159,
+      "sum": 3180001387
+    },
+    "kernel_event_ns": {
+      "max": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "sample_count": 0,
+      "sum": 0
+    },
+    "operation_count": 160,
+    "release_lateness_ns": {
+      "max": 82126,
+      "p50": 68910,
+      "p95": 75782,
+      "p99": 76569,
+      "sample_count": 160,
+      "sum": 11128014
+    },
+    "release_overrun_count": 0
+  },
+  "host_timeline": {
+    "cpu_work_intervals_intersecting_gpu_slot_lifetimes": 90,
+    "device_execution_overlap": "UNPROVEN",
+    "gpu_slot_lifetimes_intersecting_cpu_work": 16,
+    "slot_lifetime_intersection_observed": true
+  },
+  "telemetry": {
+    "alignment_status": "HOST_RECEIPT_MONOTONIC_CPU_WINDOW",
+    "condition_comparison_valid": true,
+    "cpu_frequency_mhz": {
+      "max": 1497,
+      "p50": 729,
+      "p95": 1497,
+      "p99": 1497,
+      "sample_count": 72,
+      "sum": 70920
+    },
+    "cpu_util_percent": {
+      "max": 100,
+      "p50": 0,
+      "p95": 100,
+      "p99": 100,
+      "sample_count": 72,
+      "sum": 922
+    },
+    "emc_frequency_mhz": {
+      "max": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "sample_count": 0,
+      "sum": 0
+    },
+    "emc_util_percent": {
+      "max": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "sample_count": 0,
+      "sum": 0
+    },
+    "first_sample_ns": 959916664027148,
+    "gr3d_frequency_mhz": {
+      "max": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "sample_count": 0,
+      "sum": 0
+    },
+    "gr3d_util_percent": {
+      "max": 4,
+      "p50": 4,
+      "p95": 4,
+      "p99": 4,
+      "sample_count": 6,
+      "sum": 20
+    },
+    "last_sample_ns": 959916941509693,
+    "max_gap_ns": 56453559,
+    "sample_count": 6,
+    "scope": "HOST_RECEIPT_MONOTONIC_CPU_WINDOW",
+    "temperature_c": {
+      "max": 49.156,
+      "p50": 46.875,
+      "p95": 49.093,
+      "p99": 49.156,
+      "sample_count": 30,
+      "sum": 1424.019
+    },
+    "total_sample_count": 63
+  },
+  "validation": {
+    "errors": [],
+    "ok": true
+  }
+}

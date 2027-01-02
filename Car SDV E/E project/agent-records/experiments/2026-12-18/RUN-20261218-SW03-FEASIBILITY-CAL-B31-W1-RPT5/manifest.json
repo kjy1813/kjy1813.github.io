@@ -1,0 +1,201 @@
+{
+  "analysis": "analysis.json",
+  "analysis_version": "sw03-feasibility-cal-b31-v1",
+  "artifacts": [
+    {
+      "path": "analysis.json",
+      "sha256": "7e3f3829f509edd857cec6b24c8f4be8e463dc73ba2459c64e6762fc8d509277"
+    },
+    {
+      "path": "analysis_core.py",
+      "sha256": "565dd2646857ab6b96918bca02b7ae17dcfc46f74a63e29f60fa184503a2a2c9"
+    },
+    {
+      "path": "analyze.py",
+      "sha256": "496a2f3b2b777ea87ae1a787e223b18585ca45bbb3853de4db49eb0c643f0d0c"
+    },
+    {
+      "path": "config.json",
+      "sha256": "6ebdd37e897e9cc5f2bba68ecc2ba45507beb96a2b78e9e10a5928ced5dc56a6"
+    },
+    {
+      "path": "raw/SW03-CAL-120000-B31-20261218.csv",
+      "sha256": "5c2d842ad6a6869c75784c893ca9adb58addb8003aed183071a6001e03ab254a"
+    },
+    {
+      "path": "raw/SW03-CAL-210000-B31-20261218.csv",
+      "sha256": "9b39eb258e57ac1cf52ac88d05aef7f8d15077947505d28d1203dd07a04b318c"
+    },
+    {
+      "path": "raw/SW03-CAL-90000-B31-20261218.csv",
+      "sha256": "4e4cf541dc420463e64638d1d388aba81b90d52e5b1f0f4814d8c7576567d398"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-edf-W1-R1-20261218.csv",
+      "sha256": "5239a6f6f7a79346f240674f944dc5fea5c19e93b8311fa5ca8252f1e90cce08"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-edf-W1-R2-20261218.csv",
+      "sha256": "29843409ed60920d4343ed8d4feea6b6edb0d1a6d05b1d37cdb7e718f3f42d3e"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-edf-W1-R3-20261218.csv",
+      "sha256": "d6bca3be171d3114cd90f1ac12047867e343660b3967d2530aa4d8a9beb6cc83"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-edf-W1-R4-20261218.csv",
+      "sha256": "c3bd01b7bcd4827429bf7f530f9c9897eceb6fb34419d0e4f22807e3e16795da"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-edf-W1-R5-20261218.csv",
+      "sha256": "609bf7bfd6f8dd28495c00385269317a2fca279c0d1b6b7d4d04cc746f693c92"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-fifo-W1-R1-20261218.csv",
+      "sha256": "bc79bb0286033a597e131a4d79a4c7d9e49596a08d523facaba7791c7177ed91"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-fifo-W1-R2-20261218.csv",
+      "sha256": "a4b188ef023cd997c100b40d54e91a1e164f9835a659ba0178447a7abf333e24"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-fifo-W1-R3-20261218.csv",
+      "sha256": "cf4b87ed589befa8a3171e39c44b39ed636720c5e4ab0505affcc0e3c0e4bf90"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-fifo-W1-R4-20261218.csv",
+      "sha256": "0f1aa9c5134551e7f4db14124d45cef3aa903fe14d189d34b45c0595ab40515c"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-fifo-W1-R5-20261218.csv",
+      "sha256": "9d5775694f6ab3a735f8db4b58a3aa257e36c6b8f8ebf3b044f9a6db27020f02"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-static-priority-W1-R1-20261218.csv",
+      "sha256": "f891acece9b12abec48b69f2cb9c10d3afb49fa4d2c6a1e20e44968a5dda024b"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-static-priority-W1-R2-20261218.csv",
+      "sha256": "e697b4912905b8286f713a745420f44ffff2032c3b2330a209cc62838b600a21"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-static-priority-W1-R3-20261218.csv",
+      "sha256": "52d78a479ed0c8a3ab77779d4a6320f5ac36202ebe359056daea9971a6623e75"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-static-priority-W1-R4-20261218.csv",
+      "sha256": "f0d9e266988e797c973356c4a022d719453f27887a0b008fdb78e311821f2590"
+    },
+    {
+      "path": "raw/SW03-FEASIBLE-static-priority-W1-R5-20261218.csv",
+      "sha256": "4612b99aa7d15ea9991afc7c18629b46b303530fa29b2f3308bf9aacb3707f32"
+    },
+    {
+      "path": "source_metadata.json",
+      "sha256": "b31ca7617a2366f48857b80d7407491cbbf398dc6bb28d584deb8d98b4a9ecef"
+    },
+    {
+      "path": "summary.md",
+      "sha256": "e11eede416fc85d6556a7a715b5bbdc67a33e58d9912a19de87d133b039b565e"
+    },
+    {
+      "path": "test_analysis_core.py",
+      "sha256": "1d73bb3274af7ce17d4ef933910b1aac0b3f3de6e90f8086b579c316d34c1788"
+    },
+    {
+      "path": "verify_archive.py",
+      "sha256": "0a8899dc55433bb452c57b739b44a94a27082b282ad81e254e92b32b87ac51a2"
+    }
+  ],
+  "config": "config.json",
+  "decision_evidence": {
+    "by_policy": [
+      {
+        "backlogged_dequeues": 167,
+        "policy": "fifo",
+        "three_distinct_actual_edf": 0,
+        "three_distinct_actual_fifo": 8,
+        "three_distinct_actual_other": 0,
+        "three_distinct_actual_static_priority": 0,
+        "three_distinct_prediction_cases": 8,
+        "triple_pending_dequeues": 8,
+        "two_candidate_dequeues": 159
+      },
+      {
+        "backlogged_dequeues": 178,
+        "policy": "static-priority",
+        "three_distinct_actual_edf": 0,
+        "three_distinct_actual_fifo": 0,
+        "three_distinct_actual_other": 0,
+        "three_distinct_actual_static_priority": 21,
+        "three_distinct_prediction_cases": 21,
+        "triple_pending_dequeues": 21,
+        "two_candidate_dequeues": 157
+      },
+      {
+        "backlogged_dequeues": 174,
+        "policy": "edf",
+        "three_distinct_actual_edf": 10,
+        "three_distinct_actual_fifo": 0,
+        "three_distinct_actual_other": 0,
+        "three_distinct_actual_static_priority": 0,
+        "three_distinct_prediction_cases": 10,
+        "triple_pending_dequeues": 10,
+        "two_candidate_dequeues": 164
+      }
+    ],
+    "definition": "Per source run and actual dequeue event, candidates are not-yet-dequeued rows whose enqueue event sequence is smaller. All policies predict on that same actual set; ties use minimum enqueue_order.",
+    "interpretation": "Only 39 actual dequeues had A/B/C all pending and three distinct predictions; all 39 selected the run-label prediction. No assumption that all releases had all three pending and no causal ranking claim."
+  },
+  "evidence_class": "MEASURED_SYNTHETIC_CPU_WORKLOAD",
+  "exit_code": 0,
+  "experiment_id": "SW03-FEASIBILITY-CAL-B31-W1-RPT5",
+  "integrity": {
+    "archived_result_source_digest_matches": 18,
+    "source_config_recorded_digest_matches": 18,
+    "source_manifest_digests_independently_computed": 18,
+    "source_manifest_external_digest_reference": "NOT_AVAILABLE",
+    "source_result_recorded_digest_matches": 18
+  },
+  "limitations": [
+    "Sequential cyclic-rotation order was not independently randomized",
+    "MODE_50W was a single pre-run point query",
+    "Clock uncertainty, continuous clocks and sustained thermal state are unknown",
+    "CPU affinity does not prove host isolation",
+    "Trace overhead is included but not separately quantified",
+    "Synthetic CPU-loop work is not application work or hard-real-time evidence",
+    "Targets are ideal model inputs, not measured costs",
+    "No causal or general policy-ranking claim is supported",
+    "Build-time source observation is not runtime-tree proof"
+  ],
+  "raw_archive": {
+    "byte_for_byte_source_hash_matches": 18,
+    "directory": "raw",
+    "file_count": 18,
+    "total_bytes": 691420
+  },
+  "run_id": "RUN-20261218-SW03-FEASIBILITY-CAL-B31-W1-RPT5",
+  "schema_version": 1,
+  "source_capture_method": "CMake build-time git observation; not runtime-tree proof",
+  "source_commit": "b31de0ccb74731c9e94302a967d18303876b0ff3",
+  "source_dirty": false,
+  "source_metadata": "source_metadata.json",
+  "source_run_count": 18,
+  "status": "PASS",
+  "template": false,
+  "terminal_conservation": {
+    "all_conditions_conserved": true,
+    "calibration_released": 450,
+    "calibration_terminal": 450,
+    "feasibility_released": 1350,
+    "feasibility_terminal": 1350
+  },
+  "trace": {
+    "collection_status": "COMPLETE for all 18 source runs",
+    "loss_count": 0,
+    "missing_trace_rows": 0,
+    "telemetry_incomplete_rows": 0,
+    "timestamp_overhead": "included but not separately quantified"
+  },
+  "track": "SW"
+}

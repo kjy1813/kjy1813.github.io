@@ -1,0 +1,1804 @@
+{
+  "analysis_version": "sw03-mixed-policy-v1",
+  "calibration": [
+    {
+      "actual_response_ns": {
+        "max_observed": 4713890,
+        "p50": 391686,
+        "p95": 775786,
+        "p99": 912621
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 696522,
+        "p50": 338692,
+        "p95": 690410,
+        "p99": 692489,
+        "sum": 112274037
+      },
+      "queue_high_water": 1,
+      "response_ns": {
+        "max_observed": 7889736,
+        "p50": 453251,
+        "p95": 870588,
+        "p99": 979442
+      },
+      "rows": 300,
+      "source_run": "SW03-CAL-100K-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 300
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 704224,
+        "p50": 342560,
+        "p95": 697504,
+        "p99": 701792,
+        "sum": 112961856
+      }
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 338980,
+        "p50": 55969,
+        "p95": 239587,
+        "p99": 319205
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 81761,
+        "p50": 35105,
+        "p95": 71553,
+        "p99": 77921,
+        "sum": 12380463
+      },
+      "queue_high_water": 1,
+      "response_ns": {
+        "max_observed": 419454,
+        "p50": 113573,
+        "p95": 303526,
+        "p99": 391579
+      },
+      "rows": 300,
+      "source_run": "SW03-CAL-10K-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 300
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 102976,
+        "p50": 37504,
+        "p95": 78624,
+        "p99": 85600,
+        "sum": 13433312
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "actual_response_ns": {
+        "max_observed": 5367882,
+        "p50": 1038798,
+        "p95": 2724997,
+        "p99": 5028390
+      },
+      "deadline_miss_count": 31,
+      "handler_wall_ns": {
+        "max_observed": 696074,
+        "p50": 483527,
+        "p95": 629161,
+        "p99": 686954,
+        "sum": 217386305
+      },
+      "policy": "fifo",
+      "queue_high_water": 6,
+      "response_ns": {
+        "max_observed": 5450925,
+        "p50": 1123950,
+        "p95": 2791026,
+        "p99": 5103830
+      },
+      "rows": 450,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 419,
+        "LATE": 31
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 693408,
+        "p50": 485792,
+        "p95": 626400,
+        "p99": 688960,
+        "sum": 217921024
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1445268,
+        "p50": 714346,
+        "p95": 1369779,
+        "p99": 1381747
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 723594,
+        "p50": 670762,
+        "p95": 697162,
+        "p99": 705098,
+        "sum": 269472760
+      },
+      "policy": "fifo",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 1543825,
+        "p50": 788799,
+        "p95": 1474864,
+        "p99": 1496215
+      },
+      "rows": 450,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 450
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 709984,
+        "p50": 675584,
+        "p95": 696352,
+        "p99": 705760,
+        "sum": 270616672
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 2071069,
+        "p50": 1066446,
+        "p95": 1867002,
+        "p99": 1879610
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 696586,
+        "p50": 530695,
+        "p95": 629833,
+        "p99": 687081,
+        "sum": 240864404
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 2163789,
+        "p50": 1151179,
+        "p95": 1961018,
+        "p99": 1989396
+      },
+      "rows": 450,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 450
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 695104,
+        "p50": 529632,
+        "p95": 627328,
+        "p99": 689088,
+        "sum": 241322976
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1409587,
+        "p50": 707369,
+        "p95": 1368243,
+        "p99": 1383124
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 725130,
+        "p50": 583432,
+        "p95": 695433,
+        "p99": 703338,
+        "sum": 247394484
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 1501229,
+        "p50": 768605,
+        "p95": 1472109,
+        "p99": 1483523
+      },
+      "rows": 450,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 450
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 712032,
+        "p50": 578656,
+        "p95": 694176,
+        "p99": 699200,
+        "sum": 248505120
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 2072093,
+        "p50": 1000334,
+        "p95": 1860825,
+        "p99": 1880282
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 698122,
+        "p50": 521896,
+        "p95": 623881,
+        "p99": 687050,
+        "sum": 223959428
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 2163287,
+        "p50": 1078439,
+        "p95": 1961156,
+        "p99": 1978170
+      },
+      "rows": 450,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 450
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 690944,
+        "p50": 523488,
+        "p95": 626944,
+        "p99": 689056,
+        "sum": 224350752
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1406451,
+        "p50": 713322,
+        "p95": 1372179,
+        "p99": 1383252
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 717482,
+        "p50": 629289,
+        "p95": 697034,
+        "p99": 703305,
+        "sum": 266358121
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 1536112,
+        "p50": 784761,
+        "p95": 1473818,
+        "p99": 1491031
+      },
+      "rows": 450,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 450
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 707296,
+        "p50": 629696,
+        "p95": 694432,
+        "p99": 700384,
+        "sum": 267448160
+      },
+      "workers": 2
+    }
+  ],
+  "one_ms_control_task": [
+    {
+      "actual_response_ns": {
+        "max_observed": 4710370,
+        "p50": 544648,
+        "p95": 2704614,
+        "p99": 4704545
+      },
+      "deadline_miss_count": 11,
+      "handler_wall_ns": {
+        "max_observed": 696074,
+        "p50": 486054,
+        "p95": 622728,
+        "p99": 687370,
+        "sum": 72634195
+      },
+      "policy": "fifo",
+      "queue_high_water": 6,
+      "response_ns": {
+        "max_observed": 4765540,
+        "p50": 601479,
+        "p95": 2765237,
+        "p99": 4760625
+      },
+      "rows": 150,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 139,
+        "LATE": 11
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 693408,
+        "p50": 487840,
+        "p95": 632672,
+        "p99": 690688,
+        "sum": 72997376
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 756203,
+        "p50": 683625,
+        "p95": 726794,
+        "p99": 733451
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 703722,
+        "p50": 641577,
+        "p95": 688970,
+        "p99": 698250,
+        "sum": 89681413
+      },
+      "policy": "fifo",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 813255,
+        "p50": 759539,
+        "p95": 785008,
+        "p99": 810340
+      },
+      "rows": 150,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 708480,
+        "p50": 644768,
+        "p95": 696352,
+        "p99": 703072,
+        "sum": 90259232
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 718282,
+        "p50": 554536,
+        "p95": 651593,
+        "p99": 708010
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 696586,
+        "p50": 531336,
+        "p95": 623241,
+        "p99": 685610,
+        "sum": 80345766
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 777626,
+        "p50": 611470,
+        "p95": 718019,
+        "p99": 769037
+      },
+      "rows": 150,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 695104,
+        "p50": 532320,
+        "p95": 628320,
+        "p99": 689984,
+        "sum": 80747616
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 733866,
+        "p50": 618697,
+        "p95": 719114,
+        "p99": 729226
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 711561,
+        "p50": 570600,
+        "p95": 687786,
+        "p99": 698474,
+        "sum": 82399871
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 796170,
+        "p50": 676456,
+        "p95": 778851,
+        "p99": 792784
+      },
+      "rows": 150,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 697344,
+        "p50": 576768,
+        "p95": 693952,
+        "p99": 696384,
+        "sum": 82890624
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 708618,
+        "p50": 536488,
+        "p95": 650985,
+        "p99": 705994
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 687401,
+        "p50": 518919,
+        "p95": 623817,
+        "p99": 685418,
+        "sum": 74698479
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 768419,
+        "p50": 592912,
+        "p95": 716684,
+        "p99": 767491
+      },
+      "rows": 150,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 690656,
+        "p50": 521312,
+        "p95": 627168,
+        "p99": 689888,
+        "sum": 74977824
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 740811,
+        "p50": 664906,
+        "p95": 721610,
+        "p99": 728650
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 698698,
+        "p50": 624553,
+        "p95": 694122,
+        "p99": 697226,
+        "sum": 88795767
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "response_ns": {
+        "max_observed": 799098,
+        "p50": 723311,
+        "p95": 783620,
+        "p99": 795709
+      },
+      "rows": 150,
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 150
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 704384,
+        "p50": 629888,
+        "p95": 693760,
+        "p99": 696928,
+        "sum": 89258816
+      },
+      "workers": 2
+    }
+  ],
+  "per_run": [
+    {
+      "actual_response_ns": {
+        "max_observed": 5367882,
+        "p50": 1020078,
+        "p95": 5028390,
+        "p99": 5360619
+      },
+      "deadline_miss_count": 31,
+      "handler_wall_ns": {
+        "max_observed": 344517,
+        "p50": 336197,
+        "p95": 340549,
+        "p99": 343525,
+        "sum": 30305029
+      },
+      "policy": "fifo",
+      "queue_high_water": 6,
+      "repetition": 1,
+      "response_ns": {
+        "max_observed": 5450925,
+        "p50": 1118548,
+        "p95": 5103830,
+        "p99": 5444564
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-fifo-W1-R1-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 59,
+        "LATE": 31
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 358272,
+        "p50": 337760,
+        "p95": 346720,
+        "p99": 349120,
+        "sum": 30529824
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 2073245,
+        "p50": 906829,
+        "p95": 1859898,
+        "p99": 1870554
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 696074,
+        "p50": 450118,
+        "p95": 629161,
+        "p99": 687114,
+        "sum": 42930390
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 2,
+      "response_ns": {
+        "max_observed": 2168205,
+        "p50": 975148,
+        "p95": 1962887,
+        "p99": 1993140
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-fifo-W1-R2-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 693408,
+        "p50": 451616,
+        "p95": 626880,
+        "p99": 689120,
+        "sum": 43065504
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1912378,
+        "p50": 1140463,
+        "p95": 1878714,
+        "p99": 1908602
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 647465,
+        "p50": 567400,
+        "p95": 626632,
+        "p99": 645513,
+        "sum": 48703967
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 3,
+      "response_ns": {
+        "max_observed": 2008078,
+        "p50": 1214073,
+        "p95": 1970017,
+        "p99": 1997175
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-fifo-W1-R3-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 643168,
+        "p50": 568960,
+        "p95": 628192,
+        "p99": 639936,
+        "sum": 48819200
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 2065276,
+        "p50": 1055342,
+        "p95": 1859226,
+        "p99": 2059261
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 687561,
+        "p50": 532872,
+        "p95": 686857,
+        "p99": 687370,
+        "sum": 48405242
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 4,
+      "response_ns": {
+        "max_observed": 2158839,
+        "p50": 1132098,
+        "p95": 1962119,
+        "p99": 2158432
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-fifo-W1-R4-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 690976,
+        "p50": 527424,
+        "p95": 688864,
+        "p99": 690688,
+        "sum": 48456544
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1879674,
+        "p50": 1053583,
+        "p95": 1860377,
+        "p99": 1875226
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 632169,
+        "p50": 522375,
+        "p95": 621705,
+        "p99": 632009,
+        "sum": 47041677
+      },
+      "policy": "fifo",
+      "queue_high_water": 3,
+      "repetition": 5,
+      "response_ns": {
+        "max_observed": 1967860,
+        "p50": 1132085,
+        "p95": 1955200,
+        "p99": 1967725
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-fifo-W1-R5-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 626464,
+        "p50": 524960,
+        "p95": 625024,
+        "p99": 626368,
+        "sum": 47049952
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1384115,
+        "p50": 718922,
+        "p95": 1366355,
+        "p99": 1378227
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 714410,
+        "p50": 627785,
+        "p95": 693865,
+        "p99": 705098,
+        "sum": 52786496
+      },
+      "policy": "fifo",
+      "queue_high_water": 3,
+      "repetition": 1,
+      "response_ns": {
+        "max_observed": 1513741,
+        "p50": 797002,
+        "p95": 1474371,
+        "p99": 1498509
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-fifo-W2-R1-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 703648,
+        "p50": 632448,
+        "p95": 696896,
+        "p99": 700480,
+        "sum": 53011296
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1381747,
+        "p50": 713706,
+        "p95": 1371155,
+        "p99": 1379507
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 698505,
+        "p50": 627209,
+        "p95": 696778,
+        "p99": 698250,
+        "sum": 53765549
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 2,
+      "response_ns": {
+        "max_observed": 1481677,
+        "p50": 774695,
+        "p95": 1467306,
+        "p99": 1479443
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-fifo-W2-R2-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 706624,
+        "p50": 629696,
+        "p95": 693568,
+        "p99": 700480,
+        "sum": 53906944
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1397875,
+        "p50": 711690,
+        "p95": 1367122,
+        "p99": 1379091
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 723594,
+        "p50": 686985,
+        "p95": 687721,
+        "p99": 701385,
+        "sum": 54482098
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 3,
+      "response_ns": {
+        "max_observed": 1496215,
+        "p50": 784391,
+        "p95": 1469357,
+        "p99": 1474864
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-fifo-W2-R3-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 707008,
+        "p50": 689280,
+        "p95": 696064,
+        "p99": 701952,
+        "sum": 54775360
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1384211,
+        "p50": 711882,
+        "p95": 1367379,
+        "p99": 1374995
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 710410,
+        "p50": 686985,
+        "p95": 687882,
+        "p99": 701897,
+        "sum": 54585678
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 4,
+      "response_ns": {
+        "max_observed": 1494490,
+        "p50": 788461,
+        "p95": 1475939,
+        "p99": 1488966
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-fifo-W2-R4-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 709984,
+        "p50": 689504,
+        "p95": 693120,
+        "p99": 703904,
+        "sum": 54864672
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1445268,
+        "p50": 721098,
+        "p95": 1368659,
+        "p99": 1383059
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 717130,
+        "p50": 681930,
+        "p95": 701738,
+        "p99": 710506,
+        "sum": 53852939
+      },
+      "policy": "fifo",
+      "queue_high_water": 2,
+      "repetition": 5,
+      "response_ns": {
+        "max_observed": 1543825,
+        "p50": 795619,
+        "p95": 1488048,
+        "p99": 1526308
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-fifo-W2-R5-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 708480,
+        "p50": 683136,
+        "p95": 696928,
+        "p99": 707136,
+        "sum": 54058400
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 2071069,
+        "p50": 1087087,
+        "p95": 1868986,
+        "p99": 1885307
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 694282,
+        "p50": 553127,
+        "p95": 632617,
+        "p99": 687241,
+        "sum": 48913898
+      },
+      "policy": "static-priority",
+      "queue_high_water": 2,
+      "repetition": 1,
+      "response_ns": {
+        "max_observed": 2160269,
+        "p50": 1154910,
+        "p95": 1960097,
+        "p99": 1989396
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-static-priority-W1-R1-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 689984,
+        "p50": 540960,
+        "p95": 627136,
+        "p99": 689248,
+        "sum": 48950464
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 2055101,
+        "p50": 1059630,
+        "p95": 1868570,
+        "p99": 1874106
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 686922,
+        "p50": 525095,
+        "p95": 629065,
+        "p99": 686697,
+        "sum": 48110233
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "repetition": 2,
+      "response_ns": {
+        "max_observed": 2154240,
+        "p50": 1128916,
+        "p95": 1959075,
+        "p99": 1967664
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-static-priority-W1-R2-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 690912,
+        "p50": 525696,
+        "p95": 628320,
+        "p99": 688896,
+        "sum": 48243808
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1875290,
+        "p50": 1066446,
+        "p95": 1860122,
+        "p99": 1869338
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 638505,
+        "p50": 527656,
+        "p95": 621896,
+        "p99": 636105,
+        "sum": 47659284
+      },
+      "policy": "static-priority",
+      "queue_high_water": 2,
+      "repetition": 3,
+      "response_ns": {
+        "max_observed": 1971101,
+        "p50": 1134263,
+        "p95": 1956298,
+        "p99": 1969911
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-static-priority-W1-R3-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 629120,
+        "p50": 526592,
+        "p95": 626080,
+        "p99": 628576,
+        "sum": 47781184
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1871290,
+        "p50": 1054735,
+        "p95": 1857945,
+        "p99": 1871098
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 644489,
+        "p50": 522375,
+        "p95": 622056,
+        "p99": 631689,
+        "sum": 47766170
+      },
+      "policy": "static-priority",
+      "queue_high_water": 2,
+      "repetition": 4,
+      "response_ns": {
+        "max_observed": 2017279,
+        "p50": 1138069,
+        "p95": 1960782,
+        "p99": 1989771
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-static-priority-W1-R4-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 641056,
+        "p50": 525696,
+        "p95": 625600,
+        "p99": 629536,
+        "sum": 47773632
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 2067613,
+        "p50": 1051247,
+        "p95": 1867578,
+        "p99": 1887962
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 696586,
+        "p50": 531016,
+        "p95": 628809,
+        "p99": 687082,
+        "sum": 48414819
+      },
+      "policy": "static-priority",
+      "queue_high_water": 2,
+      "repetition": 5,
+      "response_ns": {
+        "max_observed": 2163789,
+        "p50": 1136523,
+        "p95": 1959876,
+        "p99": 1984948
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-static-priority-W1-R5-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 695104,
+        "p50": 531872,
+        "p95": 628480,
+        "p99": 689088,
+        "sum": 48573888
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 696425,
+        "p50": 359909,
+        "p95": 676777,
+        "p99": 688618
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 347525,
+        "p50": 335044,
+        "p95": 341061,
+        "p99": 346853,
+        "sum": 30243079
+      },
+      "policy": "static-priority",
+      "queue_high_water": 2,
+      "repetition": 1,
+      "response_ns": {
+        "max_observed": 885336,
+        "p50": 427134,
+        "p95": 759337,
+        "p99": 774909
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-static-priority-W2-R1-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 353088,
+        "p50": 337184,
+        "p95": 345216,
+        "p99": 347808,
+        "sum": 30445184
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1383059,
+        "p50": 709290,
+        "p95": 1366995,
+        "p99": 1382739
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 708074,
+        "p50": 626345,
+        "p95": 687689,
+        "p99": 703081,
+        "sum": 54186416
+      },
+      "policy": "static-priority",
+      "queue_high_water": 2,
+      "repetition": 2,
+      "response_ns": {
+        "max_observed": 1487056,
+        "p50": 783578,
+        "p95": 1471366,
+        "p99": 1478973
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-static-priority-W2-R2-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 712032,
+        "p50": 636032,
+        "p95": 692864,
+        "p99": 695360,
+        "sum": 54441984
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1409587,
+        "p50": 717450,
+        "p95": 1374771,
+        "p99": 1404115
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 725130,
+        "p50": 627945,
+        "p95": 696554,
+        "p99": 708298,
+        "sum": 54677753
+      },
+      "policy": "static-priority",
+      "queue_high_water": 2,
+      "repetition": 3,
+      "response_ns": {
+        "max_observed": 1501229,
+        "p50": 786717,
+        "p95": 1475431,
+        "p99": 1493338
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-static-priority-W2-R3-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 705728,
+        "p50": 633152,
+        "p95": 696800,
+        "p99": 700832,
+        "sum": 54960640
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1396051,
+        "p50": 712618,
+        "p95": 1369939,
+        "p99": 1380243
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 711561,
+        "p50": 626953,
+        "p95": 694602,
+        "p99": 702314,
+        "sum": 53616076
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "repetition": 4,
+      "response_ns": {
+        "max_observed": 1497626,
+        "p50": 785674,
+        "p95": 1467725,
+        "p99": 1480083
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-static-priority-W2-R4-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 699264,
+        "p50": 628800,
+        "p95": 693216,
+        "p99": 697248,
+        "sum": 53762304
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1382196,
+        "p50": 714538,
+        "p95": 1376435,
+        "p99": 1382036
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 706186,
+        "p50": 687049,
+        "p95": 697737,
+        "p99": 702858,
+        "sum": 54671160
+      },
+      "policy": "static-priority",
+      "queue_high_water": 3,
+      "repetition": 5,
+      "response_ns": {
+        "max_observed": 1489427,
+        "p50": 787021,
+        "p95": 1472144,
+        "p99": 1481738
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-static-priority-W2-R5-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 706944,
+        "p50": 689344,
+        "p95": 694208,
+        "p99": 697344,
+        "sum": 54895008
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1746680,
+        "p50": 677930,
+        "p95": 1017455,
+        "p99": 1132496
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 622185,
+        "p50": 334820,
+        "p95": 349157,
+        "p99": 621576,
+        "sum": 31013614
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "repetition": 1,
+      "response_ns": {
+        "max_observed": 1823067,
+        "p50": 746678,
+        "p95": 1134187,
+        "p99": 1195411
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-edf-W1-R1-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 633120,
+        "p50": 336224,
+        "p95": 342240,
+        "p99": 623680,
+        "sum": 31062208
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 2060733,
+        "p50": 1123440,
+        "p95": 1863930,
+        "p99": 1880282
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 687401,
+        "p50": 567367,
+        "p95": 629097,
+        "p99": 687018,
+        "sum": 48706438
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "repetition": 2,
+      "response_ns": {
+        "max_observed": 2153175,
+        "p50": 1214121,
+        "p95": 1961156,
+        "p99": 2008318
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-edf-W1-R2-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 690656,
+        "p50": 568992,
+        "p95": 628096,
+        "p99": 688992,
+        "sum": 48783968
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 2055420,
+        "p50": 1057358,
+        "p95": 1864538,
+        "p99": 1875354
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 687081,
+        "p50": 522407,
+        "p95": 630153,
+        "p99": 686922,
+        "sum": 47853779
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "repetition": 3,
+      "response_ns": {
+        "max_observed": 2154102,
+        "p50": 1130347,
+        "p95": 1962787,
+        "p99": 1974909
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-edf-W1-R3-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 689888,
+        "p50": 524000,
+        "p95": 627872,
+        "p99": 689024,
+        "sum": 47964256
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 2066493,
+        "p50": 1073839,
+        "p95": 1860729,
+        "p99": 1878619
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 695754,
+        "p50": 530599,
+        "p95": 622025,
+        "p99": 687050,
+        "sum": 48555299
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "repetition": 4,
+      "response_ns": {
+        "max_observed": 2163287,
+        "p50": 1153611,
+        "p95": 1963562,
+        "p99": 1971748
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-edf-W1-R4-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 690944,
+        "p50": 536576,
+        "p95": 626944,
+        "p99": 690176,
+        "sum": 48717696
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 2072093,
+        "p50": 1059887,
+        "p95": 1865722,
+        "p99": 1884602
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 698122,
+        "p50": 525032,
+        "p95": 630024,
+        "p99": 687113,
+        "sum": 47830298
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "repetition": 5,
+      "response_ns": {
+        "max_observed": 2161334,
+        "p50": 1144590,
+        "p95": 1956727,
+        "p99": 1971693
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-edf-W1-R5-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 690304,
+        "p50": 529536,
+        "p95": 626560,
+        "p99": 689056,
+        "sum": 47822624
+      },
+      "workers": 1
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1380275,
+        "p50": 711626,
+        "p95": 1366803,
+        "p99": 1377587
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 702730,
+        "p50": 621833,
+        "p95": 687786,
+        "p99": 702505,
+        "sum": 52681078
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "repetition": 1,
+      "response_ns": {
+        "max_observed": 1497844,
+        "p50": 781556,
+        "p95": 1468337,
+        "p99": 1489613
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-edf-W2-R1-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 707296,
+        "p50": 624608,
+        "p95": 693120,
+        "p99": 700384,
+        "sum": 52954080
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1402451,
+        "p50": 712266,
+        "p95": 1372179,
+        "p99": 1379347
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 717482,
+        "p50": 632841,
+        "p95": 697226,
+        "p99": 698698,
+        "sum": 54084689
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "repetition": 2,
+      "response_ns": {
+        "max_observed": 1495430,
+        "p50": 780470,
+        "p95": 1471276,
+        "p99": 1476125
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-edf-W2-R2-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 700448,
+        "p50": 638240,
+        "p95": 696032,
+        "p99": 700064,
+        "sum": 54229472
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1380436,
+        "p50": 712810,
+        "p95": 1374036,
+        "p99": 1377971
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 701162,
+        "p50": 687017,
+        "p95": 687658,
+        "p99": 699722,
+        "sum": 54281968
+      },
+      "policy": "edf",
+      "queue_high_water": 2,
+      "repetition": 3,
+      "response_ns": {
+        "max_observed": 1491031,
+        "p50": 790839,
+        "p95": 1472823,
+        "p99": 1478980
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-edf-W2-R3-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 698080,
+        "p50": 689344,
+        "p95": 693056,
+        "p99": 696992,
+        "sum": 54594944
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1384148,
+        "p50": 712714,
+        "p95": 1364691,
+        "p99": 1381555
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 706058,
+        "p50": 622408,
+        "p95": 698281,
+        "p99": 705770,
+        "sum": 52740953
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "repetition": 4,
+      "response_ns": {
+        "max_observed": 1490915,
+        "p50": 784761,
+        "p95": 1477382,
+        "p99": 1485015
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-edf-W2-R4-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 697504,
+        "p50": 627392,
+        "p95": 692864,
+        "p99": 695040,
+        "sum": 52807712
+      },
+      "workers": 2
+    },
+    {
+      "actual_response_ns": {
+        "max_observed": 1406451,
+        "p50": 715626,
+        "p95": 1368371,
+        "p99": 1403443
+      },
+      "deadline_miss_count": 0,
+      "handler_wall_ns": {
+        "max_observed": 704362,
+        "p50": 619017,
+        "p95": 692650,
+        "p99": 699305,
+        "sum": 52569433
+      },
+      "policy": "edf",
+      "queue_high_water": 3,
+      "repetition": 5,
+      "response_ns": {
+        "max_observed": 1536112,
+        "p50": 787849,
+        "p95": 1475286,
+        "p99": 1502963
+      },
+      "rows": 90,
+      "source_run": "SW03-MIXED-edf-W2-R5-20261218",
+      "telemetry_complete": true,
+      "terminal_conservation": true,
+      "terminal_counts": {
+        "COMPLETED_ON_TIME": 90
+      },
+      "worker_thread_cpu_interval_ns": {
+        "max_observed": 704896,
+        "p50": 623360,
+        "p95": 694048,
+        "p99": 704384,
+        "sum": 52861952
+      },
+      "workers": 2
+    }
+  ],
+  "percentile_rule": "sort ascending; index=floor((n-1)*p/100)",
+  "response_definition": "response_ns = terminal_ns - scheduled release_ns",
+  "selection_definition": "At each retained dequeue event, reconstruct all not-yet-dequeued rows whose enqueue event precedes it; backlog means at least two candidates; FIFO expects minimum enqueue_order.",
+  "selection_vs_fifo": [
+    {
+      "backlogged_dequeues": 192,
+      "distinguishable_non_fifo_dequeues": 0,
+      "fifo_compatible_dequeues": 192,
+      "non_fifo_examples": [],
+      "policy": "fifo",
+      "total_dequeues": 450,
+      "workers": 1
+    },
+    {
+      "backlogged_dequeues": 58,
+      "distinguishable_non_fifo_dequeues": 0,
+      "fifo_compatible_dequeues": 58,
+      "non_fifo_examples": [],
+      "policy": "fifo",
+      "total_dequeues": 450,
+      "workers": 2
+    },
+    {
+      "backlogged_dequeues": 173,
+      "distinguishable_non_fifo_dequeues": 0,
+      "fifo_compatible_dequeues": 173,
+      "non_fifo_examples": [],
+      "policy": "static-priority",
+      "total_dequeues": 450,
+      "workers": 1
+    },
+    {
+      "backlogged_dequeues": 73,
+      "distinguishable_non_fifo_dequeues": 0,
+      "fifo_compatible_dequeues": 73,
+      "non_fifo_examples": [],
+      "policy": "static-priority",
+      "total_dequeues": 450,
+      "workers": 2
+    },
+    {
+      "backlogged_dequeues": 172,
+      "distinguishable_non_fifo_dequeues": 0,
+      "fifo_compatible_dequeues": 172,
+      "non_fifo_examples": [],
+      "policy": "edf",
+      "total_dequeues": 450,
+      "workers": 1
+    },
+    {
+      "backlogged_dequeues": 57,
+      "distinguishable_non_fifo_dequeues": 0,
+      "fifo_compatible_dequeues": 57,
+      "non_fifo_examples": [],
+      "policy": "edf",
+      "total_dequeues": 450,
+      "workers": 2
+    }
+  ],
+  "trace_loss_count_all_32_runs": 0
+}

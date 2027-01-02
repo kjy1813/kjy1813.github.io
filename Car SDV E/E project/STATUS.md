@@ -1,18 +1,21 @@
 # Project status
 
-Updated: 2026-12-13 23:12 KST | M0 / IN_PROGRESS
+Updated: 2026-12-21 00:49 KST | M0 / IN_PROGRESS
 
 | Area | Status | Evidence |
 |---|---|---|
 | Project scope and two-track split | Draft documented | README, ADR-0001 |
-| Hardware inventory | IN_PROGRESS: initial AGX snapshot captured; follow-up checks remain | [ENV-20261211-224804-AGX-ORIN](agent-records/environment/ENV-20261211-224804-AGX-ORIN.md), [AGX-01 session](agent-records/sessions/20261211-224804-KST-HEPHAESTUS-AGX-01.md) |
+| Hardware inventory | IN_PROGRESS: initial AGX snapshot and minimal CUDA runtime correctness captured; board/JetPack and other follow-ups remain | [ENV-20261211-224804-AGX-ORIN](agent-records/environment/ENV-20261211-224804-AGX-ORIN.md), [CUDA smoke](agent-records/experiments/2026-12-18/RUN-20261218-075822-AGX-CUDA-RUNTIME-SMOKE/summary.md) |
 | Requirements / topology / interface | CP-02 directions owner-approved and contract merged in PR #2 | [Contract](common-platform/CP-02-CONTRACT-PROPOSAL.md), [requirements](docs/requirements.md) |
 | R-01 release/accounting core | Implemented under PR #3; existing code reused | Existing 26 checks preserved; CMake/CTest 2/2 and contract-negative driver pass |
 | Virtual ECU/workload generator | Deterministic modelled tool under PR #3 | Steady/PerceptionBurst/LoggingBurst CSVs; explicitly MODELED, not runtime measurements |
 | Clock diagnostic | Initial AGX CLOCK_MONOTONIC run recorded | 1 ns reported resolution; observed samples only, uncertainty remains UNKNOWN |
-| CPU-only baseline | Initial five-repeat single-thread AGX baseline recorded | 220 releases, 0 terminal losses/misses; no calibrated task costs or full runtime claim |
+| CPU-only baseline | Initial single-thread baseline plus four-arm synthetic runtime diagnostic recorded | Initial baseline: 220/220 on time. Follow-up diagnostic: 200/200 late at a 1 ms deadline; worker count and other settings incomplete; no calibrated application claim |
+| CPU/GPU contention characterization | BLOCKED: actual CPU/GPU execution overlap remains unproven, scheduler collection capability failed, and both frozen timing-effect gates fail | Revision 1 supersedes the original overlap counts. A new bounded direct-process control retained two CUDA kernels and four NVTX events, but Nsight reported failed context-switch configuration and absent scheduling information; `SCHED_EVENTS` is absent despite process-tree status `OK`. No privilege/security setting changed, and NVTX was not substituted for scheduling. The earlier timing effects remain +0.16% memory and +1.23% compute, each positive 5/8 and below frozen thresholds. See [control](agent-records/experiments/2026-12-19/RUN-20261219-030000-R07-NSIGHT-OVERLAP-CONTROLS/summary.md), [TS-SW-002](troubleshooting/TS-SW-002-nsight-process-tree-scheduling-absent.md), and [correction](agent-records/experiments/2026-12-18/RUN-20261218-122021-R07-GPU-CONTENTION-BASELINE/LATEST-CORRECTION.md). |
 | E/E optimizer | PLANNED | no implementation yet |
-| SDV runtime and integration | R-01 release/accounting core prototype under review; integrated runtime PLANNED | PR #3; no runtime integration or benchmark yet |
+| SDV runtime and integration | REVIEW: PR #5 is unmerged; local source and corrected measured evidence at base `0bad496` are NOT_SYNCED | Strict CTest record remains 26/26. Revision 1 preserves 93/93 bundles and 2,850/2,850 result identities while correcting interpretation: five single-worker user-space dispatch configurations, floor-index quantiles, fixed cyclic and phase-imbalanced order, qualified forecast audit, all-task guard tradeoffs, and non-buildable source/unarchived-binary provenance. Guard 1 ms improved C but worsened A/B and queue-tail/makespan metrics. No causal ranking/equivalence, OS-scheduler, application/WCET, feasibility or hard-real-time claim. See [latest correction](agent-records/experiments/2026-12-19/RUN-20261219-184800-SW03-FIXED-GUARD-CPU-COMPARE/LATEST-CORRECTION.md). |
+| SW-03 blocking boundary follow-up | BLOCKED partial / local NOT_SYNCED | Preregistered 276-process design stopped at ordinal 81 after 80 passes; 1,440 identities conserved. Nearest calibration costs missed targets, repetitions 2-3 are absent, and retained binary lacks current no-ready schema. See [summary](agent-records/experiments/2026-12-20/RUN-20261220-013722-SW03-BLOCKING-BOUNDARY/summary.md). |
+| SW-03 source-current boundary retry | BLOCKED at frozen calibration gate / local NOT_SYNCED | Fresh binary/source provenance and no-ready telemetry are valid; C p95 1,811,064 ns + guard 274,000 ns exceeded its 2 ms deadline by 85,064 ns. All 180 calibration jobs conserved with zero loss, but no study process launched. See [summary](agent-records/experiments/2026-12-21/RUN-20261221-004312-SW03-CPU-BOUNDARY/summary.md). |
 | Physical CAN / MCU / SIL/HIL | PLANNED | no verified runs yet |
 | Safety analysis | Draft plan | no completed HARA/FMEA/FTA |
 | Portfolio | PLANNED | no measured claims |
@@ -24,6 +27,9 @@ Updated: 2026-12-13 23:12 KST | M0 / IN_PROGRESS
 4. CP-02 is merged to `main` through PR #2. PR #3 remains OPEN against `main`; consult its live ref for current head and checks. R-01 implementation source commit is `bffb567` (normal merge `43c4f13`). CSV hash correction `7bdb939` and summary hash correction `451acaf` are pushed. Final context audit at immutable head `7ae4f35` verified all seven artifact hashes and found no current stale local/pending claims; no CSV or measured value changed. At that audit head, Prettier failed and Deploy passed; C++ tests are not in CI. Targeted goal/core/CLI QA and context retries passed; security review remains inconclusive because team mode is unavailable, and no independent GitHub approval exists. This entry distinguishes the immutable audit head from the live PR reference. No history rewrite/force-push or merge occurred.
 5. Initial clock diagnostics and a five-repeat CPU-only baseline are recorded under `agent-records/experiments/2026-12-13/`. Clock uncertainty remains unknown; the baseline uses an uncalibrated synthetic loop and is not an integrated SDV runtime baseline. Numeric workload values remain configurable/unmeasured.
 6. Do not start performance optimization before a matched application-level baseline and observed bottleneck; the current CPU-only synthetic loop is a tool microbaseline, not the runtime baseline.
+7. `sdv/SW-03-runtime` is stacked on the open C++ CI branch. PR #5 is OPEN. The exact-release batch delta is local and uncommitted at base `6ad25b5`; local strict CTest passes 18/18. Lead inspection and source commit precede any paired AGX run. The new reverse-order run demonstrates FIFO versus non-FIFO selection but cannot distinguish static priority from EDF. The old 200/200-late run remains unchanged.
+8. EE-02 v0.1 typed mapping validator is under `common-platform/` on `sdv/EE-02-mapping-validator`; PR #6 is OPEN against PR #4 and the C++ matrix checks pass. Its model is explicitly AI-proposed; no optimizer or performance claim is included.
+9. AGX-01 CUDA functional smoke evidence revision 2 at base `71fa73c` compiled with CUDA 13.2 NVCC V13.2.86 for `sm_87`: both original and post-review actual kernel runs returned 256/256 host-reference matches with unchanged sums/checksum. Review fixes require exact `cudaErrorInvalidValue`, propagate allocation cleanup failure, and make `sha256sums.txt` portable without either local-only binary; the post-fix kernel/error/CLI paths and six-entry checksum audit pass. This is functional correctness only, not a benchmark. TensorRT 10.16.2 native runtime libraries are installed, but native headers/development packages and `trtexec` were not found; no TensorRT inference was attempted. Records are local and NOT_SYNCED pending lead inspection.
 
 ## Open decisions
 - Exact MCU board, CAN FD transceivers, Ethernet adapter/switch and budget.
@@ -33,18 +39,18 @@ Updated: 2026-12-13 23:12 KST | M0 / IN_PROGRESS
 - Implementation source location is approved inside this project, initially under `common-platform/`; future moves require an explicit decision/ADR.
 
 ## Performance / troubleshooting status
-- Performance-first policy and candidate KPI: DRAFT, see docs/performance-plan.md. A narrow CPU-only single-thread microbaseline is measured; P1/P2 application-level baselines and final thresholds remain unmeasured/unfrozen.
+- Performance-first policy and candidate KPI: DRAFT, see docs/performance-plan.md. CPU-only single-thread and multi-worker synthetic diagnostics are measured; calibrated P1/P2 application-level baselines and final thresholds remain unmeasured/unfrozen.
 - Troubleshooting register contains TS-CP-001 (NVCC installed but missing from PATH); cause confirmed and one-command workaround verified. Workspace-local CMake initially required a command-scoped `LD_LIBRARY_PATH` for extracted `librhash`; no package or system setting was changed.
 - Achievement register initialized; no verified improvement claims yet.
 
 ## Hardware decision (2026-12-11)
 - **DECIDED:** AGX Orin is the primary and sufficient initial target for both P1 and P2. See [ADR-0002](docs/adr/0002-agx-orin-first.md).
 - Orin Nano, MCU and PC are OPTIONAL extensions gated on verified AGX-only baseline and a justified need for physical distributed networking, RTOS or HIL evidence. Availability of owned Nano is not a prerequisite.
-- Immediate next action: obtain independent PR #3 review, then integrate the modelled workload with a multi-worker Virtual ECU/service runtime and repeat clock/instrumentation measurements with tracing on/off. No physical CAN or HIL measurements are claimed.
+- Immediate next action: obtain independent PR #3 review; recover missing runtime invocation settings and repeat the scheduler/tracing diagnostic with randomized matched conditions and a controlled sub-deadline work sweep. No physical CAN or HIL measurements are claimed.
 
 ## Detailed research plan v0.2
 - P1: proposed scenario-aware robust mapping (nominal vs robust objectives and strong matched baselines). P2: proposed slack/interference-aware AI admission and bounded runtime. Research hypotheses remain PROPOSED; R-01 release/accounting core is an implementation prototype, not a measured result.
-- Next implementation: move from the initial single-thread CPU baseline to a reproducible multi-worker service/runtime baseline, then gather bottleneck evidence. Do not implement adaptive optimization before that application-level baseline.
+- Current branch has a multi-worker service/runtime prototype and a first measured synthetic CPU diagnostic. Its all-late result is a negative finding for the recorded 1 ms configuration, not a calibrated application bottleneck attribution. Recover complete run metadata and repeat controlled measurements before any adaptive optimization.
 - Open choices requiring owner review/evidence: resource budgets, nominal/robust trade-off, application freshness requirements, acceptable AI Goodput loss, solver availability on ARM64, and exact kernel capabilities. Record in research-charter.md/ADR.
 - Literature screening based on public abstracts and technical documentation; no comprehensive prior-art or reproducibility claim.
 

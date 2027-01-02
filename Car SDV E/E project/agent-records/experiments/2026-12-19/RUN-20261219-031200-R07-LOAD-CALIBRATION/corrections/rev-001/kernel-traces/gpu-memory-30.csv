@@ -1,0 +1,13 @@
+condition,operation,process_basename,device_id,context_index,stream_index,kernel_short_name,kernel_demangled_name,grid_x,block_x,start_relative_ns,end_relative_ns,clipped_end_relative_ns
+gpu-memory-30,0,runtime_contention_gpu,0,0,0,memory_kernel,"<unnamed>::memory_kernel(const float *, float *, unsigned long, unsigned int)",256,256,0,6087323,6087323
+gpu-memory-30,1,runtime_contention_gpu,0,0,0,memory_kernel,"<unnamed>::memory_kernel(const float *, float *, unsigned long, unsigned int)",256,256,19090363,25187990,25187990
+gpu-memory-30,2,runtime_contention_gpu,0,0,0,memory_kernel,"<unnamed>::memory_kernel(const float *, float *, unsigned long, unsigned int)",256,256,39072515,45142525,45142525
+gpu-memory-30,3,runtime_contention_gpu,0,0,0,memory_kernel,"<unnamed>::memory_kernel(const float *, float *, unsigned long, unsigned int)",256,256,59077612,65159270,65159270
+gpu-memory-30,4,runtime_contention_gpu,0,0,0,memory_kernel,"<unnamed>::memory_kernel(const float *, float *, unsigned long, unsigned int)",256,256,79033492,85125710,85125710
+gpu-memory-30,5,runtime_contention_gpu,0,0,0,memory_kernel,"<unnamed>::memory_kernel(const float *, float *, unsigned long, unsigned int)",256,256,99051004,105128950,105128950
+gpu-memory-30,6,runtime_contention_gpu,0,0,0,memory_kernel,"<unnamed>::memory_kernel(const float *, float *, unsigned long, unsigned int)",256,256,119074309,125163999,125163999
+gpu-memory-30,7,runtime_contention_gpu,0,0,0,memory_kernel,"<unnamed>::memory_kernel(const float *, float *, unsigned long, unsigned int)",256,256,139063053,145133927,145133927
+gpu-memory-30,8,runtime_contention_gpu,0,0,0,memory_kernel,"<unnamed>::memory_kernel(const float *, float *, unsigned long, unsigned int)",256,256,159020405,165086575,165086575
+gpu-memory-30,9,runtime_contention_gpu,0,0,0,memory_kernel,"<unnamed>::memory_kernel(const float *, float *, unsigned long, unsigned int)",256,256,179045054,185138264,185138264
+gpu-memory-30,10,runtime_contention_gpu,0,0,0,memory_kernel,"<unnamed>::memory_kernel(const float *, float *, unsigned long, unsigned int)",256,256,199050790,205113792,205113792
+gpu-memory-30,11,runtime_contention_gpu,0,0,0,memory_kernel,"<unnamed>::memory_kernel(const float *, float *, unsigned long, unsigned int)",256,256,219058863,225132009,225132009

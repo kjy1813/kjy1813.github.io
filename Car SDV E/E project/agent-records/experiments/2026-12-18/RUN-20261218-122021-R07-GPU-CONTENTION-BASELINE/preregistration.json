@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "campaign_id": "RUN-20261218-122021-R07-GPU-CONTENTION-BASELINE",
+  "created_kst": "2026-12-18T12:20:21+09:00",
+  "status": "PREREGISTERED_BEFORE_EXECUTION",
+  "source": {
+    "base_commit": "2ed72b2bfa0b49329b5065e95d243b8597234865",
+    "source_dirty": true,
+    "runtime_binary_sha256": "772b3e491ccd89f07678653f50c5dbeb222ab93cf339c5441ad0f35b5d9726e1",
+    "gpu_binary_sha256": "f31d7e288faf41e5089169189ead4c0d43d0eff55e460de4de4da3e342fb237c",
+    "profiler_binary_sha256": "d92ce63ee10b55af133f01ac81e4d6961e0e0b672fe9490366e3030533376fef",
+    "profiler_version": "2026.3.1.157-263138048394v0",
+    "profiler_state": "EXTRACTED_EXISTING_NOT_INSTALLED",
+    "cuda_toolkit": "13.2 V13.2.86"
+  },
+  "condition_orders": [
+    ["cpu-only", "host-control", "gpu-compute", "gpu-memory"],
+    ["host-control", "gpu-compute", "gpu-memory", "cpu-only"],
+    ["gpu-compute", "gpu-memory", "cpu-only", "host-control"],
+    ["gpu-memory", "cpu-only", "host-control", "gpu-compute"],
+    ["gpu-memory", "gpu-compute", "host-control", "cpu-only"],
+    ["gpu-compute", "host-control", "cpu-only", "gpu-memory"],
+    ["host-control", "cpu-only", "gpu-memory", "gpu-compute"],
+    ["cpu-only", "gpu-memory", "gpu-compute", "host-control"]
+  ],
+  "cooldown_seconds_between_runs": 1,
+  "cpu": {
+    "admission_mode": "same-release-batch",
+    "jobs": 90,
+    "policy": "edf",
+    "queue_capacity": 128,
+    "seed": 42,
+    "task_graph": [
+      "A,30,10000000,8000000,0,1,1,90000",
+      "B,30,10000000,5000000,0,9,1,210000",
+      "C,30,10000000,2000000,0,3,1,120000"
+    ],
+    "trace_capacity": 500,
+    "workers": 1
+  },
+  "gpu": {
+    "common_target_hz": 50.0,
+    "data_mib": 16,
+    "in_flight": 2,
+    "operations": 160,
+    "period_us": 20000,
+    "selection_basis": "Prior preserved GPU-memory maximum run-level device-event p99 was 12.941 ms; 20 ms is fixed before this execution",
+    "work_parameters": {
+      "gpu-compute": 2048,
+      "gpu-memory": 16,
+      "host-control": 1
+    }
+  },
+  "profiler": {
+    "command_scope": "whole campaign process tree",
+    "trace": "cuda",
+    "cpu_context_switches": "process-tree",
+    "cpu_sampling": "none",
+    "required_raw_report": true,
+    "required_exports": ["sqlite", "cuda_gpu_trace", "cuda_api_trace"],
+    "overlap_definition": "CUDA kernel interval intersects scheduled-on-CPU interval of corresponding runtime_baseline process",
+    "insufficient_evidence": [
+      "host submit or sync interval intersection",
+      "CUDA event duration without host alignment",
+      "two host in-flight stream slots",
+      "tegrastats utilization",
+      "process coexistence"
+    ]
+  },
+  "validity_gates": {
+    "achieved_rate_relative_tolerance": 0.01,
+    "cpu_identity_status_config_exact": true,
+    "gpu_identity_status_config_exact": true,
+    "gpu_release_overrun_count_max": 0,
+    "minimum_cpu_window_telemetry_samples": 3,
+    "telemetry_max_gap_ns": 100000000,
+    "telemetry_timestamp_semantics": "CLOCK_MONOTONIC at host receipt of each tegrastats line"
+  },
+  "contention_gate": {
+    "all_control_gates_pass": true,
+    "actual_overlap_required_repetitions": 8,
+    "minimum_positive_paired_blocks": 7,
+    "minimum_median_paired_relative_p99_increase": 0.05,
+    "comparison_control": "host-control",
+    "adaptive_allowed_in_this_campaign": false
+  },
+  "execution_rules": {
+    "continue_after_invalid_run": true,
+    "no_early_stop": true,
+    "no_post_result_parameter_change": true,
+    "no_replacement_runs": true,
+    "serial_only": true,
+    "preserve_prior_runs": true
+  },
+  "primary_endpoint": "Per-run CPU result_delivery_ns minus scheduled_release_ns p99, block-paired to host-control",
+  "claims_disallowed": [
+    "adaptive benefit",
+    "causal interference if any overlap or control gate fails",
+    "scheduler ranking",
+    "WCET or hard real-time",
+    "production or vehicle safety"
+  ]
+}

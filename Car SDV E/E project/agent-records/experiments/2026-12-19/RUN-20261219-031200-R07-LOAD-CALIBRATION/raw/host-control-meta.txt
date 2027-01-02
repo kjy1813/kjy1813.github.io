@@ -1,0 +1,12 @@
+label=host-control
+mode=host-control
+work_parameter=1
+operations=12
+period_us=20000
+in_flight=1
+data_mib=16
+start_epoch_ns=1797617713988663062
+end_epoch_ns=1797617714543108116
+elapsed_ns=554445054
+workload_exit=0
+telemetry_exit=0

@@ -1,0 +1,12 @@
+label=gpu-compute-90-initial
+mode=gpu-compute
+work_parameter=129024
+operations=12
+period_us=20000
+in_flight=1
+data_mib=16
+start_epoch_ns=1797617732885103315
+end_epoch_ns=1797617733439437178
+elapsed_ns=554333863
+workload_exit=0
+telemetry_exit=0

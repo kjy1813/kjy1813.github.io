@@ -1,0 +1,42 @@
+Run ID: RUN-20261218-075822-AGX-CUDA-RUNTIME-SMOKE
+Platform: Jetson AGX Orin (sanitized; no device identifier)
+Start: 2026-12-18 07:58:22 KST
+Base commit: 71fa73cdb71aa386cacc9cfc216a8ed3e4046c0e
+Source state: dirty because this run validates the new uncommitted smoke source
+
+$ /usr/local/cuda-13.2/bin/nvcc --version
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Fri_May_08_10:52:52_AM_PDT_2026
+Cuda compilation tools, release 13.2, V13.2.86
+Build cuda_13.2.r13.2/compiler.37953736_0
+exit=0
+
+$ sha256sum "common-platform/tools/cuda_runtime_smoke.cu"
+f46c5f4fe608ca9f9338b712214c0c542a47ac4bcb657d06acf18dc0a16dff39  common-platform/tools/cuda_runtime_smoke.cu
+exit=0
+
+$ /usr/local/cuda-13.2/bin/nvcc -std=c++17 -arch=sm_87 -O2 tools/cuda_runtime_smoke.cu -o /tmp/opencode/cuda-runtime-smoke/cuda_runtime_smoke
+exit=0
+
+$ sha256sum /tmp/opencode/cuda-runtime-smoke/cuda_runtime_smoke
+9a1f4c16c7c975ec31c3eec48973fc3806fcde2790a4e960ba5f86121b021265  /tmp/opencode/cuda-runtime-smoke/cuda_runtime_smoke
+exit=0
+
+$ /tmp/opencode/cuda-runtime-smoke/cuda_runtime_smoke
+CUDA_SMOKE PASS elements=256 mismatches=0 output_sum=1408 weighted_sum=4375168 checksum=15914093750799126659
+exit=0
+
+$ /tmp/opencode/cuda-runtime-smoke/cuda_runtime_smoke --exercise-error-path
+CUDA_EXPECTED_ERROR PASS operation=cudaMalloc_null_pointer code=1 message=invalid argument
+exit=0
+
+$ /tmp/opencode/cuda-runtime-smoke/cuda_runtime_smoke --invalid-option
+Usage: /tmp/opencode/cuda-runtime-smoke/cuda_runtime_smoke [--exercise-error-path|--help]
+exit=64 (expected)
+
+$ /tmp/opencode/cuda-runtime-smoke/cuda_runtime_smoke --help
+Usage: /tmp/opencode/cuda-runtime-smoke/cuda_runtime_smoke [--exercise-error-path|--help]
+exit=0
+
+No elapsed time, throughput, power, clock, thermal, or comparative performance value was collected.

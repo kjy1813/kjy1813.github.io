@@ -1,0 +1,13 @@
+label=gpu-compute-30
+mode=gpu-compute
+work_parameter=43008
+operations=12
+period_us=20000
+in_flight=1
+data_mib=16
+profiler=on
+start_epoch_ns=1797617856353417599
+end_epoch_ns=1797617859269969198
+elapsed_ns=2916551599
+workload_exit=0
+telemetry_exit=0

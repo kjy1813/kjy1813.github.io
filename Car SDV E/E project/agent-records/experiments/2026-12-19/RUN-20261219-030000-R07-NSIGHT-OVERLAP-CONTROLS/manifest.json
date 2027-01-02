@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "template": false,
+  "run_id": "RUN-20261219-030000-R07-NSIGHT-OVERLAP-CONTROLS",
+  "experiment_id": "R07-NSIGHT-OVERLAP-CONTROLS",
+  "task_ids": ["R-07", "SW-03", "R-02"],
+  "test_id": "nsight-process-tree-scheduler-control-v1",
+  "track": "P2",
+  "actor": "Sisyphus-Junior (OpenCode)",
+  "start_kst": "2026-12-19T02:50:34+09:00",
+  "capture_start_kst": "2026-12-19T02:55:57+09:00",
+  "end_kst": "2026-12-19T03:01:02+09:00",
+  "platform": "Jetson AGX Orin",
+  "environment_id": "ENV-20261218-075822-AGX-CUDA-TRT",
+  "evidence_class": "MEASURED_SYNTHETIC_CPU_GPU_PROFILER_CONTROL",
+  "toolchain": "CUDA 13.2 NVCC V13.2.86; C++17; sm_87; NVIDIA Nsight Systems 2026.3.1.157",
+  "source_repository": "Car SDV E/E project",
+  "source_commit": "5402a9d54224c952b10cb1b99a61f0e4667fad9c",
+  "source_dirty": true,
+  "source_sha256": "2c60fa15269c4dbe0ce536e3f518752c2487c666f77e3f834867d7fed704bbc8",
+  "config_sha256": "1cc89cdf59d9dc4a3e40d81d284fc42c00cc3a7d07ff8f8d48462ce24d5636e8",
+  "variant": "single-process sequential negative and asynchronous positive CUDA/NVTX controls",
+  "baseline_run_ids": [],
+  "repetition": 1,
+  "execution_counts": {
+    "unprofiled": 1,
+    "profiled": 1
+  },
+  "result_summary": "CUDA kernels and NVTX controls were retained, but context-switch collection failed and SCHED_EVENTS is absent; actual CPU/GPU execution overlap remains unproven.",
+  "metrics": {
+    "cuda_kernel_rows": 2,
+    "nvtx_event_rows": 4,
+    "cuda_runtime_rows": 15,
+    "osrt_api_rows": 1954,
+    "diagnostic_rows": 24,
+    "profiler_overhead_rows": 45,
+    "scheduler_table_present": false,
+    "negative_kernel_cpu_nvtx_gap_ns": 46690,
+    "positive_kernel_nvtx_intersection_ns": 13427510,
+    "unprofiled_run_elapsed_ns": 330228839,
+    "profiled_run_elapsed_ns": 305939133
+  },
+  "acceptance": {
+    "cuda_kernel_rows_nonempty": true,
+    "nvtx_rows_nonempty": true,
+    "scheduler_rows_nonempty": false,
+    "actual_cpu_gpu_execution_overlap": "UNPROVEN",
+    "profiler_overhead_estimate": "NOT_ESTIMABLE_FROM_ONE_FIXED_ORDER_PAIR"
+  },
+  "guardrails": {
+    "bounded_workload": true,
+    "serial_execution": true,
+    "parallel_benchmark": false,
+    "install_performed": false,
+    "system_configuration_change": false,
+    "rerun_after_observation": false,
+    "raw_profiler_data_published": false
+  },
+  "status": "FAIL",
+  "exit_code": 0,
+  "failure_reason": "FAIL_SCHEDULER_DATA_ABSENT",
+  "artifacts": [
+    {
+      "path": "nsight_overlap_control.cu",
+      "sha256": "2c60fa15269c4dbe0ce536e3f518752c2487c666f77e3f834867d7fed704bbc8",
+      "checksum_status": "VERIFIED"
+    },
+    {
+      "path": "config.json",
+      "sha256": "1cc89cdf59d9dc4a3e40d81d284fc42c00cc3a7d07ff8f8d48462ce24d5636e8",
+      "checksum_status": "VERIFIED"
+    },
+    {
+      "path": "capture-analysis.json",
+      "sha256": "15c9639234ed00e44aec769f40034066e90b2d4d3ec9c0c03a06ff65f65ab66e",
+      "checksum_status": "VERIFIED"
+    },
+    {
+      "path": "summary.md",
+      "sha256": "acdfb71155c8ed9cd77a189bab75de625d021dfccbeb87dd02552c5b976db008",
+      "checksum_status": "VERIFIED"
+    },
+    {
+      "path": "LOCAL_ONLY: raw Nsight report (not published)",
+      "size_bytes": 100850,
+      "sha256": "655205c09325b5d995d71c4601de83571afdc4c1d597081d39d77e6257cd4697",
+      "checksum_status": "OBSERVED_IN_RUN"
+    },
+    {
+      "path": "LOCAL_ONLY: raw SQLite export (not published)",
+      "size_bytes": 487424,
+      "sha256": "df4060b40c0ea3fb27e57bcb6abe7e19272a8a4a38b87bf6be82c72818c1abd3",
+      "checksum_status": "OBSERVED_IN_RUN"
+    },
+    {
+      "path": "LOCAL_ONLY: temporary binary (not published)",
+      "size_bytes": 1069792,
+      "sha256": "a476779d17a7492770921676d08461c4a0c54093342fef46a9b59028e65c0d82",
+      "checksum_status": "OBSERVED_IN_RUN"
+    }
+  ],
+  "limitations": [
+    "The profiler reported failed CPU context-switch collection despite process-tree environment status OK.",
+    "NVTX ranges are host wall-time annotations and cannot substitute for actual CPU scheduled intervals.",
+    "Application-reported core observations cannot establish continuous scheduling or CPU/GPU execution overlap.",
+    "One fixed-order unprofiled/profiled pair is insufficient for a profiler-overhead estimate.",
+    "Raw profiler files remain local-only because they include private paths and host/process metadata."
+  ],
+  "related_session": "../../../sessions/20261219-025034-KST-SISYPHUS-R07-NSIGHT-OVERLAP-CONTROLS.md"
+}

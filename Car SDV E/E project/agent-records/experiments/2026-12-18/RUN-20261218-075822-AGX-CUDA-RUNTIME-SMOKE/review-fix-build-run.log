@@ -1,0 +1,38 @@
+Run audit: Oracle review fixes
+Platform: Jetson AGX Orin (sanitized; no device identifier)
+Start: 2026-12-18 08:18:27 KST
+Base commit: 71fa73cdb71aa386cacc9cfc216a8ed3e4046c0e
+Source state: dirty; exact post-review source hash recorded below
+TMP_BUILD=/tmp/opencode/cuda-runtime-smoke (temporary build location; binary not published)
+
+Original observation retained from build-run.log:
+source_sha256=f46c5f4fe608ca9f9338b712214c0c542a47ac4bcb657d06acf18dc0a16dff39
+local_only_binary_sha256=9a1f4c16c7c975ec31c3eec48973fc3806fcde2790a4e960ba5f86121b021265
+kernel_exit=0 elements=256 mismatches=0 output_sum=1408 weighted_sum=4375168 checksum=15914093750799126659
+expected_error_exit=0 observed_code=1 observed_message=invalid_argument
+invalid_cli_exit=64
+
+$ sha256sum common-platform/tools/cuda_runtime_smoke.cu
+18bcb0c6a7b109ac3390d16e1f6341848ec8242f25a198fe4954b7a47337f303  common-platform/tools/cuda_runtime_smoke.cu
+exit=0
+
+$ /usr/local/cuda-13.2/bin/nvcc -std=c++17 -arch=sm_87 -O2 tools/cuda_runtime_smoke.cu -o "$TMP_BUILD/cuda_runtime_smoke_review_fix"
+exit=0
+
+$ sha256sum "$TMP_BUILD/cuda_runtime_smoke_review_fix"
+add0b705b4fcf3b51528610b15d8debb2c2376f71bea4c238792bc1049dc04d0  LOCAL_ONLY:cuda_runtime_smoke_review_fix
+exit=0
+
+$ ./cuda_runtime_smoke_review_fix
+CUDA_SMOKE PASS elements=256 mismatches=0 output_sum=1408 weighted_sum=4375168 checksum=15914093750799126659
+KERNEL_RUN_EXIT=0
+
+$ ./cuda_runtime_smoke_review_fix --exercise-error-path
+CUDA_EXPECTED_ERROR PASS operation=cudaMalloc_null_pointer code=1 message=invalid argument
+CUDA_ERROR_PATH_EXIT=0
+
+$ ./cuda_runtime_smoke_review_fix --invalid-option
+Usage: ./cuda_runtime_smoke_review_fix [--exercise-error-path|--help]
+INVALID_CLI_OBSERVED_EXIT=64
+
+The post-review source requires the exact cudaErrorInvalidValue enum. Cleanup failure after a failed second allocation returns exit 2 instead of being discarded. No performance values were collected.

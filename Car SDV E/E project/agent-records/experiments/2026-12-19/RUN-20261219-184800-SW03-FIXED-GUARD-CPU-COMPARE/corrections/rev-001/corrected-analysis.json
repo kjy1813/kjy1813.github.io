@@ -1,0 +1,324 @@
+{
+  "calibration_quantiles": {
+    "A": {
+      "frozen_floor_index_0_95_ns": 1288562,
+      "nearest_rank_0_95_ns": 2101501,
+      "samples": 50
+    },
+    "B": {
+      "frozen_floor_index_0_95_ns": 5792432,
+      "nearest_rank_0_95_ns": 5796624,
+      "samples": 50
+    },
+    "C": {
+      "frozen_floor_index_0_95_ns": 3343790,
+      "nearest_rank_0_95_ns": 3347822,
+      "samples": 50
+    }
+  },
+  "guard_tradeoff": {
+    "guard_0_ns": {
+      "completed_jobs_per_second_floor_p50_milli": 32899,
+      "decision_duration_floor_p99_ns": 72737,
+      "makespan_floor_p50_ns": 911886802,
+      "queue_floor_p50_ns": 4863139,
+      "queue_floor_p99_ns": 9388161,
+      "queue_high_water_max": 2,
+      "queue_max_ns": 9438754,
+      "tasks": {
+        "A": {
+          "floor_p50_ns": 11740291,
+          "floor_p99_ns": 11968388,
+          "max_ns": 12012813
+        },
+        "B": {
+          "floor_p50_ns": 5953903,
+          "floor_p99_ns": 6141944,
+          "max_ns": 6163964
+        },
+        "C": {
+          "floor_p50_ns": 8262817,
+          "floor_p99_ns": 8462885,
+          "max_ns": 8517994
+        }
+      },
+      "wait_count": 0,
+      "wait_duration_max_ns": null,
+      "wait_duration_sum_ns": 0,
+      "wait_reasons": {}
+    },
+    "guard_1000000_minus_0": {
+      "completed_jobs_per_second_floor_p50_milli": -30,
+      "decision_duration_floor_p99_ns": -20928,
+      "makespan_floor_p50_ns": 827116,
+      "queue_floor_p50_ns": -505991,
+      "queue_floor_p99_ns": 813196,
+      "queue_high_water": 1,
+      "queue_max_ns": 769867,
+      "tasks": {
+        "A": {
+          "floor_p50_ns": 984550,
+          "floor_p99_ns": 823659
+        },
+        "B": {
+          "floor_p50_ns": 4286104,
+          "floor_p99_ns": 4149076
+        },
+        "C": {
+          "floor_p50_ns": -4832454,
+          "floor_p99_ns": -4974985
+        }
+      }
+    },
+    "guard_1000000_ns": {
+      "completed_jobs_per_second_floor_p50_milli": 32869,
+      "decision_duration_floor_p99_ns": 51809,
+      "makespan_floor_p50_ns": 912713918,
+      "queue_floor_p50_ns": 4357148,
+      "queue_floor_p99_ns": 10201357,
+      "queue_high_water_max": 3,
+      "queue_max_ns": 10208621,
+      "tasks": {
+        "A": {
+          "floor_p50_ns": 12724841,
+          "floor_p99_ns": 12792047,
+          "max_ns": 12797611
+        },
+        "B": {
+          "floor_p50_ns": 10240007,
+          "floor_p99_ns": 10291020,
+          "max_ns": 10293960
+        },
+        "C": {
+          "floor_p50_ns": 3430363,
+          "floor_p99_ns": 3487900,
+          "max_ns": 3502204
+        }
+      },
+      "wait_count": 30,
+      "wait_duration_max_ns": 974509,
+      "wait_duration_sum_ns": 25833477,
+      "wait_reasons": {
+        "NOTIFIED_OR_SPURIOUS": 30
+      }
+    }
+  },
+  "identity_audit": {
+    "bundles": 93,
+    "configured_identity_audit_pass": true,
+    "configured_identity_failures": [],
+    "expected_identities": 2850,
+    "observed_rows": 2850,
+    "observed_unique_identities": 2850,
+    "scope": "config-derived run/task/sequence identities and selected decision identities only; forecast index and forecast cost are absent from both CSV schemas",
+    "selected_decision_identities": 2700,
+    "selected_identity_audit_pass": true,
+    "trace_enabled_selected_identity_failures": []
+  },
+  "order_derivation": {
+    "derivation": "sort SELECTED decisions by event_sequence; group by selected_sequence 0..9; concatenate selected_task_id",
+    "guard_ablation": {
+      "fixed-guard-guard-000": {
+        "BCA": 30
+      },
+      "fixed-guard-guard-1000": {
+        "CBA": 30
+      }
+    },
+    "main": {
+      "cost-slack:early": {
+        "BCA": 50
+      },
+      "cost-slack:late": {
+        "BAC": 50
+      },
+      "edf-batch:early": {
+        "BCA": 50
+      },
+      "edf-batch:late": {
+        "BAC": 50
+      },
+      "edf-per-job:early": {
+        "ACB": 27,
+        "BCA": 23
+      },
+      "edf-per-job:late": {
+        "ABC": 16,
+        "BAC": 34
+      },
+      "fixed-guard:early": {
+        "BCA": 50
+      },
+      "fixed-guard:late": {
+        "BAC": 50
+      },
+      "release-edf:early": {
+        "BCA": 50
+      },
+      "release-edf:late": {
+        "BAC": 50
+      }
+    }
+  },
+  "provenance": {
+    "binary_archived_in_bundle": false,
+    "binary_linkage": "prestudy-sha256.txt records an ephemeral /tmp binary digest, but no binary is archived in the bundle",
+    "classification": "five single-worker user-space dispatch configurations; not operating-system schedulers",
+    "decisions_has_forecast_index": false,
+    "forecast_limit": "config and argv retain intended generated task releases and configured costs, but result.csv and decisions.csv omit forecast_index and forecast estimated_cost_ns",
+    "forecast_runtime_consumption_proven": false,
+    "order_evidence": "order.tsv and run_study.sh retain fixed cyclic arrays; no archived RNG draw or generated permutation artifact",
+    "phase_first_counts": {
+      "cost-slack": {
+        "early_first": 0,
+        "late_first": 5
+      },
+      "edf-batch": {
+        "early_first": 2,
+        "late_first": 3
+      },
+      "edf-per-job": {
+        "early_first": 4,
+        "late_first": 1
+      },
+      "fixed-guard": {
+        "early_first": 4,
+        "late_first": 1
+      },
+      "release-edf": {
+        "early_first": 2,
+        "late_first": 3
+      }
+    },
+    "result_has_forecast_index": false,
+    "seeded_randomization_proof": false,
+    "source_snapshot_buildable": false,
+    "source_snapshot_missing_cmake_references": [
+      "common-platform/tests/workload_contract_tests.cpp",
+      "common-platform/tests/workload_tests.cpp",
+      "common-platform/tools/clock_calibration.cpp",
+      "common-platform/tools/realtime_baseline.cpp",
+      "common-platform/tools/realtime_baseline_cli.cpp",
+      "common-platform/tools/workload_runner.cpp"
+    ]
+  },
+  "quantile_definition": "sorted_values[floor((n-1)*p)]; not nearest-rank",
+  "revision": 1,
+  "schema_version": 1,
+  "supersedes": "v1 interpretation and unsupported provenance claims; raw and v1 bytes preserved",
+  "trace_pair_derivation": {
+    "blocks": [
+      {
+        "A": {
+          "delta_ns": 41996,
+          "off_floor_p50_ns": 11735875,
+          "on_floor_p50_ns": 11777871
+        },
+        "B": {
+          "delta_ns": 37996,
+          "off_floor_p50_ns": 5945907,
+          "on_floor_p50_ns": 5983903
+        },
+        "C": {
+          "delta_ns": 47565,
+          "off_floor_p50_ns": 8253536,
+          "on_floor_p50_ns": 8301101
+        },
+        "block": 1
+      },
+      {
+        "A": {
+          "delta_ns": 2500,
+          "off_floor_p50_ns": 11737451,
+          "on_floor_p50_ns": 11739951
+        },
+        "B": {
+          "delta_ns": 14884,
+          "off_floor_p50_ns": 5939227,
+          "on_floor_p50_ns": 5954111
+        },
+        "C": {
+          "delta_ns": 15427,
+          "off_floor_p50_ns": 8248105,
+          "on_floor_p50_ns": 8263532
+        },
+        "block": 2
+      },
+      {
+        "A": {
+          "delta_ns": 335767,
+          "off_floor_p50_ns": 11408791,
+          "on_floor_p50_ns": 11744558
+        },
+        "B": {
+          "delta_ns": 231798,
+          "off_floor_p50_ns": 5695336,
+          "on_floor_p50_ns": 5927134
+        },
+        "C": {
+          "delta_ns": 328887,
+          "off_floor_p50_ns": 7926613,
+          "on_floor_p50_ns": 8255500
+        },
+        "block": 3
+      },
+      {
+        "A": {
+          "delta_ns": 81458,
+          "off_floor_p50_ns": 11716334,
+          "on_floor_p50_ns": 11797792
+        },
+        "B": {
+          "delta_ns": 29872,
+          "off_floor_p50_ns": 5938783,
+          "on_floor_p50_ns": 5968655
+        },
+        "C": {
+          "delta_ns": 62865,
+          "off_floor_p50_ns": 8245836,
+          "on_floor_p50_ns": 8308701
+        },
+        "block": 4
+      },
+      {
+        "A": {
+          "delta_ns": 61173,
+          "off_floor_p50_ns": 11717222,
+          "on_floor_p50_ns": 11778395
+        },
+        "B": {
+          "delta_ns": 31268,
+          "off_floor_p50_ns": 5934710,
+          "on_floor_p50_ns": 5965978
+        },
+        "C": {
+          "delta_ns": 53493,
+          "off_floor_p50_ns": 8238148,
+          "on_floor_p50_ns": 8291641
+        },
+        "block": 5
+      }
+    ],
+    "delta_summary_ns": {
+      "A": {
+        "floor_p50": 61173,
+        "max": 335767,
+        "min": 2500,
+        "positive_blocks": 5
+      },
+      "B": {
+        "floor_p50": 31268,
+        "max": 231798,
+        "min": 14884,
+        "positive_blocks": 5
+      },
+      "C": {
+        "floor_p50": 53493,
+        "max": 328887,
+        "min": 15427,
+        "positive_blocks": 5
+      }
+    },
+    "derivation": "within each block/task, floor-index p50(response_ns) for trace on minus trace off"
+  }
+}

@@ -103,14 +103,16 @@ Record event stages separately when enabled: release, enqueue, dispatch, start, 
 
 In the `events.csv` serialization, `freshness_check_ids_json` is a JSON array of `check_id` strings; all and only check records for the same job tuple must be referenced exactly once. `input_validation_reason` is an event-level field, distinct from a signal sample's `validation_reason`; `freshness_reason` belongs to a `freshness_checks.csv` record.
 
-Terminal statuses are `COMPLETED_ON_TIME`, `LATE`, `DROPPED`, `EXPIRED`, and `UNFINISHED_AFTER_DRAIN`. `COMPLETED_ON_TIME` and `LATE` have no `terminal_reason`; each of the other three statuses requires one. `DROPPED` uses `QUEUE_FULL`, `SUPERSEDED`, `INVALID_INPUT`, `POLICY_DROP`, `RESULT_QUEUE_FULL` or `RESULT_CLOCK_UNKNOWN`; `EXPIRED` uses `TTL_EXPIRED_BEFORE_WORK`, `TTL_EXPIRED_AFTER_WORK`, `INPUT_FRESHNESS_LIMIT` or `RESULT_FRESHNESS_LIMIT`; `UNFINISHED_AFTER_DRAIN` uses `DRAIN_TIMEOUT`. Event-level `input_validation_reason` uses `MISSING_INPUT`, `UNSUPPORTED_VERSION`, `INVALID_TYPE`, `INVALID_UNIT`, `INVALID_VALUE`, `OUT_OF_RANGE`, `DUPLICATE_SEQUENCE` or `SEQUENCE_REGRESSION`.
+Terminal statuses are `COMPLETED_ON_TIME`, `LATE`, `DROPPED`, `EXPIRED`, and `UNFINISHED_AFTER_DRAIN`. `COMPLETED_ON_TIME` and `LATE` have no `terminal_reason`; each of the other three statuses requires one. `DROPPED` uses `QUEUE_FULL`, `SUPERSEDED`, `INVALID_INPUT`, `POLICY_DROP`, `RESULT_QUEUE_FULL` or `RESULT_CLOCK_UNKNOWN`; the runtime prototype additionally proposes `HANDLER_FAILED` for synchronous service exceptions, but that extension is not owner-approved. `EXPIRED` uses `TTL_EXPIRED_BEFORE_WORK`, `TTL_EXPIRED_AFTER_WORK`, `INPUT_FRESHNESS_LIMIT` or `RESULT_FRESHNESS_LIMIT`; `UNFINISHED_AFTER_DRAIN` uses `DRAIN_TIMEOUT`. Event-level `input_validation_reason` uses `MISSING_INPUT`, `UNSUPPORTED_VERSION`, `INVALID_TYPE`, `INVALID_UNIT`, `INVALID_VALUE`, `OUT_OF_RANGE`, `DUPLICATE_SEQUENCE` or `SEQUENCE_REGRESSION`.
+
+The runtime prototype proposes `DROPPED/HANDLER_FAILED` for a synchronous service handler that throws before producing a valid result. This is an implementation extension, not an owner-approved contract decision. It carries no `work_completion_ns` or `result_delivery_ns`; review it before freezing the reason catalogue.
 
 The validator enforces this reason/timestamp matrix (every status also requires `terminal_ns >= release_ns`; any recorded work-completion/result-delivery timestamp must be no later than `terminal_ns`):
 
 | Status / reason | `work_completion_ns` | `result_delivery_ns` |
 |---|---|---|
 | `COMPLETED_ON_TIME` / `LATE` | required | required; first valid delivery |
-| `DROPPED/QUEUE_FULL`, `SUPERSEDED`, `INVALID_INPUT`, `POLICY_DROP` | absent (pre-work) | absent |
+| `DROPPED/QUEUE_FULL`, `SUPERSEDED`, `INVALID_INPUT`, `POLICY_DROP`, `HANDLER_FAILED` (proposed runtime extension) | absent (pre-work or handler failed before success) | absent |
 | `DROPPED/RESULT_QUEUE_FULL` | required | absent |
 | `DROPPED/RESULT_CLOCK_UNKNOWN` | required | absent |
 | `EXPIRED/TTL_EXPIRED_BEFORE_WORK`, `INPUT_FRESHNESS_LIMIT` | absent (pre-work) | absent |

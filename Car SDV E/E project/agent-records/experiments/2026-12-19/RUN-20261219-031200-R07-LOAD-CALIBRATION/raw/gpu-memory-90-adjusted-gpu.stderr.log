@@ -1,0 +1,1 @@
+gpu_workload_complete condition=gpu-memory operations=12 final_sample=0

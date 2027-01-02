@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "run_id": "RUN-20261219-031200-R07-LOAD-CALIBRATION",
+  "created_kst": "2026-12-19T03:12:00+09:00",
+  "status": "PREREGISTERED_BEFORE_WORKLOAD_EXECUTION",
+  "objective": "Exploratory bounded calibration of requested 10/30/60/90 percent GPU kernel-busy bands plus limited serial CPU workload distinctions; not an interference or overlap experiment.",
+  "source": {
+    "base_commit": "5402a9d54224c952b10cb1b99a61f0e4667fad9c",
+    "source_dirty": true,
+    "gpu_binary_sha256": "f31d7e288faf41e5089169189ead4c0d43d0eff55e460de4de4da3e342fb237c",
+    "gpu_source_sha256": "157f5531bbe95e3d386570decf58b1df69fbb9006e4e07644400cfca9068e57b",
+    "profiler_version": "2026.3.1.157-263138048394v0",
+    "profiler_state": "EXISTING_EXTRACTED_NOT_INSTALLED"
+  },
+  "environment_preflight": {
+    "power_mode": "MODE_50W",
+    "available_memory_bytes": 61018710016,
+    "swap_used_bytes": 0,
+    "gpu_sample_percent": 0,
+    "maximum_sampled_temperature_c": 49.625,
+    "intentional_competing_benchmark": false,
+    "background_services_not_isolated": true
+  },
+  "gpu_protocol": {
+    "serial_conditions_only": true,
+    "target_busy_percent": [10, 30, 60, 90],
+    "period_us": 20000,
+    "period_frequency_hz": 50,
+    "period_gate_modification": false,
+    "operations_per_attempt": 12,
+    "in_flight": 1,
+    "data_mib": 16,
+    "attempt_order": ["host-control", "gpu-compute-10", "gpu-memory-10", "gpu-compute-30", "gpu-memory-30", "gpu-compute-60", "gpu-memory-60", "gpu-compute-90", "gpu-memory-90"],
+    "initial_work_parameters": {
+      "gpu-compute": {"10": 14336, "30": 43008, "60": 86016, "90": 129024},
+      "gpu-memory": {"10": 4, "30": 12, "60": 24, "90": 36}
+    },
+    "initial_parameter_basis": "Linear estimates from preserved 50 Hz event durations: compute work 2048 was about 0.284 ms after warmup; memory 16 passes was about 5-8.2 ms. These are starting candidates, not results.",
+    "adjustment_rule": "At most one additional attempt per mode/target. If the initial median CUDA-event busy fraction is outside target plus or minus 5 percentage points and no stop fires, adjusted_parameter=round(initial_parameter*target_fraction/observed_median_fraction), clipped to the existing CLI range. Every first attempt remains raw and is never replaced.",
+    "selection_rule": "Select the attempted parameter with median CUDA-event busy fraction closest to target. This selection is exploratory and does not validate general stability.",
+    "logical_access_bytes_per_kernel": {
+      "host-control": 0,
+      "gpu-compute": "2 * data_bytes (one logical float read and write per element; not measured DRAM traffic)",
+      "gpu-memory": "2 * data_bytes * passes (contiguous logical reads plus writes; not measured DRAM traffic)"
+    }
+  },
+  "profiler_protocol": {
+    "profile_selected_attempt_per_mode_target": true,
+    "trace": ["cuda"],
+    "sample": "none",
+    "cpu_context_switches": "none",
+    "raw_profiler_location": "LOCAL_ONLY_WITH_PUBLIC_CHECKSUMS",
+    "kernel_busy_definition": "Merge profiler CUDA kernel half-open intervals [start,end) within a condition and divide their union duration by the nominal window from the first scheduled release through one period after the last scheduled release (operations * 20 ms).",
+    "kernel_period_definition": "Adjacent profiler kernel start-time delta, reported separately from configured and host release periods.",
+    "profiler_on_off_distinction": "CUDA-event timing and host timestamps are profiler-off candidate evidence. Nsight kernel intervals are profiler-on evidence. One fixed-order instance of each is descriptive and is not a causal profiler-overhead estimate.",
+    "cpu_gpu_overlap_claim_allowed": false,
+    "clock_alignment_claim_allowed": false
+  },
+  "cpu_protocol": {
+    "conditions": ["matched-host-control", "cpu-compute", "cpu-memory"],
+    "order": ["matched-host-control", "cpu-compute", "cpu-memory"],
+    "duration_ms": 240,
+    "period_ms": 20,
+    "operations": 12,
+    "buffer_mib": 16,
+    "affinity": "one common available CPU selected once before execution",
+    "measurements": ["CLOCK_MONOTONIC wall duration", "CLOCK_THREAD_CPUTIME_ID duration", "completed operations", "logical access bytes", "deadline overruns"],
+    "host_control_matching_limitation": "The same executable, affinity, allocation size, periodic release loop, duration, and instrumentation are matched. The control intentionally performs no compute or memory kernel, so it does not match active instruction count, cache traffic, bandwidth, or scheduler demand and cannot isolate causal interference."
+  },
+  "safety_stops": {
+    "temperature_c_greater_than_or_equal": 80,
+    "available_memory_bytes_below": 8589934592,
+    "condition_wall_timeout_seconds": 10,
+    "campaign_wall_timeout_minutes": 15,
+    "cuda_error": "stop remaining GPU workload conditions",
+    "deadline_rule": "For target levels below 90 percent, stop later levels of the same GPU mode after any release overrun. At 90 percent, preserve the attempt and classify the target infeasible if any overrun occurs; do not increase work.",
+    "telemetry_failure": "preserve attempt and stop before the next workload condition",
+    "no_installs": true,
+    "no_system_power_clock_kernel_or_security_changes": true,
+    "no_parallel_benchmark": true
+  },
+  "execution_rules": {
+    "one_second_cooldown_between_workload_conditions": true,
+    "preserve_all_attempts_and_failures": true,
+    "no_replacement_runs": true,
+    "no_unregistered_condition": true,
+    "no_global_changes": true,
+    "no_commit_or_push": true
+  },
+  "claims_disallowed": [
+    "actual CPU-on-CPU or CPU/GPU execution overlap",
+    "causal interference",
+    "profiler overhead from a single fixed-order pair",
+    "measured physical DRAM bytes or bandwidth from logical access bytes",
+    "clock-domain alignment",
+    "50 Hz gate change",
+    "thermal stability, WCET, hard real-time, production, or vehicle safety"
+  ]
+}

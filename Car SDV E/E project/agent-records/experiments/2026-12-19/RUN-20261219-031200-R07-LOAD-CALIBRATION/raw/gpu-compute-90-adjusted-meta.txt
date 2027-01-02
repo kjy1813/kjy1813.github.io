@@ -1,0 +1,12 @@
+label=gpu-compute-90-adjusted
+mode=gpu-compute
+work_parameter=250836
+operations=12
+period_us=20000
+in_flight=1
+data_mib=16
+start_epoch_ns=1797617787964148511
+end_epoch_ns=1797617788528427458
+elapsed_ns=564278947
+workload_exit=0
+telemetry_exit=0

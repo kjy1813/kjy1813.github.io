@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "evidence_revision": 2,
+  "template": false,
+  "run_id": "RUN-20261218-075822-AGX-CUDA-RUNTIME-SMOKE",
+  "experiment_id": "AGX-CUDA-RUNTIME-SMOKE",
+  "task_ids": ["AGX-01", "CP-01"],
+  "test_id": "cuda-runtime-kernel-correctness-v1",
+  "track": "COMMON",
+  "actor": "Sisyphus-Junior (OpenCode)",
+  "invocation": {
+    "argv": ["./cuda_runtime_smoke_review_fix"],
+    "argv_hex": ["2e2f637564615f72756e74696d655f736d6f6b655f7265766965775f666978"]
+  },
+  "normalized_config": {
+    "elements": 256,
+    "blocks": 1,
+    "threads_per_block": 256,
+    "architecture": "sm_87",
+    "transform": "output = 3 * input + 7",
+    "input_rule": "input[index] = index - 128"
+  },
+  "start_kst": "2026-12-18T07:58:22+09:00",
+  "end_kst": "2026-12-18T08:02:13+09:00",
+  "platform": "Jetson AGX Orin",
+  "environment_id": "ENV-20261218-075822-AGX-CUDA-TRT",
+  "evidence_class": "MEASURED_GPU_FUNCTIONAL_CORRECTNESS",
+  "toolchain": "CUDA 13.2 NVCC V13.2.86",
+  "build": "C++17; -arch=sm_87 -O2; output under /tmp/opencode",
+  "hardware": {
+    "model": "Jetson AGX Orin Developer Kit",
+    "board_revision": null,
+    "inventory_reference": "../../../environment/ENV-20261218-075822-AGX-CUDA-TRT.md"
+  },
+  "source_repository": "Car SDV E/E project",
+  "source_commit": "71fa73cdb71aa386cacc9cfc216a8ed3e4046c0e",
+  "source_dirty": true,
+  "source_diff_reference": "common-platform/tools/cuda_runtime_smoke.cu",
+  "source_sha256": "18bcb0c6a7b109ac3390d16e1f6341848ec8242f25a198fe4954b7a47337f303",
+  "variant": "single-block deterministic integer transform",
+  "baseline_run_ids": [],
+  "repetition": 1,
+  "offered_load": {"value": null, "unit": null},
+  "achieved_load": {"value": null, "unit": null},
+  "terminal_counts": {
+    "released_count": null,
+    "completed_on_time_count": null,
+    "late_count": null,
+    "dropped_count": null,
+    "expired_count": null,
+    "unfinished_after_drain_count": null
+  },
+  "work_completed_count": 256,
+  "deadline_miss_count": null,
+  "deadline_miss_rate": null,
+  "trace_event_count": null,
+  "trace_loss": null,
+  "analysis_version": "cuda-runtime-smoke-v2-review-fix",
+  "result_summary": "Post-review kernel launch and synchronization succeeded; all 256 copied-back values matched the host reference and aggregate checksums. Exact cudaErrorInvalidValue handling passed.",
+  "metrics": {
+    "elements": 256,
+    "mismatch_count": 0,
+    "output_sum": 1408,
+    "weighted_sum": 4375168,
+    "output_checksum": "15914093750799126659",
+    "expected_checksum": "15914093750799126659",
+    "intentional_cuda_error_code": 1,
+    "intentional_cuda_error_message": "invalid argument",
+    "intentional_cuda_expected_enum": "cudaErrorInvalidValue",
+    "invalid_cli_exit_code": 64
+  },
+  "review_fix_provenance": {
+    "review_start_kst": "2026-12-18T08:18:27+09:00",
+    "review_execution_end_kst": "2026-12-18T08:21:59+09:00",
+    "review_portable_audit_kst": "2026-12-18T08:23:39+09:00",
+    "original_manifest_sha256": "86ea1d5ffa10a28b7fd9de898d0359ef266e98257d382080afc505573f5954ac",
+    "original_source_sha256": "f46c5f4fe608ca9f9338b712214c0c542a47ac4bcb657d06acf18dc0a16dff39",
+    "original_local_only_binary_sha256": "9a1f4c16c7c975ec31c3eec48973fc3806fcde2790a4e960ba5f86121b021265",
+    "post_fix_source_sha256": "18bcb0c6a7b109ac3390d16e1f6341848ec8242f25a198fe4954b7a47337f303",
+    "post_fix_local_only_binary_sha256": "add0b705b4fcf3b51528610b15d8debb2c2376f71bea4c238792bc1049dc04d0",
+    "preserved_result_values": {
+      "elements": 256,
+      "mismatch_count": 0,
+      "output_sum": 1408,
+      "weighted_sum": 4375168,
+      "checksum": "15914093750799126659"
+    },
+    "corrections": [
+      "Require exactly cudaErrorInvalidValue in the intentional CUDA error path.",
+      "Return cleanup-failure exit 2 if freeing the first allocation fails after the second allocation fails.",
+      "Keep temporary binary hashes as LOCAL_ONLY observations outside the portable checksum ledger.",
+      "Describe the expected-value calculation as a host reference, not an independent oracle."
+    ]
+  },
+  "guardrails": {
+    "performance_measurement": false,
+    "system_configuration_change": false,
+    "binary_in_repository": false
+  },
+  "status": "PASS",
+  "exit_code": 0,
+  "artifacts": [
+    {"path": "build-run.log", "sha256": "0754e7720cd01b793a56c94313674dbf044fb8fcb0c22aae038369726b18e9b1", "checksum_status": "VERIFIED"},
+    {"path": "review-fix-build-run.log", "sha256": "989c434af586d5fb0cfe9c26c26b572a24e1bd77e9d0aacd9ed0a90b13b22b96", "checksum_status": "VERIFIED"},
+    {"path": "tensorrt-native-inventory.txt", "sha256": "1bd1d1049a82168ad9b69cea1e058a99b2e6386e9c7610ff91d928b26d336913", "checksum_status": "VERIFIED"},
+    {"path": "summary.md", "sha256": "a0dab01a0a56fc267bd1a12d8eef5c081c8ecc4d27262c11cb127fc4b1bc3577", "checksum_status": "VERIFIED"},
+    {"path": "../../../../common-platform/tools/cuda_runtime_smoke.cu", "sha256": "18bcb0c6a7b109ac3390d16e1f6341848ec8242f25a198fe4954b7a47337f303", "checksum_status": "VERIFIED"},
+    {"path": "LOCAL_ONLY:original temporary binary (not published)", "sha256": "9a1f4c16c7c975ec31c3eec48973fc3806fcde2790a4e960ba5f86121b021265", "checksum_status": "OBSERVED_IN_ORIGINAL_RUN"},
+    {"path": "LOCAL_ONLY:post-review temporary binary (not published)", "sha256": "add0b705b4fcf3b51528610b15d8debb2c2376f71bea4c238792bc1049dc04d0", "checksum_status": "OBSERVED_IN_REVIEW_FIX_RUN"}
+  ],
+  "limitations": [
+    "Functional correctness only; no timing, throughput, power, thermal, concurrency, or comparative performance data was collected.",
+    "Board revision remains unknown and the build artifact is intentionally not stored in Git.",
+    "Temporary binary hashes are local provenance observations and are intentionally excluded from sha256sums.txt so a clean clone can verify the published archive without either binary.",
+    "TensorRT runtime libraries were inventoried separately; missing native headers and trtexec prevent a native TensorRT compile/run in this task."
+  ],
+  "related_ts": [],
+  "related_session": "../../../sessions/20261218-075822-KST-SISYPHUS-AGX-CUDA-SMOKE.md",
+  "related_review_session": "../../../sessions/20261218-081827-KST-SISYPHUS-AGX-CUDA-REVIEW-FIXES.md"
+}

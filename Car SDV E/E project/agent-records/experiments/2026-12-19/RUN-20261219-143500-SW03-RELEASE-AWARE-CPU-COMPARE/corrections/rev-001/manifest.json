@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "correction_revision": 1,
+  "status": "PASS_WITH_LIMITATIONS",
+  "created_kst": "2026-12-19",
+  "parent_run_id": "RUN-20261219-143500-SW03-RELEASE-AWARE-CPU-COMPARE",
+  "analysis_only": true,
+  "new_performance_processes": 0,
+  "source_commit": "0bad49614b86197daba022400a5369d055d2a747",
+  "original_preservation": {
+    "raw_results_unchanged": true,
+    "analysis_v1_unchanged": true,
+    "summary_v1_unchanged": true,
+    "analyzer_v1_unchanged": true,
+    "manifest_v1_path": "../../manifest.v1.json",
+    "manifest_v1_sha256": "ae6f5c40daa5379157e8048cd7ec792ab18cd97f4941c62c8b7fbfb9c048343e",
+    "analysis_v1_sha256": "668b017236af4a7583ba5d19d36bcb778c6ea3d8f37a34fdbb1e9cdcc78be958",
+    "summary_v1_sha256": "5caea958210b5444e1960ffcccdf8f8e06575c2904ecefacaba279bf99c89456",
+    "raw_result_ledger_sha256": "0a2f8e251fa80cd10452cb21bf33dda8ae957d9c8b21e01685658657b2a4408d"
+  },
+  "validation": {
+    "retained_runs": 112,
+    "expected_jobs": 3360,
+    "observed_jobs": 3360,
+    "unique_job_ids": 3360,
+    "strict_per_run_identity_terminal_conservation": true,
+    "semantic_configs_equal_within_each_condition": true,
+    "embedded_configs_equal_files": true,
+    "config_sha256_valid": true,
+    "result_sha256_valid": true
+  },
+  "interpretation_corrections": {
+    "decision_overhead": "NOT_MEASURED_DEQUEUE_AND_START_SHARE_TIMESTAMP",
+    "causal_policy_ranking_supported": false,
+    "pooled_p99_status": "DESCRIPTIVE_DIAGNOSTIC_ONLY",
+    "trace_off_queue_high_water": null,
+    "lookahead_scope": "0.5 ms endpoint with perfect finite known forecasts only",
+    "zero_miss_ablations_behaviorally_equivalent": false
+  },
+  "source_snapshot": {
+    "status": "HASH_MATCHED_RECORDED_SOURCE_SUBSET",
+    "file_count": 12,
+    "all_recorded_hashes_match": true,
+    "path": "source-snapshot/",
+    "sha256_ledger": "source-snapshot-sha256.txt",
+    "complete_rebuildable_tree": false,
+    "limitation": "Original ledger omitted CMake files, transitive headers, tool binaries, and full dirty-tree state"
+  },
+  "artifacts": [
+    {"path": "README.md", "sha256": "f50b6a505a5c6b704efb46ab3af56876e3ade9b6eece73150c4bdccc300bc6de"},
+    {"path": "red-green.md", "sha256": "bf70deb79a9fb867ab366868afd88853b846ab4715637d709dfb15ef90816a10"},
+    {"path": "analysis_core.py", "sha256": "6221ef70db746bf7402ec330760ef85e21200b174203b9d041f147ad09cd0381"},
+    {"path": "analyze_correction.py", "sha256": "a2dd68412034381135e04562967063be1112b2e07f3c3c23e73abcff404b0622"},
+    {"path": "test_analysis_core.py", "sha256": "371846e837f2d03120c7c2f3d2859dba93c34a7ee92b7a60972a936198558434"},
+    {"path": "test_retained_analysis.py", "sha256": "222633bab4d9e84b586154846f64bb3d0b996fdbd1bfe4bc9a016e6351c3f139"},
+    {"path": "corrected-analysis.json", "sha256": "1abc64689f894cb0ade05c3702e4af80bdc5e59cfee933376700c13d1b2f47ec"},
+    {"path": "source-snapshot-sha256.txt", "sha256": "ddf95f9d08bc376628677fff1974c6d1b1a41641fbb4fe481eccc56d840e6aa5"}
+  ],
+  "limitations": [
+    "Synthetic CPU loops are not application work or WCET",
+    "Policy-dependent observed handler costs prevent causal ranking",
+    "Five main and three ablation repetitions do not support inferential confidence bounds",
+    "Pooled p99 values are descriptive diagnostics",
+    "Decision overhead is unavailable because dequeue and worker-start share a timestamp",
+    "The lookahead ablation uses perfect finite known forecasts",
+    "Thermal equivalence, clock uncertainty, and unrelated host-work absence remain unproven"
+  ]
+}

@@ -77,6 +77,7 @@ enum class TerminalReason {
   InputFreshnessLimit,
   ResultFreshnessLimit,
   DrainTimeout,
+  HandlerFailed,
 };
 
 struct TerminalOutcome {
