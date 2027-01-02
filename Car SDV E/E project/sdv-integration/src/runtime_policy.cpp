@@ -1,4 +1,5 @@
 #include "sdv/runtime.hpp"
+#include "sdv/mts_eq_decision_compare.hpp"
 
 #ifdef SDV_PHASE_PROFILE
 #include "sdv/diagnostic_phase_profile.hpp"
@@ -599,6 +600,8 @@ bool VehicleServiceFramework::precedes(const QueuedRequest& left,
 DispatchDecision VehicleServiceFramework::next_dispatch(
     const std::uint64_t now_ns) {
   SDV_PROFILE_SCOPE(Dispatch);
+  mts_temporal_pending_ = false;
+  mts_temporal_require_reference_ = false;
   std::optional<std::size_t> earliest_expired;
   std::optional<std::uint64_t> earliest_ttl;
   {
@@ -614,7 +617,10 @@ DispatchDecision VehicleServiceFramework::next_dispatch(
     if (!earliest_ttl.has_value() || *ttl < *earliest_ttl) earliest_ttl = *ttl;
   }
   }
-  if (earliest_expired.has_value()) return {*earliest_expired, std::nullopt};
+  if (earliest_expired.has_value()) {
+    invalidate_mts_temporal_locked();
+    return {*earliest_expired, std::nullopt};
+  }
 
   if ((!options_.release_aware.has_value() && !options_.pcas.has_value()) ||
       stopping_) {
@@ -644,9 +650,32 @@ DispatchDecision VehicleServiceFramework::next_dispatch(
     unseen_forecasts.push_back(*threat);
   }
   }
-  auto decision = options_.policy == SchedulingPolicy::Pcas
-      ? select_pcas(now_ns, candidates, unseen_forecasts,
-                    *options_.pcas)
+  std::optional<DispatchDecision> certified;
+  if (options_.policy == SchedulingPolicy::Pcas && options_.mts_eq_boundary &&
+      !acceleration_exception_latched_) {
+    certified = select_mts_temporal_locked(now_ns, candidates, unseen_forecasts);
+    if (!certified && !mts_temporal_require_reference_) {
+      certified = mts_eq::select_boundary(now_ns, candidates, unseen_forecasts,
+                                          *options_.pcas);
+    }
+    if (certified && options_.mts_eq_level == MtsEqLevel::CertifiedBoundary) {
+      const auto reference = select_pcas(now_ns, candidates, unseen_forecasts, *options_.pcas);
+      if (!same_mts_decision(*certified, reference)) {
+        invalidate_pcas_acceleration_locked(AccelerationException::Mismatch);
+        certified.reset();
+      } else {
+        certified = reference;
+      }
+    }
+    if (certified) {
+      ++counts_.mts_eq_boundary_hits;
+      if (certified->pcas_action == PcasAction::EdfFastPath) {
+        ++counts_.mts_eq_fast_boundary_hits;
+      }
+    }
+  }
+  auto decision = certified ? *certified : options_.policy == SchedulingPolicy::Pcas
+      ? select_pcas(now_ns, candidates, unseen_forecasts, *options_.pcas)
       : select_release_aware(options_.policy, now_ns, candidates,
                              unseen_forecasts, *options_.release_aware,
                              options_.intervention);

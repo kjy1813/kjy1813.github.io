@@ -161,8 +161,16 @@ std::string render_normalized_config(const RunBundle& bundle) {
            << "  \"pcas_static_periodic_metadata\": "
            << (options.pcas_static_periodic_metadata ? "true" : "false") << ",\n"
            << "  \"pcas_incremental_periodic_index\": "
-           << (options.pcas_incremental_periodic_index ? "true" : "false") << ",\n"
-          << "  \"pcas_forecast_stale_after_ns\": " << options.pcas_stale_after_ns << ",\n"
+             << (options.pcas_incremental_periodic_index ? "true" : "false") << ",\n";
+  if (options.mts_eq_level || options.mts_eq_dual_observation) {
+    output << "  \"mts_eq_level\": "
+           << (options.mts_eq_level ? std::to_string(static_cast<int>(*options.mts_eq_level)) : "null") << ",\n"
+           << "  \"mts_eq_auto_recovery\": "
+           << (options.mts_eq_auto_recovery ? "true" : "false") << ",\n"
+           << "  \"mts_eq_dual_observation\": "
+           << (options.mts_eq_dual_observation ? (*options.mts_eq_dual_observation ? "true" : "false") : "null") << ",\n";
+  }
+  output << "  \"pcas_forecast_stale_after_ns\": " << options.pcas_stale_after_ns << ",\n"
           << "  \"pcas_confidence_milli\": "
           << (options.pcas_confidence_milli
                   ? std::to_string(*options.pcas_confidence_milli)
@@ -326,6 +334,32 @@ std::string render_manifest(const RunBundle& bundle,
            << ", \"unobserved\": " << counts.acceleration_exception_unobserved
            << ", \"reference_queries\": " << counts.acceleration_exception_reference_queries << "}";
   } else output << "null";
+  if (options.mts_eq_level || options.mts_eq_dual_observation) {
+    output << ",\n  \"mts_eq_counters\": ";
+    if (completion.execution &&
+        completion.execution->trace_collection_status == TraceCollectionStatus::Complete) {
+      const auto& counts = completion.execution->forecast_cache_counts;
+      output << "{\"recoveries\": " << counts.mts_eq_recoveries
+             << ", \"boundary_hits\": " << counts.mts_eq_boundary_hits << "}";
+    } else output << "null";
+    output << ",\n  \"mts_eq_fast_boundary_hits\": ";
+    if (completion.execution &&
+        completion.execution->trace_collection_status == TraceCollectionStatus::Complete) {
+      output << completion.execution->forecast_cache_counts.mts_eq_fast_boundary_hits;
+    } else output << "null";
+    output << ",\n  \"mts_eq_temporal\": ";
+    if (completion.execution &&
+        completion.execution->trace_collection_status == TraceCollectionStatus::Complete) {
+      const auto& counts = completion.execution->forecast_cache_counts;
+      output << "{\"builds\": " << counts.mts_eq_temporal_builds
+             << ", \"uses\": " << counts.mts_eq_temporal_uses
+             << ", \"reuse_hits\": " << counts.mts_eq_temporal_reuse_hits
+             << ", \"invalidations\": " << counts.mts_eq_temporal_invalidations
+             << ", \"commit_checks\": " << counts.mts_eq_temporal_commit_checks
+             << ", \"commit_reuses\": " << counts.mts_eq_temporal_commit_reuses
+             << ", \"commit_fallbacks\": " << counts.mts_eq_temporal_commit_fallbacks << "}";
+    } else output << "null";
+  }
   output << ",\n  \"pcas_work_diagnostics\": ";
   if (options.pcas_work_diagnostics && completion.execution &&
       completion.status == "PASS" && completion.exit_code &&

@@ -27,6 +27,7 @@ std::uint64_t guarded_latest_start(const ReleaseForecast& forecast,
 
 void VehicleServiceFramework::initialize_forecast_metadata_trust() {
   acceleration_exception_latched_ = false;
+  mts_eq_recovery_blocked_ = false;
   forecast_metadata_trustworthy_ = true;
   forecast_metadata_valid_from_ = 0;
   forecast_metadata_valid_through_ = std::numeric_limits<std::uint64_t>::max();
@@ -61,9 +62,14 @@ void VehicleServiceFramework::initialize_forecast_metadata_trust() {
 
 void VehicleServiceFramework::invalidate_pcas_acceleration_locked(
     const AccelerationException reason) {
+  invalidate_mts_temporal_locked();
   if (options_.policy != SchedulingPolicy::Pcas ||
       (!options_.pcas_forecast_query_cache && !options_.pcas_static_periodic_metadata &&
        !options_.pcas_incremental_periodic_index)) return;
+  if (reason != AccelerationException::Overrun &&
+      reason != AccelerationException::Jitter) {
+    mts_eq_recovery_blocked_ = true;
+  }
   switch (reason) {
     case AccelerationException::Jitter: ++counts_.acceleration_exception_jitter; break;
     case AccelerationException::Overrun: ++counts_.acceleration_exception_overrun; break;
@@ -71,12 +77,15 @@ void VehicleServiceFramework::invalidate_pcas_acceleration_locked(
     case AccelerationException::Mismatch: ++counts_.acceleration_exception_mismatch; break;
     case AccelerationException::Unobserved: ++counts_.acceleration_exception_unobserved; break;
   }
+  if (!options_.mts_eq_auto_recovery ||
+      (reason != AccelerationException::Overrun && reason != AccelerationException::Jitter)) {
+    static_forecast_latest_start_.clear();
+  }
   if (acceleration_exception_latched_) return;
   acceleration_exception_latched_ = true;
   ++counts_.acceleration_exception_transitions;
   if (forecast_query_cache_) ++counts_.forecast_cache_invalidations;
   forecast_query_cache_.reset();
-  static_forecast_latest_start_.clear();
   incremental_task_positions_.clear();
   incremental_position_tasks_.clear();
   incremental_last_query_ns_.reset();
@@ -213,6 +222,7 @@ void VehicleServiceFramework::remove_forecast_position(
       release_forecast_tree_[node] == missing) {
     return;
   }
+  invalidate_mts_temporal_locked();
   if (forecast_query_cache_) ++counts_.forecast_cache_invalidations;
   forecast_query_cache_.reset();
   if (!incremental_position_tasks_.empty()) {
@@ -232,6 +242,7 @@ void VehicleServiceFramework::observe_forecast_locked(
     const std::uint64_t forecast_index) {
   const auto found = release_forecast_positions_.find(forecast_index);
   if (found != release_forecast_positions_.end()) {
+    invalidate_mts_temporal_locked();
     if (!forecast_actual_observed_.empty()) forecast_actual_observed_[found->second] = true;
     remove_forecast_position(found->second);
   }
@@ -240,6 +251,7 @@ void VehicleServiceFramework::observe_forecast_locked(
 std::optional<ReleaseForecast>
 VehicleServiceFramework::most_constrained_forecast(
     const std::uint64_t now_ns) {
+  mts_eq_recover_locked(now_ns);
   if (options_.policy == SchedulingPolicy::Pcas &&
       (options_.pcas_forecast_query_cache || options_.pcas_static_periodic_metadata ||
        options_.pcas_incremental_periodic_index)) {

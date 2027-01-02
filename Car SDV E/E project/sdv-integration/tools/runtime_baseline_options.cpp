@@ -128,6 +128,9 @@ bool parse_optional_flags(const int argc, char** argv, Options& options,
   bool pcas_work_seen = false;
   bool pcas_static_seen = false;
   bool pcas_incremental_seen = false;
+  bool mts_level_seen = false;
+  bool mts_recovery_seen = false;
+  bool mts_observation_seen = false;
   for (int index = 11; index < argc; index += 2) {
     const std::string_view flag{argv[index]};
     const std::string_view value{argv[index + 1]};
@@ -212,6 +215,21 @@ bool parse_optional_flags(const int argc, char** argv, Options& options,
       if (value != "on" && value != "off") return false;
       options.pcas_incremental_periodic_index = value == "on";
       pcas_incremental_seen = true;
+    } else if (flag == "--mts-eq-level" && !mts_level_seen) {
+      if (value == "l0") options.mts_eq_level = MtsEqLevel::Reference;
+      else if (value == "l1") options.mts_eq_level = MtsEqLevel::Static;
+      else if (value == "l2") options.mts_eq_level = MtsEqLevel::Incremental;
+      else if (value == "l3") options.mts_eq_level = MtsEqLevel::CertifiedBoundary;
+      else return false;
+      mts_level_seen = true;
+    } else if (flag == "--mts-eq-recovery" && !mts_recovery_seen) {
+      if (value != "on" && value != "off") return false;
+      options.mts_eq_auto_recovery = value == "on";
+      mts_recovery_seen = true;
+    } else if (flag == "--mts-eq-observe" && !mts_observation_seen) {
+      if (value != "on" && value != "off") return false;
+      options.mts_eq_dual_observation = value == "on";
+      mts_observation_seen = true;
     } else if (flag == "--pcas-work-diagnostics" && !pcas_work_seen) {
       if (value != "on" && value != "off") return false;
       options.pcas_work_diagnostics = value == "on";
@@ -223,6 +241,8 @@ bool parse_optional_flags(const int argc, char** argv, Options& options,
       options.explicit_task_graph = true;
     } else return false;
   }
+  if ((mts_level_seen && (pcas_cache_seen || pcas_static_seen || pcas_incremental_seen)) ||
+      (mts_recovery_seen && !mts_level_seen)) return false;
   if (!trace_capacity_seen) {
     options.trace_capacity = std::min<std::uint64_t>(options.jobs * 4, 100'000);
   }
@@ -249,7 +269,9 @@ void print_usage() {
                    "[--pcas-forecast-cache on|off] "
                    "[--pcas-work-diagnostics on|off] "
                    "[--pcas-static-periodic on|off] "
-                   "[--pcas-incremental-periodic on|off] "
+                    "[--pcas-incremental-periodic on|off] "
+                    "[--mts-eq-level l0|l1|l2|l3] [--mts-eq-recovery on|off] "
+                    "[--mts-eq-observe on|off] "
                   "[--pcas-confidence-milli 0..1000] "
                "[--task ID,JOBS,PERIOD_NS,DEADLINE_NS,PHASE_NS,PRIORITY,"
                "BURST_SIZE,WORK_ITERATIONS[,ESTIMATED_COST_NS]]...\n"
@@ -354,7 +376,9 @@ bool parse_options(const int argc, char** argv, Options& options) {
         release_options_valid && pcas_options_valid && freshness_options_valid &&
         (!options.pcas_forecast_query_cache || options.policy == SchedulingPolicy::Pcas) &&
         (!options.pcas_static_periodic_metadata || options.policy == SchedulingPolicy::Pcas) &&
-        (!options.pcas_incremental_periodic_index || options.policy == SchedulingPolicy::Pcas) &&
+         (!options.pcas_incremental_periodic_index || options.policy == SchedulingPolicy::Pcas) &&
+         (!options.mts_eq_level || options.policy == SchedulingPolicy::Pcas) &&
+         (!options.mts_eq_dual_observation.value_or(false) || options.tracing_enabled) &&
         (!options.pcas_work_diagnostics ||
          (options.policy == SchedulingPolicy::Pcas && options.tracing_enabled));
 }

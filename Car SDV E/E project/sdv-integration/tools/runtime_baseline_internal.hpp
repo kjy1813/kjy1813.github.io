@@ -59,6 +59,9 @@ struct Options {
   bool pcas_work_diagnostics{false};
   bool pcas_static_periodic_metadata{false};
   bool pcas_incremental_periodic_index{false};
+  std::optional<MtsEqLevel> mts_eq_level;
+  bool mts_eq_auto_recovery{false};
+  std::optional<bool> mts_eq_dual_observation;
   bool tracing_enabled{false};
   std::uint64_t trace_capacity{};
   std::uint64_t seed{};

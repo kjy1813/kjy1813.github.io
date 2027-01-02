@@ -2,6 +2,7 @@
 
 #include "cp02/workload.hpp"
 #include "sdv/freshness.hpp"
+#include "sdv/timestamp_capability.hpp"
 
 #include <chrono>
 #include <condition_variable>
@@ -31,6 +32,8 @@ enum class SchedulingPolicy {
   Pcas,
 };
 
+enum class MtsEqLevel { Reference, Static, Incremental, CertifiedBoundary };
+
 enum class DispatchResult {
   Accepted,
   QueueFull,
@@ -40,6 +43,8 @@ enum class DispatchResult {
   CapacityReached,
   Expired,
   NotRunning,
+  AllocationFailure,
+  NotAttempted,
 };
 
 enum class TraceStage {
@@ -123,6 +128,7 @@ struct RuntimeRequest {
   std::uint64_t estimated_cost_ns{0};
   std::uint64_t forecast_index{0};
   std::optional<ResultFreshnessSpec> result_freshness{};
+  std::shared_ptr<const TimestampCapability> timestamp_capability{};
 };
 
 struct ReleaseAwareOptions {
@@ -163,6 +169,7 @@ struct ReleaseForecast {
   zonalsdv::common::JobId id{};
   std::optional<std::uint64_t> observed_at_ns{};
   std::optional<std::uint16_t> confidence_milli{};
+  std::shared_ptr<const TimestampCapability> timestamp_capability{};
 };
 
 struct PeriodicForecastDescriptor {
@@ -213,6 +220,39 @@ struct DispatchDecision {
     std::uint64_t now_ns, const std::vector<DispatchCandidate>& candidates,
     const std::vector<ReleaseForecast>& forecasts, const PcasOptions& options);
 
+namespace mts_eq {
+namespace replay {
+struct TemporalState {
+  std::uint64_t now_ns;
+  std::uint64_t commit_ns;
+  std::uint64_t version;
+  std::vector<DispatchCandidate> candidates;
+  std::vector<zonalsdv::common::JobId> job_ids;
+  std::vector<std::optional<std::uint64_t>> ttls;
+  std::vector<ReleaseForecast> forecasts;
+  bool forecast_query_complete;
+  bool active_forecasts_empty;
+  std::optional<std::uint64_t> authority_valid_through_ns;
+  PcasOptions options;
+};
+
+struct TemporalRegion {
+  std::uint64_t valid_from_ns;
+  std::uint64_t valid_through_ns;
+  std::uint64_t selected_cost_max_ns;
+  std::size_t selected_index;
+  TemporalState snapshot;
+};
+
+[[nodiscard]] std::optional<TemporalRegion> make_temporal_region(const TemporalState& state);
+[[nodiscard]] std::optional<DispatchDecision> reuse_temporal_region(
+    const TemporalRegion& region, const TemporalState& state);
+}
+[[nodiscard]] std::optional<DispatchDecision> select_boundary(
+    std::uint64_t now_ns, const std::vector<DispatchCandidate>& candidates,
+    const std::vector<ReleaseForecast>& forecasts, const PcasOptions& options);
+}
+
 struct BatchDispatchItem {
   std::string service_id;
   RuntimeRequest request;
@@ -235,6 +275,10 @@ struct RuntimeOptions {
   bool pcas_static_periodic_metadata{false};
   std::vector<PeriodicForecastDescriptor> periodic_forecast_descriptors;
   bool pcas_incremental_periodic_index{false};
+  bool mts_eq_boundary{false};
+  std::optional<MtsEqLevel> mts_eq_level;
+  bool mts_eq_auto_recovery{false};
+  std::optional<bool> mts_eq_dual_observation;
 };
 
 struct TraceEvent {
@@ -320,6 +364,17 @@ struct RuntimeCounts {
   std::uint64_t acceleration_exception_mismatch{0};
   std::uint64_t acceleration_exception_unobserved{0};
   std::uint64_t acceleration_exception_reference_queries{0};
+  std::uint64_t mts_eq_recoveries{0};
+  std::uint64_t mts_eq_boundary_hits{0};
+  std::uint64_t mts_eq_fast_boundary_hits{0};
+  std::uint64_t mts_eq_temporal_builds{0};
+  std::uint64_t mts_eq_temporal_uses{0};
+  std::uint64_t mts_eq_temporal_reuse_hits{0};
+  std::uint64_t mts_eq_temporal_invalidations{0};
+  std::uint64_t mts_eq_temporal_commit_checks{0};
+  std::uint64_t mts_eq_temporal_commit_reuses{0};
+  std::uint64_t mts_eq_temporal_commit_fallbacks{0};
+  bool worker_allocation_failed{false};
 };
 
 using ServiceHandler = std::function<void(const RuntimeRequest&)>;
@@ -334,6 +389,13 @@ class VehicleServiceFramework {
 
   [[nodiscard]] bool register_service(std::string service_id,
                                       ServiceHandler handler);
+  [[nodiscard]] std::optional<TimestampCapability> issue_timestamp_capability(
+      const TimestampOffsets& offsets);
+  [[nodiscard]] std::optional<TimestampOrigin> issue_timestamp_origin();
+  [[nodiscard]] std::optional<TimestampPlan> issue_timestamp_plan(
+      const TimestampOrigin& origin, const TimestampPlanOffsets& offsets,
+      const TimestampJobIdentity& job);
+  [[nodiscard]] std::optional<TimestampCapability> issue_timestamp_event(const TimestampPlan& plan);
   [[nodiscard]] bool start();
   [[nodiscard]] bool start_paused();
   [[nodiscard]] bool release_workers();
@@ -371,6 +433,7 @@ class VehicleServiceFramework {
     RuntimeRequest request;
     ServiceHandler handler;
     std::uint64_t enqueue_order;
+    bool timestamp_trusted{false};
   };
 
   [[nodiscard]] bool precedes(const QueuedRequest& left,
@@ -381,12 +444,24 @@ class VehicleServiceFramework {
                                                RuntimeRequest request,
                                                std::uint64_t now_ns);
   [[nodiscard]] std::uint64_t current_time_ns() const;
+  [[nodiscard]] std::optional<std::uint64_t> sample_thread_cpu_ns() const noexcept;
   void initialize_release_forecasts();
   void initialize_static_forecast_metadata();
   void initialize_forecast_metadata_trust();
   void invalidate_pcas_acceleration_locked(AccelerationException reason);
+  void mts_eq_recover_locked(std::uint64_t now_ns);
+  void invalidate_mts_temporal_locked();
+  [[nodiscard]] std::optional<DispatchDecision> select_mts_temporal_locked(
+      std::uint64_t now_ns, const std::vector<DispatchCandidate>& candidates,
+      const std::vector<ReleaseForecast>& forecasts);
+  [[nodiscard]] bool validate_mts_temporal_commit_locked(std::uint64_t now_ns);
+  [[nodiscard]] bool mts_temporal_timestamps_trusted_locked() const;
+  [[nodiscard]] bool forecast_timestamp_trusted_locked(const ReleaseForecast& forecast) const;
+  [[nodiscard]] bool request_timestamp_trusted_locked(
+      const RuntimeRequest& request, const ReleaseForecast& forecast) const;
   [[nodiscard]] std::uint64_t forecast_latest_start(std::size_t position) const;
   void invalidate_clock_locked(std::size_t active_unfinished = 0);
+  void invalidate_worker_allocation_locked(std::size_t active_unfinished = 0);
   void expire_queued_locked(std::uint64_t now_ns);
   void observe_forecast_locked(std::uint64_t forecast_index);
   [[nodiscard]] std::optional<ReleaseForecast>
@@ -407,6 +482,10 @@ class VehicleServiceFramework {
   void worker_loop(std::size_t worker_index);
 
   RuntimeOptions options_;
+  TimestampIssuer timestamp_issuer_;
+  mutable std::mutex clock_mutex_;
+  mutable std::optional<std::uint64_t> clock_watermark_;
+  mutable bool clock_sample_failed_{false};
   std::mutex lifecycle_mutex_;
   mutable std::mutex mutex_;
   std::condition_variable queue_changed_;
@@ -424,9 +503,19 @@ class VehicleServiceFramework {
   std::vector<std::set<std::size_t>> incremental_task_positions_;
   std::vector<std::size_t> incremental_position_tasks_;
   std::optional<std::uint64_t> incremental_last_query_ns_;
+  std::optional<mts_eq::replay::TemporalRegion> mts_temporal_region_;
+  std::optional<std::uint64_t> mts_temporal_last_query_ns_;
+  std::uint64_t mts_temporal_version_{1};
+  bool mts_temporal_version_exhausted_{false};
+  bool mts_temporal_pending_{false};
+  bool mts_temporal_require_reference_{false};
+  std::uint64_t mts_temporal_pending_through_{0};
+  DispatchDecision mts_temporal_reference_{};
   std::size_t optional_setup_failure_step_{0};
   bool acceleration_exception_latched_{false};
+  bool mts_eq_recovery_blocked_{false};
   bool forecast_metadata_trustworthy_{true};
+  bool forecast_timestamps_trusted_{false};
   std::uint64_t forecast_metadata_valid_from_{0};
   std::uint64_t forecast_metadata_valid_through_{0};
   std::vector<bool> forecast_actual_observed_;

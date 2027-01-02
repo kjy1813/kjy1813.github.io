@@ -96,6 +96,9 @@ std::optional<RunSummary> run_repetition(const Options& options,
   runtime_options.pcas_forecast_query_cache = options.pcas_forecast_query_cache;
   runtime_options.pcas_static_periodic_metadata = options.pcas_static_periodic_metadata;
   runtime_options.pcas_incremental_periodic_index = options.pcas_incremental_periodic_index;
+  runtime_options.mts_eq_level = options.mts_eq_level;
+  runtime_options.mts_eq_auto_recovery = options.mts_eq_auto_recovery;
+  runtime_options.mts_eq_dual_observation = options.mts_eq_dual_observation;
   runtime_options.tracing_enabled = options.tracing_enabled;
   runtime_options.trace_capacity = static_cast<std::size_t>(options.trace_capacity);
    if (options.policy == SchedulingPolicy::FixedLookaheadGuard ||
@@ -192,7 +195,8 @@ std::optional<RunSummary> run_repetition(const Options& options,
            options.pcas_confidence_milli});
     }
      std::vector<PeriodicForecastDescriptor> descriptors;
-     if (options.pcas_static_periodic_metadata || options.pcas_incremental_periodic_index) {
+     if (options.pcas_static_periodic_metadata || options.pcas_incremental_periodic_index ||
+         (options.mts_eq_level && *options.mts_eq_level != MtsEqLevel::Reference)) {
        try {
 #ifdef SDV_TEST_DESCRIPTOR_FAILURE
          if (options.seed == 1) throw std::bad_alloc{};
@@ -207,9 +211,13 @@ std::optional<RunSummary> run_repetition(const Options& options,
 #endif
          }
        } catch (const std::bad_alloc&) {
-         runtime.stop();
-         failure = "PERIODIC_DESCRIPTOR_ALLOCATION_FAILED";
-         return std::nullopt;
+         if (!options.mts_eq_level) {
+           runtime.stop();
+           failure = "PERIODIC_DESCRIPTOR_ALLOCATION_FAILED";
+           return std::nullopt;
+         }
+         descriptors.clear();
+         std::cerr << "mts_eq_descriptor_allocation_failure=reference_fallback\n";
        }
      }
      if (!runtime.configure_release_forecasts(std::move(forecasts), std::move(descriptors))) {
@@ -322,6 +330,8 @@ std::optional<RunSummary> run_repetition(const Options& options,
       if (dispatch_result == DispatchResult::Accepted) continue;
       if (dispatch_result != DispatchResult::QueueFull) {
         runtime.stop();
+        if (runtime.counts().worker_allocation_failed) failure = "WORKER_ALLOCATION_FAILURE";
+        else if (dispatch_result == DispatchResult::AllocationFailure) failure = "ADMISSION_ALLOCATION_FAILURE";
         return std::nullopt;
       }
     }
@@ -331,6 +341,7 @@ std::optional<RunSummary> run_repetition(const Options& options,
       if (!advance_sample_producer(scheduled_release_ns) ||
           !sleep_until(scheduled_release_ns)) {
         runtime.stop();
+        if (runtime.counts().worker_allocation_failed) failure = "WORKER_ALLOCATION_FAILURE";
         return std::nullopt;
       }
       auto group_end = group_begin;
@@ -354,6 +365,9 @@ std::optional<RunSummary> run_repetition(const Options& options,
                                result != DispatchResult::QueueFull;
                        })) {
         runtime.stop();
+        if (runtime.counts().worker_allocation_failed) failure = "WORKER_ALLOCATION_FAILURE";
+        else if (std::find(dispatch_results.begin(), dispatch_results.end(), DispatchResult::AllocationFailure) !=
+                 dispatch_results.end()) failure = "ADMISSION_ALLOCATION_FAILURE";
         return std::nullopt;
       }
       group_begin = group_end;
@@ -362,6 +376,7 @@ std::optional<RunSummary> run_repetition(const Options& options,
 
   if (!runtime.wait_idle(std::chrono::seconds{60})) {
     runtime.stop();
+    if (runtime.counts().worker_allocation_failed) failure = "WORKER_ALLOCATION_FAILURE";
     return std::nullopt;
   }
   const auto drain_end_ns = zonalsdv::sdv::monotonic_now_ns();
@@ -371,6 +386,10 @@ std::optional<RunSummary> run_repetition(const Options& options,
   }
   const auto active_end_endpoint = sample_process_cpu_endpoint();
   runtime.stop();
+  if (runtime.counts().worker_allocation_failed) {
+    failure = "WORKER_ALLOCATION_FAILURE";
+    return std::nullopt;
+  }
   if (clock_failed.load()) return std::nullopt;
   auto source_events = sample_producer.has_value()
       ? sample_producer->events()
@@ -433,7 +452,17 @@ ExecutionResult run(const Options& options, std::ostream& csv_output,
     execution.forecast_cache_counts.acceleration_exception_metadata += summary->runtime_counts.acceleration_exception_metadata;
     execution.forecast_cache_counts.acceleration_exception_mismatch += summary->runtime_counts.acceleration_exception_mismatch;
     execution.forecast_cache_counts.acceleration_exception_unobserved += summary->runtime_counts.acceleration_exception_unobserved;
-    execution.forecast_cache_counts.acceleration_exception_reference_queries += summary->runtime_counts.acceleration_exception_reference_queries;
+  execution.forecast_cache_counts.acceleration_exception_reference_queries += summary->runtime_counts.acceleration_exception_reference_queries;
+  execution.forecast_cache_counts.mts_eq_recoveries += summary->runtime_counts.mts_eq_recoveries;
+  execution.forecast_cache_counts.mts_eq_boundary_hits += summary->runtime_counts.mts_eq_boundary_hits;
+  execution.forecast_cache_counts.mts_eq_fast_boundary_hits += summary->runtime_counts.mts_eq_fast_boundary_hits;
+  execution.forecast_cache_counts.mts_eq_temporal_builds += summary->runtime_counts.mts_eq_temporal_builds;
+  execution.forecast_cache_counts.mts_eq_temporal_uses += summary->runtime_counts.mts_eq_temporal_uses;
+  execution.forecast_cache_counts.mts_eq_temporal_reuse_hits += summary->runtime_counts.mts_eq_temporal_reuse_hits;
+  execution.forecast_cache_counts.mts_eq_temporal_invalidations += summary->runtime_counts.mts_eq_temporal_invalidations;
+  execution.forecast_cache_counts.mts_eq_temporal_commit_checks += summary->runtime_counts.mts_eq_temporal_commit_checks;
+  execution.forecast_cache_counts.mts_eq_temporal_commit_reuses += summary->runtime_counts.mts_eq_temporal_commit_reuses;
+  execution.forecast_cache_counts.mts_eq_temporal_commit_fallbacks += summary->runtime_counts.mts_eq_temporal_commit_fallbacks;
     execution.trace_loss_count += summary->runtime_counts.trace_dropped;
     for (const auto& event : summary->dispatch_events) {
       if (event.pcas_work.recorded) {

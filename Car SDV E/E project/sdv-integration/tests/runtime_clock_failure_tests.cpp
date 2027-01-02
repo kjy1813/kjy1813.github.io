@@ -2,8 +2,10 @@
 
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <iostream>
+#include <mutex>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -117,13 +119,23 @@ void test_post_selection_clock_failure_retains_only_true_decision_bounds() {
   const auto origin = monotonic_now_ns();
   auto runtime_options = options(origin);
   std::atomic<std::size_t> clock_calls{0};
+  std::mutex idle_mutex;
+  std::condition_variable idle_changed;
+  bool idle_sampled = false;
   runtime_options.tracing_enabled = true;
   runtime_options.trace_capacity = 8;
   runtime_options.monotonic_clock = [&] {
     switch (clock_calls.fetch_add(1)) {
-      case 0: return origin;
-      case 1: return origin + 10;
-      case 2: return origin + 20;
+      case 0: {
+        std::lock_guard lock(idle_mutex);
+        idle_sampled = true;
+        idle_changed.notify_one();
+        return origin;
+      }
+      case 1: return origin;
+      case 2: return origin;
+      case 3: return origin + 10;
+      case 4: return origin + 20;
       default: return std::uint64_t{0};
     }
   };
@@ -133,6 +145,15 @@ void test_post_selection_clock_failure_retains_only_true_decision_bounds() {
           handler_calls.fetch_add(1);
         }) && runtime.start(),
         "post-selection clock-failure fixture starts");
+  {
+    std::unique_lock lock(idle_mutex);
+    if (!idle_changed.wait_for(lock, std::chrono::seconds{1}, [&] { return idle_sampled; })) {
+      check(false, "post-selection worker reaches idle clock sample");
+      lock.unlock();
+      runtime.stop();
+      return;
+    }
+  }
   auto item = request(origin);
   item.actual_release_ns = origin;
   const auto result = runtime.dispatch_same_release_batch(
@@ -141,9 +162,13 @@ void test_post_selection_clock_failure_retains_only_true_decision_bounds() {
             !runtime.wait_idle(std::chrono::milliseconds{200}),
         "post-selection clock failure invalidates the run");
   runtime.stop();
-  const auto events = runtime.dispatch_telemetry_snapshot();
+  const auto all_events = runtime.dispatch_telemetry_snapshot();
+  std::vector<zonalsdv::sdv::DispatchTelemetryEvent> events;
+  for (const auto& event : all_events) {
+    if (event.outcome == zonalsdv::sdv::DispatchTelemetryOutcome::Selected) events.push_back(event);
+  }
   const auto counts = runtime.counts();
-  check(events.size() == 1 &&
+  check(all_events.size() == 2 && events.size() == 1 &&
             events.front().decision_started_ns == origin + 10 &&
             events.front().decision_completed_ns == origin + 20 &&
             counts.dispatch_clock_unavailable == 1 && counts.clock_failed &&
