@@ -19,6 +19,86 @@ Contract/version checks, deterministic configuration, service startup/restart an
 Stretch: sandbox OTA with version compatibility, atomic activation and rollback. No production vehicle update.
 
 ## Current local prototype
+- A `std::bad_alloc` escaping worker selection or bookkeeping invalidates the
+  run through `RuntimeCounts::worker_allocation_failed`, independently of
+  `clock_failed`. Queued accepted work and dequeued work without a committed
+  terminal are counted as unfinished; this count is aggregate-only and does not
+  identify unfinished jobs or fabricate terminal timestamps or reasons.
+  Already committed terminal records remain intact. `wait_idle()`
+  returns false and restart is blocked. Call `stop()` to join remaining active
+  workers before reading final aggregate counts; active workers completing
+  after invalidation are accounted as unfinished. The baseline runner reports
+  `WORKER_ALLOCATION_FAILURE` rather than a successful run. This does not cover
+  arbitrary exceptions or allocations on the caller/admission path.
+  If terminal insertion fails after a freshness check was appended, the worker
+  removes that uncommitted check while retaining earlier committed check/terminal
+  pairs. A later trace failure does not remove a check whose terminal committed;
+  an allocation failure while recording a trace increments `trace_dropped` and
+  still invalidates the worker run.
+  Dispatch-event allocation failures increment `dispatch_telemetry_dropped`,
+  or `no_ready_idle_telemetry_dropped` for a no-ready event, before propagating
+  to the worker invalidation path. An accompanying monotonic-clock failure
+  retains its separate clock-failure state and counter.
+- Admission returns `AllocationFailure` when an item cannot be committed because
+  of `std::bad_alloc`; its uncommitted identity, queue entry and terminal record
+  are rolled back so the item can be retried. A successfully appended earlier
+  batch prefix remains admitted and is notified. The failing item is followed
+  by `NotAttempted` results for the untouched suffix. If allocation of the batch
+  result vector itself fails before processing starts, `std::bad_alloc` escapes
+  with no item admitted. A lost attempted trace remains counted as trace loss.
+  Queue-full and already-expired outcomes retain their existing terminal/count
+  semantics. Previously accepted queued jobs may be terminally reclaimed for
+  TTL before the current item's allocation failure; those committed outcomes
+  are retained.
+  If copying a registered service handler throws an exception other than
+  `std::bad_alloc`, admission rolls back the current item and rethrows the
+  original exception. An earlier accepted batch prefix remains committed and is
+  notified, but no per-item result vector is returned on that exception path;
+  callers must not assume the entire batch was rejected. Later items are not
+  attempted. Previously committed TTL-reclamation outcomes remain committed.
+- `synthetic_timestamp_driver` is a separate logical-clock functional driver,
+  not a benchmark. Run it with `valid`, `untagged`, `altered`, `foreign`, `stale`,
+  or `freshness`; `synthetic_timestamp_driver_tests` checks the complete matrix.
+  It issues the origin and schedule through the runtime, samples an event through
+  that same runtime immediately before batch admission, and checks the admission
+  trace. The controlled clock holds that event value constant through admission.
+  This does not authenticate a physical release or external clock. A historical
+  L3-only clock sample caused TTL-dependent handler and terminal-reason divergence.
+  The current correction instead validates with the existing decision-completion
+  sample, preserves L0's clock calls and separate dequeue/TTL check, and uses the
+  reference decision. Scripted parity tests pass; they do not prove equivalence for
+  every concurrent execution or support performance claims. No timing experiment
+  is performed. See [MTS-EQ DEV03](MTS-EQ-DEV03.md).
+  The current live fixture strengthens the historical mode-2 and mode-9
+  expectations to require parity. The original historical assertions remain in a
+  separately captured source and executable; their hash-checked CTest lane needs
+  explicit source and binary paths and is not part of standard CI. It exercises
+  the captured runtime and cannot substitute for the current-runtime test.
+- `VehicleServiceFramework::issue_timestamp_capability` samples the runtime clock
+  and returns a value-bound, runtime-epoch capability. Forecast and request tags
+  are checked independently at configuration and admission; missing, altered,
+  foreign or stale tags do not acquire temporal provenance. Untagged inputs
+  retain legacy admission and scheduling behavior. Stop and clock failure
+  invalidate the issuer epoch. Live temporal L3 requires trusted configured
+  forecasts and every queued request, with current-epoch verification at use
+  and commit; invalid provenance uses the reference path. A queued request with
+  result-freshness metadata also uses the reference path, because its source
+  timestamp is not bound by the capability. A capability authenticates neither a physical release
+  event nor the accuracy of caller-selected offsets.
+  To configure runtime-issued forecasts, construct with an empty forecast list,
+  issue capabilities from that instance, call `start_paused()`, then call
+  `configure_release_forecasts()` before releasing workers. Forecasts supplied
+  to the constructor cannot carry capabilities issued by that new instance and
+  therefore do not receive timestamp provenance. Invalid offset arithmetic
+  rejects only that issuance; a zero or regressed issuer clock fails the runtime
+  clock and accounts queued and subsequently finishing active work as unfinished.
+  Runtime clock samples share one synchronized, nondecreasing watermark; equal
+  values are permitted and an observed zero or regression fails closed. This
+  assumes the callback uses one comparable monotonic clock domain. A change of
+  clock epoch that does not produce an observed numeric regression is not
+  detectable, and issued values do not establish physical event timing. The
+  clock callback must not re-enter the runtime or wait on a thread that needs
+  the runtime lock; callbacks are serialized and may execute under that lock.
 - Observable release, handler-duration, forecast metadata and request-identity
   exceptions conservatively latch PCAS acceleration to the reference index; see
   [the exception boundary](PCAS-ACCELERATION-EXCEPTIONS-20261231.md) for exact
