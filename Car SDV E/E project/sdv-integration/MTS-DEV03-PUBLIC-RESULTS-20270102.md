@@ -1,5 +1,16 @@
 # MTS DEV03: developmental results and current status
 
+**Later update:** The source and current-runtime parity tests in this branch are
+later than the historical snapshot described below. For the corrected tagged
+cohort and its limitations, see [corrected tagged results](MTS-TAGGED-DEV03-CORRECTED-RESULTS-20270102.md).
+The historical test and blocked conclusions below are retained as observations
+about their respective snapshots, not assertions about the newer implementation.
+
+**Correction, 2027-01-02:** A later tagged real-clock L3 cohort is invalid
+because an independently reproduced identity-binding defect undermines its
+capability trust boundary. Do not use that cohort for activation, correctness,
+or performance claims. See [identity correction](MTS-TAGGED-IDENTITY-CORRECTION-20270102.md).
+
 ## Publication and source boundary
 
 This document reports historical local synthetic experiments, not a validated
